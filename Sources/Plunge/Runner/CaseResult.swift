@@ -26,6 +26,9 @@ public nonisolated struct CaseResult: Sendable, Codable {
     /// How long the run took, by the clock. Zero for an unresolved pairing. Useful
     /// for finding the programs that are slow.
     public let duration: Duration
+    /// What the run's finale did, when the settings asked for one and it began
+    /// (``Finale``); otherwise nil.
+    public let finale: FinaleReport?
 
     /// Creates a result. The library makes these; you rarely need to.
     public init(individual: String,
@@ -33,13 +36,15 @@ public nonisolated struct CaseResult: Sendable, Codable {
          traces: [String: RecordedTrace] = [:],
          cruxMentionsInput: [String: Bool] = [:],
          unresolved: Bool = false,
-         duration: Duration = .zero) {
+         duration: Duration = .zero,
+         finale: FinaleReport? = nil) {
         self.individual = individual
         self.trainingCase = trainingCase
         self.traces = traces
         self.cruxMentionsInput = cruxMentionsInput
         self.unresolved = unresolved
         self.duration = duration
+        self.finale = finale
     }
 
     /// The result for a pairing that named an unknown individual or training case.

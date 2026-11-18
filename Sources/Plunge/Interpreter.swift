@@ -179,6 +179,11 @@ public nonisolated struct InterpreterSettings: Sendable, Codable {
     /// Turn it on for the runs you want explained. See <doc:Provenance>.
     public var recordsProvenance = false
 
+    // CHOSEN (2026-11-18): off, while it is an experiment (swift-plunge #68).
+    /// What the run does with the functions left on `.function` when `.exec`
+    /// empties before the step limit; nil, the default, does nothing. See ``Finale``.
+    public var finale: Finale?
+
 
     /// The same policy, relaxed for **reconstruction** — re-running one item's
     /// crux rather than running a population.
@@ -224,6 +229,9 @@ public nonisolated struct InterpreterSettings: Sendable, Codable {
         relaxed.maxItemWeight   = maxItemWeight   * 1_000
         relaxed.maxStackDepth   = maxStackDepth   * 100
         relaxed.maxLiveWeight   = maxLiveWeight   * 20
+        // A replay runs an item's history, which already holds whatever the finale
+        // did to make it; a finale of its own would run more than the history.
+        relaxed.finale = nil
         return relaxed
     }
 }
@@ -370,6 +378,8 @@ nonisolated final class Interpreter {
     /// Every choice a conditional made this run (`Decision`), in order; `nil`
     /// unless a `.decisions` recorder is installed.
     private(set) var decisionLog: [Decision]?
+    /// What the last run's finale did; nil when it had none (``Finale``).
+    var finaleReport: FinaleReport?
     /// The items pushed onto each stack a `.pushes` recorder watches, gathered as
     /// they are placed. Empty unless such a recorder is installed.
     private(set) var pushCollectors: [PushStack: PushCollector] = [:]
@@ -661,6 +671,7 @@ nonisolated final class Interpreter {
         self.nextRefKey = Self.inputSlots.count
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
+        finaleReport = nil
 
         // inputs and constants (both keyed by instruction token)
         for (key, value) in inputs {
@@ -828,6 +839,7 @@ nonisolated final class Interpreter {
             if counter & 0xFF == 0, Task.isCancelled { break }
             self.step()
         }
+        runFinale()
         // The reading each `.finalOnly` recorder would have taken after the last
         // step, taken once. No step, no reading, exactly as when each step recorded.
         if counter > firstStep { recordFinalOnly() }

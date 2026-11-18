@@ -70,7 +70,8 @@ nonisolated func evaluateOne(
         trainingCase: trainingCase.id,
         traces: traces,
         cruxMentionsInput: cruxMentionsInput,
-        duration: duration
+        duration: duration,
+        finale: interpreter.finaleReport
     )
 }
 
