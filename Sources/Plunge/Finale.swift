@@ -28,8 +28,13 @@
 /// through `.exec`, records provenance (a result's crux includes the `.functionDo`
 /// that ran it) and is seen by every recorder.
 public nonisolated enum Finale: String, Sendable, Codable, CaseIterable {
-    /// Each leftover function, top first, runs as code by `.functionDo`.
+    /// Each leftover function, top first, runs as code by `.functionDo`, until one
+    /// can't be filled.
     case functionsAsCode
+    /// The same, except that a function the stacks can't fill is popped
+    /// (`.functionPop`, an ordinary step) and the next one takes its turn; it ends
+    /// when `.function` is empty or at the step limit. A variant for comparison.
+    case skippingUnfilled
 }
 
 /// What a run's finale did.
@@ -46,6 +51,12 @@ public nonisolated struct FinaleReport: Sendable, Codable, Equatable {
 
     /// How many functions ran.
     public var functionsRun = 0
+    /// How many functions were popped unrun (``Finale/skippingUnfilled``).
+    public var skipped = 0
+    /// The first function the stacks couldn't fill, printed, and the stacks that
+    /// were short for it.
+    public var firstUnfilled: String?
+    public var shortOn: [PushStack] = []
     /// The steps the finale took.
     public var steps = 0
     public var stop = Stop.noFunctions
@@ -72,9 +83,14 @@ nonisolated extension Interpreter {
                 report.stop = .noFunctions
                 break
             }
-            guard canFill(function) else { report.stop = .missingArgument; break }
-            push(InstructionItem(.functionDo), to: .exec)
-            report.functionsRun += 1
+            let short = shortStacks(for: function)
+            if !short.isEmpty {
+                if report.firstUnfilled == nil { report.firstUnfilled = function.pretty(); report.shortOn = short }
+                guard config.finale == .skippingUnfilled else { report.stop = .missingArgument; break }
+                report.skipped += 1
+            }
+            push(InstructionItem(short.isEmpty ? .functionDo : .functionPop), to: .exec)
+            if short.isEmpty { report.functionsRun += 1 }
             while counter < config.stepLimit && !stacks[.exec]!.isEmpty {
                 if counter & 0xFF == 0, Task.isCancelled { break }
                 step()
@@ -85,10 +101,12 @@ nonisolated extension Interpreter {
         finaleReport = report
     }
 
-    /// Whether every stack holds at least as many items as `function` has holes on it.
-    func canFill(_ function: FunctionItem) -> Bool {
-        Set(function.holes.map(\.stack)).allSatisfy { stack in
-            (stacks[stack]?.count ?? 0) >= function.holeCount(on: stack)
+    /// The stacks holding fewer items than `function` has holes on them, in
+    /// `PushStack` order; empty when the stacks can fill it.
+    func shortStacks(for function: FunctionItem) -> [PushStack] {
+        PushStack.allCases.filter { stack in
+            let needed = function.holeCount(on: stack)
+            return needed > 0 && (stacks[stack]?.count ?? 0) < needed
         }
     }
 }

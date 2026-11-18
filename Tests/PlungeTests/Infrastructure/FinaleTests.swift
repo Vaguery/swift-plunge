@@ -56,8 +56,23 @@ struct FinaleTests {
                         FunctionItem(bare: InstructionItem(.intSubtract))]])
         #expect(ints(run) == [7])
         #expect(run.stacks[.function]?.count == 2)
-        #expect(run.finaleReport == FinaleReport(functionsRun: 1, steps: run.finaleReport?.steps ?? -1,
-                                                 stop: .missingArgument))
+        #expect(run.finaleReport?.functionsRun == 1)
+        #expect(run.finaleReport?.stop == .missingArgument)
+        #expect(run.finaleReport?.shortOn == [.int])
+        #expect(run.finaleReport?.firstUnfilled != nil)
+    }
+
+    @Test("Skipping: a function the stacks can't fill is popped, and the next one runs")
+    func skipping() {
+        // .intMultiply can't be filled; .stringConcat (two strings) can, and runs.
+        let run = interpreter(.skippingUnfilled, stacks: [
+            .string: [StringItem("a"), StringItem("b")],
+            .function: [FunctionItem(bare: InstructionItem(.intMultiply)),
+                        FunctionItem(bare: InstructionItem(.stringConcat))]])
+        #expect(run.finaleReport?.skipped == 1)
+        #expect(run.finaleReport?.functionsRun == 1)
+        #expect(run.finaleReport?.stop == .noFunctions)
+        #expect(run.stacks[.string]?.count == 1)
     }
 
     @Test("Finale steps count against the step limit")
