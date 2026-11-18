@@ -32,12 +32,12 @@ public nonisolated struct CaseResult: Sendable, Codable {
 
     /// Creates a result. The library makes these; you rarely need to.
     public init(individual: String,
-         trainingCase: String,
-         traces: [String: RecordedTrace] = [:],
-         cruxMentionsInput: [String: Bool] = [:],
-         unresolved: Bool = false,
-         duration: Duration = .zero,
-         finale: FinaleReport? = nil) {
+                trainingCase: String,
+                traces: [String: RecordedTrace] = [:],
+                cruxMentionsInput: [String: Bool] = [:],
+                unresolved: Bool = false,
+                duration: Duration = .zero,
+                finale: FinaleReport? = nil) {
         self.individual = individual
         self.trainingCase = trainingCase
         self.traces = traces

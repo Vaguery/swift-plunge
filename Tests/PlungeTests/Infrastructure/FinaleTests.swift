@@ -39,7 +39,8 @@ struct FinaleTests {
         // .intAdd on top runs first (3 + 4), then .intMultiply (7 × 5).
         let run = interpreter(.functionsAsCode, stacks: [
             .int: [IntItem(3), IntItem(4), IntItem(5)],
-            .function: [FunctionItem(bare: InstructionItem(.intAdd)), FunctionItem(bare: InstructionItem(.intMultiply))]])
+            .function: [FunctionItem(bare: InstructionItem(.intAdd)),
+                        FunctionItem(bare: InstructionItem(.intMultiply))]])
         #expect(ints(run) == [35])
         #expect(run.stacks[.function]?.isEmpty ?? false)
         #expect(run.finaleReport?.functionsRun == 2)
