@@ -91,14 +91,20 @@ nonisolated extension Interpreter {
             }
             push(InstructionItem(short.isEmpty ? .functionDo : .functionPop), to: .exec)
             if short.isEmpty { report.functionsRun += 1 }
-            while counter < config.stepLimit && !stacks[.exec]!.isEmpty {
-                if counter & 0xFF == 0, Task.isCancelled { break }
-                step()
-            }
-            if Task.isCancelled { break }
+            guard runUntilExecEmpties() else { break }
         }
         report.steps = counter - start
         finaleReport = report
+    }
+
+    /// Steps until `.exec` empties or the step limit; false if the task was
+    /// canceled.
+    private func runUntilExecEmpties() -> Bool {
+        while counter < config.stepLimit && !stacks[.exec]!.isEmpty {
+            if counter & 0xFF == 0, Task.isCancelled { return false }
+            step()
+        }
+        return !Task.isCancelled
     }
 
     /// The stacks holding fewer items than `function` has holes on them, in
