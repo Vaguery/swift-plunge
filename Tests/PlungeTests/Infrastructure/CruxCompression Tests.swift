@@ -33,8 +33,8 @@ struct CruxCompressionTests {
     /// The canonical fold: `0.0  N  ( 1.0 .doubleAdd )  .execDoTimes` → N.
     private func foldProgram(times: Int) -> [any Item] {
         [DoubleItem(0), IntItem(times),
-         CodeItem([DoubleItem(1), InstructionItem(.doubleAdd)]),
-         InstructionItem(.execDoTimes)]
+         CodeItem([DoubleItem(1), instruction(.doubleAdd)]),
+         instruction(.execDoTimes)]
     }
 
     private func foldResultItem(times: Int) async -> (any Item)? {
@@ -71,7 +71,7 @@ struct CruxCompressionTests {
     }
 
     @Test func `compression is a no-op on a crux with no repeat`() {
-        let flat: [any Item] = [DoubleItem(3), DoubleItem(4), InstructionItem(.doubleAdd)]
+        let flat: [any Item] = [DoubleItem(3), DoubleItem(4), instruction(.doubleAdd)]
         #expect(CruxCompression.compressed(flat).count == flat.count)
     }
 }

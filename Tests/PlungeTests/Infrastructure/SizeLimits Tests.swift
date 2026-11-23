@@ -16,7 +16,7 @@ struct SizeLimitsTests {
     // MARK: CodeItem.flatSize
 
     @Test func `flatSize counts a flat block`() {
-        #expect(CodeItem([IntItem(1), IntItem(2), InstructionItem(.intAdd)]).flatSize == 3)
+        #expect(CodeItem([IntItem(1), IntItem(2), instruction(.intAdd)]).flatSize == 3)
     }
 
     @Test func `flatSize recurses into nested code`() {
@@ -40,7 +40,7 @@ struct SizeLimitsTests {
         #expect(BoolItem(true).weight == 1)
         #expect(DoubleItem(3.14).weight == 1)
         #expect(CharItem("x").weight == 1)
-        #expect(InstructionItem(.intAdd).weight == 1)
+        #expect(instruction(.intAdd).weight == 1)
     }
 
     @Test func `string weight is its byte count`() {
@@ -180,7 +180,7 @@ struct SizeLimitsTests {
         inty.config.maxVectorLength = 3
         inty.load(
             stacks: [.vecInt: [VecIntItem([1, 2]), VecIntItem([3, 4])]],
-            program: [InstructionItem(.vecIntConcat)]
+            program: instructions(.vecIntConcat)
         )
         inty.run(stepLimit: 10)
 

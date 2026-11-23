@@ -68,9 +68,9 @@ struct ErrorTallyTests {
 
     @Test func `the instructions report the tally`() {
         let inty = Interpreter()
-        inty.load(program: [InstructionItem(.intAdd), InstructionItem(.intAdd), InstructionItem(.input(3)),
-                            InstructionItem(.errorMissingArgCount), InstructionItem(.errorMissingInputCount),
-                            InstructionItem(.boolAnd), InstructionItem(.errorMissingArgCount)])
+        inty.load(program: instructions(.intAdd, .intAdd, .input(3),
+                            .errorMissingArgCount, .errorMissingInputCount,
+                            .boolAnd, .errorMissingArgCount))
         inty.run()
         #expect(inty.stacks[.int]!.compactMap { ($0 as? IntItem)?.value } == [3, 1, 2])
     }

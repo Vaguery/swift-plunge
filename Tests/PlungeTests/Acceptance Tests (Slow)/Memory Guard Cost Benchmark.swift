@@ -23,7 +23,7 @@ struct MemoryGuardCostBenchmark {
     /// by one each pass. The late passes are steps taken with a deep stack present —
     /// exactly what made the old per-step re-sum quadratic (pass i paid O(i)).
     private func deepStackProgram(passes: Int) -> [any Item] {
-        [IntItem(5), IntItem(passes), InstructionItem(.intDupTimes)]
+        [IntItem(5), IntItem(passes), instruction(.intDupTimes)]
     }
 
     private func settings(memoryGuard: Bool) -> InterpreterSettings {

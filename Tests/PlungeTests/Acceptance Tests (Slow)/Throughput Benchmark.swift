@@ -42,7 +42,7 @@ struct ThroughputBenchmark {
         for _ in 0..<length {
             let roll = Double.random(in: 0..<1, using: &rng)
             if roll < 0.08 {
-                program.append(InstructionItem(loopers.randomElement(using: &rng)!))
+                program.append(instruction(loopers.randomElement(using: &rng)!))
             } else if roll < 0.20 {
                 program.append(IntItem(Int.random(in: -10...40, using: &rng)))
             } else if roll < 0.26 {
@@ -51,11 +51,11 @@ struct ThroughputBenchmark {
                 program.append(StringItem(String(repeating: "ab ", count: Int.random(in: 1...4, using: &rng))))
             } else if roll < 0.40 {
                 let body = (0..<Int.random(in: 1...4, using: &rng)).map { _ in
-                    InstructionItem(all.randomElement(using: &rng)!) as any Item
+                    instruction(all.randomElement(using: &rng)!) as any Item
                 }
                 program.append(CodeItem(body))
             } else {
-                program.append(InstructionItem(all.randomElement(using: &rng)!))
+                program.append(instruction(all.randomElement(using: &rng)!))
             }
         }
         return program

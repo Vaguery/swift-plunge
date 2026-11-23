@@ -26,7 +26,7 @@ struct MemoryGuardTests {
         // bypasses the accounting helpers, so re-anchor the incremental total (a real
         // run does this at `run` start) before checking the now-O(1) guard.
         interpreter.stacks[.int] = Deque((0..<200).map { IntItem($0) as any Item })
-        interpreter.stacks[.exec] = Deque([InstructionItem(.intAdd) as any Item])
+        interpreter.stacks[.exec] = Deque([instruction(.intAdd) as any Item])
         interpreter.recomputeLiveWeight()
 
         interpreter.enforceMemoryGuard()

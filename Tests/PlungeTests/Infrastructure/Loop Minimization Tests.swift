@@ -20,7 +20,7 @@ struct LoopMinimizationTests {
     }
 
     static func loop(_ seed: any Item, _ body: [any Item], _ count: Int) -> [any Item] {
-        [seed, CodeItem(body), IntItem(count), InstructionItem(.execDoTimes)]
+        [seed, CodeItem(body), IntItem(count), instruction(.execDoTimes)]
     }
 
     static func replay(_ program: [any Item], inputs: [PushInstruction: any Item], on stack: PushStack) -> String? {
@@ -32,7 +32,7 @@ struct LoopMinimizationTests {
 
     @Test func `a saturating loop runs only until it saturates`() {
         // Add 1 a hundred times, but never past 7.
-        let body: [any Item] = [IntItem(1), InstructionItem(.intAdd), IntItem(7), InstructionItem(.intMin)]
+        let body: [any Item] = [IntItem(1), instruction(.intAdd), IntItem(7), instruction(.intMin)]
         let program = Self.loop(IntItem(0), body, 100)
         let item = Self.run(program).stacks[.int]!.first!
         #expect(item.pretty() == "7")
@@ -44,14 +44,14 @@ struct LoopMinimizationTests {
     }
 
     @Test func `a loop that flips back and forth runs not at all`() {
-        let item = Self.run(Self.loop(BoolItem(true), [InstructionItem(.boolNot)], 10)).stacks[.bool]!.first!
+        let item = Self.run(Self.loop(BoolItem(true), instructions(.boolNot), 10)).stacks[.bool]!.first!
         let minimized = item.minimizingLoops(on: [([:], [:])])!
         #expect(minimized.changes == [LoopMinimization.Change(from: 10, to: 0)])
         #expect(Self.replay(minimized.program, inputs: [:], on: .bool) == "true")
     }
 
     @Test func `a loop whose every pass counts is left alone`() {
-        let item = Self.run(Self.loop(IntItem(0), [IntItem(2), InstructionItem(.intAdd)], 30)).stacks[.int]!.first!
+        let item = Self.run(Self.loop(IntItem(0), [IntItem(2), instruction(.intAdd)], 30)).stacks[.int]!.first!
         let minimized = item.minimizingLoops(on: [([:], [:])])!
         #expect(minimized.loops == 1)
         #expect(minimized.changes.isEmpty)
@@ -60,8 +60,8 @@ struct LoopMinimizationTests {
 
     @Test func `every case given must still hold`() {
         // Count to 50, then take the smaller of that and the input.
-        let program = Self.loop(IntItem(0), [IntItem(1), InstructionItem(.intAdd)], 50)
-            + [InstructionItem(.input(0)), InstructionItem(.intMin)]
+        let program = Self.loop(IntItem(0), [IntItem(1), instruction(.intAdd)], 50)
+            + instructions(.input(0), .intMin)
         let five: [PushInstruction: any Item] = [.input(0): IntItem(5)]
         let twelve: [PushInstruction: any Item] = [.input(0): IntItem(12)]
         let item = Self.run(program, inputs: five).stacks[.int]!.first!
@@ -76,7 +76,7 @@ struct LoopMinimizationTests {
     }
 
     @Test func `a history with no loop is unchanged`() {
-        let item = Self.run([IntItem(2), IntItem(3), InstructionItem(.intAdd)]).stacks[.int]!.first!
+        let item = Self.run([IntItem(2), IntItem(3), instruction(.intAdd)]).stacks[.int]!.first!
         let minimized = item.minimizingLoops(on: [([:], [:])])!
         #expect(minimized.loops == 0)
         #expect(CodeItem(minimized.program).pretty() == CodeItem(item.crux()).pretty())

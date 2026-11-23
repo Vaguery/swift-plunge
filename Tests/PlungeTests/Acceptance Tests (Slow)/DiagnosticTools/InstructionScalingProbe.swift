@@ -55,7 +55,7 @@ struct InstructionScalingProbe {
                 } else {
                     items.append(Int.random(in: 0..<3, using: &rng) == 0
                                  ? IntItem(Int.random(in: 0...9, using: &rng))
-                                 : InstructionItem([.intAdd, .intDup, .boolAnd, .stringConcat].randomElement(using: &rng)!))
+                                 : instruction([.intAdd, .intDup, .boolAnd, .stringConcat].randomElement(using: &rng)!))
                     used += 1
                 }
             }

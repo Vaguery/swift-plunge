@@ -28,12 +28,12 @@ struct LoopFoldingTests {
         return false
     }
 
-    private let addOne = CodeItem([IntItem(1), InstructionItem(.intAdd)])
+    private let addOne = CodeItem([IntItem(1), instruction(.intAdd)])
 
     @Test func `a long loop runs to the end and keeps a folded history`() {
         // 5,000 passes: no clamp by default, and the chain is far deeper than
         // `maxCallDepth`.
-        let inty = run([IntItem(0), addOne, IntItem(5_000), InstructionItem(.execDoTimes)])
+        let inty = run([IntItem(0), addOne, IntItem(5_000), instruction(.execDoTimes)])
         let total = topItem(inty, .int)
         #expect(total.pretty() == "5000")
         #expect(total.callDepth <= inty.config.maxCallDepth)
@@ -48,7 +48,7 @@ struct LoopFoldingTests {
         inty.config.maxCallDepth = 3
         var item = IntItem(0)
         for value in 1...4 {
-            item = IntItem(value, call: [item, InstructionItem(.intInc)])
+            item = IntItem(value, call: [item, instruction(.intInc)])
         }
         inty.push(item, to: .int)
         let folded = inty.stacks[.int]!.removeFirst()
@@ -56,7 +56,7 @@ struct LoopFoldingTests {
 
         var grown: any Item = folded
         for value in 5...7 {
-            grown = IntItem(value, call: [grown, InstructionItem(.intInc)])
+            grown = IntItem(value, call: [grown, instruction(.intInc)])
         }
         inty.push(grown, to: .int)
         #expect(CodeItem(topItem(inty, .int).crux()).pretty() == "( 0 ( .intInc ) 7 .execDoTimes .codePop )")
@@ -71,8 +71,8 @@ struct LoopFoldingTests {
     }
 
     @Test func `a fold replays in about the steps it says`() {
-        let crux: [any Item] = [IntItem(0), addOne, IntItem(1_000), InstructionItem(.execDoTimes),
-                                InstructionItem(.codePop)]
+        let crux: [any Item] = [IntItem(0), addOne, IntItem(1_000), instruction(.execDoTimes),
+                                instruction(.codePop)]
         let estimate = CruxCompression.replaySteps(crux)
         let inty = run(crux, steps: 100_000)
         #expect(topItem(inty, .int).pretty() == "1000")
@@ -86,9 +86,9 @@ struct LoopFoldingTests {
     /// on `.code` with the last pass, which a folded `.codePeekNth` chain
     /// replayed one level short.)
     @Test func `a loop's last pass does not see its own body on .code`() {
-        let dup = CodeItem([InstructionItem(.codeDup)])
-        let looped = run([CodeItem([IntItem(1)]), dup, IntItem(3), InstructionItem(.execDoTimes)])
-        let written = run([CodeItem([IntItem(1)])] + Array(repeating: InstructionItem(.codeDup), count: 3))
+        let dup = CodeItem(instructions(.codeDup))
+        let looped = run([CodeItem([IntItem(1)]), dup, IntItem(3), instruction(.execDoTimes)])
+        let written = run([CodeItem([IntItem(1)])] + Array(repeating: instruction(.codeDup), count: 3))
         #expect(stackString(written, .code) == "[ ( 1 ) ( 1 ) ( 1 ) ( 1 ) ]")
         #expect(stackString(looped, .code) == "[ ( .codeDup ) ( 1 ) ( 1 ) ( 1 ) ( 1 ) ]")
     }

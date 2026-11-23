@@ -30,8 +30,8 @@ struct FinalOnlyRecorderTests {
 
     @Test(arguments: [1_000, 3])
     func `the final reading is the last per-step reading`(stepLimit: Int) {
-        let program: [any Item] = [IntItem(2), IntItem(3), InstructionItem(.intAdd),
-                                   IntItem(7), InstructionItem(.intMultiply), InstructionItem(.intDup)]
+        let program: [any Item] = [IntItem(2), IntItem(3), instruction(.intAdd),
+                                   IntItem(7), instruction(.intMultiply), instruction(.intDup)]
         let run = interpreter(program: program, stepLimit: stepLimit)
         run.run()
         let every = pretty(run.recordedData("every"))

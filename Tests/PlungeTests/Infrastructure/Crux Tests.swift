@@ -103,14 +103,14 @@ struct CruxTests {
         // out here instead. Only the order moves: every expectation below is the
         // one this test has always made, including the crux text.
         let prog2: [any Item] = [
-            CodeItem([IntItem(1), IntItem(11), InstructionItem(.intAdd)]),
-            CodeItem([IntItem(2), IntItem(22), InstructionItem(.intSubtract)]),
+            CodeItem([IntItem(1), IntItem(11), instruction(.intAdd)]),
+            CodeItem([IntItem(2), IntItem(22), instruction(.intSubtract)]),
             BoolItem(false),
-            InstructionItem(.execIf),
-            IntItem(3), IntItem(33), InstructionItem(.intMultiply),
-            InstructionItem(.intQuote),
-            InstructionItem(.intQuote),
-            InstructionItem(.codeConcat)
+            instruction(.execIf),
+            IntItem(3), IntItem(33), instruction(.intMultiply),
+            instruction(.intQuote),
+            instruction(.intQuote),
+            instruction(.codeConcat)
         ]
         #expect(CodeItem(prog2).pretty() == "( ( 1 11 .intAdd ) ( 2 22 .intSubtract ) false .execIf 3 33 .intMultiply .intQuote .intQuote .codeConcat )")
 

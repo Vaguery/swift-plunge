@@ -54,7 +54,7 @@ private func parseTokens(_ stuff: inout [Any], level: Int = 0) -> [any Item] {
         case let v as VecDoubleItem:  result.append(v)
         case let v as [String]:       result.append(VecStringItem(v))
         case let v as VecStringItem:  result.append(v)
-        case let v as PushInstruction: result.append(InstructionItem(v))
+        case let v as PushInstruction: result.append(instruction(v))
         case let v as InstructionItem: result.append(v)
         case let v as Brace:
             if v == .open {

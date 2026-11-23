@@ -29,7 +29,7 @@ struct ProvenanceToggleTests {
 
     @Test func `off leaves every pushed item's call empty and its crux trivial`() {
         // 5 3 .intAdd  →  8, whose provenance when ON is ( 5 3 .intAdd ).
-        let program: [any Item] = [IntItem(5), IntItem(3), InstructionItem(.intAdd)]
+        let program: [any Item] = [IntItem(5), IntItem(3), instruction(.intAdd)]
         let interpreter = run(program, recordsProvenance: false)
 
         let top = interpreter.stacks[.int]?.first
@@ -41,7 +41,7 @@ struct ProvenanceToggleTests {
     }
 
     @Test func `on records the call as usual`() {
-        let program: [any Item] = [IntItem(5), IntItem(3), InstructionItem(.intAdd)]
+        let program: [any Item] = [IntItem(5), IntItem(3), instruction(.intAdd)]
         let interpreter = run(program, recordsProvenance: true)
         let top = interpreter.stacks[.int]?.first
         #expect((top as? IntItem)?.value == 8)
@@ -50,8 +50,8 @@ struct ProvenanceToggleTests {
 
     @Test func `the computed value is identical on and off`() {
         let program: [any Item] = [
-            IntItem(5), IntItem(3), InstructionItem(.intAdd),
-            IntItem(2), InstructionItem(.intMultiply)   // (5+3)*2 = 16
+            IntItem(5), IntItem(3), instruction(.intAdd),
+            IntItem(2), instruction(.intMultiply)   // (5+3)*2 = 16
         ]
         let on = run(program, recordsProvenance: true).stacks[.int]?.first as? IntItem
         let off = run(program, recordsProvenance: false).stacks[.int]?.first as? IntItem
@@ -61,8 +61,8 @@ struct ProvenanceToggleTests {
 
     @Test func `a loop runs correctly with provenance off`() {
         // Accumulate 1 five times: 0, then ( 1 .intAdd ) × 5 via execDoTimes → 5.
-        let body = CodeItem([IntItem(1), InstructionItem(.intAdd)])
-        let program: [any Item] = [IntItem(0), body, IntItem(5), InstructionItem(.execDoTimes)]
+        let body = CodeItem([IntItem(1), instruction(.intAdd)])
+        let program: [any Item] = [IntItem(0), body, IntItem(5), instruction(.execDoTimes)]
         let interpreter = run(program, recordsProvenance: false)
         #expect((interpreter.stacks[.int]?.first as? IntItem)?.value == 5,
                 "iteration is state-driven, so stripping call must not change the result")
@@ -71,8 +71,8 @@ struct ProvenanceToggleTests {
     @Test func `a deep accumulation stays call-light with provenance off`() {
         // A genuinely linear history: fold `1 .intAdd` many times. With provenance ON
         // the top item's call tree grows with the loop; OFF it is empty regardless.
-        let body = CodeItem([IntItem(1), InstructionItem(.intAdd)])
-        let program: [any Item] = [IntItem(0), body, IntItem(60), InstructionItem(.execDoTimes)]
+        let body = CodeItem([IntItem(1), instruction(.intAdd)])
+        let program: [any Item] = [IntItem(0), body, IntItem(60), instruction(.execDoTimes)]
 
         let onTop = run(program, recordsProvenance: true).stacks[.int]?.first
         let offTop = run(program, recordsProvenance: false).stacks[.int]?.first

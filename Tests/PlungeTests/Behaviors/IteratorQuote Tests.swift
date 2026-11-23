@@ -59,10 +59,10 @@ struct IteratorQuoteTests {
     @Test func `codeDo gives the loop back`() {
         let inty = Interpreter.recordingProvenance()
         inty.stacks[.iterator]!.prepend(counting(cursor: 2))
-        inty.stacks[.exec] = Deque([
-            InstructionItem(.iteratorQuote),
-            InstructionItem(.codeDo)
-        ] as [any Item])
+        inty.stacks[.exec] = Deque(instructions(
+            .iteratorQuote,
+            .codeDo
+        ) as [any Item])
         inty.run()
 
         let returned = inty.stacks[.iterator]!.first as? IteratorItem
@@ -78,10 +78,10 @@ struct IteratorQuoteTests {
         let inty = Interpreter.recordingProvenance()
         inty.stacks[.iterator]!.prepend(counting())
         inty.stacks[.exec] = Deque([
-            InstructionItem(.iteratorQuote),
-            InstructionItem(.iteratorPlay),     // fires at an empty .iterator
-            InstructionItem(.codeDo),           // unpark
-            InstructionItem(.iteratorPlay)     // and away it goes
+            instruction(.iteratorQuote),
+            instruction(.iteratorPlay),     // fires at an empty .iterator
+            instruction(.codeDo),           // unpark
+            instruction(.iteratorPlay)     // and away it goes
         ] as [any Item])
         inty.run()
 
@@ -100,11 +100,11 @@ struct IteratorQuoteTests {
 
         let inty = Interpreter.recordingProvenance()
         inty.stacks[.iterator]!.prepend(iterator)
-        inty.stacks[.exec] = Deque([
-            InstructionItem(.iteratorQuote),
-            InstructionItem(.codeDo),
-            InstructionItem(.iteratorPlay)
-        ] as [any Item])
+        inty.stacks[.exec] = Deque(instructions(
+            .iteratorQuote,
+            .codeDo,
+            .iteratorPlay
+        ) as [any Item])
         inty.run()
 
         #expect(stackString(inty, .string) == "[ \"tick\" \"tick\" \"tick\" \"tick\" ]")

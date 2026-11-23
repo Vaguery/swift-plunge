@@ -23,8 +23,6 @@ struct CruxFormsShowcase {
 
     typealias Example = CruxFormsExampleTests
 
-    static func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
-
     static func top(_ program: [any Item], inputs: [PushInstruction: any Item],
                     constants: [PushInstruction: any Item] = [:]) -> any Item {
         let inty = Interpreter.recordingProvenance()
@@ -81,10 +79,10 @@ struct CruxFormsShowcase {
 
         // 3. A fragment with parameters in place, and one without.
         let inputs: [PushInstruction: any Item] = [.input(0): DoubleItem(4)]
-        let withParameters = Self.top(Self.ins(.input(0)) + [DoubleItem(2)] + Self.ins(.doubleMultiply)
-                                 + [DoubleItem(1)] + Self.ins(.doubleAdd), inputs: inputs).distilledCrux()
-        let bare = Self.top(Self.ins(.input(0), .doubleSin), inputs: inputs).distilledCrux()
-        let bareWithout = Self.top(Self.ins(.input(0)), inputs: inputs).distilledCrux()
+        let withParameters = Self.top(instructions(.input(0)) + [DoubleItem(2)] + instructions(.doubleMultiply)
+                                 + [DoubleItem(1)] + instructions(.doubleAdd), inputs: inputs).distilledCrux()
+        let bare = Self.top(instructions(.input(0), .doubleSin), inputs: inputs).distilledCrux()
+        let bareWithout = Self.top(instructions(.input(0)), inputs: inputs).distilledCrux()
         lines += ["== parameters in place or not",
                   "A crux:     \(CodeItem(withParameters.program).pretty())",
                   "A abstract: \(withParameters.abstracted()!.key)",
@@ -99,12 +97,13 @@ struct CruxFormsShowcase {
         let both: [PushInstruction: any Item] = [.input(0): DoubleItem(4), .input(1): DoubleItem(10)]
         let constants: [PushInstruction: any Item] = [.constant(10): DoubleItem(0.5), .constant(13): DoubleItem(9)]
         let programs: [[any Item]] = [
-            Self.ins(.input(0), .constant(10), .doubleMultiply),
-            Self.ins(.input(1), .constant(13), .doubleMultiply),
-            Self.ins(.input(0), .constant(13), .doubleSubtract, .constant(10), .doubleSubtract, .constant(13), .doubleAdd) // differs
+            instructions(.input(0), .constant(10), .doubleMultiply),
+            instructions(.input(1), .constant(13), .doubleMultiply),
+            instructions(.input(0), .constant(13), .doubleSubtract, .constant(10), .doubleSubtract, .constant(13),
+                         .doubleAdd) // differs
                 + [],
-            [DoubleItem(2)] + Self.ins(.input(1), .doubleMultiply),
-            Self.ins(.constant(10), .constant(13), .doubleAdd, .input(0), .doubleMultiply)
+            [DoubleItem(2)] + instructions(.input(1), .doubleMultiply),
+            instructions(.constant(10), .constant(13), .doubleAdd, .input(0), .doubleMultiply)
         ]
         lines.append("== skeletons")
         for program in programs {
@@ -221,52 +220,63 @@ struct CruxFormsShowcase {
             loops: loops)
     }
 
+    /// The examples the JSON export writes: the running example, then one per kind of work a crux can show.
+    static let examples: [Showcased] = [
+        Self.showcase("double arithmetic", Example.program, on: .double,
+                      note: "the running example, with unrelated bool and int work mixed in",
+                      (Example.inputs, Example.constants)),
+        Self.showcase("int arithmetic", instructions(.input(0), .constant(0), .intMultiply)
+                 + [IntItem(3), IntItem(4)] + instructions(.intAdd, .intAdd), on: .int,
+                 note: "a slot read times an input, plus literal work"),
+        Self.showcase("bool", instructions(.input(2)) + [IntItem(3), IntItem(4)] + instructions(.intLT, .boolAnd),
+                 on: .bool, note: "a comparison of two literals feeds a logical operation on an input"),
+        Self.showcase("char", instructions(.input(3), .intFromChar, .constant(0), .intAdd, .charFromInt), on: .char,
+                 note: "a code-point shift by a constant slot"),
+        Self.showcase("string",
+                 instructions(.constant(20), .stringReverse, .constant(20), .constant(1), .stringNth, .stringRemove,
+                              .input(1), .stringConcat), on: .string,
+                 note: "a constant string reversed, a character picked by a constant index removed from it, "
+                     + "then the input joined on"),
+        Self.showcase("vector of strings",
+                 instructions(.constant(60), .constant(20), .stringReverse, .vecStringRemove, .input(8),
+                              .vecStringConcat), on: .vecString,
+                 note: "a constant vector filtered by a reversed constant string, then the input appended"),
+        Self.showcase("vector of ints", instructions(.input(5), .constant(40), .vecIntAdd) + [IntItem(2)]
+                 + instructions(.vecIntMultiplyInt), on: .vecInt,
+                 note: "an input added element-wise to a constant vector, then every element doubled"),
+        Self.showcase("vector of doubles",
+                 instructions(.input(6), .vecDoubleMean, .constant(10), .constant(11), .doubleAdd,
+                              .doubleMultiply), on: .double,
+                 note: "the mean of an input vector, scaled by work on two constant slots"),
+        Self.showcase("vector of bools", instructions(.input(7), .vecBoolNot) + [IntItem(3), IntItem(4)]
+                 + instructions(.intLT, .vecBoolAndBool), on: .vecBool,
+                 note: "an input negated element-wise, then masked by a constant comparison"),
+        Self.showcase("a loop",
+                 [IntItem(0), CodeItem(instructions(.input(0), .intAdd) + [IntItem(12)] + instructions(.intMin)),
+                  IntItem(50)] + instructions(.execDoTimes), on: .int,
+                 note: "a counted loop that adds the input fifty times but never passes 12"),
+        Self.showcase("the loop, minimized first",
+                 [IntItem(0), CodeItem(instructions(.input(0), .intAdd) + [IntItem(12)] + instructions(.intMin)),
+                  IntItem(3)] + instructions(.execDoTimes), on: .int,
+                 note: "the same loop at the three passes loop minimization found"),
+        Self.showcase("code built, then run",
+                 [CodeItem([IntItem(2)]), CodeItem([IntItem(3)] + instructions(.intMultiply))]
+                 + instructions(.codeConcat, .codeDo, .input(0), .intAdd), on: .int,
+                 note: "two code blocks joined and run: the crux keeps what ran, not how the code was built"),
+        Self.showcase("a function mapped", [CodeItem([IntItem(3)] + instructions(.intMultiply))]
+                 + instructions(.codePushAllFunctions, .input(5), .vecIntMap), on: .vecInt,
+                 note: "a function derived from a code block and mapped over the input vector"),
+        Self.showcase("a stack depth", instructions(.input(0)) + [IntItem(10)]
+                 + instructions(.intStackDepth, .intAdd, .intMultiply), on: .int,
+                 note: "the depth of the int stack, read mid-program, is the run's state"),
+        Self.showcase("a print", instructions(.input(0)) + [IntItem(2), IntItem(3)]
+                 + instructions(.intAdd, .intMultiply, .intPrint), on: .print,
+                 note: "a printed result rests on .print")
+    ]
+
     @Test(.enabled(if: CruxFormsShowcase.enabled))
     func `write the examples as JSON`() throws {
-        func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
-        let examples = [
-            Self.showcase("double arithmetic", Example.program, on: .double,
-                          note: "the running example, with unrelated bool and int work mixed in",
-                          (Example.inputs, Example.constants)),
-            Self.showcase("int arithmetic", ins(.input(0), .constant(0), .intMultiply) + [IntItem(3), IntItem(4)]
-                     + ins(.intAdd, .intAdd), on: .int, note: "a slot read times an input, plus literal work"),
-            Self.showcase("bool", ins(.input(2)) + [IntItem(3), IntItem(4)] + ins(.intLT, .boolAnd), on: .bool,
-                     note: "a comparison of two literals feeds a logical operation on an input"),
-            Self.showcase("char", ins(.input(3), .intFromChar, .constant(0), .intAdd, .charFromInt), on: .char,
-                     note: "a code-point shift by a constant slot"),
-            Self.showcase("string", ins(.constant(20), .stringReverse, .constant(20), .constant(1), .stringNth, .stringRemove, .input(1),
-                                   .stringConcat), on: .string,
-                     note: "a constant string reversed, a character picked by a constant index removed from it, "
-                         + "then the input joined on"),
-            Self.showcase("vector of strings", ins(.constant(60), .constant(20), .stringReverse, .vecStringRemove, .input(8),
-                                              .vecStringConcat), on: .vecString,
-                     note: "a constant vector filtered by a reversed constant string, then the input appended"),
-            Self.showcase("vector of ints", ins(.input(5), .constant(40), .vecIntAdd) + [IntItem(2)] + ins(.vecIntMultiplyInt),
-                     on: .vecInt, note: "an input added element-wise to a constant vector, then every element doubled"),
-            Self.showcase("vector of doubles", ins(.input(6), .vecDoubleMean, .constant(10), .constant(11), .doubleAdd,
-                                              .doubleMultiply), on: .double,
-                     note: "the mean of an input vector, scaled by work on two constant slots"),
-            Self.showcase("vector of bools", ins(.input(7), .vecBoolNot) + [IntItem(3), IntItem(4)]
-                     + ins(.intLT, .vecBoolAndBool), on: .vecBool,
-                     note: "an input negated element-wise, then masked by a constant comparison"),
-            Self.showcase("a loop", [IntItem(0), CodeItem(ins(.input(0), .intAdd) + [IntItem(12)] + ins(.intMin)),
-                                     IntItem(50)]
-                     + ins(.execDoTimes), on: .int,
-                     note: "a counted loop that adds the input fifty times but never passes 12"),
-            Self.showcase("the loop, minimized first", [IntItem(0), CodeItem(ins(.input(0), .intAdd) + [IntItem(12)]
-                          + ins(.intMin)), IntItem(3)] + ins(.execDoTimes), on: .int,
-                          note: "the same loop at the three passes loop minimization found"),
-            Self.showcase("code built, then run", [CodeItem([IntItem(2)]), CodeItem([IntItem(3)] + ins(.intMultiply))]
-                     + ins(.codeConcat, .codeDo, .input(0), .intAdd), on: .int,
-                     note: "two code blocks joined and run: the crux keeps what ran, not how the code was built"),
-            Self.showcase("a function mapped", [CodeItem([IntItem(3)] + ins(.intMultiply))]
-                     + ins(.codePushAllFunctions, .input(5), .vecIntMap), on: .vecInt,
-                     note: "a function derived from a code block and mapped over the input vector"),
-            Self.showcase("a stack depth", ins(.input(0)) + [IntItem(10)] + ins(.intStackDepth, .intAdd, .intMultiply),
-                     on: .int, note: "the depth of the int stack, read mid-program, is the run's state"),
-            Self.showcase("a print", ins(.input(0)) + [IntItem(2), IntItem(3)] + ins(.intAdd, .intMultiply, .intPrint),
-                     on: .print, note: "a printed result rests on .print")
-        ]
+        let examples = Self.examples
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         let dir = ProcessInfo.processInfo.environment["PUSH_ATTRIBUTION_DIR"].map { URL(fileURLWithPath: $0) }

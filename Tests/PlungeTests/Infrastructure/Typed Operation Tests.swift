@@ -169,7 +169,7 @@ struct TypedOperationTests {
     /// own history inside the block — a values body would have rebuilt it bare.
     @Test func `composing keeps an argument's history inside the result`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [IntItem(3), IntItem(4), InstructionItem(.intAdd), InstructionItem(.intQuote)])
+        inty.load(program: [IntItem(3), IntItem(4), instruction(.intAdd), instruction(.intQuote)])
         inty.run()
         let block = topItem(inty, .code) as! CodeItem
         #expect(block.pretty() == "( 7 )")

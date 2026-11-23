@@ -97,7 +97,7 @@ struct IteratorBehaviorTests {
     }
 
     @Test func `a played loop runs to exhaustion and cleans up after itself`() {
-        let inty = loaded(counting(), exec: [InstructionItem(.iteratorPlay)])
+        let inty = loaded(counting(), exec: instructions(.iteratorPlay))
         inty.run(stepLimit: 10_000)
 
         // 0,1,2,3,4 — the destination is excluded (see `hasNextPass`).
@@ -111,7 +111,7 @@ struct IteratorBehaviorTests {
     @Test func `a descending iterator counts down`() {
         let inty = loaded(
             counting(from: 9, to: 4, by: -1),
-            exec: [InstructionItem(.iteratorPlay)]
+            exec: instructions(.iteratorPlay)
         )
         inty.run(stepLimit: 10_000)
         #expect(stackString(inty, .int) == "[ 5 6 7 8 9 ]")
@@ -122,7 +122,7 @@ struct IteratorBehaviorTests {
     @Test func `a strided iterator steps by more than one`() {
         let inty = loaded(
             counting(from: 0, to: 10, by: 3),
-            exec: [InstructionItem(.iteratorPlay)]
+            exec: instructions(.iteratorPlay)
         )
         inty.run(stepLimit: 10_000)
         // 9 is within a stride of 10, so it is the last pass.
@@ -202,7 +202,7 @@ struct IteratorBehaviorTests {
     @Test func `a delayed loop reads its burial once and keeps it`() {
         let inty = loaded(
             counting(emits: false),
-            exec: [InstructionItem(.iteratorPlayDelayed)]
+            exec: instructions(.iteratorPlayDelayed)
         )
         inty.stacks[.int] = Deque((0..<5).map { _ in IntItem(0) as any Item })
         inty.run(stepLimit: 10_000)
@@ -218,7 +218,7 @@ struct IteratorBehaviorTests {
     @Test func `a burial persists for the life of the loop`() {
         let inty = loaded(
             counting(from: 0, to: 4, emits: false),
-            exec: [InstructionItem(.iteratorPlayDelayed)]
+            exec: instructions(.iteratorPlayDelayed)
         )
         inty.stacks[.int]!.prepend(IntItem(2))
         inty.run(stepLimit: 10_000)
@@ -234,7 +234,7 @@ struct IteratorBehaviorTests {
     /// what makes it genuinely part of the iterator's value rather than a passing
     /// argument.
     @Test func `a buried iterator's crux reproduces its burial`() {
-        let inty = loaded(counting(), exec: [InstructionItem(.iteratorPlayDelayed)])
+        let inty = loaded(counting(), exec: instructions(.iteratorPlayDelayed))
         inty.stacks[.int]!.prepend(IntItem(3))
         doThis(.iteratorPlayDelayed, to: inty)
 
@@ -287,8 +287,8 @@ struct IteratorBehaviorTests {
         // `«iter» .iteratorPeekStride 1 .iteratorPopItems` — the getter hands the
         // iterator back, so the crux pops it and the fragment leaves only the fact.
         #expect(stride.call.count == 4)
-        #expect(stride.call[1] as? InstructionItem == InstructionItem(.iteratorPeekStride))
-        #expect(stride.call.last as? InstructionItem == InstructionItem(.iteratorPopItems))
+        #expect(stride.call[1] as? InstructionItem == instruction(.iteratorPeekStride))
+        #expect(stride.call.last as? InstructionItem == instruction(.iteratorPopItems))
         #expect((rerunTop(stride.crux(), on: .int) as? IntItem)?.value == 3)
 
         let redo = Interpreter.recordingProvenance()
@@ -307,7 +307,7 @@ struct IteratorBehaviorTests {
             IntItem(2), IntItem(8), IntItem(3), IntItem(1), IntItem(0),
             BoolItem(true),
             CodeItem([BoolItem(true)]),
-            InstructionItem(.iteratorFromIntRange)
+            instruction(.iteratorFromIntRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -326,7 +326,7 @@ struct IteratorBehaviorTests {
             IntItem(0), IntItem(5), IntItem(1), IntItem(0), IntItem(0),
             BoolItem(true),
             CodeItem([]),
-            InstructionItem(.iteratorFromIntRange)
+            instruction(.iteratorFromIntRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -339,13 +339,13 @@ struct IteratorBehaviorTests {
     @Test func `a bodyless iterator emits only its elements`() {
         let inty = loaded(
             counting(body: nil),
-            exec: [InstructionItem(.iteratorPlay)]
+            exec: instructions(.iteratorPlay)
         )
         doThis(.iteratorPlay, to: inty)
         #expect(stackString(inty, .exec) == "[ .iteratorPlay .iteratorPlay ]")
         #expect(stackString(inty, .int) == "[ 0 ]")
 
-        let all = loaded(counting(body: nil), exec: [InstructionItem(.iteratorPlay)])
+        let all = loaded(counting(body: nil), exec: instructions(.iteratorPlay))
         all.run(stepLimit: 10_000)
         #expect(stackString(all, .int) == "[ 4 3 2 1 0 ]")
         // Five elements in five passes: no `.codeDo` cycles in between.
@@ -355,7 +355,7 @@ struct IteratorBehaviorTests {
     /// The obligation, for the type that carries a loop: an iterator's crux
     /// rebuilds *that iterator*, mid-flight cursor and all.
     @Test func `an iterator's crux reproduces it`() {
-        let inty = loaded(counting(from: 3, to: 40), exec: [InstructionItem(.iteratorPlay)])
+        let inty = loaded(counting(from: 3, to: 40), exec: instructions(.iteratorPlay))
         for _ in 0..<12 { inty.step() }
 
         let live = inty.stacks[.iterator]!.first!
@@ -372,7 +372,7 @@ struct IteratorBehaviorTests {
         func iteratorAfter(_ steps: Int) -> any Item {
             let inty = loaded(
                 counting(from: 0, to: 10_000, emits: false),
-                exec: [InstructionItem(.iteratorPlay)]
+                exec: instructions(.iteratorPlay)
             )
             for _ in 0..<steps { inty.step() }
             return inty.stacks[.iterator]!.first!
@@ -393,8 +393,8 @@ struct IteratorBehaviorTests {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
             IntItem(0), IntItem(50),
-            CodeItem([InstructionItem(.iteratorFlush)]),
-            InstructionItem(.execDoRange)
+            CodeItem(instructions(.iteratorFlush)),
+            instruction(.execDoRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -423,14 +423,14 @@ struct IteratorBehaviorTests {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
             CodeItem([IntItem(7)]), IntItem(4), IntItem(0), IntItem(0),
-            InstructionItem(.iteratorRepeating)
+            instruction(.iteratorRepeating)
         ])
         inty.run(stepLimit: 10_000)
         #expect(stackString(inty, .iterator) == "[ «iter 7 repeated 4 times at 0» ]")
 
         // Construct only: nothing was emitted until it is played.
         #expect(stackString(inty, .int) == "[ ]")
-        inty.stacks[.exec]!.prepend(InstructionItem(.iteratorPlay))
+        inty.stacks[.exec]!.prepend(instruction(.iteratorPlay))
         inty.run(stepLimit: 10_000)
         #expect(stackString(inty, .int) == "[ 7 7 7 7 ]")
         #expect(stackString(inty, .iterator) == "[ ]")
@@ -441,7 +441,7 @@ struct IteratorBehaviorTests {
     @Test func `a repeating iterator's crux reproduces it`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            DoubleItem(2.5), IntItem(3), InstructionItem(.doubleDupTimes)
+            DoubleItem(2.5), IntItem(3), instruction(.doubleDupTimes)
         ])
         inty.run(stepLimit: 4)   // build it, do not finish the loop
 
@@ -457,8 +457,8 @@ struct IteratorBehaviorTests {
     @Test func `dup copies keep the original's provenance`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(2), IntItem(3), InstructionItem(.intAdd),   // 5, with a record
-            IntItem(2), InstructionItem(.intDupTimes)
+            IntItem(2), IntItem(3), instruction(.intAdd),   // 5, with a record
+            IntItem(2), instruction(.intDupTimes)
         ])
         inty.run(stepLimit: 10_000)
         #expect(stackString(inty, .int) == "[ 5 5 5 ]")
@@ -486,7 +486,7 @@ struct IteratorBehaviorTests {
     @Test func `execDupItems walks a box of heterogeneous pending code`() {
         let inty = Interpreter.recordingProvenance()
         inty.stacks[.exec] = Deque([
-            InstructionItem(.execDupItems), IntItem(7), InstructionItem(.intInc),
+            instruction(.execDupItems), IntItem(7), instruction(.intInc),
             BoolItem(true)
         ] as [any Item])
         inty.stacks[.int]!.prepend(IntItem(2))
@@ -527,7 +527,7 @@ struct IteratorBehaviorTests {
 
         // Re-aimed and still runnable: 11 and 12 are within a stride of the end,
         // so from cursor 2 (value 11) exactly one pass remains.
-        inty.stacks[.exec]!.prepend(InstructionItem(.iteratorPlay))
+        inty.stacks[.exec]!.prepend(instruction(.iteratorPlay))
         inty.run(stepLimit: 10_000)
         #expect(inty.stacks[.bool]!.count == 1)
         #expect(stackString(inty, .iterator) == "[ ]")
@@ -628,8 +628,8 @@ struct IteratorBehaviorTests {
         inty.config.stepLimit = 400
         inty.load(program: [
             IntItem(0), IntItem(4),
-            CodeItem([BoolItem(true), InstructionItem(.iteratorRestart)]),
-            InstructionItem(.execDoRange)
+            CodeItem([BoolItem(true), instruction(.iteratorRestart)]),
+            instruction(.execDoRange)
         ])
         inty.run()
 
@@ -651,7 +651,7 @@ struct IteratorBehaviorTests {
     /// tightest bottleneck, so every loop that ends is a small supply of the
     /// scarcest thing there is.
     @Test func `a dying loop gives its body back`() {
-        let inty = loaded(counting(from: 0, to: 3), exec: [InstructionItem(.iteratorPlay)])
+        let inty = loaded(counting(from: 0, to: 3), exec: instructions(.iteratorPlay))
         #expect(stackString(inty, .code) == "[ ]")
         inty.run(stepLimit: 10_000)
 
@@ -661,7 +661,7 @@ struct IteratorBehaviorTests {
 
     /// A sequence has no body, so it has nothing to give back and gives nothing.
     @Test func `a dying sequence returns nothing`() {
-        let inty = loaded(counting(body: nil), exec: [InstructionItem(.iteratorPlay)])
+        let inty = loaded(counting(body: nil), exec: instructions(.iteratorPlay))
         inty.run(stepLimit: 10_000)
         #expect(stackString(inty, .code) == "[ ]")
         #expect(stackString(inty, .iterator) == "[ ]")
@@ -675,7 +675,7 @@ struct IteratorBehaviorTests {
         // cursor 99 on a 0→3 range: nothing left to emit.
         inty.load(program: [
             IntItem(0), IntItem(3), IntItem(1), IntItem(99), IntItem(0), BoolItem(true),
-            CodeItem([]), InstructionItem(.iteratorFromIntRange)
+            CodeItem([]), instruction(.iteratorFromIntRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -688,7 +688,7 @@ struct IteratorBehaviorTests {
     @Test func `a long range's iterator round-trips through its crux`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(0), IntItem(999_999), CodeItem([]), InstructionItem(.execDoRange)
+            IntItem(0), IntItem(999_999), CodeItem([]), instruction(.execDoRange)
         ])
         for _ in 0..<4 { inty.step() }
 
@@ -710,9 +710,9 @@ struct IteratorBehaviorTests {
             IntItem(0), IntItem(3),
             CodeItem([
                 IntItem(0), IntItem(3), CodeItem([BoolItem(true)]),
-                InstructionItem(.execDoRange)
+                instruction(.execDoRange)
             ]),
-            InstructionItem(.execDoRange)
+            instruction(.execDoRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -731,9 +731,9 @@ struct IteratorBehaviorTests {
         inty.load(program: [
             IntItem(0), IntItem(9),
             CodeItem([
-                IntItem(0), IntItem(9), CodeItem([]), InstructionItem(.execDoRange)
+                IntItem(0), IntItem(9), CodeItem([]), instruction(.execDoRange)
             ]),
-            InstructionItem(.execDoRange)
+            instruction(.execDoRange)
         ])
         // Far enough in for the outer loop to have started its inner one.
         for _ in 0..<12 { inty.step() }
@@ -771,8 +771,8 @@ struct IteratorBehaviorTests {
         // with it and its continuation finds nothing.
         inty.load(program: [
             IntItem(0), IntItem(50),
-            CodeItem([InstructionItem(.iteratorFlush)]),
-            InstructionItem(.execDoRange)
+            CodeItem(instructions(.iteratorFlush)),
+            instruction(.execDoRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -797,7 +797,7 @@ struct IteratorBehaviorTests {
         }
 
         // Playing the top copy runs it to exhaustion and leaves the other two.
-        inty.stacks[.exec]!.prepend(InstructionItem(.iteratorPlay))
+        inty.stacks[.exec]!.prepend(instruction(.iteratorPlay))
         inty.run(stepLimit: 10_000)
         #expect(inty.stacks[.bool]!.count == 3)
         #expect(inty.stacks[.iterator]!.count == 2)
@@ -817,8 +817,8 @@ struct IteratorBehaviorTests {
         inty.load(program: [
             box, CodeItem([]),
             IntItem(0), IntItem(0), BoolItem(true),
-            InstructionItem(.iteratorFromCodeRoot),
-            InstructionItem(.iteratorPlay)
+            instruction(.iteratorFromCodeRoot),
+            instruction(.iteratorPlay)
         ])
         inty.run(stepLimit: 10_000)
 

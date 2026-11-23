@@ -21,12 +21,12 @@ struct NumericBehaviorTests {
     }
 
     static func ints(_ values: [Int], _ instruction: PushInstruction) -> (String, Int) {
-        let inty = run(values.map { IntItem($0) } + [InstructionItem(instruction)])
+        let inty = run(values.map { IntItem($0) } + instructions(instruction))
         return (stackString(inty, .int), inty.stacks[.error]!.count)
     }
 
     static func doubles(_ values: [Double], _ instruction: PushInstruction) -> (String, Int) {
-        let inty = run(values.map { DoubleItem($0) } + [InstructionItem(instruction)])
+        let inty = run(values.map { DoubleItem($0) } + instructions(instruction))
         return (stackString(inty, .double), inty.stacks[.error]!.count)
     }
 
@@ -72,8 +72,8 @@ struct NumericBehaviorTests {
     }
 
     @Test func `absolute value in one step, beside the older five`() {
-        let older = Self.run([IntItem(-5), InstructionItem(.intDup), IntItem(0), InstructionItem(.intSwap),
-                              InstructionItem(.intSubtract), InstructionItem(.intMax)])
+        let older = Self.run([IntItem(-5), instruction(.intDup), IntItem(0), instruction(.intSwap),
+                              instruction(.intSubtract), instruction(.intMax)])
         #expect(stackString(older, .int) == Self.ints([-5], .intAbs).0)
     }
 }

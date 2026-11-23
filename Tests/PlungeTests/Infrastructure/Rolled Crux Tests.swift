@@ -15,12 +15,11 @@ struct RolledCruxTests {
 
     typealias Distilled = DistilledCruxTests
 
-    static func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
-
     /// `0 ( .input0 .intAdd 12 .intMin ) 50 .execDoTimes`: adds the input (5)
     /// fifty times, never past 12.
-    static let loop: [any Item] = [IntItem(0), CodeItem(ins(.input(0), .intAdd) + [IntItem(12)] + ins(.intMin)),
-                                   IntItem(50), InstructionItem(.execDoTimes)]
+    static let loop: [any Item] = [IntItem(0),
+                                   CodeItem(instructions(.input(0), .intAdd) + [IntItem(12)] + instructions(.intMin)),
+                                   IntItem(50), instruction(.execDoTimes)]
 
     static func distilled(_ program: [any Item]) -> DistilledCrux {
         Distilled.top(program, on: .int).distilledCrux()
@@ -64,18 +63,18 @@ struct RolledCruxTests {
     }
 
     @Test func `repeats written out by hand are rolled too`() {
-        let program: [any Item] = Self.ins(.input(0)) + [IntItem(1), InstructionItem(.intAdd), IntItem(1),
-                                                       InstructionItem(.intAdd), IntItem(1), InstructionItem(.intAdd)]
+        let program: [any Item] = instructions(.input(0)) + [IntItem(1), instruction(.intAdd), IntItem(1),
+                                                       instruction(.intAdd), IntItem(1), instruction(.intAdd)]
         let abstract = Self.distilled(program).abstracted()!
         #expect(abstract.key == "«fn (int, int) -> int: .input0 ( $0 .intAdd ) $1 .execDoTimes .codePop»")
     }
 
     @Test func `two passes roll when the body is long enough`() {
-        let short: [any Item] = Self.ins(.input(0)) + [IntItem(1), InstructionItem(.intAdd), IntItem(1),
-                                                     InstructionItem(.intAdd)]
+        let short: [any Item] = instructions(.input(0)) + [IntItem(1), instruction(.intAdd), IntItem(1),
+                                                     instruction(.intAdd)]
         #expect(Self.distilled(short).abstracted()!.key == "«fn (int, int) -> int: .input0 $0 .intAdd $1 .intAdd»")
-        let pass: [any Item] = [IntItem(2), InstructionItem(.intMultiply), IntItem(1), InstructionItem(.intAdd)]
-        let long = Self.distilled(Self.ins(.input(0)) + pass + pass).abstracted()!
+        let pass: [any Item] = [IntItem(2), instruction(.intMultiply), IntItem(1), instruction(.intAdd)]
+        let long = Self.distilled(instructions(.input(0)) + pass + pass).abstracted()!
         #expect(long.key
                 == "«fn (int, int, int) -> int: .input0 ( $0 .intMultiply $1 .intAdd ) $2 .execDoTimes .codePop»")
     }

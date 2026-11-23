@@ -37,6 +37,11 @@ The tests are grouped by what they cover:
 | `Acceptance Tests (Slow)/` | fuzzing, crux replay, stress and measurements |
 | `Analysis Tools/` | tools for studying runs, off unless asked for: which program tokens each result comes from, a program combed into its results' cruxes, a stream of code harvested for cruxes |
 
+`Test Support.swift` holds the helpers every suite shares. Write a program by
+instruction name as `instructions(.input(0), .constant(0), .intAdd)`, and use
+`instruction(.intAdd)` for one instruction inside an array that also holds
+literal items: `[IntItem(2), IntItem(3), instruction(.intAdd)]`.
+
 Several tests pin counts that describe the whole language: how many
 instructions are in each Behavior class and role, and the shape of the
 input-output map. Adding instructions changes them on purpose; update them and

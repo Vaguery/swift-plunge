@@ -83,7 +83,7 @@ struct StackFamilyBehaviorTests {
         #expect(stackString(inty, .double) == "[ 1.1 2.2 1.1 2.2 ]")
 
         let single = Interpreter()
-        single.load(program: [DoubleItem(3.5), IntItem(1), InstructionItem(.doubleDupItems)])
+        single.load(program: [DoubleItem(3.5), IntItem(1), instruction(.doubleDupItems)])
         single.run(stepLimit: 100)
         #expect(stackString(single, .double) == "[ 3.5 3.5 ]", "one item, copied")
     }
@@ -169,7 +169,7 @@ struct StackFamilyBehaviorTests {
     @Test func `DupTimes fills a stack and says so`() {
         let inty = Interpreter.recordingProvenance()
         inty.config.maxStackDepth = 20
-        inty.load(program: [DoubleItem(1.1), IntItem(500), InstructionItem(.doubleDupTimes)])
+        inty.load(program: [DoubleItem(1.1), IntItem(500), instruction(.doubleDupTimes)])
         inty.run(stepLimit: 10_000)
 
         #expect(inty.stacks[.double]!.count == 20)

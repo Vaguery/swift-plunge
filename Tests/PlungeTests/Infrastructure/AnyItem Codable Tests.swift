@@ -23,7 +23,7 @@ struct AnyItemCodableTests {
             BoolItem(true),
             CharItem("z"),
             DoubleItem(3.5),
-            InstructionItem(.intAdd),
+            instruction(.intAdd),
             IntItem(-42),
             StringItem("hello"),
             VecBoolItem([true, false, true]),
@@ -46,7 +46,7 @@ struct AnyItemCodableTests {
             kind: .counting(stride: -3),
             origin: IntItem(40),
             destination: IntItem(4),
-            body: CodeItem([IntItem(1), InstructionItem(.intAdd)]),
+            body: CodeItem([IntItem(1), instruction(.intAdd)]),
             emits: true,
             cursor: 7
         )
@@ -80,7 +80,7 @@ struct AnyItemCodableTests {
     @Test func `an iterator's burial depth round-trips`() throws {
         let iterator = IteratorItem(
             kind: .elements(into: .exec),
-            origin: CodeItem([IntItem(1), InstructionItem(.intAdd)]),
+            origin: CodeItem([IntItem(1), instruction(.intAdd)]),
             body: CodeItem([BoolItem(true)]),
             emits: true,
             cursor: 1,
@@ -116,8 +116,8 @@ struct AnyItemCodableTests {
     @Test func `nested CodeItem round-trips recursively`() throws {
         let program = CodeItem([
             IntItem(1),
-            InstructionItem(.intAdd),
-            CodeItem([StringItem("x"), InstructionItem(.stringConcat)])
+            instruction(.intAdd),
+            CodeItem([StringItem("x"), instruction(.stringConcat)])
         ])
         #expect(try roundTrip(program).isEqual(to: program))
     }
@@ -125,9 +125,9 @@ struct AnyItemCodableTests {
     // A whole program ([any Item]) transports as [AnyItem].
     @Test func `a program array transports as [AnyItem]`() throws {
         let program: [any Item] = [
-            InstructionItem(.input(0)),
+            instruction(.input(0)),
             IntItem(7),
-            InstructionItem(.intAdd)
+            instruction(.intAdd)
         ]
         let data = try JSONEncoder().encode(program.map(AnyItem.init))
         let restored = try JSONDecoder().decode([AnyItem].self, from: data).map(\.item)
@@ -138,7 +138,7 @@ struct AnyItemCodableTests {
     @Test func `runtime fields are dropped and reset to defaults on decode`() throws {
         let dirty = IntItem(
             5,
-            call: [InstructionItem(.intAdd), IntItem(2)])
+            call: [instruction(.intAdd), IntItem(2)])
         let restored = try roundTrip(dirty)
         #expect((restored as? IntItem)?.value == 5)
         #expect(restored.call.isEmpty)
@@ -149,7 +149,7 @@ struct AnyItemCodableTests {
         let leaf = IntItem(9)
         let derived = IntItem(
             11,
-            call: [InstructionItem(.intAdd), leaf, IntItem(2)]
+            call: [instruction(.intAdd), leaf, IntItem(2)]
         )
         let crux = derived.crux()
         let data = try JSONEncoder().encode(crux.map(AnyItem.init))

@@ -20,13 +20,13 @@ struct CruxMentionsInputTests {
     @Test func `crux walk finds an input at a leaf, buried in a code block, or nowhere`() {
         let tokens: Set<PushInstruction> = [.input(0), .input(1)]
         // Direct leaf.
-        let direct = DoubleItem(3, call: [DoubleItem(1), InstructionItem(.input(0)), InstructionItem(.doubleAdd)])
+        let direct = DoubleItem(3, call: [DoubleItem(1), instruction(.input(0)), instruction(.doubleAdd)])
         #expect(cruxMentions(direct, anyOf: tokens))
         // Buried inside a CodeItem leaf.
-        let buried = DoubleItem(3, call: [CodeItem([InstructionItem(.input(1))]), InstructionItem(.doubleAdd)])
+        let buried = DoubleItem(3, call: [CodeItem(instructions(.input(1))), instruction(.doubleAdd)])
         #expect(cruxMentions(buried, anyOf: tokens))
         // No inputs anywhere.
-        let blind = DoubleItem(3, call: [DoubleItem(1), DoubleItem(2), InstructionItem(.doubleAdd)])
+        let blind = DoubleItem(3, call: [DoubleItem(1), DoubleItem(2), instruction(.doubleAdd)])
         #expect(!cruxMentions(blind, anyOf: tokens))
     }
 
@@ -43,7 +43,7 @@ struct CruxMentionsInputTests {
         let runner = Runner(configuration: config(cruxInputTokens: [.input(0)]))
         // input0 + constant0 → the top item's crux references .input0
         let individual = Individual(
-            id: "add", program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+            id: "add", program: instructions(.input(0), .constant(0), .intAdd),
             constants: [.constant(0): IntItem(10)]
         )
         await runner.register(individuals: [individual])
@@ -55,7 +55,8 @@ struct CruxMentionsInputTests {
 
     @Test func `reports false for a constant program that ignores its input`() async {
         let runner = Runner(configuration: config(cruxInputTokens: [.input(0)]))
-        let individual = Individual(id: "const", program: [InstructionItem(.constant(0))], constants: [.constant(0): IntItem(42)])
+        let individual = Individual(id: "const", program: instructions(.constant(0)),
+                                    constants: [.constant(0): IntItem(42)])
         await runner.register(individuals: [individual])
         await runner.register(trainingCases: [TrainingCase(id: "c1", inputs: [.input(0): IntItem(5)])])
 
@@ -66,7 +67,7 @@ struct CruxMentionsInputTests {
     @Test func `stays empty — no crux walked — when no tokens are requested`() async {
         let runner = Runner(configuration: config(cruxInputTokens: []))
         let individual = Individual(
-            id: "add", program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+            id: "add", program: instructions(.input(0), .constant(0), .intAdd),
             constants: [.constant(0): IntItem(10)]
         )
         await runner.register(individuals: [individual])

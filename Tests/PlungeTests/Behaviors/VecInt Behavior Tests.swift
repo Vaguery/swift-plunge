@@ -181,7 +181,7 @@ struct VecIntBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .int) == "[ ]")
         #expect(stackString(inty, .vecInt) == "[ [4, 55] ]")
@@ -235,7 +235,7 @@ struct VecIntBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .int) == "[ ]")
         #expect(stackString(inty, .vecInt) == "[ [4, 55] ]")
@@ -277,7 +277,7 @@ struct VecIntBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .int) == "[ ]")
         #expect(stackString(inty, .vecInt) == "[ «vecInt []» ]")
@@ -297,7 +297,7 @@ struct VecIntBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .int) == "[ ]")
         #expect(stackString(inty, .vecInt) == "[ [88] ]")
@@ -467,13 +467,13 @@ struct VecIntBehaviorTests {
     @Test func `vecIntConstruct is the inverse of vecIntPushAll`() {
         let original = VecIntItem([1, 22, 333])
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [original, InstructionItem(.vecIntPushAll)])
+        inty.load(program: [original, instruction(.vecIntPushAll)])
         inty.run(stepLimit: 10_000)
         #expect(stackString(inty, .int) == "[ 333 22 1 ]")
 
         // Any 3-element vector will do as the shape — it is never read.
         inty.stacks[.vecInt]!.prepend(VecIntItem([9, 9, 9]))
-        inty.stacks[.exec]!.prepend(InstructionItem(.vecIntConstruct))
+        inty.stacks[.exec]!.prepend(instruction(.vecIntConstruct))
         inty.run(stepLimit: 10_000)
 
         #expect((topItem(inty, .vecInt) as? VecIntItem)?.value == original.value)
@@ -514,10 +514,10 @@ struct VecIntBehaviorTests {
     @Test func `vecIntConstruct builds a vector out of computed elements`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(2), IntItem(3), InstructionItem(.intAdd),      // 5
-            IntItem(10), IntItem(4), InstructionItem(.intSubtract), // 6
+            IntItem(2), IntItem(3), instruction(.intAdd),      // 5
+            IntItem(10), IntItem(4), instruction(.intSubtract), // 6
             VecIntItem([0, 0]),
-            InstructionItem(.vecIntConstruct)
+            instruction(.vecIntConstruct)
         ])
         inty.run(stepLimit: 10_000)
 

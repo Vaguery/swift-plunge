@@ -39,12 +39,12 @@ struct RecorderSpecTests {
         inty.addRecorder(RecorderSpec("topInt", observing: .top(.int)))
         inty.load(inputs: [.input(0): IntItem(4), .input(1): IntItem(-11)],
                   stacks: [.int: [IntItem(1), IntItem(2), IntItem(3)]],
-                  program: [
-                    InstructionItem(.input(0)),
-                    InstructionItem(.input(1)),
-                    InstructionItem(.intAdd),
-                    InstructionItem(.intSwap)
-                  ])
+                  program: instructions(
+                    .input(0),
+                    .input(1),
+                    .intAdd,
+                    .intSwap
+                  ))
         inty.run(stepLimit: 100)
 
         let values = inty.recordedData("topInt")!.map { ($0 as? IntItem)?.value }
@@ -58,7 +58,7 @@ struct RecorderSpecTests {
     @Test func `count spec records stack depth each step`() {
         inty.addRecorder(RecorderSpec("intCount", observing: .count(.int)))
         inty.load(stacks: [.int: [IntItem(1), IntItem(2)]],
-                  program: [BoolItem(true), InstructionItem(.intAdd)])
+                  program: [BoolItem(true), instruction(.intAdd)])
         inty.run(stepLimit: 100)
 
         #expect(inty.recordedData("intCount") as! [Int?] == [2, 1])
@@ -70,7 +70,7 @@ struct RecorderSpecTests {
     @Test func `stack spec records the printed items each step`() {
         inty.addRecorder(RecorderSpec("out", observing: .stack(.print)))
         inty.load(stacks: [.int: [IntItem(7)]],
-                  program: [BoolItem(true), InstructionItem(.intPrint)])
+                  program: [BoolItem(true), instruction(.intPrint)])
         inty.run(stepLimit: 100)
 
         let trace = inty.recordedData("out") as! [[any Item]?]

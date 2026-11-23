@@ -58,12 +58,12 @@ struct RecorderTests {
         inty.recorders[topInt.name] = AnyRecorder(topInt)
         inty.load(inputs: [.input(0): IntItem(4), .input(1): IntItem(-11)],
                  stacks: [.int: [IntItem(1), IntItem(2), IntItem(3)]],
-                 program: [
-                    InstructionItem(.input(0)),
-                    InstructionItem(.input(1)),
-                    InstructionItem(.intAdd),
-                    InstructionItem(.intSwap)
-                ])
+                 program: instructions(
+                    .input(0),
+                    .input(1),
+                    .intAdd,
+                    .intSwap
+                ))
         #expect(stackString(inty, .int) == "[ 1 2 3 ]")
         #expect(inty.recorderNames == ["topInt"])
         inty.run(stepLimit: 100)
@@ -81,10 +81,10 @@ struct RecorderTests {
                  stacks: [.int: []],
                  program: [
                     BoolItem(false), BoolItem(true), IntItem(3),
-                    InstructionItem(.input(0)),
-                    InstructionItem(.input(1)),
-                    InstructionItem(.intAdd),
-                    InstructionItem(.intSwap)
+                    instruction(.input(0)),
+                    instruction(.input(1)),
+                    instruction(.intAdd),
+                    instruction(.intSwap)
                 ])
         #expect(stackString(inty, .int) == "[ ]")
         #expect(inty.recorderNames == ["topInt"])
@@ -108,10 +108,10 @@ struct RecorderTests {
                  program: [
                     BoolItem(false),
                     IntItem(3),
-                    InstructionItem(.input(0)),
-                    InstructionItem(.input(1)),
-                    InstructionItem(.intFlush),
-                    InstructionItem(.input(1))
+                    instruction(.input(0)),
+                    instruction(.input(1)),
+                    instruction(.intFlush),
+                    instruction(.input(1))
                 ])
         #expect(stackString(inty, .int) == "[ ]")
         #expect(inty.recorderNames == ["secondInt", "topInt"])
@@ -133,10 +133,10 @@ struct RecorderTests {
                  stacks: [.int: []],
                  program: [
                     BoolItem(false), BoolItem(true), IntItem(3),
-                    InstructionItem(.input(0)),
-                    InstructionItem(.input(1)),
-                    InstructionItem(.intAdd),
-                    InstructionItem(.intSwap)
+                    instruction(.input(0)),
+                    instruction(.input(1)),
+                    instruction(.intAdd),
+                    instruction(.intSwap)
                 ])
         inty.run(stepLimit: 100)
         #expect(stackString(inty, .int) == "[ 3 -7 ]")

@@ -23,18 +23,18 @@ struct FunctionOutcomeProbePins {
     }
 
     @Test func `today's rule: a block using input0 depends on the element`() {
-        let s = Self.situation([InstructionItem(.input(0)), IntItem(2), InstructionItem(.intMultiply)], over: [1, 2, 3])
+        let s = Self.situation([instruction(.input(0)), IntItem(2), instruction(.intMultiply)], over: [1, 2, 3])
         #expect(Probe.classify(.v0, .map, s) == .dependent)
     }
 
     @Test func `a block that only pushes a constant is a constant function`() {
-        let s = Self.situation([InstructionItem(.constant(3))], over: [1, 2, 3], constants: [.constant(3): IntItem(5)])
+        let s = Self.situation(instructions(.constant(3)), over: [1, 2, 3], constants: [.constant(3): IntItem(5)])
         #expect(Probe.classify(.v0, .map, s) == .constant)
         #expect(Probe.classify(.v0, .reduce, s) == .constant)
     }
 
     @Test func `stack-fed, a block needs no input to depend on the element`() {
-        let s = Self.situation([IntItem(2), InstructionItem(.intMultiply)], over: [1, 2, 3])
+        let s = Self.situation([IntItem(2), instruction(.intMultiply)], over: [1, 2, 3])
         #expect(Probe.classify(.v0, .map, s) == .constant, "today, 2 is the last push")
         #expect(Probe.classify(.v2, .map, s) == .dependent)
         #expect(Probe.classify(.v3, .map, s) == .dependent)
@@ -48,7 +48,7 @@ struct FunctionOutcomeProbePins {
     }
 
     @Test func `the lowest-numbered input is the element under V1`() {
-        let s = Self.situation([InstructionItem(.input(7)), IntItem(2), InstructionItem(.intMultiply)], over: [1, 2, 3])
+        let s = Self.situation([instruction(.input(7)), IntItem(2), instruction(.intMultiply)], over: [1, 2, 3])
         #expect(Probe.classify(.v0, .map, s) != .dependent)
         #expect(Probe.classify(.v1, .map, s) == .dependent)
     }
@@ -65,45 +65,45 @@ struct FunctionOutcomeProbePins {
         let inty = Interpreter()
         inty.config.recordsProvenance = true
         let constants: [PushInstruction: any Item] = [.constant(3): IntItem(5), .constant(4): IntItem(10)]
-        inty.load(constants: constants, program: [InstructionItem(.constant(3)), InstructionItem(.constant(4)),
-                                                  InstructionItem(.intAdd)])
+        inty.load(constants: constants, program: instructions(.constant(3), .constant(4),
+                                                  .intAdd))
         inty.run()
         let s = Self.situation([], over: [1, 2, 3], constants: constants, stacks: Probe.snapshot(inty))
         #expect(Probe.classify(.v7, .map, s) == .dependent)
     }
 
     @Test func `typed projection keeps only what is about the element's type`() {
-        let s = Self.situation([InstructionItem(.stringReverse), IntItem(2), InstructionItem(.intMultiply),
-                                InstructionItem(.boolNot)], over: [1, 2, 3])
+        let s = Self.situation([instruction(.stringReverse), IntItem(2), instruction(.intMultiply),
+                                instruction(.boolNot)], over: [1, 2, 3])
         #expect(Probe.projection(of: s.block, onto: .int, s).value.count == 2, "2 and .intMultiply")
     }
 
     @Test func `typed context gives a binary operation its second argument`() {
-        let s = Self.situation([InstructionItem(.intAdd)], over: [1, 2, 3], constants: [.constant(0): IntItem(100)])
+        let s = Self.situation(instructions(.intAdd), over: [1, 2, 3], constants: [.constant(0): IntItem(100)])
         #expect(Probe.classify(.v3, .map, s) == .identity, "an add starves on the element alone")
         #expect(Probe.classify(.v10, .map, s) == .dependent)
     }
 
     @Test func `the first working block on code is found`() {
-        let working = CodeItem([IntItem(2), InstructionItem(.intMultiply)])
+        let working = CodeItem([IntItem(2), instruction(.intMultiply)])
         let s = Self.situation([], over: [1, 2, 3], stacks: [.code: [CodeItem([]), working]])
         #expect(Probe.classify(.v3, .map, s) == .identity)
         #expect(Probe.classify(.v8, .map, s) == .dependent)
     }
 
     @Test func `the first typed block is found by signature`() {
-        let typed = CodeItem([InstructionItem(.intAdd)])
-        let s = Self.situation([InstructionItem(.boolNot)], over: [1, 2, 3],
+        let typed = CodeItem(instructions(.intAdd))
+        let s = Self.situation(instructions(.boolNot), over: [1, 2, 3],
                                constants: [.constant(0): IntItem(100)],
-                               stacks: [.code: [CodeItem([InstructionItem(.boolNot)]), typed]])
+                               stacks: [.code: [CodeItem(instructions(.boolNot)), typed]])
         #expect(Probe.classify(.v10, .map, s) == .identity)
         #expect(Probe.classify(.v12, .map, s) == .dependent)
     }
 
     @Test func `the per-family lookup passes over a block that only takes the type`() {
         // Both blocks take ints; only the second gives one back.
-        let comparing = CodeItem([InstructionItem(.intGT)])
-        let doubling = CodeItem([IntItem(2), InstructionItem(.intMultiply)])
+        let comparing = CodeItem(instructions(.intGT))
+        let doubling = CodeItem([IntItem(2), instruction(.intMultiply)])
         let s = Self.situation([], over: [1, 2, 3], stacks: [.code: [comparing, doubling]])
         #expect(Probe.lookup(.map, s, criteria: [.takesType])?.value.count == 1)
         #expect(Probe.lookup(.map, s, criteria: [.doesFamilyJob])?.value.count == 2)
@@ -112,24 +112,24 @@ struct FunctionOutcomeProbePins {
     }
 
     @Test func `a transformer maps ints to doubles when the first run fixes the type`() {
-        let s = Self.situation([InstructionItem(.doubleFromInt)], over: [1, 2, 3])
+        let s = Self.situation(instructions(.doubleFromInt), over: [1, 2, 3])
         #expect(Probe.classify(.v14, .map, s) == .identity, "the typed top reads the int stack")
         #expect(Probe.classify(.v17, .map, s) == .dependentRetyped)
     }
 
     @Test func `the hybrid keeps blocks written with input0 working`() {
-        let doubling = Self.situation([InstructionItem(.input(0)), IntItem(2), InstructionItem(.intMultiply)],
+        let doubling = Self.situation([instruction(.input(0)), IntItem(2), instruction(.intMultiply)],
                                       over: [1, 2, 3])
         #expect(Probe.classify(.v13, .map, doubling) == .dependent)
-        let sum = Self.situation([InstructionItem(.input(0)), InstructionItem(.input(1)), InstructionItem(.intAdd)],
+        let sum = Self.situation(instructions(.input(0), .input(1), .intAdd),
                                  over: [1, 2, 3])
         #expect(Probe.classify(.v13, .reduce, sum) == .dependent)
-        let stackFed = Self.situation([IntItem(2), InstructionItem(.intMultiply)], over: [1, 2, 3])
+        let stackFed = Self.situation([IntItem(2), instruction(.intMultiply)], over: [1, 2, 3])
         #expect(Probe.classify(.v13, .map, stackFed) == .dependent)
     }
 
     @Test func `an add folds stack-fed and in one sandbox`() {
-        let s = Self.situation([InstructionItem(.intAdd)], over: [1, 2, 3])
+        let s = Self.situation(instructions(.intAdd), over: [1, 2, 3])
         #expect(Probe.classify(.v2, .reduce, s) == .dependent)
         #expect(Probe.classify(.v6, .reduce, s) == .dependent)
         #expect(Probe.classify(.v5, .reduce, s) == .dependent)
@@ -140,26 +140,26 @@ struct FunctionOutcomeProbePins {
         func functions(_ block: [any Item]) -> [Probe.BlockFunction] {
             Probe.convert(CodeItem(block), in: s).functions
         }
-        let doubling = functions([InstructionItem(.intDup), InstructionItem(.intAdd)])
+        let doubling = functions(instructions(.intDup, .intAdd))
         #expect(doubling.map(\.signature) == ["(int) → int"])
         #expect(doubling.first?.shape == "⟨int0⟩ .intDup .intAdd")
-        #expect(functions([InstructionItem(.intPop)]).isEmpty, "a pop pushes nothing")
-        let chain = functions([InstructionItem(.intDup), InstructionItem(.intAdd), InstructionItem(.intInc),
-                               InstructionItem(.intPop)])
+        #expect(functions(instructions(.intPop)).isEmpty, "a pop pushes nothing")
+        let chain = functions(instructions(.intDup, .intAdd, .intInc,
+                               .intPop))
         #expect(chain.map(\.shape) == ["⟨int0⟩ .intDup .intAdd", "⟨int0⟩ .intDup .intAdd .intInc"],
                 "consumed items count too, in the order they were pushed")
-        #expect(functions([InstructionItem(.intGT)]).map(\.signature) == ["(int, int) → bool"])
-        #expect(functions([InstructionItem(.doubleFromInt)]).map(\.signature) == ["(int) → double"])
+        #expect(functions(instructions(.intGT)).map(\.signature) == ["(int, int) → bool"])
+        #expect(functions(instructions(.doubleFromInt)).map(\.signature) == ["(int) → double"])
     }
 
     @Test func `the function stack maps, filters and folds`() {
-        let transformer = Self.situation([InstructionItem(.doubleFromInt)], over: [1, 2, 3])
+        let transformer = Self.situation(instructions(.doubleFromInt), over: [1, 2, 3])
         #expect(Probe.classify(.v18, .map, transformer) == .dependentRetyped)
-        let doubling = Self.situation([InstructionItem(.intDup), InstructionItem(.intAdd)], over: [1, 2, 3])
+        let doubling = Self.situation(instructions(.intDup, .intAdd), over: [1, 2, 3])
         #expect(Probe.classify(.v18, .map, doubling) == .dependent)
-        let sum = Self.situation([InstructionItem(.intAdd)], over: [1, 2, 3])
+        let sum = Self.situation(instructions(.intAdd), over: [1, 2, 3])
         #expect(Probe.classify(.v18, .reduce, sum) == .dependent)
-        let predicate = Self.situation([IntItem(2), InstructionItem(.intGT)], over: [1, 2, 3])
+        let predicate = Self.situation([IntItem(2), instruction(.intGT)], over: [1, 2, 3])
         #expect(Probe.classify(.v18, .filter, predicate) == .dependent)
     }
 
@@ -168,12 +168,12 @@ struct FunctionOutcomeProbePins {
                                 block: CodeItem([]), inputs: [:], constants: [:], stacks: [:])
         #expect(Probe.classify(.v3, .filter, s) == .keptTrues)
         var negated = s
-        negated.block = CodeItem([InstructionItem(.boolNot)])
+        negated.block = CodeItem(instructions(.boolNot))
         #expect(Probe.classify(.v3, .filter, negated) == .keptFalses)
     }
 
     @Test func `a filter predicate keeps a proper subset`() {
-        let s = Self.situation([IntItem(2), InstructionItem(.intGT)], over: [1, 2, 3])
+        let s = Self.situation([IntItem(2), instruction(.intGT)], over: [1, 2, 3])
         #expect(Probe.classify(.v3, .filter, s) == .dependent)
     }
 }

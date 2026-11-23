@@ -71,7 +71,7 @@ struct PrintChannelTests {
     /// mapped function ending in a print would make the printed item its result.
     @Test func `a print is never a sandbox's last push`() {
         let inty = Interpreter()
-        inty.load(stacks: [.int: [IntItem(5)]], program: [InstructionItem(.intPrint)])
+        inty.load(stacks: [.int: [IntItem(5)]], program: instructions(.intPrint))
         inty.run()
         #expect(inty.stacks[.print]!.count == 1)
         #expect(inty.lastPush != .print)
@@ -85,7 +85,7 @@ struct PrintChannelTests {
         let inty = Interpreter()
         inty.config = settings
         inty.load(stacks: [.int: (0..<6).map { IntItem($0) }],
-                  program: Array(repeating: InstructionItem(.intPrint), count: 6))
+                  program: Array(repeating: instruction(.intPrint), count: 6))
         inty.run()
         #expect(inty.stacks[.print]!.count == 6, "printing past maxStackDepth is not refused")
         #expect(inty.stacks[.error]!.isEmpty)
@@ -97,10 +97,10 @@ struct PrintChannelTests {
     @Test func `prints inside a mapped function are discarded`() {
         let inty = Interpreter()
         inty.load(program: [
-            CodeItem([InstructionItem(.intDup), InstructionItem(.intPrint)]),
-            InstructionItem(.codePushAllFunctions),
+            CodeItem(instructions(.intDup, .intPrint)),
+            instruction(.codePushAllFunctions),
             VecIntItem([1, 2, 3]),
-            InstructionItem(.vecIntMap)
+            instruction(.vecIntMap)
         ])
         inty.run()
         #expect(inty.stacks[.print]!.isEmpty, "the sandbox's .print is thrown away")

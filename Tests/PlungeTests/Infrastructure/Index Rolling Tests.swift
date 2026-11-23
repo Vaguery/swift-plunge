@@ -15,7 +15,6 @@ struct IndexRollingTests {
 
     static let inputs: [PushInstruction: any Item] = [.input(0): VecIntItem([5, 6, 7, 8, 9]), .input(1): IntItem(4)]
 
-    static func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
     static func printed(_ crux: [any Item]) -> String { CodeItem(crux).pretty() }
 
     /// The top int `program` leaves, with its history.
@@ -35,9 +34,9 @@ struct IndexRollingTests {
 
     @Test func `identical passes roll anywhere in a crux, not only at its end`() {
         // Typed literals, not a `+` chain: Linux's type checker times out on the chain.
-        let crux: [any Item] = [InstructionItem(.input(1)), IntItem(3), InstructionItem(.intAdd),
-                                IntItem(3), InstructionItem(.intAdd), IntItem(3), InstructionItem(.intAdd),
-                                IntItem(5), InstructionItem(.intMultiply)]
+        let crux: [any Item] = [instruction(.input(1)), IntItem(3), instruction(.intAdd),
+                                IntItem(3), instruction(.intAdd), IntItem(3), instruction(.intAdd),
+                                IntItem(5), instruction(.intMultiply)]
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.printed(rolled) == "( .input1 ( 3 .intAdd ) 3 .execDoTimes .codePop 5 .intMultiply )")
         #expect(Self.top(rolled).pretty() == Self.top(crux).pretty())
@@ -47,8 +46,8 @@ struct IndexRollingTests {
         // The sum of 0 to 7 onto the input, each pass's counter written out as a
         // join writes it: the loop's minted start, plus the pass.
         let start = StandInItem(standingInFor: IntItem(0), source: .execDoCount, reason: .minted)
-        let crux = Self.ins(.input(1)) + [start] + Self.ins(.intAdd) + (1..<8).flatMap { pass -> [any Item] in
-            [start, IntItem(pass)] + Self.ins(.intAdd, .intAdd)
+        let crux = instructions(.input(1)) + [start] + instructions(.intAdd) + (1..<8).flatMap { pass -> [any Item] in
+            [start, IntItem(pass)] + instructions(.intAdd, .intAdd)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.printed(rolled) == "( .input1 8 ( .intAdd ) .execDoCount .codePop )")
@@ -56,7 +55,8 @@ struct IndexRollingTests {
     }
 
     @Test func `a crux whose counter is shared still rolls to the same value`() {
-        let item = Self.top(Self.ins(.input(1)) + [IntItem(8), CodeItem(Self.ins(.intAdd))] + Self.ins(.execDoCount))
+        let item = Self.top(instructions(.input(1)) + [IntItem(8), CodeItem(instructions(.intAdd))]
+                            + instructions(.execDoCount))
         let rolled = CruxCompression.rolledByIndex(item.crux())
         #expect(Self.top(rolled).pretty() == item.pretty())
     }
@@ -64,8 +64,8 @@ struct IndexRollingTests {
     @Test func `a pass may start at its index`() {
         // input1 + v[0] + v[1] + v[2] + v[3] + v[4], each element fetched by a
         // literal index: passes taken from the index on need no lookup.
-        let crux = Self.ins(.input(1)) + (0..<5).flatMap { index -> [any Item] in
-            Self.ins(.input(0)) + [IntItem(index)] + Self.ins(.vecIntNth, .intAdd)
+        let crux = instructions(.input(1)) + (0..<5).flatMap { index -> [any Item] in
+            instructions(.input(0)) + [IntItem(index)] + instructions(.vecIntNth, .intAdd)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.uses(rolled, .execDoCount), "\(Self.printed(rolled))")
@@ -76,8 +76,8 @@ struct IndexRollingTests {
 
     @Test func `an index counting down rolls into a range`() {
         // Elements 4 down to 1, each subtracted in turn.
-        let crux = Self.ins(.input(1)) + [4, 3, 2, 1].flatMap { index -> [any Item] in
-            Self.ins(.input(0)) + [IntItem(index)] + Self.ins(.vecIntNth, .intSubtract)
+        let crux = instructions(.input(1)) + [4, 3, 2, 1].flatMap { index -> [any Item] in
+            instructions(.input(0)) + [IntItem(index)] + instructions(.vecIntNth, .intSubtract)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.uses(rolled, .execDoRange), "\(Self.printed(rolled))")
@@ -86,9 +86,9 @@ struct IndexRollingTests {
 
     @Test func `an index read twice is bound, and an int a fixed distance off is the index plus it`() {
         // v[i] · v[i + 1] for i = 0 to 3, summed onto input1.
-        let crux = Self.ins(.input(1)) + (0..<4).flatMap { index -> [any Item] in
-            Self.ins(.input(0)) + [IntItem(index)] + Self.ins(.vecIntNth, .input(0)) + [IntItem(index + 1)]
-                + Self.ins(.vecIntNth, .intMultiply, .intAdd)
+        let crux = instructions(.input(1)) + (0..<4).flatMap { index -> [any Item] in
+            instructions(.input(0)) + [IntItem(index)] + instructions(.vecIntNth, .input(0)) + [IntItem(index + 1)]
+                + instructions(.vecIntNth, .intMultiply, .intAdd)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.uses(rolled, .bindingDeref), "\(Self.printed(rolled))")
@@ -97,14 +97,14 @@ struct IndexRollingTests {
     }
 
     @Test func `passes are not rolled when that would not shorten the crux`() {
-        let crux = Self.ins(.input(1)) + [IntItem(0)] + Self.ins(.intAdd) + [IntItem(1)] + Self.ins(.intAdd)
+        let crux = instructions(.input(1)) + [IntItem(0)] + instructions(.intAdd) + [IntItem(1)] + instructions(.intAdd)
         #expect(Self.printed(CruxCompression.rolledByIndex(crux)) == Self.printed(crux))
     }
 
     @Test func `passes inside a code block roll too`() {
-        let inner: [any Item] = [InstructionItem(.input(1))]
-            + Array(repeating: [IntItem(2), InstructionItem(.intMultiply)] as [any Item], count: 4).flatMap { $0 }
-        let crux: [any Item] = [CodeItem(inner)] + Self.ins(.codeDo)
+        let inner: [any Item] = instructions(.input(1))
+            + Array(repeating: [IntItem(2), instruction(.intMultiply)] as [any Item], count: 4).flatMap { $0 }
+        let crux: [any Item] = [CodeItem(inner)] + instructions(.codeDo)
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.printed(rolled) == "( ( .input1 ( 2 .intMultiply ) 4 .execDoTimes .codePop ) .codeDo )")
         #expect(Self.top(rolled).pretty() == "64")
@@ -114,9 +114,11 @@ struct IndexRollingTests {
         // Five blocks, each run by the `.codeDo` after it; the first fetches its
         // element differently, so a run cut from the first `.codeDo` would leave
         // each block to run in the next pass, after the index had moved on.
-        let crux = Self.ins(.input(1)) + [CodeItem(Self.ins(.input(0), .vecIntFirst, .intAdd))] + Self.ins(.codeDo)
+        let crux = instructions(.input(1))
+            + [CodeItem(instructions(.input(0), .vecIntFirst, .intAdd))] + instructions(.codeDo)
             + (1..<5).flatMap { index -> [any Item] in
-                [CodeItem(Self.ins(.input(0)) + [IntItem(index)] + Self.ins(.vecIntNth, .intAdd))] + Self.ins(.codeDo)
+                [CodeItem(instructions(.input(0)) + [IntItem(index)]
+                          + instructions(.vecIntNth, .intAdd))] + instructions(.codeDo)
             }
         let rolled = CruxCompression.rolledByIndex(crux)
         #expect(Self.uses(rolled, .bindingDeref), "\(Self.printed(rolled))")

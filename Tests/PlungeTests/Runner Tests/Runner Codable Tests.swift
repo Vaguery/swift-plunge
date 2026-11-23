@@ -28,9 +28,9 @@ struct RunnerCodableTests {
         let individual = Individual(
             id: "add",
             program: [
-                InstructionItem(.input(0)),
-                InstructionItem(.constant(0)),
-                InstructionItem(.intAdd),
+                instruction(.input(0)),
+                instruction(.constant(0)),
+                instruction(.intAdd),
                 CodeItem([IntItem(1), StringItem("x")])
             ],
             constants: [.constant(0): IntItem(10), .constant(23): StringItem("hi")]
@@ -91,7 +91,7 @@ struct RunnerCodableTests {
     @Test func `a decoded individual and case evaluate correctly`() async throws {
         let individual = Individual(
             id: "add",
-            program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+            program: instructions(.input(0), .constant(0), .intAdd),
             constants: [.constant(0): IntItem(10)]
         )
         let trainingCase = TrainingCase(id: "c1", inputs: [.input(0): IntItem(5)])

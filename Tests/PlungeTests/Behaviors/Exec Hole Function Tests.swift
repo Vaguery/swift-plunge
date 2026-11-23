@@ -19,10 +19,10 @@ import Testing
 struct ExecHoleFunctionTests {
 
     /// `«fn (exec, exec) -> exec: $0 $1 .execSwap»`: holes on `.exec`, an output.
-    static let swap = FunctionItem(bare: InstructionItem(.execSwap))
+    static let swap = FunctionItem(bare: instruction(.execSwap))
     /// `«fn (exec) -> exec: $0 .execDup»`: a hole of its own output's type, so it
     /// would pass for a step function.
-    static let dup = FunctionItem(bare: InstructionItem(.execDup))
+    static let dup = FunctionItem(bare: instruction(.execDup))
 
     static func run(_ program: [any Item], with function: FunctionItem) -> Interpreter {
         let inty = Interpreter()
@@ -36,7 +36,7 @@ struct ExecHoleFunctionTests {
         #expect(Self.swap.output == .exec)
         #expect(!Self.swap.isApplicable)
         #expect(!Self.dup.isApplicable)
-        #expect(FunctionItem(bare: InstructionItem(.intAdd)).isApplicable)
+        #expect(FunctionItem(bare: instruction(.intAdd)).isApplicable)
     }
 
     @Test(arguments: [
@@ -59,7 +59,7 @@ struct ExecHoleFunctionTests {
     @Test func `a crux can bring it back mid-program`() {
         let standIn = StandInItem(standingInFor: Self.swap, source: .execSwap, reason: .observed)
         let inty = Interpreter()
-        inty.load(program: [standIn, IntItem(4), InstructionItem(.functionApply), InstructionItem(.functionFill)])
+        inty.load(program: [standIn, IntItem(4), instruction(.functionApply), instruction(.functionFill)])
         inty.run()
         #expect(inty.stacks[.function]!.first?.isEqual(to: Self.swap) == true)
         #expect(inty.stacks[.int]!.first?.pretty() == "4")

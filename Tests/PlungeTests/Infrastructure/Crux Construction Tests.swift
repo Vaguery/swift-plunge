@@ -16,7 +16,7 @@ struct CruxConstructionTests {
     /// The skeleton of a lone input read: `$0`.
     static var input: AbstractCrux {
         let inty = Interpreter.recordingProvenance()
-        inty.load(inputs: inputs, program: [InstructionItem(.input(0))])
+        inty.load(inputs: inputs, program: instructions(.input(0)))
         inty.run(stepLimit: 100)
         return inty.stacks[.double]!.first!.distilledCrux().skeleton()!
     }

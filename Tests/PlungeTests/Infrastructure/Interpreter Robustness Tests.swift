@@ -40,7 +40,7 @@ struct InterpreterRobustnessTests {
                          )
         case .exec:      return BoolItem(false)
         case .binding:       return BindingItem(key: 1, bound: StringItem("r"))
-        case .function:  return FunctionItem(bare: InstructionItem(.intAdd))
+        case .function:  return FunctionItem(bare: instruction(.intAdd))
         case .error:     return ErrorItem("x")
         case .print:     return IntItem(1)
         }
@@ -71,7 +71,7 @@ struct InterpreterRobustnessTests {
         let inty = Interpreter()
         // remove a behavior to simulate an unimplemented / de-registered one
         inty.behaviors[.intAdd] = nil
-        inty.stacks[.exec]!.prepend(InstructionItem(.intAdd))
+        inty.stacks[.exec]!.prepend(instruction(.intAdd))
 
         inty.step()
 
@@ -128,7 +128,7 @@ struct InterpreterRobustnessTests {
                     inty.run(
                         inputs: [:],
                         stacks: [:],
-                        program: [IntItem(a), IntItem(b), InstructionItem(.intAdd)]
+                        program: [IntItem(a), IntItem(b), instruction(.intAdd)]
                     )
                     let top = (inty.stacks[.int]?.first as? IntItem)?.value ?? Int.min
                     return (index: i, sum: top)

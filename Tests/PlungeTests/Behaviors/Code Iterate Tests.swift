@@ -59,7 +59,7 @@ struct CodeIterateTests {
         inty.load(program: [
             CodeItem([IntItem(1), IntItem(2)]),   // the tree (deeper)
             CodeItem([]),                         // empty mouse (top)
-            InstructionItem(.codeIterate)
+            instruction(.codeIterate)
         ])
         inty.run()
         // each point lands on .code; last emitted (the leaf 2 → (2)) on top

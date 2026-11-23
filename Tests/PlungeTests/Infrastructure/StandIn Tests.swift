@@ -24,7 +24,7 @@ struct StandInTests {
     }
 
     @Test func `a state read's crux names its cause and replays to the same item`() {
-        let inty = run([BoolItem(true), BoolItem(false), BoolItem(true), InstructionItem(.boolStackDepth)])
+        let inty = run([BoolItem(true), BoolItem(false), BoolItem(true), instruction(.boolStackDepth)])
         let depth = topItem(inty, .int)
         #expect(depth.pretty() == "3")
         #expect(CodeItem(depth.crux()).pretty() == "( «observed .boolStackDepth: 3» )")
@@ -38,7 +38,7 @@ struct StandInTests {
     }
 
     @Test func `a stand-in carries into the crux of what is computed from it`() {
-        let inty = run([IntItem(7), IntItem(8), InstructionItem(.intStackDepth), InstructionItem(.intAdd)])
+        let inty = run([IntItem(7), IntItem(8), instruction(.intStackDepth), instruction(.intAdd)])
         let sum = topItem(inty, .int)
         #expect(sum.pretty() == "10")
         #expect(CodeItem(sum.crux()).pretty() == "( 8 «observed .intStackDepth: 2» .intAdd )")
@@ -50,7 +50,7 @@ struct StandInTests {
         // A chain whose history outgrows a 5-weight budget part-way through. Its
         // levels alternate, so it is not a loop's chain and does not fold.
         var program: [any Item] = [IntItem(1)]
-        for step in 0..<6 { program += [IntItem(step % 2 + 1), InstructionItem(.intAdd)] }
+        for step in 0..<6 { program += [IntItem(step % 2 + 1), instruction(.intAdd)] }
         let inty = run(program, settings: settings)
         let total = topItem(inty, .int)
         #expect(total.pretty() == "10")
@@ -64,7 +64,7 @@ struct StandInTests {
     }
 
     @Test func `a missing-args error names the starved instruction and replays`() {
-        let inty = run([InstructionItem(.intAdd)])
+        let inty = run(instructions(.intAdd))
         let error = topItem(inty, .error)
         #expect(CodeItem(error.crux()).pretty() == "( «observed .intAdd: «err missingArgument: .intAdd»» )")
         let replay = run(error.crux())
@@ -81,7 +81,7 @@ struct StandInTests {
 
     @Test func `with recording off nothing is built`() {
         let inty = Interpreter()
-        inty.load(program: [BoolItem(true), InstructionItem(.boolStackDepth), InstructionItem(.intAdd)])
+        inty.load(program: [BoolItem(true), instruction(.boolStackDepth), instruction(.intAdd)])
         inty.run(stepLimit: 100)
         #expect(topItem(inty, .int).call.isEmpty)
         #expect(topItem(inty, .error).call.isEmpty)
@@ -90,7 +90,7 @@ struct StandInTests {
     @Test func `a stand-in in a program runs as a labeled constant`() {
         let five = StandInItem(standingInFor: IntItem(5), source: .intStackDepth, reason: .observed)
         let three = StandInItem(standingInFor: IntItem(3), source: nil, reason: .elided)
-        let inty = run([five, three, InstructionItem(.intAdd)])
+        let inty = run([five, three, instruction(.intAdd)])
         #expect(stackString(inty, .int) == "[ 8 ]")
         #expect(three.pretty() == "«elided interpreter: 3»")
         // It has no stack of its own, and is a literal leaf.
@@ -100,7 +100,7 @@ struct StandInTests {
 
     @Test func `a stand-in survives the item envelope, alone and inside a block`() throws {
         let standIn = StandInItem(standingInFor: StringItem("hi"), source: .stringStackDepth, reason: .observed)
-        let block = CodeItem([IntItem(1), standIn, InstructionItem(.intAdd)])
+        let block = CodeItem([IntItem(1), standIn, instruction(.intAdd)])
         for item in [standIn, block] as [any Item] {
             let data = try JSONEncoder().encode(AnyItem(item))
             let decoded = try JSONDecoder().decode(AnyItem.self, from: data).item

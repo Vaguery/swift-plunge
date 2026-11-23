@@ -110,8 +110,8 @@ nonisolated struct JugWorld {
     /// A verb's message template: its name quoted, then each argument quoted and
     /// joined on.
     static func template(_ name: String, arguments: Int) -> [any Item] {
-        var body: [any Item] = [StringItem(name), InstructionItem(.stringQuote)]
-        for _ in 0..<arguments { body += [InstructionItem(.intQuote), InstructionItem(.codeConcat)] }
+        var body: [any Item] = [StringItem(name), instruction(.stringQuote)]
+        for _ in 0..<arguments { body += instructions(.intQuote, .codeConcat) }
         return body
     }
 

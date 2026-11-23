@@ -315,7 +315,7 @@ struct StringBehaviorTests {
         loadInts(inty, ints: [1])
         loadStrings(inty, strings: [""])
         // The mouse is a code argument now, so it waits on `.code` as a block.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.intInc)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.intInc)))
         #expect(stackString(inty, .string) == "[ \"\" ]")
         #expect(stackString(inty, .char) == "[ ]")
         #expect(stackString(inty, .exec) == "[ ]")
@@ -333,7 +333,7 @@ struct StringBehaviorTests {
         loadInts(inty, ints: [1])
         loadStrings(inty, strings: ["boo"])
         // The mouse is a code argument now, so it waits on `.code` as a block.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.intInc)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.intInc)))
 
         #expect(stackString(inty, .string) == "[ \"boo\" ]")
         #expect(stackString(inty, .char) == "[ ]")
@@ -403,8 +403,8 @@ struct StringBehaviorTests {
     @Test func `stringIterate might be weird when recursive`() {
         loadStrings(inty, strings: ["boo", "tan"])
         inty.stacks[.exec]!.prepend(
-            contentsOf: [InstructionItem(.stringConj)
-                        ])
+            contentsOf: instructions(.stringConj
+                        ))
 
         #expect(stackString(inty, .string) == "[ \"boo\" \"tan\" ]")
         #expect(stackString(inty, .char) == "[ ]")
@@ -1043,7 +1043,7 @@ struct StringBehaviorTests {
 
     @Test func `stringPeekNthWord copies a word, leaving the string and index`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [StringItem("to be or"), IntItem(1), InstructionItem(.stringPeekNthWord)])
+        inty.load(program: [StringItem("to be or"), IntItem(1), instruction(.stringPeekNthWord)])
         inty.run()
         #expect(stackString(inty, .string) == "[ \"be\" \"to be or\" ]")
         #expect(stackString(inty, .int) == "[ 1 ]")
@@ -1058,7 +1058,7 @@ struct StringBehaviorTests {
     @Test func `stringOccurrencesOfRun counts non-overlapping runs, as the vectors do`() {
         func count(_ s: String, _ t: String) -> String {
             let inty = Interpreter()
-            inty.load(program: [StringItem(s), StringItem(t), InstructionItem(.stringOccurrencesOfRun)])
+            inty.load(program: [StringItem(s), StringItem(t), instruction(.stringOccurrencesOfRun)])
             inty.run()
             return stackString(inty, .int)
         }

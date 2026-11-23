@@ -84,7 +84,7 @@ struct OutputBehaviorTests {
     }
 
     @Test mutating func functionPrint() {
-        printsAndMoves(FunctionItem(bare: InstructionItem(.intAdd)), from: .function, with: .functionPrint)
+        printsAndMoves(FunctionItem(bare: instruction(.intAdd)), from: .function, with: .functionPrint)
     }
 
     @Test mutating func `iteratorPrint prints a copy and leaves the loop`() {
@@ -114,7 +114,7 @@ struct OutputBehaviorTests {
     @Test func `a printed item's crux prints it again`() {
         let inty = Interpreter()
         inty.config = .recordingProvenance
-        inty.load(program: [IntItem(3), IntItem(4), InstructionItem(.intAdd), InstructionItem(.intPrint)])
+        inty.load(program: [IntItem(3), IntItem(4), instruction(.intAdd), instruction(.intPrint)])
         inty.run()
         let item = inty.stacks[.print]!.first
         #expect(item?.pretty() == "7")

@@ -42,8 +42,8 @@ struct InstructionFamilyTests {
             #expect(PushInstruction(rawValue: name) == instruction)
         }
         // In a program, an instruction prints with a dot, as before.
-        #expect(InstructionItem(.input(0)).pretty() == ".input0")
-        #expect(InstructionItem(.constant(12)).pretty() == ".constant12")
+        #expect(instruction(.input(0)).pretty() == ".input0")
+        #expect(instruction(.constant(12)).pretty() == ".constant12")
     }
 
     @Test func `names that aren't instructions are refused`() {
@@ -83,21 +83,21 @@ struct InstructionFamilyTests {
 
     @Test func `an input past the listed ones runs like any other`() {
         let inty = Interpreter()
-        inty.load(inputs: [.input(25): IntItem(4)], program: [InstructionItem(.input(25))])
+        inty.load(inputs: [.input(25): IntItem(4)], program: instructions(.input(25)))
         inty.run()
         #expect((inty.stacks[.int]!.first as? IntItem)?.value == 4)
     }
 
     @Test func `a constant past the listed ones runs like any other`() {
         let inty = Interpreter()
-        inty.load(constants: [.constant(500): StringItem("far")], program: [InstructionItem(.constant(500))])
+        inty.load(constants: [.constant(500): StringItem("far")], program: instructions(.constant(500)))
         inty.run()
         #expect((inty.stacks[.string]!.first as? StringItem)?.value == "far")
     }
 
     @Test func `an unbound member refuses, naming itself`() {
         let inty = Interpreter()
-        inty.load(program: [InstructionItem(.input(25)), InstructionItem(.constant(500))])
+        inty.load(program: instructions(.input(25), .constant(500)))
         inty.run()
         let errors = inty.stacks[.error]!.compactMap { $0 as? ErrorItem }
         #expect(errors.map(\.kind).sorted { "\($0)" < "\($1)" } == [.missingConstant, .missingInput])
@@ -131,7 +131,7 @@ struct InstructionFamilyTests {
                                                (CodeItem([IntItem(5)]), .code)]
         for (value, stack) in values {
             let inty = Interpreter()
-            inty.load(constants: [.constant(0): value], program: [InstructionItem(.constant(0))])
+            inty.load(constants: [.constant(0): value], program: instructions(.constant(0)))
             inty.run()
             #expect(inty.stacks[stack]!.count == 1, "\(value.pretty()) should rest on .\(stack)")
         }
@@ -182,8 +182,8 @@ struct InstructionFamilyTests {
     // MARK: - Crux shapes
 
     @Test func `crux shapes number the constants in order of first appearance`() {
-        let crux: [any Item] = [InstructionItem(.constant(40)), InstructionItem(.constant(7)),
-                                InstructionItem(.constant(40)), InstructionItem(.intAdd)]
+        let crux: [any Item] = instructions(.constant(40), .constant(7),
+                                .constant(40), .intAdd)
         #expect(CodeItem(Interpreter.cruxShape(crux)).pretty() == "( .constant0 .constant1 .constant0 .intAdd )")
     }
 

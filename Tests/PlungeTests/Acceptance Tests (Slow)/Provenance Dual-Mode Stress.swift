@@ -147,9 +147,9 @@ nonisolated enum DualModeStress {
         func token(depth: Int) -> any Item {
             let roll = Double.random(in: 0..<1, using: &rng)
             if roll < loopBias, let looper = loopers.randomElement(using: &rng) {
-                return InstructionItem(looper)
+                return instruction(looper)
             }
-            if roll < 0.7 { return InstructionItem(instructions.randomElement(using: &rng)!) }
+            if roll < 0.7 { return instruction(instructions.randomElement(using: &rng)!) }
             return literal(depth: depth)
         }
 

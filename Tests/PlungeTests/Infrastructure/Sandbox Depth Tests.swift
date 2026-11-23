@@ -16,10 +16,10 @@ struct SandboxDepthTests {
 
     /// An iterator map whose body runs an iterator map, `depth` deep.
     static func nestedIteratorMaps(_ depth: Int) -> [any Item] {
-        var body: [any Item] = [IntItem(1), InstructionItem(.intAdd)]
+        var body: [any Item] = [IntItem(1), instruction(.intAdd)]
         for _ in 0..<depth {
-            body = [VecIntItem([1]), CodeItem(body), InstructionItem(.iteratorOverVecInt),
-                    InstructionItem(.vecFromIterator)]
+            body = [VecIntItem([1]), CodeItem(body), instruction(.iteratorOverVecInt),
+                    instruction(.vecFromIterator)]
         }
         return body
     }

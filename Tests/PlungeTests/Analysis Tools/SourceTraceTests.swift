@@ -20,8 +20,8 @@ struct SourceTraceTests {
     @Test("A flat program's answer reaches its literals by tag and its instructions by step")
     func flat() {
         // 0: 1   1: 2   2: .intAdd   3: 3   4: .intMultiply   5: true (unrelated)
-        let result = trace([IntItem(1), IntItem(2), InstructionItem(.intAdd), IntItem(3),
-                            InstructionItem(.intMultiply), BoolItem(true)])
+        let result = trace([IntItem(1), IntItem(2), instruction(.intAdd), IntItem(3),
+                            instruction(.intMultiply), BoolItem(true)])
         #expect(result.positions.count == 6)
         #expect(result.steps.map(\.position) == [0, 1, 2, 3, 4, 5])
         #expect(result.finished)
@@ -37,7 +37,7 @@ struct SourceTraceTests {
     @Test("An instruction's node is placed at its program position; input reads are slots")
     func inputs() {
         // 0: .input0   1: 2   2: .intMultiply
-        let result = trace([InstructionItem(.input(0)), IntItem(2), InstructionItem(.intMultiply)],
+        let result = trace([instruction(.input(0)), IntItem(2), instruction(.intMultiply)],
                            inputs: [.input(0): IntItem(5)])
         let top = result.tops.first { $0.stack == .int }
         #expect(top?.item.value as? Int == 10)
@@ -55,8 +55,8 @@ struct SourceTraceTests {
     @Test("Code block contents keep their positions when .codeDo runs them")
     func codeBlock() {
         // 0: ( 1: 4  2: 5  3: .intAdd )   4: .codeDo
-        let block = CodeItem([IntItem(4), IntItem(5), InstructionItem(.intAdd)])
-        let result = trace([block, InstructionItem(.codeDo)])
+        let block = CodeItem([IntItem(4), IntItem(5), instruction(.intAdd)])
+        let result = trace([block, instruction(.codeDo)])
         #expect(result.positions.map(\.depth) == [0, 1, 1, 1, 0])
         #expect(result.positions.map(\.parent) == [nil, 0, 0, 0, nil])
         #expect(result.positions[0].isCodeBlock)
@@ -70,8 +70,8 @@ struct SourceTraceTests {
 
     @Test("Tagging leaves the run's values unchanged")
     func parity() async {
-        let program: [any Item] = [CodeItem([IntItem(4), InstructionItem(.intDup), InstructionItem(.intAdd)]),
-                                   InstructionItem(.codeDo), InstructionItem(.input(0)), InstructionItem(.intMultiply)]
+        let program: [any Item] = [CodeItem([IntItem(4), instruction(.intDup), instruction(.intAdd)]),
+                                   instruction(.codeDo), instruction(.input(0)), instruction(.intMultiply)]
         let traced = trace(program, inputs: [.input(0): IntItem(3)])
         let results = await evaluate(request: EvaluationRequest(
             individuals: [Individual(id: "p", program: program)],

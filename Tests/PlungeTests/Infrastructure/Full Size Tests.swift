@@ -23,21 +23,20 @@ struct FullSizeTests {
         return inty.stacks[.int]!.first!
     }
 
-    static func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
-
     /// `.input0`, then `passes` passes of `3 .intAdd`.
     static func loop(_ passes: Int) -> [any Item] {
-        ins(.input(0)) + [IntItem(passes), CodeItem([IntItem(3)] + ins(.intAdd))] + ins(.execDoTimes)
+        instructions(.input(0)) + [IntItem(passes), CodeItem([IntItem(3)] + instructions(.intAdd))]
+            + instructions(.execDoTimes)
     }
 
     @Test func `a history with nothing compressed is as big as its crux`() {
-        let item = Self.top(Self.ins(.input(0)) + [IntItem(2)] + Self.ins(.intAdd, .input(0), .intMultiply))
+        let item = Self.top(instructions(.input(0)) + [IntItem(2)] + instructions(.intAdd, .input(0), .intMultiply))
         #expect(item.fullSize == item.crux().count)
     }
 
     @Test func `a value used twice counts once, as the crux builds it once`() {
         // x·x·x·x by dup: the tree writes x four times, the crux once.
-        let item = Self.top(Self.ins(.input(0), .intDup, .intMultiply, .intDup, .intMultiply))
+        let item = Self.top(instructions(.input(0), .intDup, .intMultiply, .intDup, .intMultiply))
         #expect(item.fullSize == 3)
     }
 
@@ -56,16 +55,16 @@ struct FullSizeTests {
     }
 
     @Test func `a crux's full size counts a counted loop's body once per pass`() {
-        let crux = Self.ins(.input(0)) + [CodeItem([IntItem(3)] + Self.ins(.intAdd)), IntItem(300)]
-            + Self.ins(.execDoTimes, .codePop)
+        let crux = instructions(.input(0)) + [CodeItem([IntItem(3)] + instructions(.intAdd)), IntItem(300)]
+            + instructions(.execDoTimes, .codePop)
         #expect(CruxCompression.fullSize(crux) == 1 + 2 * 300)
     }
 
     @Test func `an elided stand-in counts the history it replaced`() {
         // Steps that differ, so no loop folds them and the budget elides them.
-        let steps: [any Item] = (1...30).flatMap { n -> [any Item] in [IntItem(n), InstructionItem(.intAdd)] }
-        let elided = Self.top(Self.ins(.input(0)) + steps, maxCallWeight: 20)
-        let kept = Self.top(Self.ins(.input(0)) + steps)
+        let steps: [any Item] = (1...30).flatMap { n -> [any Item] in [IntItem(n), instruction(.intAdd)] }
+        let elided = Self.top(instructions(.input(0)) + steps, maxCallWeight: 20)
+        let kept = Self.top(instructions(.input(0)) + steps)
         #expect(elided.crux().contains { $0.exactly(StandInItem.self)?.reason == .elided })
         #expect(elided.crux().count < 10)
         #expect(elided.fullSize >= kept.fullSize - 20, "the elided part is counted at the size it had")
@@ -73,7 +72,7 @@ struct FullSizeTests {
     }
 
     @Test func `distilling changes how a crux is written, not its full size`() {
-        let item = Self.top([IntItem(2), IntItem(3)] + Self.ins(.intAdd, .intDup, .intMultiply, .input(0), .intAdd))
+        let item = Self.top([IntItem(2), IntItem(3)] + instructions(.intAdd, .intDup, .intMultiply, .input(0), .intAdd))
         let distilled = item.distilledCrux()
         #expect(distilled.program.count < item.crux().count)
         #expect(distilled.item.fullSize == item.fullSize)

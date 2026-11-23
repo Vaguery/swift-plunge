@@ -38,7 +38,7 @@ struct ItemLayoutTests {
     @Test func `call storage round-trips and measures`() {
         var item = IntItem(5)
         #expect(item.call.isEmpty && item.callMeasure == .literal)
-        item.call = [IntItem(2), IntItem(3), InstructionItem(.intAdd)]
+        item.call = [IntItem(2), IntItem(3), instruction(.intAdd)]
         #expect(item.call.count == 3)
         #expect(item.callWeight == 4 && item.callDepth == 1)
         let copy = item

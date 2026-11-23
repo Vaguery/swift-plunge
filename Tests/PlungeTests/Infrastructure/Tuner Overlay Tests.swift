@@ -31,7 +31,6 @@ struct TunerOverlayTests {
         return item?.exactly(DoubleItem.self)?.value ?? item?.exactly(IntItem.self).map { Double($0.value) }
     }
 
-    static func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
     static func count(_ name: PushInstruction, in program: [any Item]) -> Int {
         program.reduce(0) { total, item in
             total + ((item as? CodeItem).map { count(name, in: $0.value) }
@@ -41,15 +40,16 @@ struct TunerOverlayTests {
 
     @Test func `each input slot is one site, however often it is read; constants are not sites`() {
         // x·x + y + 2.5
-        let item = Self.top(Self.ins(.input(0), .input(0), .doubleMultiply, .input(1), .doubleAdd) + [DoubleItem(2.5)]
-                            + Self.ins(.doubleAdd))
+        let item = Self.top(instructions(.input(0), .input(0), .doubleMultiply, .input(1), .doubleAdd)
+                            + [DoubleItem(2.5)]
+                            + instructions(.doubleAdd))
         let overlay = item.distilledCrux().tunerOverlay
         #expect(overlay.sites.map(\.label) == [".input0", ".input1"])
         #expect(overlay.sites.allSatisfy { $0.stack == .double })
     }
 
     @Test func `neutral is the crux itself, and a setting replays to the tuned value`() {
-        let item = Self.top(Self.ins(.input(0), .input(0), .doubleMultiply, .input(1), .doubleAdd))
+        let item = Self.top(instructions(.input(0), .input(0), .doubleMultiply, .input(1), .doubleAdd))
         let overlay = item.distilledCrux().tunerOverlay
         #expect(Self.replay(overlay.program) == 7)
         #expect(Self.replay(overlay.program([0: .neutral, 1: .neutral])) == 7)
@@ -62,7 +62,7 @@ struct TunerOverlayTests {
 
     @Test func `a value used twice is tuned once, where it is made`() {
         // ⌊x⌋ dup min: the floor is one node, used twice.
-        let item = Self.top(Self.ins(.input(0), .doubleFloor, .doubleDup, .doubleMin))
+        let item = Self.top(instructions(.input(0), .doubleFloor, .doubleDup, .doubleMin))
         let overlay = item.distilledCrux().tunerOverlay
         let tuned = overlay.program([0: TunerOverlay.Setting(scale: 2, offset: 0.5)])
         #expect(Self.count(.doubleMultiply, in: tuned) == 1)
@@ -71,7 +71,7 @@ struct TunerOverlayTests {
 
     @Test func `an observed value is a site of its own`() {
         // The depth of .double, observed: 2.
-        let depth = Self.top([DoubleItem(1), DoubleItem(2)] + Self.ins(.doubleStackDepth), on: .int)
+        let depth = Self.top([DoubleItem(1), DoubleItem(2)] + instructions(.doubleStackDepth), on: .int)
         let overlay = depth.distilledCrux().tunerOverlay
         #expect(overlay.sites.count == 1)
         #expect(overlay.sites.first?.stack == .int)
@@ -82,8 +82,9 @@ struct TunerOverlayTests {
 
     @Test func `a loop's body is written once, with the tuner where the input is read`() {
         // x, then five passes of `1.5 .doubleMultiply`.
-        let item = Self.top(Self.ins(.input(0)) + [IntItem(5), CodeItem([DoubleItem(1.5)] + Self.ins(.doubleMultiply))]
-                            + Self.ins(.execDoTimes))
+        let item = Self.top(instructions(.input(0))
+                            + [IntItem(5), CodeItem([DoubleItem(1.5)] + instructions(.doubleMultiply))]
+                            + instructions(.execDoTimes))
         let overlay = item.distilledCrux().tunerOverlay
         #expect(overlay.sites.map(\.label) == [".input0"])
         let tuned = overlay.program([0: TunerOverlay.Setting(scale: 1, offset: 1)])

@@ -86,7 +86,7 @@ struct CruxRoundTripTests {
                             cursor: n % 3
                          )
         case .binding:       BindingItem(key: n, bound: IntItem(n + 1))
-        case .function: FunctionItem(bare: InstructionItem([.intAdd, .intSubtract, .intMultiply, .intGT,
+        case .function: FunctionItem(bare: instruction([.intAdd, .intSubtract, .intMultiply, .intGT,
                                                             .intInc][n % 5]))
         case .error:     nil   // never seeded; never checked
         case .print:     nil   // a channel, like .error: never seeded

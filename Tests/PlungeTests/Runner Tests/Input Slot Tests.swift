@@ -19,8 +19,8 @@ struct InputSlotTests {
     private let x1x2 = RunnerConfiguration(inputSlots: [InputSlot("x1", stack: .int), InputSlot("x2", stack: .int)])
 
     @Test func `a labeled program shows each named input by its name`() {
-        let program: [any Item] = [InstructionItem(.input(0)), InstructionItem(.input(1)), InstructionItem(.intAdd),
-                                   CodeItem([InstructionItem(.input(1)), InstructionItem(.input(2))])]
+        let program: [any Item] = [instruction(.input(0)), instruction(.input(1)), instruction(.intAdd),
+                                   CodeItem(instructions(.input(1), .input(2)))]
         #expect(x1x2.labeled(program) == ".input-x1 .input-x2 .intAdd ( .input-x2 .input2 )")
         // Only for people: pretty() and the instructions themselves are unchanged.
         #expect(program.map { $0.pretty() }.joined(separator: " ") == ".input0 .input1 .intAdd ( .input1 .input2 )")
@@ -28,14 +28,14 @@ struct InputSlotTests {
 
     @Test func `an input without a name keeps its slot instruction`() {
         let config = RunnerConfiguration(inputSlots: [InputSlot(stack: .int), InputSlot("b")])
-        let program: [any Item] = [InstructionItem(.input(0)), InstructionItem(.input(1))]
+        let program: [any Item] = instructions(.input(0), .input(1))
         #expect(config.labeled(program) == ".input0 .input-b")
-        #expect(RunnerConfiguration().labeled(InstructionItem(.input(0))) == ".input0")
+        #expect(RunnerConfiguration().labeled(instruction(.input(0))) == ".input0")
     }
 
     @Test func `the runner labels with its configuration`() async {
         let runner = Runner(configuration: x1x2)
-        #expect(await runner.labeled(CodeItem([InstructionItem(.input(1))])) == "( .input-x2 )")
+        #expect(await runner.labeled(CodeItem(instructions(.input(1)))) == "( .input-x2 )")
     }
 
     @Test func `declarations with problems are described`() {
@@ -91,7 +91,7 @@ struct InputSlotTests {
         // Registered before the declarations, then evaluated under them.
         let runner = Runner()
         await runner.register(trainingCases: [TrainingCase(id: "c", inputs: [.input(0): StringItem("x")])])
-        await runner.register(individuals: [Individual(id: "p", program: [InstructionItem(.input(0))])])
+        await runner.register(individuals: [Individual(id: "p", program: instructions(.input(0)))])
         await runner.configure(RunnerConfiguration(
             recorders: [RecorderSpec("s", observing: .top(.string), keeping: .finalOnly),
                         RecorderSpec("e", observing: .top(.error), keeping: .finalOnly)],

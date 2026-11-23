@@ -28,14 +28,12 @@ struct DecisionLogTests {
         return log
     }
 
-    func i(_ instruction: PushInstruction) -> any Item { InstructionItem(instruction) }
-
     static func text(_ item: AnyItem?) -> String? { item.map { ($0.item as? CodeItem)?.pretty() ?? "" } }
 
     /// `input0 > 5`, then "big" or "small".
-    static let sizing: [any Item] = [InstructionItem(.input(0)), IntItem(5), InstructionItem(.intGT),
+    static let sizing: [any Item] = [instruction(.input(0)), IntItem(5), instruction(.intGT),
                                      CodeItem([StringItem("big")]), CodeItem([StringItem("small")]),
-                                     InstructionItem(.execIf)]
+                                     instruction(.execIf)]
 
     @Test func `execIf logs its condition's crux, both blocks, and which way it went`() throws {
         for (input, expected) in [(7, true), (3, false)] {
@@ -54,8 +52,8 @@ struct DecisionLogTests {
 
     @Test func `execWhen and codeDoIf log one block, and nothing for false`() throws {
         for conditional in [PushInstruction.execWhen, .codeDoIf] {
-            let program: [any Item] = [i(.input(0)), IntItem(5), i(.intGT), CodeItem([IntItem(1)]),
-                                       i(conditional)]
+            let program: [any Item] = [instruction(.input(0)), IntItem(5), instruction(.intGT), CodeItem([IntItem(1)]),
+                                       instruction(conditional)]
             let decision = try #require(Self.decisions(Self.run(program, input: 3)).first)
             #expect(decision.instruction == conditional && !decision.tookTrue)
             #expect(Self.text(decision.whenTrue) == "( 1 )" && decision.whenFalse == nil)
@@ -64,16 +62,17 @@ struct DecisionLogTests {
 
     @Test func `a conditional that refuses for want of arguments decides nothing`() {
         // No Boolean; then a Boolean but only one block for execIf.
-        #expect(Self.decisions(Self.run([CodeItem([]), CodeItem([]), i(.execIf)])).isEmpty)
-        let oneBlock: [any Item] = [BoolItem(true), CodeItem([]), i(.execIf)]
+        #expect(Self.decisions(Self.run([CodeItem([]), CodeItem([]), instruction(.execIf)])).isEmpty)
+        let oneBlock: [any Item] = [BoolItem(true), CodeItem([]), instruction(.execIf)]
         #expect(Self.decisions(Self.run(oneBlock)).isEmpty)
     }
 
     @Test func `a conditional inside a loop logs each pass, in order`() {
         // Three passes, each deciding on the loop's growing int.
-        let body = CodeItem([i(.intDup), IntItem(10), i(.intGT), CodeItem([IntItem(1)]),
-                             CodeItem([IntItem(2)]), i(.execIf), i(.intAdd)])
-        let decided = Self.decisions(Self.run([i(.input(0)), IntItem(3), body, i(.execDoTimes)], input: 9))
+        let body = CodeItem([instruction(.intDup), IntItem(10), instruction(.intGT), CodeItem([IntItem(1)]),
+                             CodeItem([IntItem(2)]), instruction(.execIf), instruction(.intAdd)])
+        let decided = Self.decisions(Self.run([instruction(.input(0)), IntItem(3), body, instruction(.execDoTimes)],
+                                              input: 9))
         // The loop's count is a decision too, made first.
         #expect(decided.first?.naming == .count && decided.first?.chosen == 3)
         let log = decided.filter { $0.naming != .count }
@@ -159,8 +158,8 @@ struct SelectionLogTests {
 
     /// `10 20 30`, then the depth `x`, then `.intYank`: the item at depth x
     /// (clamped into the three left) comes to the top.
-    static let yank: [any Item] = [IntItem(10), IntItem(20), IntItem(30), InstructionItem(.input(0)),
-                                   InstructionItem(.intYank)]
+    static let yank: [any Item] = [IntItem(10), IntItem(20), IntItem(30), instruction(.input(0)),
+                                   instruction(.intYank)]
 
     static func run(_ program: [any Item], input: Int, forcing: [Int: Int]? = nil) -> CaseResult {
         var settings = InterpreterSettings()
@@ -209,7 +208,7 @@ struct SelectionLogTests {
 
     @Test func `a depth that can do only one thing is not a choice`() {
         // With nothing on `.bool`, `.boolPopItems` does nothing, whatever the count.
-        let program: [any Item] = [InstructionItem(.input(0)), InstructionItem(.boolPopItems)]
+        let program: [any Item] = instructions(.input(0), .boolPopItems)
         #expect(DecisionLogTests.decisions(Self.run(program, input: 3)).isEmpty)
     }
 
@@ -222,9 +221,9 @@ struct SelectionLogTests {
     }
 
     /// 100 bound to key 7, then 200 to key 8; then the key x, looked up.
-    static let lookup: [any Item] = [IntItem(100), IntItem(7), InstructionItem(.intRefAs), IntItem(200),
-                                     IntItem(8), InstructionItem(.intRefAs), InstructionItem(.input(0)),
-                                     InstructionItem(.bindingDeref)]
+    static let lookup: [any Item] = [IntItem(100), IntItem(7), instruction(.intRefAs), IntItem(200),
+                                     IntItem(8), instruction(.intRefAs), instruction(.input(0)),
+                                     instruction(.bindingDeref)]
 
     @Test func `a lookup by a computed key logs the keys bound, top first, and the one it took`() throws {
         let result = Self.run(Self.lookup, input: 8)
@@ -246,13 +245,13 @@ struct SelectionLogTests {
         #expect(Self.answer(forced) == "100")
         #expect(try #require(DecisionLogTests.decisions(forced).first).flipped)
         // The key is left under the answer: the plain run's, not the forced one.
-        let key = Self.run(Self.lookup + [InstructionItem(.intSwap)], input: 8, forcing: [0: 1])
+        let key = Self.run(Self.lookup + instructions(.intSwap), input: 8, forcing: [0: 1])
         #expect(Self.answer(key) == "8")
     }
 
     @Test func `a code point run by a computed index is a selection`() throws {
-        let program: [any Item] = [CodeItem([IntItem(100), IntItem(200), IntItem(300)]), InstructionItem(.input(0)),
-                                   InstructionItem(.codeDoNthRoot)]
+        let program: [any Item] = [CodeItem([IntItem(100), IntItem(200), IntItem(300)]), instruction(.input(0)),
+                                   instruction(.codeDoNthRoot)]
         let plain = Self.run(program, input: 1)
         #expect(Self.answer(plain) == "200")
         let decision = try #require(DecisionLogTests.decisions(plain).first)
@@ -270,9 +269,9 @@ struct SelectionLogTests {
     // MARK: Counted loops
 
     /// 100, then x passes of `2 .intAdd`, counted by the input.
-    static let countedByInput: [any Item] = [IntItem(100), InstructionItem(.input(0)),
-                                             CodeItem([IntItem(2), InstructionItem(.intAdd)]),
-                                             InstructionItem(.execDoTimes)]
+    static let countedByInput: [any Item] = [IntItem(100), instruction(.input(0)),
+                                             CodeItem([IntItem(2), instruction(.intAdd)]),
+                                             instruction(.execDoTimes)]
 
     @Test func `a counted loop logs its count, with the passes it made`() throws {
         let result = Self.run(Self.countedByInput, input: 4)
@@ -295,8 +294,8 @@ struct SelectionLogTests {
 
     @Test func `a range logs its end and start, and is forced by passes in its direction`() throws {
         // From 10 toward x, adding each index.
-        let program: [any Item] = [IntItem(0), IntItem(10), InstructionItem(.input(0)),
-                                   CodeItem([InstructionItem(.intAdd)]), InstructionItem(.execDoRange)]
+        let program: [any Item] = [IntItem(0), IntItem(10), instruction(.input(0)),
+                                   CodeItem(instructions(.intAdd)), instruction(.execDoRange)]
         let plain = try #require(DecisionLogTests.decisions(Self.run(program, input: 13)).first)
         #expect(plain.instruction == .execDoRange && plain.chosen == 3)
         #expect((plain.rangeStart?.item as? IntItem)?.value == 10)

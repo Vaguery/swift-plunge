@@ -30,16 +30,16 @@ struct PrintedFormTests {
     static let confusable: [any Item] = [
         IntItem(5), DoubleItem(5), StringItem("5"), CharItem("5"), VecIntItem([5]), VecDoubleItem([5]),
         VecStringItem(["5"]), CodeItem([IntItem(5)]), CodeItem([StringItem("5")]),
-        BoolItem(true), StringItem("true"), VecBoolItem([true]), InstructionItem(.intAdd), StringItem(".intAdd"),
+        BoolItem(true), StringItem("true"), VecBoolItem([true]), instruction(.intAdd), StringItem(".intAdd"),
         VecIntItem([]), VecDoubleItem([]), VecBoolItem([]), VecStringItem([]), CodeItem([]), StringItem(""),
         StringItem("a\"b"), StringItem("a"), VecStringItem(["a", "b"]), VecStringItem(["a\", \"b"]),
         StringItem("line\nbreak"), StringItem("line\\nbreak"), CharItem("'"), CharItem("\n"), CharItem("n"),
         BindingItem(key: 3, bound: IntItem(7)), CodeItem([IntItem(3), IntItem(7)]),
         BindingItem(key: 3, bound: StringItem("7")),
-        FunctionItem(bare: InstructionItem(.intAdd)),
-        FunctionItem(body: [InstructionItem(.intAdd)],
+        FunctionItem(bare: instruction(.intAdd)),
+        FunctionItem(body: instructions(.intAdd),
                      holes: [.init(stack: .int, positions: [0]), .init(stack: .int, positions: [0])], output: .int),
-        CodeItem([InstructionItem(.intAdd)]),
+        CodeItem(instructions(.intAdd)),
         counting(0, 5), counting(0, 5, cursor: 2), counting(0, 5, body: CodeItem([])),
         walk(.elements(into: nil), StringItem("a b")), walk(.letters, StringItem("a b")),
         walk(.words, StringItem("a b")), walk(.elements(into: .exec), CodeItem([IntItem(1)])),
@@ -68,17 +68,17 @@ struct PrintedFormTests {
     /// How a function was made is not part of its value: a starved instruction
     /// equals a derived function with its body and shape, and prints the same.
     @Test func `a bare function equals a derived one with the same shape`() {
-        let bare = FunctionItem(bare: InstructionItem(.intAdd))
+        let bare = FunctionItem(bare: instruction(.intAdd))
         let two = [FunctionItem.Hole(stack: .int, positions: [0]), .init(stack: .int, positions: [0])]
-        let derived = FunctionItem(body: [InstructionItem(.intAdd)], holes: two, output: .int)
+        let derived = FunctionItem(body: instructions(.intAdd), holes: two, output: .int)
         #expect(bare == derived && derived == bare)
         #expect(bare.pretty() == derived.pretty())
         #expect(bare.pretty() == "«fn (int, int) -> int: $0 $1 .intAdd»")
-        #expect(bare == FunctionItem(bare: InstructionItem(.intAdd)))
-        #expect(bare != FunctionItem(bare: InstructionItem(.intSubtract)))
-        #expect(bare != FunctionItem(body: [InstructionItem(.intAdd)], holes: [two[0]], output: .int),
+        #expect(bare == FunctionItem(bare: instruction(.intAdd)))
+        #expect(bare != FunctionItem(bare: instruction(.intSubtract)))
+        #expect(bare != FunctionItem(body: instructions(.intAdd), holes: [two[0]], output: .int),
                 "one hole is a different function")
-        #expect(bare != FunctionItem(derivedBody: [InstructionItem(.intAdd)], holes: two, output: nil),
+        #expect(bare != FunctionItem(derivedBody: instructions(.intAdd), holes: two, output: nil),
                 "no output is a different function")
     }
 
@@ -89,8 +89,8 @@ struct PrintedFormTests {
         #expect(CharItem("x").pretty() == "'x'")
         #expect(StringItem("foo").pretty() == "\"foo\"")
         #expect(VecIntItem([1, 2, 3]).pretty() == "[1, 2, 3]")
-        #expect(CodeItem([IntItem(1), InstructionItem(.intAdd)]).pretty() == "( 1 .intAdd )")
-        #expect(InstructionItem(.intAdd).pretty() == ".intAdd")
+        #expect(CodeItem([IntItem(1), instruction(.intAdd)]).pretty() == "( 1 .intAdd )")
+        #expect(instruction(.intAdd).pretty() == ".intAdd")
     }
 
     @Test func `an empty vector names its type`() {
@@ -126,20 +126,20 @@ struct PrintedFormTests {
     }
 
     @Test func `a signature uses the short tags`() {
-        #expect(FunctionItem(bare: InstructionItem(.stringLength)).pretty()
+        #expect(FunctionItem(bare: instruction(.stringLength)).pretty()
                 == "«fn (str) -> int: $0 .stringLength»")
-        #expect(FunctionItem(bare: InstructionItem(.doubleAdd)).pretty()
+        #expect(FunctionItem(bare: instruction(.doubleAdd)).pretty()
                 == "«fn (dbl, dbl) -> dbl: $0 $1 .doubleAdd»")
     }
 
     @Test func `the labeled forms`() {
         #expect(BindingItem(key: 3, bound: StringItem("x")).pretty() == "«bind: 3 -> \"x\"»")
-        #expect(FunctionItem(bare: InstructionItem(.intAdd)).pretty()
+        #expect(FunctionItem(bare: instruction(.intAdd)).pretty()
                 == "«fn (int, int) -> int: $0 $1 .intAdd»")
-        #expect(FunctionItem(body: [IntItem(2), InstructionItem(.intAdd)],
+        #expect(FunctionItem(body: [IntItem(2), instruction(.intAdd)],
                              holes: [.init(stack: .int, positions: [0])], output: .int).pretty()
                 == "«fn (int) -> int: $0 2 .intAdd»")
-        #expect(FunctionItem(body: [InstructionItem(.intDup), InstructionItem(.intMultiply)],
+        #expect(FunctionItem(body: instructions(.intDup, .intMultiply),
                              holes: [.init(stack: .int, positions: [0])], output: .int).pretty()
                 == "«fn (int) -> int: $0 .intDup .intMultiply»")
         #expect(StandInItem(standingInFor: IntItem(4), source: .intStackDepth, reason: .observed).pretty()
@@ -189,12 +189,12 @@ struct PrintedFormTests {
     /// No refusal an instruction raises is left without an instruction or a kind.
     @Test func `a refusal from an instruction names it`() {
         for program: [any Item] in [
-            [IntItem(1), IntItem(0), InstructionItem(.intQuot)],
-            [IntItem(.max), IntItem(1), InstructionItem(.intAdd)],
-            [DoubleItem(-1), InstructionItem(.doubleSqrt)],
-            [DoubleItem(1), DoubleItem(0), InstructionItem(.doubleDivide)],
-            [VecIntItem([]), InstructionItem(.vecIntFirst)],
-            [InstructionItem(.intAdd)]
+            [IntItem(1), IntItem(0), instruction(.intQuot)],
+            [IntItem(.max), IntItem(1), instruction(.intAdd)],
+            [DoubleItem(-1), instruction(.doubleSqrt)],
+            [DoubleItem(1), DoubleItem(0), instruction(.doubleDivide)],
+            [VecIntItem([]), instruction(.vecIntFirst)],
+            instructions(.intAdd)
         ] {
             let inty = Interpreter()
             inty.load(program: program)
@@ -217,8 +217,8 @@ struct PrintedFormTests {
         #expect(VecIntItem([1, 2, 3]).explicitPretty() == "«vecInt [1, 2, 3]»")
         #expect(VecIntItem([]).explicitPretty() == "«vecInt []»")
         #expect(VecStringItem(["a"]).explicitPretty() == "«vecStr [\"a\"]»")
-        #expect(CodeItem([IntItem(1), InstructionItem(.intAdd)]).explicitPretty() == "«code ( 1 .intAdd )»")
-        #expect(InstructionItem(.intAdd).explicitPretty() == "«inst .intAdd»")
+        #expect(CodeItem([IntItem(1), instruction(.intAdd)]).explicitPretty() == "«code ( 1 .intAdd )»")
+        #expect(instruction(.intAdd).explicitPretty() == "«inst .intAdd»")
         #expect(BindingItem(key: 3, bound: IntItem(7)).explicitPretty() == "«bind: 3 -> 7»")
         #expect(ErrorItem("x", kind: .overflow, source: .intAdd).explicitPretty() == "«err overflow: .intAdd»")
         for item in Self.confusable {

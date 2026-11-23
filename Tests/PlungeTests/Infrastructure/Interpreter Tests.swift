@@ -18,8 +18,7 @@ struct InterpreterTests {
         [.input(0): IntItem(10), .input(2): DoubleItem(1.1e17)]
 
     let proggy: [any Item] =
-        [IntItem(6), InstructionItem(.intAdd), IntItem(2)]
-
+        [IntItem(6), instruction(.intAdd), IntItem(2)]
 
     let stacky: [PushStack: [any Item]] =
         [.bool: [BoolItem(false)]]
@@ -82,7 +81,7 @@ struct InterpreterTests {
              VecDoubleItem([1.1, 2.2, 3.3]),
              VecBoolItem([true, false, true]),
              CodeItem([IntItem(777), IntItem(888)]),
-             InstructionItem(.intAdd)
+             instruction(.intAdd)
 
              ]
 
@@ -158,7 +157,7 @@ struct InterpreterTests {
          VecDoubleItem([1.1, 2.2, 3.3]),
          VecBoolItem([true, false, true]),
          CodeItem([IntItem(777), IntItem(888)]),
-         InstructionItem(.intAdd)
+         instruction(.intAdd)
         ]
 
         inty.behaviors[.intAdd] = fakeAdd
@@ -182,10 +181,10 @@ struct InterpreterTests {
 
         let prog: [any Item] = [
             BoolItem(false), BoolItem(true), IntItem(3),
-            InstructionItem(.input(0)),
-            InstructionItem(.input(1)),
-            InstructionItem(.intAdd),
-            InstructionItem(.intSwap)
+            instruction(.input(0)),
+            instruction(.input(1)),
+            instruction(.intAdd),
+            instruction(.intSwap)
         ]
 
         inty.recorders[topInt.name] = AnyRecorder(topInt)
@@ -216,7 +215,7 @@ struct InterpreterTests {
     /// A program that never empties `.exec`, so only the step limit can stop it.
     func endless() -> Interpreter {
         let inty = Interpreter()
-        inty.load(program: [CodeItem([IntItem(1)]), InstructionItem(.execY)])
+        inty.load(program: [CodeItem([IntItem(1)]), instruction(.execY)])
         return inty
     }
 

@@ -202,7 +202,7 @@ nonisolated func buildInterpreter(
 /// instructions, which is exactly what worsens the crux blow-up — and capped so
 /// the result stays loadable.
 nonisolated func mutate(program: [any Item]) -> [any Item] {
-    guard !program.isEmpty else { return [InstructionItem(RandomCode.randomInstruction())] }
+    guard !program.isEmpty else { return instructions(RandomCode.randomInstruction()) }
     var p = program
     switch Int.random(in: 0..<10, using: &fuzzRNG) {
     case 0...3:  // duplicate a random contiguous segment (amplifies repetition)

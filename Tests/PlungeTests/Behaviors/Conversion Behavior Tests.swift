@@ -29,34 +29,34 @@ struct ConversionBehaviorTests {
     }
 
     @Test func `a vector quotes into code and reads back`() {
-        let quoted = Self.run([VecIntItem([1, 2, 3]), InstructionItem(.vecIntQuote)])
+        let quoted = Self.run([VecIntItem([1, 2, 3]), instruction(.vecIntQuote)])
         #expect(stackString(quoted, .code) == "[ ( [1, 2, 3] ) ]")
-        let back = Self.run([VecIntItem([1, 2, 3]), InstructionItem(.vecIntQuote), InstructionItem(.vecFromCode)])
+        let back = Self.run([VecIntItem([1, 2, 3]), instruction(.vecIntQuote), instruction(.vecFromCode)])
         #expect(stackString(back, .vecInt) == "[ [1, 2, 3] ]")
     }
 
     @Test func `vecFromCode reads its type off the contents, uniform or refuse`() {
-        let ints = Self.run([CodeItem([IntItem(4), IntItem(5)]), InstructionItem(.vecFromCode)])
+        let ints = Self.run([CodeItem([IntItem(4), IntItem(5)]), instruction(.vecFromCode)])
         #expect(stackString(ints, .vecInt) == "[ [4, 5] ]")
         #expect(Self.replays(ints, .vecInt))
 
-        let words = Self.run([CodeItem([StringItem("a"), StringItem("b")]), InstructionItem(.vecFromCode)])
+        let words = Self.run([CodeItem([StringItem("a"), StringItem("b")]), instruction(.vecFromCode)])
         #expect(stackString(words, .vecString) == "[ [\"a\", \"b\"] ]")
 
-        let mixed = Self.run([CodeItem([IntItem(4), StringItem("b")]), InstructionItem(.vecFromCode)])
+        let mixed = Self.run([CodeItem([IntItem(4), StringItem("b")]), instruction(.vecFromCode)])
         #expect(mixed.stacks[.error]!.count == 1)
-        let empty = Self.run([CodeItem([]), InstructionItem(.vecFromCode)])
+        let empty = Self.run([CodeItem([]), instruction(.vecFromCode)])
         #expect(empty.stacks[.error]!.count == 1)
     }
 
     @Test func `chars collect back into a string`() {
-        let inty = Self.run([StringItem("abc"), InstructionItem(.stringPushAll),
-                             IntItem(3), InstructionItem(.stringReadItems)])
+        let inty = Self.run([StringItem("abc"), instruction(.stringPushAll),
+                             IntItem(3), instruction(.stringReadItems)])
         #expect(stackString(inty, .string) == "[ \"abc\" ]", "the inverse of stringPushAll")
         #expect(inty.stacks[.char]!.count == 3, "read, not taken")
         #expect(Self.replays(inty, .string))
 
-        let all = Self.run([CharItem("x"), CharItem("y"), InstructionItem(.stringReadStack)])
+        let all = Self.run([CharItem("x"), CharItem("y"), instruction(.stringReadStack)])
         #expect(stackString(all, .string) == "[ \"xy\" ]")
         #expect(Self.replays(all, .string))
     }
@@ -64,25 +64,25 @@ struct ConversionBehaviorTests {
     @Test func `a second way to reverse a string, through its letters`() {
         // Reading chars back is the identity (it inverts `stringPushAll`),
         // so the second route goes through a vector of letters instead.
-        let inty = Self.run([StringItem("abc"), StringItem(""), InstructionItem(.stringSplitOn),
-                             InstructionItem(.vecStringReverse), StringItem(""), InstructionItem(.vecStringJoin)])
+        let inty = Self.run([StringItem("abc"), StringItem(""), instruction(.stringSplitOn),
+                             instruction(.vecStringReverse), StringItem(""), instruction(.vecStringJoin)])
         #expect(stackString(inty, .string) == "[ \"cba\" ]")
     }
 
     @Test func `split on a separator, then join with it, is the identity`() {
-        let split = Self.run([StringItem("a,,b"), StringItem(","), InstructionItem(.stringSplitOn)])
+        let split = Self.run([StringItem("a,,b"), StringItem(","), instruction(.stringSplitOn)])
         #expect(stackString(split, .vecString) == "[ [\"a\", \"\", \"b\"] ]")
 
-        let roundTrip = Self.run([StringItem("a,,b"), StringItem(","), InstructionItem(.stringSplitOn),
-                                  StringItem(","), InstructionItem(.vecStringJoin)])
+        let roundTrip = Self.run([StringItem("a,,b"), StringItem(","), instruction(.stringSplitOn),
+                                  StringItem(","), instruction(.vecStringJoin)])
         #expect(stackString(roundTrip, .string) == "[ \"a,,b\" ]")
 
-        let letters = Self.run([StringItem("abc"), StringItem(""), InstructionItem(.stringSplitOn)])
+        let letters = Self.run([StringItem("abc"), StringItem(""), instruction(.stringSplitOn)])
         #expect(stackString(letters, .vecString) == "[ [\"a\", \"b\", \"c\"] ]")
     }
 
     @Test func `join with a separator, as Spin Words needs`() {
-        let inty = Self.run([VecStringItem(["spin", "words"]), StringItem(" "), InstructionItem(.vecStringJoin)])
+        let inty = Self.run([VecStringItem(["spin", "words"]), StringItem(" "), instruction(.vecStringJoin)])
         #expect(stackString(inty, .string) == "[ \"spin words\" ]")
     }
 }

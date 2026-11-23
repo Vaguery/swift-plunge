@@ -13,8 +13,6 @@ import Testing
 @Suite
 struct ReadValueTests {
 
-    static func ins(_ names: PushInstruction...) -> [any Item] { names.map { InstructionItem($0) } }
-
     /// The top of `stack` after running `program` with provenance on.
     static func top(_ program: [any Item], inputs: [PushInstruction: any Item],
                     constants: [PushInstruction: any Item] = [:], on stack: PushStack = .int) -> any Item {
@@ -25,7 +23,7 @@ struct ReadValueTests {
     }
 
     /// `.input0 .constant0 .intAdd`.
-    static let sum = ins(.input(0), .constant(0), .intAdd)
+    static let sum = instructions(.input(0), .constant(0), .intAdd)
 
     @Test func `a crux shows what each input and constant read`() {
         let item = Self.top(Self.sum, inputs: [.input(0): IntItem(4)], constants: [.constant(0): IntItem(10)])
@@ -36,7 +34,7 @@ struct ReadValueTests {
         #expect(InstructionItem(.input(2), read: StringItem("hi")).pretty() == "«.input2 str: \"hi\"»")
         #expect(InstructionItem(.constant(1), read: DoubleItem(2.5)).pretty() == "«.constant1 dbl: 2.5»")
         #expect(InstructionItem(.constant(3), read: VecIntItem([])).pretty() == "«.constant3 vecInt: []»")
-        #expect(InstructionItem(.input(0)).pretty() == ".input0", "a token in a program read nothing")
+        #expect(instruction(.input(0)).pretty() == ".input0", "a token in a program read nothing")
     }
 
     @Test func `a key leaves inputs bare and keeps constants; a program form leaves both bare`() {
@@ -56,7 +54,7 @@ struct ReadValueTests {
         let crux = Self.top(Self.sum, inputs: [.input(0): IntItem(4)], constants: [.constant(0): IntItem(10)]).crux()
         let replayed = Self.top(crux, inputs: [.input(0): IntItem(30)], constants: [.constant(0): IntItem(1)])
         #expect((replayed as? IntItem)?.value == 31)
-        #expect(InstructionItem(.input(0), read: IntItem(4)) == InstructionItem(.input(0)), "equality ignores it")
+        #expect(InstructionItem(.input(0), read: IntItem(4)) == instruction(.input(0)), "equality ignores it")
     }
 
     @Test func `the note fits in the item's history reference, so the item stays small`() {

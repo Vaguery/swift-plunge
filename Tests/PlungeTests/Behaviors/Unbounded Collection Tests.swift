@@ -33,8 +33,8 @@ struct UnboundedCollectionTests {
             // origin dest stride cursor burial
             IntItem(0), IntItem(10), IntItem(0), IntItem(0), IntItem(0),
             BoolItem(false), CodeItem([]),
-            InstructionItem(.iteratorFromIntRange),
-            InstructionItem(.codeFromIterator)
+            instruction(.iteratorFromIntRange),
+            instruction(.codeFromIterator)
         ])
         inty.run()
 

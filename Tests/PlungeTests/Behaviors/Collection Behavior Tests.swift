@@ -34,109 +34,109 @@ struct CollectionBehaviorTests {
     }
 
     @Test func `sum reads the vector and leaves it`() {
-        let inty = Self.run([VecIntItem([4, 6, 8]), InstructionItem(.vecIntSum)])
+        let inty = Self.run([VecIntItem([4, 6, 8]), instruction(.vecIntSum)])
         #expect(stackString(inty, .int) == "[ 18 ]")
         #expect(stackString(inty, .vecInt) == "[ [4, 6, 8] ]")
         #expect(Self.replays(inty, .int))
 
-        let doubles = Self.run([VecDoubleItem([1.5, 2.5]), InstructionItem(.vecDoubleSum)])
+        let doubles = Self.run([VecDoubleItem([1.5, 2.5]), instruction(.vecDoubleSum)])
         #expect(stackString(doubles, .double) == "[ 4.0 ]")
         #expect(Self.replays(doubles, .double))
     }
 
     @Test func `average in three steps, now that sum and length are both queries`() {
-        let inty = Self.run([VecIntItem([4, 6, 8]), InstructionItem(.vecIntSum),
-                             InstructionItem(.vecIntLength), InstructionItem(.intQuot)])
+        let inty = Self.run([VecIntItem([4, 6, 8]), instruction(.vecIntSum),
+                             instruction(.vecIntLength), instruction(.intQuot)])
         #expect(stackString(inty, .int) == "[ 6 ]")
     }
 
     @Test func `an empty vector sums to zero`() {
-        let inty = Self.run([VecIntItem([]), InstructionItem(.vecIntSum)])
+        let inty = Self.run([VecIntItem([]), instruction(.vecIntSum)])
         #expect(stackString(inty, .int) == "[ 0 ]")
         #expect(inty.stacks[.error]!.isEmpty)
     }
 
     @Test func `sum refuses overflow`() {
-        let inty = Self.run([VecIntItem([Int.max, 1]), InstructionItem(.vecIntSum)])
+        let inty = Self.run([VecIntItem([Int.max, 1]), instruction(.vecIntSum)])
         #expect(stackString(inty, .int) == "[ ]")
         #expect(inty.stacks[.error]!.count == 1)
     }
 
     @Test func `max and min read out the first greatest and least element`() {
-        let inty = Self.run([VecIntItem([3, 9, 2, 9]), InstructionItem(.vecIntMax), InstructionItem(.vecIntMin)])
+        let inty = Self.run([VecIntItem([3, 9, 2, 9]), instruction(.vecIntMax), instruction(.vecIntMin)])
         #expect(stackString(inty, .int) == "[ 2 9 ]")
         #expect(stackString(inty, .vecInt) == "[ [3, 9, 2, 9] ]")
 
-        let words = Self.run([VecStringItem(["pear", "apple", "zoo"]), InstructionItem(.vecStringMax)])
+        let words = Self.run([VecStringItem(["pear", "apple", "zoo"]), instruction(.vecStringMax)])
         #expect(stackString(words, .string) == "[ \"zoo\" ]")
 
-        let letters = Self.run([StringItem("hello"), InstructionItem(.stringMin)])
+        let letters = Self.run([StringItem("hello"), instruction(.stringMin)])
         #expect(stackString(letters, .char) == "[ 'e' ]")
         #expect(Self.replays(letters, .char))
     }
 
     @Test func `max of an empty vector is an error`() {
-        let inty = Self.run([VecDoubleItem([]), InstructionItem(.vecDoubleMax)])
+        let inty = Self.run([VecDoubleItem([]), instruction(.vecDoubleMax)])
         #expect(stackString(inty, .double) == "[ ]")
         #expect(inty.stacks[.error]!.count == 1)
     }
 
     @Test func `NaN counts as the greatest`() {
-        let max = Self.run([VecDoubleItem([2.0, .nan, -1.0]), InstructionItem(.vecDoubleMax)])
+        let max = Self.run([VecDoubleItem([2.0, .nan, -1.0]), instruction(.vecDoubleMax)])
         #expect(stackString(max, .double) == "[ nan ]")
     }
 
     // MARK: - Set operations
 
     @Test func `distinct keeps first occurrences`() {
-        let inty = Self.run([VecIntItem([3, 1, 3, 2, 1]), InstructionItem(.vecIntDistinct)])
+        let inty = Self.run([VecIntItem([3, 1, 3, 2, 1]), instruction(.vecIntDistinct)])
         #expect(stackString(inty, .vecInt) == "[ [3, 1, 2] ]")
         #expect(Self.replays(inty, .vecInt))
-        let letters = Self.run([StringItem("banana"), InstructionItem(.stringDistinct)])
+        let letters = Self.run([StringItem("banana"), instruction(.stringDistinct)])
         #expect(stackString(letters, .string) == "[ \"ban\" ]")
     }
 
     @Test func `intersect and difference filter the first by the second`() {
-        let vowels = Self.run([StringItem("hello"), StringItem("aeiou"), InstructionItem(.stringDifference)])
+        let vowels = Self.run([StringItem("hello"), StringItem("aeiou"), instruction(.stringDifference)])
         #expect(stackString(vowels, .string) == "[ \"hll\" ]")
         #expect(Self.replays(vowels, .string))
 
-        let kept = Self.run([VecIntItem([3, 1, 3, 2]), VecIntItem([2, 3]), InstructionItem(.vecIntIntersect)])
+        let kept = Self.run([VecIntItem([3, 1, 3, 2]), VecIntItem([2, 3]), instruction(.vecIntIntersect)])
         #expect(stackString(kept, .vecInt) == "[ [3, 3, 2] ]", "the first's order and repeats")
 
         let words = Self.run([VecStringItem(["a", "b", "c"]), VecStringItem(["b"]),
-                              InstructionItem(.vecStringDifference)])
+                              instruction(.vecStringDifference)])
         #expect(stackString(words, .vecString) == "[ [\"a\", \"c\"] ]")
     }
 
     @Test func `union is concat then distinct`() {
-        let inty = Self.run([VecIntItem([1, 2]), VecIntItem([2, 3]), InstructionItem(.vecIntConcat),
-                             InstructionItem(.vecIntDistinct)])
+        let inty = Self.run([VecIntItem([1, 2]), VecIntItem([2, 3]), instruction(.vecIntConcat),
+                             instruction(.vecIntDistinct)])
         #expect(stackString(inty, .vecInt) == "[ [1, 2, 3] ]")
     }
 
     @Test func `isSubset reads both and leaves them`() {
-        let inty = Self.run([VecIntItem([2, 2, 1]), VecIntItem([1, 2, 3]), InstructionItem(.vecIntIsSubset)])
+        let inty = Self.run([VecIntItem([2, 2, 1]), VecIntItem([1, 2, 3]), instruction(.vecIntIsSubset)])
         #expect(stackString(inty, .bool) == "[ true ]")
         #expect(inty.stacks[.vecInt]!.count == 2)
         #expect(Self.replays(inty, .bool))
 
-        let same = Self.run([StringItem("listen"), StringItem("silent"), InstructionItem(.stringIsSubset),
-                             InstructionItem(.stringSwap), InstructionItem(.stringIsSubset),
-                             InstructionItem(.boolAnd)])
+        let same = Self.run([StringItem("listen"), StringItem("silent"), instruction(.stringIsSubset),
+                             instruction(.stringSwap), instruction(.stringIsSubset),
+                             instruction(.boolAnd)])
         #expect(stackString(same, .bool) == "[ true ]", "same letters, in four steps")
     }
 
     @Test func `code set operations compare root items by value`() {
         let block = CodeItem([IntItem(1), StringItem("a"), IntItem(1), CodeItem([IntItem(2)])])
-        let distinct = Self.run([block, InstructionItem(.codeDistinct)])
+        let distinct = Self.run([block, instruction(.codeDistinct)])
         #expect(stackString(distinct, .code) == "[ ( 1 \"a\" ( 2 ) ) ]")
 
         let other = CodeItem([CodeItem([IntItem(2)]), IntItem(1)])
-        let both = Self.run([block, other, InstructionItem(.codeIntersect)])
+        let both = Self.run([block, other, instruction(.codeIntersect)])
         #expect(stackString(both, .code) == "[ ( 1 1 ( 2 ) ) ]")
 
-        let subset = Self.run([other, block, InstructionItem(.codeIsSubset)])
+        let subset = Self.run([other, block, instruction(.codeIsSubset)])
         #expect(stackString(subset, .bool) == "[ true ]")
     }
 }

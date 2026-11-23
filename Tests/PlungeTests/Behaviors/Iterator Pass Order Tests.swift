@@ -21,17 +21,15 @@ struct IteratorPassOrderTests {
         return inty
     }
 
-    static func op(_ name: PushInstruction) -> InstructionItem { InstructionItem(name) }
-
     @Test func `an item emitted onto a data stack lands before the body runs`() {
         let inty = Self.run([CodeItem([IntItem(1), IntItem(2)]), CodeItem([IntItem(10)]), IntItem(0), IntItem(0),
-                             BoolItem(true), Self.op(.iteratorFromCodeRoot), Self.op(.iteratorPlay)])
+                             BoolItem(true), instruction(.iteratorFromCodeRoot), instruction(.iteratorPlay)])
         #expect(stackString(inty, .int) == "[ 10 2 10 1 ]", "pushed 1, 10, 2, 10")
     }
 
     @Test func `an item emitted onto exec runs before the body, too`() {
         let inty = Self.run([CodeItem([IntItem(1), IntItem(2)]), CodeItem([IntItem(10)]), IntItem(0), IntItem(0),
-                             BoolItem(true), Self.op(.iteratorFromCodeRootIntoExec), Self.op(.iteratorPlay)])
+                             BoolItem(true), instruction(.iteratorFromCodeRootIntoExec), instruction(.iteratorPlay)])
         #expect(stackString(inty, .int) == "[ 10 2 10 1 ]", "pushed 1, 10, 2, 10, as the data-stack form does")
     }
 
@@ -39,8 +37,8 @@ struct IteratorPassOrderTests {
         // The block's items are 5, then .intInc; the body pushes 0 after each.
         // Pass 1: 5, then the body's 0. Pass 2: .intInc turns that 0 into 1,
         // then the body pushes 0. (Body first would have given [ 1 0 5 ].)
-        let inty = Self.run([CodeItem([IntItem(5), Self.op(.intInc)]), CodeItem([IntItem(0)]),
-                             Self.op(.codeIterateRoot)])
+        let inty = Self.run([CodeItem([IntItem(5), instruction(.intInc)]), CodeItem([IntItem(0)]),
+                             instruction(.codeIterateRoot)])
         #expect(stackString(inty, .int) == "[ 0 1 5 ]")
     }
 }

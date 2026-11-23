@@ -48,7 +48,7 @@ struct BlockFunctionGallery {
             let inputs = Probe.randomInputs()
             let pool = RandomCode.allInstructions.filter { !$0.isInput || inputs[$0] != nil }
             let tokens: [any Item] = (0..<length).map { _ in
-                InstructionItem(pool[Int.random(in: 0..<pool.count, using: &fuzzRNG)])
+                instruction(pool[Int.random(in: 0..<pool.count, using: &fuzzRNG)])
             }
             let block = CodeItem(tokens)
             let s = Probe.Situation(natural: false, collection: VecIntItem([]), block: block,

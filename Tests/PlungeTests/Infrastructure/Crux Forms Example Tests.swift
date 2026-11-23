@@ -19,13 +19,13 @@ import Testing
 struct CruxFormsExampleTests {
 
     static let program: [any Item] = [
-        InstructionItem(.input(0)), InstructionItem(.constant(10)), InstructionItem(.constant(11)),
-        InstructionItem(.doubleMultiply), InstructionItem(.doubleMultiply),
-        BoolItem(true), InstructionItem(.boolNot),                        // unrelated
-        DoubleItem(2), DoubleItem(3), InstructionItem(.doubleAdd),
-        IntItem(7), InstructionItem(.intDup), InstructionItem(.intAdd),   // unrelated
-        InstructionItem(.input(1)), InstructionItem(.doubleMultiply),
-        InstructionItem(.doubleAdd)
+        instruction(.input(0)), instruction(.constant(10)), instruction(.constant(11)),
+        instruction(.doubleMultiply), instruction(.doubleMultiply),
+        BoolItem(true), instruction(.boolNot),                        // unrelated
+        DoubleItem(2), DoubleItem(3), instruction(.doubleAdd),
+        IntItem(7), instruction(.intDup), instruction(.intAdd),   // unrelated
+        instruction(.input(1)), instruction(.doubleMultiply),
+        instruction(.doubleAdd)
     ]
     static let inputs: [PushInstruction: any Item] = [.input(0): DoubleItem(4), .input(1): DoubleItem(10)]
     static let constants: [PushInstruction: any Item] = [.constant(10): DoubleItem(0.5), .constant(11): DoubleItem(3)]

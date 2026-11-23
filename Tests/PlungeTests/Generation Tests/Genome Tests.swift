@@ -157,7 +157,7 @@ struct GenomeTests {
                 items.append(CodeItem(randomProgram(&random, budget: &budget, depth: depth + 1)))
             } else {
                 budget -= 1
-                items.append(InstructionItem(Self.palette.randomElement(using: &random)!))
+                items.append(instruction(Self.palette.randomElement(using: &random)!))
             }
         }
         return items
@@ -198,7 +198,7 @@ struct GenomeTests {
         var program: [any Item] = [1, 1, 2, 3].map { size in
             CodeItem(Array(Self.palette.prefix(size)).map { InstructionItem($0) })
         }
-        program += (0..<2_993).map { InstructionItem(Self.palette[$0 % Self.palette.count]) }
+        program += (0..<2_993).map { instruction(Self.palette[$0 % Self.palette.count]) }
         let back = Genome(program: program)
         #expect(back.plan == nil)
         #expect(back.codeTarget >= 4.0 / 3_000 && back.codeTarget < 7.0 / 3_000)
@@ -222,7 +222,7 @@ struct GenomeTests {
     }
 
     @Test func `literals in a program become constants of any type`() {
-        let program: [any Item] = [IntItem(3), InstructionItem(.intAdd), CodeItem([StringItem("fizz"), BoolItem(true)])]
+        let program: [any Item] = [IntItem(3), instruction(.intAdd), CodeItem([StringItem("fizz"), BoolItem(true)])]
         let back = Genome(program: program, constants: [.constant(5): IntItem(9)])
         // New slots are numbered after the highest one given.
         #expect(back.tokens == [.constant(6), .intAdd, .constant(7), .constant(8)])

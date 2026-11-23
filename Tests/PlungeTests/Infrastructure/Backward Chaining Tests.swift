@@ -117,18 +117,18 @@ struct BackwardChainingTests {
     /// (Since 2026-11-19 constants have no type, so the numbering is not per type.)
     @Test func `crux shapes are equal up to the choice of constants`() {
         func shape(_ items: [any Item]) -> String { CodeItem(Interpreter.cruxShape(items)).pretty() }
-        let add3: [any Item] = [InstructionItem(.constant(3)), InstructionItem(.input(0)), InstructionItem(.intAdd)]
-        let add8: [any Item] = [InstructionItem(.constant(8)), InstructionItem(.input(0)), InstructionItem(.intAdd)]
+        let add3: [any Item] = instructions(.constant(3), .input(0), .intAdd)
+        let add8: [any Item] = instructions(.constant(8), .input(0), .intAdd)
         #expect(shape(add3) == shape(add8))
         #expect(shape(add3) == "( .constant0 .input0 .intAdd )")
 
-        let once: [any Item] = [InstructionItem(.constant(3)), InstructionItem(.constant(3)), InstructionItem(.intAdd)]
-        let twice: [any Item] = [InstructionItem(.constant(3)), InstructionItem(.constant(8)), InstructionItem(.intAdd)]
+        let once: [any Item] = instructions(.constant(3), .constant(3), .intAdd)
+        let twice: [any Item] = instructions(.constant(3), .constant(8), .intAdd)
         #expect(shape(once) == "( .constant0 .constant0 .intAdd )")
         #expect(shape(twice) == "( .constant0 .constant1 .intAdd )")
 
-        let inner = CodeItem([InstructionItem(.constant(5)), InstructionItem(.constant(27))])
-        let nested: [any Item] = [InstructionItem(.constant(27)), inner, InstructionItem(.input(1))]
+        let inner = CodeItem(instructions(.constant(5), .constant(27)))
+        let nested: [any Item] = [instruction(.constant(27)), inner, instruction(.input(1))]
         #expect(shape(nested) == "( .constant0 ( .constant1 .constant0 ) .input1 )")
     }
 }

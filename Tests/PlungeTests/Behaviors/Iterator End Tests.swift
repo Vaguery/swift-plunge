@@ -20,12 +20,10 @@ struct IteratorEndTests {
         return inty
     }
 
-    static func op(_ name: PushInstruction) -> InstructionItem { InstructionItem(name) }
-
     /// `a b s ( body ) i d e .iteratorFromIntRange`, then play it.
     static func range(_ a: Int, _ b: Int, cursor: Int) -> [any Item] {
         [IntItem(a), IntItem(b), IntItem(1), IntItem(cursor), IntItem(0), BoolItem(true), CodeItem([]),
-         op(.iteratorFromIntRange), op(.iteratorPlay)]
+         instruction(.iteratorFromIntRange), instruction(.iteratorPlay)]
     }
 
     @Test func `a range stops short of its end`() {
@@ -45,7 +43,7 @@ struct IteratorEndTests {
 
     @Test func `printing an iterator leaves its loop running`() {
         let inty = Self.run([IntItem(0), IntItem(3), IntItem(1), IntItem(0), IntItem(0), BoolItem(true),
-                             CodeItem([]), Self.op(.iteratorFromIntRange), Self.op(.iteratorPrint)])
+                             CodeItem([]), instruction(.iteratorFromIntRange), instruction(.iteratorPrint)])
         #expect(inty.stacks[.print]!.count == 1)
         #expect(inty.stacks[.print]!.first?.pretty().contains("«iter 0 to 3") == true,
                 "a copy of the loop is printed")

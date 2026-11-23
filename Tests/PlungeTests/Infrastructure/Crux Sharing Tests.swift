@@ -31,7 +31,7 @@ struct CruxSharingTests {
     }
 
     @Test func `a duplicated value is built once, as the program built it`() {
-        let inty = run([InstructionItem(.input(1)), InstructionItem(.intDup), InstructionItem(.intAdd)])
+        let inty = run(instructions(.input(1), .intDup, .intAdd))
         let ten = topItem(inty, .int)
         #expect(stackString(inty, .int) == "[ 10 ]")
         #expect(CodeItem(ten.crux()).pretty() == "( «.input1 int: 5» .intDup .intAdd )")
@@ -43,8 +43,8 @@ struct CruxSharingTests {
     @Test func `a value a non-destructive read left behind is reused, not rebuilt`() {
         // Each `.boolEq` reads the top two and leaves them, so every result is
         // built from the two before it: fib(N) leaves as a tree, N steps as run.
-        let program: [any Item] = [InstructionItem(.input(2)), InstructionItem(.input(2))]
-            + Array(repeating: InstructionItem(.boolEq), count: 24)
+        let program: [any Item] = instructions(.input(2), .input(2))
+            + Array(repeating: instruction(.boolEq), count: 24)
         let inty = run(program)
         let last = topItem(inty, .bool)
         #expect(CruxSharing.flattened(last).count > 100_000)
@@ -62,10 +62,10 @@ struct CruxSharingTests {
         // [one, six, three, six, .intAdd]: six is built first and kept; its first
         // use copies it from under one, its second moves it from under one, the
         // copy and three.
-        let six = IntItem(6, call: [IntItem(5), InstructionItem(.intInc)])
-        let one = IntItem(1, call: [IntItem(0), InstructionItem(.intInc)])
-        let three = IntItem(3, call: [IntItem(2), InstructionItem(.intInc)])
-        let root = IntItem(9, call: [one, six, three, six, InstructionItem(.intAdd)])
+        let six = IntItem(6, call: [IntItem(5), instruction(.intInc)])
+        let one = IntItem(1, call: [IntItem(0), instruction(.intInc)])
+        let three = IntItem(3, call: [IntItem(2), instruction(.intInc)])
+        let root = IntItem(9, call: [one, six, three, six, instruction(.intAdd)])
         let crux = root.crux()
         #expect(CodeItem(crux).pretty()
                 == "( 5 .intInc 0 .intInc 1 .intYankDup 2 .intInc 3 .intYank .intAdd )")
@@ -78,10 +78,10 @@ struct CruxSharingTests {
 
     @Test func `nodes shared inside other shared nodes are built in order`() {
         let one = IntItem(1)
-        let two = IntItem(2, call: [one, InstructionItem(.intInc)])
-        let three = IntItem(3, call: [two, one, InstructionItem(.intAdd)])
-        let six = IntItem(6, call: [three, three, InstructionItem(.intAdd)])
-        let four = IntItem(4, call: [six, two, InstructionItem(.intSubtract)])
+        let two = IntItem(2, call: [one, instruction(.intInc)])
+        let three = IntItem(3, call: [two, one, instruction(.intAdd)])
+        let six = IntItem(6, call: [three, three, instruction(.intAdd)])
+        let four = IntItem(4, call: [six, two, instruction(.intSubtract)])
         #expect(CodeItem(six.crux()).pretty() == "( 1 .intInc 1 .intAdd .intDup .intAdd )")
         #expect(CodeItem(four.crux()).pretty()
                 == "( 1 .intInc .intDup 1 .intAdd .intDup .intAdd .intSwap .intSubtract )")
@@ -92,8 +92,8 @@ struct CruxSharingTests {
     }
 
     @Test func `the measure stops at its limit`() {
-        let six = IntItem(6, call: [IntItem(5), InstructionItem(.intInc)])
-        let doubled = IntItem(12, call: [six, six, InstructionItem(.intAdd)])
+        let six = IntItem(6, call: [IntItem(5), instruction(.intInc)])
+        let doubled = IntItem(12, call: [six, six, instruction(.intAdd)])
         #expect(CruxSharing.crux(of: doubled, limit: 4)?.count == 4)
         #expect(CruxSharing.crux(of: doubled, limit: 3) == nil)
     }
@@ -101,8 +101,8 @@ struct CruxSharingTests {
     @Test func `the push boundary keeps a shared history and weighs it by its crux`() {
         var settings = Interpreter.recordingProvenance().config
         settings.maxCallWeight = 200
-        let program: [any Item] = [InstructionItem(.input(2)), InstructionItem(.input(2))]
-            + Array(repeating: InstructionItem(.boolEq), count: 12)
+        let program: [any Item] = instructions(.input(2), .input(2))
+            + Array(repeating: instruction(.boolEq), count: 12)
         let inty = run(program, settings: settings)
         let last = topItem(inty, .bool)
         let crux = last.crux()

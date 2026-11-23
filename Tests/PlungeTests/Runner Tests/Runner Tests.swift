@@ -26,7 +26,7 @@ struct RunnerTests {
         // input0 + constant0  →  5 + 10 = 15
         let individual = Individual(
             id: "add",
-            program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+            program: instructions(.input(0), .constant(0), .intAdd),
             constants: [.constant(0): IntItem(10)]
         )
         let trainingCase = TrainingCase(id: "c1", inputs: [.input(0): IntItem(5)])
@@ -57,7 +57,7 @@ struct RunnerTests {
         let individuals = (0..<3).map { n in
             Individual(
                 id: "i\(n)",
-                program: [InstructionItem(.constant(0))],
+                program: instructions(.constant(0)),
                 constants: [.constant(0): IntItem(n * 100)]
             )
         }
@@ -90,7 +90,7 @@ struct RunnerTests {
         let runner = Runner(configuration: config)
         let individual = Individual(
             id: "add",
-            program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+            program: instructions(.input(0), .constant(0), .intAdd),
             constants: [.constant(0): IntItem(10)]
         )
         await runner.register(individuals: [individual])

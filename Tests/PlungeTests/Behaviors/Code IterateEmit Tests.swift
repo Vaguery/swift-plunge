@@ -49,7 +49,7 @@ struct CodeIterateEmitTests {
         inty.load(program: [
             tree,             // deeper
             CodeItem([]),     // empty mouse, on top
-            InstructionItem(.codeIterateEmit)
+            instruction(.codeIterateEmit)
         ])
         inty.run()
         // Leaves 7, 8, 9 route to .int, front-to-back (9 emitted last, on top).
@@ -64,7 +64,7 @@ struct CodeIterateEmitTests {
         inty.load(program: [
             tree,
             CodeItem([]),
-            InstructionItem(.codeIterateDo)
+            instruction(.codeIterateDo)
         ])
         inty.run()
         // Every point is sent through .codeDo. The blocks unwrap:
@@ -80,10 +80,10 @@ struct CodeIterateEmitTests {
     @Test func `doPoints equals emitPoints on a flat block of leaves`() {
         let flat = CodeItem([IntItem(1), IntItem(2), IntItem(3)])
         let doInty = Interpreter.recordingProvenance()
-        doInty.load(program: [flat, CodeItem([]), InstructionItem(.codeIterateDo)])
+        doInty.load(program: [flat, CodeItem([]), instruction(.codeIterateDo)])
         doInty.run()
         let emitInty = Interpreter.recordingProvenance()
-        emitInty.load(program: [flat, CodeItem([]), InstructionItem(.codeIterateEmit)])
+        emitInty.load(program: [flat, CodeItem([]), instruction(.codeIterateEmit)])
         emitInty.run()
         // Only difference would be block handling; the sole block here is the root,
         // which doPoints unwraps (spilling its leaves) and emitPoints rests whole.

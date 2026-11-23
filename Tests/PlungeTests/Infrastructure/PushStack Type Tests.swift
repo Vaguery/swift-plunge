@@ -38,9 +38,9 @@ struct PushStackTypeTests {
     ]
 
     /// Items that only ever live on the heterogeneous `.exec` stack.
-    static let execOnlySamples: [any Item] = [
-        InstructionItem(.intAdd)
-    ]
+    static let execOnlySamples: [any Item] = instructions(
+        .intAdd
+    )
 
     // MARK: isHeterogeneous
 
@@ -76,7 +76,7 @@ struct PushStackTypeTests {
         #expect(PushStack.error.accepts(ErrorItem("boom")))
         // a plain literal must not be allowed to masquerade as an error
         #expect(!PushStack.error.accepts(IntItem(1)))
-        #expect(!PushStack.error.accepts(InstructionItem(.intAdd)))
+        #expect(!PushStack.error.accepts(instruction(.intAdd)))
     }
 
     // MARK: exec accepts everything

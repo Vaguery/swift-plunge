@@ -118,7 +118,7 @@ struct DocumentationExamplesTests {
         let length = await Self.finalTop(of: .int, after: program { "hello"; PushInstruction.stringLength })
         #expect(length == "5")
         let ran = await Self.finalTop(of: .int, after: [
-            CodeItem([IntItem(1), InstructionItem(.intAdd)]), IntItem(3), InstructionItem(.codeDo)
+            CodeItem([IntItem(1), instruction(.intAdd)]), IntItem(3), instruction(.codeDo)
         ])
         #expect(ran == "4")
     }
@@ -171,13 +171,11 @@ struct DocumentationExamplesTests {
         #expect(unpacked[.binding] == ["(0 items)"])
 
         let scoped = await Self.finalStacks([.code, .binding], after: [
-            IntItem(5), CodeItem([InstructionItem(.bindingDerefToCode)]), InstructionItem(.intWith)
+            IntItem(5), CodeItem(instructions(.bindingDerefToCode)), instruction(.intWith)
         ])
         #expect(scoped[.code] == ["( 5 )", "(1 items)"])
         #expect(scoped[.binding] == ["(0 items)"])
     }
-
-    static func op(_ name: PushInstruction) -> InstructionItem { InstructionItem(name) }
 
     /// *Searching the Stacks*: a lookup, the records on `.code`, and a find.
     @Test func `searching the stacks: lookup, records, find`() async {
@@ -189,39 +187,41 @@ struct DocumentationExamplesTests {
 
         let records = await Self.finalStacks([.int], after: [
             CodeItem([StringItem("a"), IntItem(1)]), CodeItem([StringItem("b"), IntItem(2)]),
-            StringItem("a"), Self.op(.stringQuote), Self.op(.codeLookupPrefix), IntItem(1), Self.op(.codeEmitNthRoot)
+            StringItem("a"), instruction(.stringQuote), instruction(.codeLookupPrefix), IntItem(1),
+            instruction(.codeEmitNthRoot)
         ])
         #expect(records[.int]?.first == "1")
 
-        let find = await Self.finalStacks([.int], after: [VecIntItem([3, 9, 14]), IntItem(10), Self.op(.vecIntFindNearest)])
+        let find = await Self.finalStacks([.int],
+                                          after: [VecIntItem([3, 9, 14]), IntItem(10), instruction(.vecIntFindNearest)])
         #expect(find[.int] == ["9", "1", "(3 items)"])
     }
 
     /// *Functions: Map, Filter and Reduce*: the three examples.
     @Test func `functions: map, filter, reduce`() async {
         let derived = await Self.finalStacks([.function], after: [
-            CodeItem([IntItem(2), Self.op(.intAdd), Self.op(.intMultiply)]), Self.op(.codePushAllFunctions)
+            CodeItem([IntItem(2), instruction(.intAdd), instruction(.intMultiply)]), instruction(.codePushAllFunctions)
         ])
         #expect(derived[.function]?.prefix(2) == ["«fn (int, int) -> int: $0 $1 2 .intAdd .intMultiply»",
                                                   "«fn (int) -> int: $0 2 .intAdd»"])
         let filled = await Self.finalStacks([.vecInt, .int], after: [
-            Self.op(.intAdd), IntItem(10), VecIntItem([1, 2, 3]), Self.op(.vecIntMap)
+            instruction(.intAdd), IntItem(10), VecIntItem([1, 2, 3]), instruction(.vecIntMap)
         ])
         #expect(filled[.vecInt]?.first == "[11, 12, 13]")
         #expect(filled[.int]?.first == "10")
         let mapped = await Self.finalStacks([.vecInt], after: [
-            CodeItem([IntItem(2), Self.op(.intMultiply)]), Self.op(.codePushAllFunctions),
-            VecIntItem([1, 2, 3]), Self.op(.vecIntMap)
+            CodeItem([IntItem(2), instruction(.intMultiply)]), instruction(.codePushAllFunctions),
+            VecIntItem([1, 2, 3]), instruction(.vecIntMap)
         ])
         #expect(mapped[.vecInt]?.first == "[2, 4, 6]")
         let filtered = await Self.finalStacks([.vecInt], after: [
-            CodeItem([IntItem(2), Self.op(.intMod), IntItem(0), Self.op(.intEq)]), Self.op(.codePushAllFunctions),
-            VecIntItem([1, 2, 3, 4]), Self.op(.vecIntFilter)
+            CodeItem([IntItem(2), instruction(.intMod), IntItem(0), instruction(.intEq)]),
+            instruction(.codePushAllFunctions), VecIntItem([1, 2, 3, 4]), instruction(.vecIntFilter)
         ])
         #expect(filtered[.vecInt]?.first == "[2, 4]")
         let reduced = await Self.finalStacks([.int], after: [
-            CodeItem([Self.op(.intAdd)]), Self.op(.codePushAllFunctions), VecIntItem([1, 2, 3, 4]),
-            Self.op(.vecIntReduce)
+            CodeItem([instruction(.intAdd)]), instruction(.codePushAllFunctions), VecIntItem([1, 2, 3, 4]),
+            instruction(.vecIntReduce)
         ])
         #expect(reduced[.int] == ["10", "(1 items)"])
     }
@@ -284,25 +284,25 @@ struct DocumentationExamplesTests {
     /// *Code and Control* and *Iterators and Loops*: the examples.
     @Test func `code, control and iterators`() async {
         let chosen = await Self.finalStacks([.int, .code], after: [
-            BoolItem(true), CodeItem([IntItem(10)]), CodeItem([IntItem(20)]), Self.op(.execIf)
+            BoolItem(true), CodeItem([IntItem(10)]), CodeItem([IntItem(20)]), instruction(.execIf)
         ])
         #expect(chosen[.int] == ["10", "(1 items)"] && chosen[.code] == ["(0 items)"])
         let repeated = await Self.finalStacks([.int, .code], after: [
-            IntItem(1), IntItem(3), CodeItem([IntItem(2), Self.op(.intMultiply)]), Self.op(.execDoTimes)
+            IntItem(1), IntItem(3), CodeItem([IntItem(2), instruction(.intMultiply)]), instruction(.execDoTimes)
         ])
         #expect(repeated[.int] == ["8", "(1 items)"] && repeated[.code] == ["( 2 .intMultiply )", "(1 items)"])
         let counted = await Self.finalStacks([.int, .code], after: [
-            IntItem(3), CodeItem([]), Self.op(.execDoCount)
+            IntItem(3), CodeItem([]), instruction(.execDoCount)
         ])
         #expect(counted[.int] == ["2", "1", "(3 items)"])
         let walked = await Self.finalStacks([.int, .iterator, .code], after: [
-            VecIntItem([1, 2, 3]), CodeItem([IntItem(10), Self.op(.intMultiply)]), Self.op(.iteratorOverVecInt),
-            Self.op(.iteratorPlay)
+            VecIntItem([1, 2, 3]), CodeItem([IntItem(10), instruction(.intMultiply)]), instruction(.iteratorOverVecInt),
+            instruction(.iteratorPlay)
         ])
         #expect(walked[.int] == ["30", "20", "(3 items)"] && walked[.code] == ["( 10 .intMultiply )", "(1 items)"])
         let collected = await Self.finalStacks([.vecInt, .iterator, .code], after: [
-            VecIntItem([1, 2, 3]), CodeItem([IntItem(10), Self.op(.intMultiply)]), Self.op(.iteratorOverVecInt),
-            Self.op(.vecFromIterator)
+            VecIntItem([1, 2, 3]), CodeItem([IntItem(10), instruction(.intMultiply)]), instruction(.iteratorOverVecInt),
+            instruction(.vecFromIterator)
         ])
         #expect(collected[.vecInt] == ["[10, 20, 30]", "(1 items)"])
     }

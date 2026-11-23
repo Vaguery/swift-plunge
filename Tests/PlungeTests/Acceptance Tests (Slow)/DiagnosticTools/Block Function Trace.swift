@@ -25,12 +25,12 @@ struct BlockFunctionTrace {
         }
         let inputs: [PushInstruction: any Item] = [.input(0): StringItem("dog"), .input(1): IntItem(10)]
         let blocks: [[any Item]] = [
-            [InstructionItem(.input(3)), InstructionItem(.constant(2)), InstructionItem(.intAdd),
-             InstructionItem(.input(1)), InstructionItem(.intGT), InstructionItem(.boolNot)],
+            instructions(.input(3), .constant(2), .intAdd,
+             .input(1), .intGT, .boolNot),
             // Bindings: a local variable, a key the parent made, a binding taken apart.
-            [InstructionItem(.intRef), InstructionItem(.bindingDeref), InstructionItem(.intAdd)],
-            [IntItem(12), InstructionItem(.bindingDeref)],
-            [InstructionItem(.bindingUnpack)]
+            instructions(.intRef, .bindingDeref, .intAdd),
+            [IntItem(12), instruction(.bindingDeref)],
+            instructions(.bindingUnpack)
         ]
         for block in blocks {
             print("\n==== " + Probe.render(CodeItem(block)))

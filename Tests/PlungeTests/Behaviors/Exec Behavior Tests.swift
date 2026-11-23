@@ -62,7 +62,7 @@ struct ExecBehaviorTests {
         inty.load(program: [
             IntItem(5),
             CodeItem([BoolItem(true)]),
-            InstructionItem(.execDoCount)
+            instruction(.execDoCount)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -219,7 +219,7 @@ struct ExecBehaviorTests {
     @Test func `execDoRange indices record origin and offset`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(7), IntItem(4), CodeItem([]), InstructionItem(.execDoRange)
+            IntItem(7), IntItem(4), CodeItem([]), instruction(.execDoRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -289,7 +289,7 @@ struct ExecBehaviorTests {
         inty.load(program: [
             IntItem(33),
             CodeItem([BoolItem(true)]),
-            InstructionItem(.execDoTimes)
+            instruction(.execDoTimes)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -321,13 +321,13 @@ struct ExecBehaviorTests {
 
     @Test func `a while loop returns its body to code when it stops`() {
         let inty = Interpreter()
-        inty.load(program: [BoolItem(false), CodeItem([IntItem(1)]), InstructionItem(.execWhile)])
+        inty.load(program: [BoolItem(false), CodeItem([IntItem(1)]), instruction(.execWhile)])
         inty.run(stepLimit: 100)
         #expect(stackString(inty, .code) == "[ ( 1 ) ]")
         #expect(stackString(inty, .int) == "[ ]", "a false bool runs no pass")
 
         let once = Interpreter()
-        once.load(program: [BoolItem(false), CodeItem([IntItem(1)]), InstructionItem(.execDoWhile)])
+        once.load(program: [BoolItem(false), CodeItem([IntItem(1)]), instruction(.execDoWhile)])
         once.run(stepLimit: 100)
         #expect(stackString(once, .int) == "[ 1 ]", "do-while runs one pass")
         #expect(stackString(once, .code) == "[ ( 1 ) ]")
@@ -530,9 +530,9 @@ struct ExecBehaviorTests {
     @Test func `execEq is gone, and codeEq asks the same question`() {
         #expect(PushInstruction(rawValue: "execEq") == nil)
 
-        inty.stacks[.exec]!.prepend(InstructionItem(.codeEq))
-        inty.stacks[.exec]!.prepend(CodeItem([InstructionItem(.input(0))]))
-        inty.stacks[.exec]!.prepend(CodeItem([InstructionItem(.input(0))]))
+        inty.stacks[.exec]!.prepend(instruction(.codeEq))
+        inty.stacks[.exec]!.prepend(CodeItem(instructions(.input(0))))
+        inty.stacks[.exec]!.prepend(CodeItem(instructions(.input(0))))
         while !inty.stacks[.exec]!.isEmpty { inty.step() }
         #expect(stackString(inty, .bool) == "[ true ]")
     }

@@ -59,8 +59,8 @@ struct VecFromIteratorTests {
             IntItem(0), IntItem(4), IntItem(1),     // 0 → 4 by 1
             IntItem(0), IntItem(0),                 // cursor, burial
             BoolItem(true), CodeItem([]),           // emits, no body
-            InstructionItem(.iteratorFromIntRange),
-            InstructionItem(.vecFromIterator)
+            instruction(.iteratorFromIntRange),
+            instruction(.vecFromIterator)
         ])
         inty.run()
 
@@ -148,7 +148,7 @@ struct VecFromIteratorTests {
         let inty = loaded(
             IteratorItem(
                 kind: .elements(into: .exec),
-                origin: CodeItem([InstructionItem(.intAdd), InstructionItem(.intSubtract)]),
+                origin: CodeItem(instructions(.intAdd, .intSubtract)),
                 body: nil,
                 emits: true
             )
@@ -251,11 +251,11 @@ struct VecFromIteratorTests {
     /// and the last value pushed is collected. No `.inputN` hole is needed.
     @Test func `with a body, it collects what the body makes`() {
         let squares = loaded(walking(VecIntItem([1, 2, 3]),
-                                     body: CodeItem([InstructionItem(.intDup), InstructionItem(.intMultiply)])))
+                                     body: CodeItem(instructions(.intDup, .intMultiply))))
         doThis(.vecFromIterator, to: squares)
         #expect(stackString(squares, .vecInt) == "[ [1, 4, 9] ]")
 
-        let halves = loaded(walking(VecIntItem([1, 2]), body: CodeItem([InstructionItem(.doubleFromInt)])))
+        let halves = loaded(walking(VecIntItem([1, 2]), body: CodeItem(instructions(.doubleFromInt))))
         doThis(.vecFromIterator, to: halves)
         #expect(stackString(halves, .vecDouble) == "[ [1.0, 2.0] ]", "the type follows the body's results")
     }
@@ -290,7 +290,7 @@ struct VecFromIteratorTests {
         )
 
         let played = loaded(counter)
-        played.stacks[.exec] = Deque([InstructionItem(.iteratorPlay)] as [any Item])
+        played.stacks[.exec] = Deque(instructions(.iteratorPlay) as [any Item])
         played.run()
 
         let collected = loaded(counter)

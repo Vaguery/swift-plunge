@@ -19,45 +19,45 @@ struct ShortIteratorTests {
         return inty
     }
 
-    static let square = CodeItem([InstructionItem(.intDup), InstructionItem(.intMultiply)])
+    static let square = CodeItem(instructions(.intDup, .intMultiply))
 
     @Test func `two arguments build an iterator that is not crux-only`() {
-        let inty = Self.run([VecIntItem([1, 2, 3]), Self.square, InstructionItem(.iteratorOverVecInt)])
+        let inty = Self.run([VecIntItem([1, 2, 3]), Self.square, instruction(.iteratorOverVecInt)])
         #expect(inty.stacks[.iterator]!.count == 1)
         #expect(!Interpreter.language[.iteratorOverVecInt]!.tags.contains(.cruxOnly))
     }
 
     @Test func `playing it runs the body per element`() {
-        let inty = Self.run([VecIntItem([1, 2, 3]), Self.square, InstructionItem(.iteratorOverVecInt),
-                             InstructionItem(.iteratorPlay)])
+        let inty = Self.run([VecIntItem([1, 2, 3]), Self.square, instruction(.iteratorOverVecInt),
+                             instruction(.iteratorPlay)])
         #expect(stackString(inty, .int) == "[ 9 4 1 ]")
     }
 
     @Test func `collecting it is the stack-fed map`() {
-        let inty = Self.run([VecIntItem([1, 2, 3]), Self.square, InstructionItem(.iteratorOverVecInt),
-                             InstructionItem(.vecFromIterator)])
+        let inty = Self.run([VecIntItem([1, 2, 3]), Self.square, instruction(.iteratorOverVecInt),
+                             instruction(.vecFromIterator)])
         #expect(stackString(inty, .vecInt) == "[ [1, 4, 9] ]")
 
-        let upper = Self.run([StringItem("abc"), CodeItem([InstructionItem(.charUpper)]),
-                              InstructionItem(.iteratorOverString), InstructionItem(.vecFromIterator)])
+        let upper = Self.run([StringItem("abc"), CodeItem(instructions(.charUpper)),
+                              instruction(.iteratorOverString), instruction(.vecFromIterator)])
         #expect(stackString(upper, .string) == "[ \"ABC\" ]")
     }
 
     @Test func `an empty body makes a sequence`() {
-        let inty = Self.run([VecStringItem(["a", "b"]), CodeItem([]), InstructionItem(.iteratorOverVecString),
-                             InstructionItem(.vecFromIterator)])
+        let inty = Self.run([VecStringItem(["a", "b"]), CodeItem([]), instruction(.iteratorOverVecString),
+                             instruction(.vecFromIterator)])
         #expect(stackString(inty, .vecString) == "[ [\"a\", \"b\"] ]")
     }
 
     @Test func `a code iterator takes its origin before its body`() {
         let origin = CodeItem([IntItem(2), IntItem(5)])
-        let inty = Self.run([origin, Self.square, InstructionItem(.iteratorOverCodeRoot),
-                             InstructionItem(.vecFromIterator)])
+        let inty = Self.run([origin, Self.square, instruction(.iteratorOverCodeRoot),
+                             instruction(.vecFromIterator)])
         #expect(stackString(inty, .vecInt) == "[ [4, 25] ]")
     }
 
     @Test func `an empty collection is refused`() {
-        let inty = Self.run([VecIntItem([]), Self.square, InstructionItem(.iteratorOverVecInt)])
+        let inty = Self.run([VecIntItem([]), Self.square, instruction(.iteratorOverVecInt)])
         #expect(inty.stacks[.iterator]!.isEmpty)
         #expect(inty.stacks[.error]!.count == 1)
     }

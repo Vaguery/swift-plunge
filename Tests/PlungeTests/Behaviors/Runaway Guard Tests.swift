@@ -54,7 +54,7 @@ struct RunawayGuardTests {
     @Test func `a monotone counter with a live looper is stopped`() {
         let interp = Interpreter()
         interp.stacks[.int] = Deque((0..<1200).map { IntItem($0) as any Item })   // 0,1,2,… distinct + monotone
-        interp.stacks[.exec] = Deque([InstructionItem(.iteratorPlay) as any Item])
+        interp.stacks[.exec] = Deque([instruction(.iteratorPlay) as any Item])
         interp.enforceRunawayGuard()
         #expect(interp.stacks[.exec]!.isEmpty)
         #expect(errorMarkers(interp).contains { $0.contains("counting monotonically") })
@@ -71,7 +71,7 @@ struct RunawayGuardTests {
         let interp = Interpreter()
         // Squares mod 97: ~49 distinct values, non-monotone, no short period.
         interp.stacks[.int] = Deque((0..<1200).map { IntItem(($0 * $0) % 97) as any Item })
-        interp.stacks[.exec] = Deque([InstructionItem(.iteratorPlay) as any Item])
+        interp.stacks[.exec] = Deque([instruction(.iteratorPlay) as any Item])
         interp.enforceRunawayGuard()
         #expect(!interp.stacks[.exec]!.isEmpty)   // data gate fails
         #expect(errorMarkers(interp).isEmpty)

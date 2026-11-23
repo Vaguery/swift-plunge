@@ -38,7 +38,7 @@ struct IteratorCyclingTests {
     func loaded(_ iterator: IteratorItem) -> Interpreter {
         let inty = Interpreter.recordingProvenance()
         inty.stacks[.iterator]!.prepend(iterator)
-        inty.stacks[.exec] = Deque([InstructionItem(.iteratorPlay)] as [any Item])
+        inty.stacks[.exec] = Deque(instructions(.iteratorPlay) as [any Item])
         return inty
     }
 

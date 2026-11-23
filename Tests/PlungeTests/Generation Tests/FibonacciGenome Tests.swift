@@ -21,7 +21,7 @@ struct FibonacciGenomeTests {
 
     /// A genome of `n` distinguishable instruction tokens.
     func genome(_ n: Int) -> [any Item] {
-        (0..<n).map { _ in InstructionItem(.intAdd) }
+        (0..<n).map { _ in instruction(.intAdd) }
     }
 
 

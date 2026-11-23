@@ -41,16 +41,16 @@ struct MemoryGuardFuzz {
         for _ in 0..<length {
             let r = Double.random(in: 0..<1, using: &rng)
             if r < loopBias {
-                prog.append(InstructionItem(loopers.randomElement(using: &rng)!))
+                prog.append(instruction(loopers.randomElement(using: &rng)!))
             } else if r < loopBias + 0.15 {
                 prog.append(IntItem(Int.random(in: 0...60, using: &rng)))
             } else if r < loopBias + 0.30 {
                 let body = (0..<Int.random(in: 1...4, using: &rng)).map { _ in
-                    InstructionItem(all.randomElement(using: &rng)!) as any Item
+                    instruction(all.randomElement(using: &rng)!) as any Item
                 }
                 prog.append(CodeItem(body))
             } else {
-                prog.append(InstructionItem(all.randomElement(using: &rng)!))
+                prog.append(instruction(all.randomElement(using: &rng)!))
             }
         }
         return prog

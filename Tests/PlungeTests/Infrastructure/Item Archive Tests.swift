@@ -43,8 +43,8 @@ struct ItemArchiveTests {
     }
 
     @Test func `a history survives encoding, where AnyItem drops it`() throws {
-        let inty = run([IntItem(0), CodeItem([IntItem(1), InstructionItem(.intAdd)]), IntItem(5),
-                        InstructionItem(.execDoTimes), InstructionItem(.intInc)])
+        let inty = run([IntItem(0), CodeItem([IntItem(1), instruction(.intAdd)]), IntItem(5),
+                        instruction(.execDoTimes), instruction(.intInc)])
         let six = topItem(inty, .int)
         #expect(six.crux().count > 5, "a loop's history, not a literal")
 
@@ -62,7 +62,7 @@ struct ItemArchiveTests {
     @Test func `a shared history is written once per node`() throws {
         var item = IntItem(1)
         for _ in 1...30 {
-            item = IntItem(item.value * 2, call: [item, item, InstructionItem(.intAdd)])
+            item = IntItem(item.value * 2, call: [item, item, instruction(.intAdd)])
         }
         // Weighed with each reuse counted once (`CallMeasure.withReuse`), not as
         // the tree's 2^30 leaves.
@@ -77,8 +77,8 @@ struct ItemArchiveTests {
     /// Decoding shares what the original shared, so encoding again gives the same
     /// table: across items, too.
     @Test func `encoding is a fixed point`() throws {
-        let inty = run([IntItem(3), InstructionItem(.intDup), InstructionItem(.intDup), InstructionItem(.intMultiply),
-                        InstructionItem(.intAdd), InstructionItem(.intDup), InstructionItem(.intInc)])
+        let inty = run([IntItem(3), instruction(.intDup), instruction(.intDup), instruction(.intMultiply),
+                        instruction(.intAdd), instruction(.intDup), instruction(.intInc)])
         let items = inty.stacks[.int]!.map { $0 }
         let first = try encoded(items)
         let copies = try decoded(first)
@@ -88,13 +88,13 @@ struct ItemArchiveTests {
 
     @Test func `members, nested histories, stand-ins and laps all come back`() throws {
         // A vector whose element was computed: its members.
-        let vector = topItem(run([VecIntItem([9]), IntItem(2), IntItem(3), InstructionItem(.intAdd),
-                                  InstructionItem(.vecIntConj)]), .vecInt)
+        let vector = topItem(run([VecIntItem([9]), IntItem(2), IntItem(3), instruction(.intAdd),
+                                  instruction(.vecIntConj)]), .vecInt)
         // A block whose contents carry their histories, and a stand-in.
-        let block = CodeItem([IntItem(5, call: [IntItem(2), IntItem(3), InstructionItem(.intAdd)]),
+        let block = CodeItem([IntItem(5, call: [IntItem(2), IntItem(3), instruction(.intAdd)]),
                               StandInItem(standingInFor: IntItem(4), source: .boolStackDepth, reason: .observed)])
         // A cycling walk over a computed vector.
-        let walk = IteratorItem(kind: .elements(into: nil), origin: vector, body: CodeItem([InstructionItem(.intInc)]),
+        let walk = IteratorItem(kind: .elements(into: nil), origin: vector, body: CodeItem(instructions(.intInc)),
                                 emits: true, cursor: 2, laps: 3, burial: 1)
         let copies = try decoded(try encoded([vector, block, walk]))
         #expect(copies.count == 3)
@@ -127,7 +127,7 @@ struct ItemArchiveTests {
         let inty = Interpreter.recordingProvenance()
         inty.config.maxCallWeight = 100
         var item = IntItem(1)
-        for _ in 1...12 { item = IntItem(item.value * 2, call: [item, item, InstructionItem(.intAdd)]) }
+        for _ in 1...12 { item = IntItem(item.value * 2, call: [item, item, instruction(.intAdd)]) }
         inty.push(item, to: .int)
         let kept = topItem(inty, .int)
         #expect(kept.callWeight < item.callWeight)

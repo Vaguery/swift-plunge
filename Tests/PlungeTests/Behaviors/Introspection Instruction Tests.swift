@@ -112,7 +112,7 @@ struct IntrospectionInstructionTests {
     /// hand-built ones — which is what pins the `kind:` tags at each raising site.
     @Test func `a starved instruction is counted as a missing argument`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [InstructionItem(.intAdd)])   // nothing on .int to add
+        inty.load(program: instructions(.intAdd))   // nothing on .int to add
         inty.run()
 
         #expect(stackString(inty, .error) != "[ ]", "intAdd should have starved")
@@ -124,8 +124,8 @@ struct IntrospectionInstructionTests {
     /// a run is not, a starvation is, and the step after that again is not.
     @Test func `errorPreviousStep sees only the step before it`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [InstructionItem(.errorPreviousStep), InstructionItem(.intAdd),
-                            InstructionItem(.errorPreviousStep), InstructionItem(.errorPreviousStep)])
+        inty.load(program: instructions(.errorPreviousStep, .intAdd,
+                            .errorPreviousStep, .errorPreviousStep))
         inty.run()
         #expect(stackString(inty, .bool) == "[ false true false ]",
                 "top first: after a bool push, after a starvation, at the start")
@@ -133,7 +133,7 @@ struct IntrospectionInstructionTests {
 
     @Test func `an unbound input is counted as a missing input`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [InstructionItem(.input(3))])   // never bound
+        inty.load(program: instructions(.input(3)))   // never bound
         inty.run()
 
         Interpreter.language[.errorMissingInputCount]!.act(on: inty)
@@ -142,7 +142,7 @@ struct IntrospectionInstructionTests {
 
     @Test func `an unbound constant is counted as a missing constant`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [InstructionItem(.constant(2))])     // never bound
+        inty.load(program: instructions(.constant(2)))     // never bound
         inty.run()
 
         Interpreter.language[.errorMissingConstantCount]!.act(on: inty)
@@ -152,7 +152,7 @@ struct IntrospectionInstructionTests {
     @Test func `pushStepCount reports the steps taken so far`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [IntItem(1), IntItem(2), IntItem(3),
-                            InstructionItem(.pushStepCount)])
+                            instruction(.pushStepCount)])
         inty.run()
         // Three literals land, then the instruction runs — and reports 3, because
         // `counter` is incremented after dispatch, so a Behavior sees the steps

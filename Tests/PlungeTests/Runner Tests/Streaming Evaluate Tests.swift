@@ -14,7 +14,7 @@ struct StreamingEvaluateTests {
 
     private func request(count: Int) -> EvaluationRequest {
         let individuals = (0..<count).map { n in
-            Individual(id: "i\(n)", program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+            Individual(id: "i\(n)", program: instructions(.input(0), .constant(0), .intAdd),
                        constants: [.constant(0): IntItem(n)])
         }
         let cases = [TrainingCase(id: "c0", inputs: [.input(0): IntItem(5)]),

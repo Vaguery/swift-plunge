@@ -32,10 +32,10 @@ struct DeepStructureSafetyTests {
     @Test func `the iterative crux matches the recursive definition`() {
         // A small tree with branching, nesting and shared nodes.
         let a = IntItem(1)
-        let b = IntItem(2, call: [a, InstructionItem(.intInc)])
-        let c = IntItem(3, call: [b, a, InstructionItem(.intAdd)])
-        let d = IntItem(6, call: [c, c, InstructionItem(.intAdd)])
-        let e = BoolItem(true, call: [d, b, InstructionItem(.intGT)])
+        let b = IntItem(2, call: [a, instruction(.intInc)])
+        let c = IntItem(3, call: [b, a, instruction(.intAdd)])
+        let d = IntItem(6, call: [c, c, instruction(.intAdd)])
+        let e = BoolItem(true, call: [d, b, instruction(.intGT)])
         for item in [a, b, c, d, e] as [any Item] {
             #expect(CodeItem(CruxSharing.flattened(item)).pretty() == CodeItem(recursiveCrux(item)).pretty())
         }
@@ -43,8 +43,8 @@ struct DeepStructureSafetyTests {
 
     @Test func `call measure tracks weight and depth`() {
         let leaf = IntItem(1)
-        let one = IntItem(2, call: [leaf, InstructionItem(.intInc)])
-        let two = IntItem(3, call: [one, InstructionItem(.intInc)])
+        let one = IntItem(2, call: [leaf, instruction(.intInc)])
+        let two = IntItem(3, call: [one, instruction(.intInc)])
         #expect(leaf.callDepth == 0)
         #expect(one.callDepth == 1)
         #expect(two.callDepth == 2)
@@ -67,7 +67,7 @@ struct DeepStructureSafetyTests {
         let inty = Interpreter.recordingProvenance()
         inty.config.maxCallDepth = 3
         var item = IntItem(0)
-        for level in 1...5 { item = IntItem(level, call: [item, InstructionItem(.intInc)]) }   // depth 5
+        for level in 1...5 { item = IntItem(level, call: [item, instruction(.intInc)]) }   // depth 5
         inty.push(item, to: .int)
         let kept = inty.stacks[.int]!.first!
         #expect(CodeItem(kept.crux()).pretty() == "( 0 ( .intInc ) 5 .execDoTimes .codePop )")
@@ -98,8 +98,8 @@ struct DeepStructureSafetyTests {
             let inty = Interpreter()
             inty.config.recordsProvenance = true
             inty.config.stepLimit = 100_000
-            inty.load(program: [IntItem(0), CodeItem([IntItem(1), InstructionItem(.intAdd)]),
-                                IntItem(5_000), InstructionItem(.execDoTimes)])
+            inty.load(program: [IntItem(0), CodeItem([IntItem(1), instruction(.intAdd)]),
+                                IntItem(5_000), instruction(.execDoTimes)])
             inty.run()
             let deepest = PushStack.allStacks.flatMap { inty.stacks[$0]! }.map(\.callDepth).max() ?? 0
             return ((inty.stacks[.int]!.first as? IntItem)?.value, deepest, inty.config.maxCallDepth)
@@ -115,8 +115,8 @@ struct DeepStructureSafetyTests {
         let (deepest, refusals, bound) = await Task.detached {
             let inty = Interpreter()
             inty.config.stepLimit = 100_000
-            inty.load(program: [CodeItem([IntItem(7)]), CodeItem([InstructionItem(.codeWrap)]),
-                                IntItem(5_000), InstructionItem(.execDoTimes)])
+            inty.load(program: [CodeItem([IntItem(7)]), CodeItem(instructions(.codeWrap)),
+                                IntItem(5_000), instruction(.execDoTimes)])
             inty.run()
             let deepest = inty.stacks[.code]!.compactMap { ($0 as? CodeItem)?.nestingDepth }.max() ?? 0
             let refusals = inty.stacks[.error]!.filter { $0.errorMessage.contains("maxCodeDepth") }.count
@@ -177,7 +177,7 @@ struct DeepStructureSafetyTests {
                 var item = seed
                 for _ in 0..<20_000 {
                     var next = item
-                    next.call = [item, InstructionItem(.codeReplace)]
+                    next.call = [item, instruction(.codeReplace)]
                     item = next
                 }
                 item = IntItem(0)

@@ -54,7 +54,7 @@ struct ProvenanceTests {
             // n passes, 0 through n − 1.
             IntItem(iterations),
             CodeItem(body),                    // lands on .code, waiting
-            InstructionItem(.execDoRange)
+            instruction(.execDoRange)
         ])
         inty.run(stepLimit: 20_000)
         return inty
@@ -74,7 +74,7 @@ struct ProvenanceTests {
         // holds both, so there is nothing to fold and no folding node to find.
         #expect(counter.call.count == 3)
         #expect(counter.call.first is IntItem)
-        #expect(counter.call.last as? InstructionItem == InstructionItem(.intAdd))
+        #expect(counter.call.last as? InstructionItem == instruction(.intAdd))
         #expect(callDepth(counter) == 2)
         #expect(CodeItem(counter.crux()).pretty() == "( 0 199 .intAdd )")
     }
@@ -100,7 +100,7 @@ struct ProvenanceTests {
         let inty = Interpreter.recordingProvenance()
         inty.config.stepLimit = 20_000
         inty.load(program: [
-            IntItem(60), IntItem(10), CodeItem([]), InstructionItem(.execDoRange)
+            IntItem(60), IntItem(10), CodeItem([]), instruction(.execDoRange)
         ])
         inty.run(stepLimit: 20_000)
 
@@ -141,7 +141,7 @@ struct ProvenanceTests {
     func midLoop() -> Interpreter {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(0), IntItem(200), CodeItem([]), InstructionItem(.execDoRange)
+            IntItem(0), IntItem(200), CodeItem([]), instruction(.execDoRange)
         ])
         for _ in 0..<4 { inty.step() }
         return inty
@@ -180,8 +180,8 @@ struct ProvenanceTests {
             IntItem(999),
             IntItem(0),
             IntItem(iterations),
-            CodeItem([InstructionItem(.intAdd)]),   // lands on .code, waiting
-            InstructionItem(.execDoRange)
+            CodeItem(instructions(.intAdd)),   // lands on .code, waiting
+            instruction(.execDoRange)
         ])
         inty.run(stepLimit: 20_000)
         return inty
@@ -238,14 +238,14 @@ struct ProvenanceTests {
         let takingNoArgument: [PushInstruction] = [.intDup, .intSwap, .intRot]
 
         for shuffle in takingAPosition + takingNoArgument {
-            var program: [any Item] = [
-                InstructionItem(.input(0)),
-                InstructionItem(.intDup),
-                InstructionItem(.intDup)
-            ]
+            var program: [any Item] = instructions(
+                .input(0),
+                .intDup,
+                .intDup
+            )
             // Only the first group pops an `.int` position to act on.
             if takingAPosition.contains(shuffle) { program.append(IntItem(0)) }
-            program.append(InstructionItem(shuffle))
+            program.append(instruction(shuffle))
 
             let inty = Interpreter.recordingProvenance()
             inty.load(inputs: [.input(0): IntItem(7)], program: program)
@@ -260,7 +260,7 @@ struct ProvenanceTests {
 
     @Test func `an unbound input's error records what would reproduce it`() {
         let inty = Interpreter.recordingProvenance()
-        inty.load(program: [InstructionItem(.input(3))])   // nothing bound
+        inty.load(program: instructions(.input(3)))   // nothing bound
         inty.run()
         let failed = inty.stacks[.error]!.first!
         #expect(CodeItem(failed.crux()).pretty() == "( .input3 )")
@@ -288,8 +288,8 @@ struct ProvenanceTests {
         // crux that dropped it would leave an int where a code item belongs.
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(2), IntItem(3), InstructionItem(.intAdd),
-            InstructionItem(.intQuote)
+            IntItem(2), IntItem(3), instruction(.intAdd),
+            instruction(.intQuote)
         ])
         inty.run()
         let quoted = inty.stacks[.code]!.first!
@@ -313,7 +313,7 @@ struct ProvenanceTests {
     // unit test of its own.
 
     @Test func `selecting records the pops that surface each result`() {
-        let source: [any Item] = [VecIntItem([10, 20, 30]), InstructionItem(.vecIntPushAll)]
+        let source: [any Item] = [VecIntItem([10, 20, 30]), instruction(.vecIntPushAll)]
 
         // Of N results on one stack, the one at position i clears N-1-i siblings
         // above it (a plain PopItems) and i siblings below it (swap-and-pop each,
@@ -346,7 +346,7 @@ struct ProvenanceTests {
     /// `.vecDoubleCut` pair silently fed the wrong operands to
     /// `.vecDoubleReplaceRun`.
     @Test func `a selected result leaves nothing behind`() {
-        let source: [any Item] = [VecIntItem([10, 20, 30]), InstructionItem(.vecIntPushAll)]
+        let source: [any Item] = [VecIntItem([10, 20, 30]), instruction(.vecIntPushAll)]
 
         for produced in 0..<3 {
             let crux = Behavior.selecting(produced, of: 3, on: .int, from: source)
@@ -367,7 +367,7 @@ struct ProvenanceTests {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
             IntItem(10), IntItem(20), IntItem(30), IntItem(2),
-            InstructionItem(.intPopItems)
+            instruction(.intPopItems)
         ])
         inty.run()
         #expect(stackString(inty, .int) == "[ 10 ]")
@@ -375,12 +375,12 @@ struct ProvenanceTests {
         // Clamped rather than an error, like its DupItems/Yank siblings: a count
         // past the bottom empties the stack, and a negative one does nothing.
         let deep = Interpreter.recordingProvenance()
-        deep.load(program: [IntItem(10), IntItem(999), InstructionItem(.intPopItems)])
+        deep.load(program: [IntItem(10), IntItem(999), instruction(.intPopItems)])
         deep.run()
         #expect(stackString(deep, .int) == "[ ]")
 
         let negative = Interpreter.recordingProvenance()
-        negative.load(program: [IntItem(10), IntItem(-4), InstructionItem(.intPopItems)])
+        negative.load(program: [IntItem(10), IntItem(-4), instruction(.intPopItems)])
         negative.run()
         #expect(stackString(negative, .int) == "[ 10 ]")
     }
@@ -392,7 +392,7 @@ struct ProvenanceTests {
         for (position, expected) in [(0, 10), (1, 20), (2, 30)] {
             let record = Behavior.selecting(
                 position, of: 3, on: .int,
-                from: [vector, InstructionItem(.vecIntPushAll)]
+                from: [vector, instruction(.vecIntPushAll)]
             )
             // `.vecIntPushAll` is an iterator now, so re-running this needs the
             // loop to finish before the pops fire — which it does, since a crux is
@@ -408,8 +408,8 @@ struct ProvenanceTests {
         // so fragments concatenate postfix without interfering.
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            VecIntItem([10, 20, 30]), InstructionItem(.vecIntPushAll),
-            InstructionItem(.intAdd)
+            VecIntItem([10, 20, 30]), instruction(.vecIntPushAll),
+            instruction(.intAdd)
         ])
         inty.run()
         let sum = inty.stacks[.int]!.first! as! IntItem

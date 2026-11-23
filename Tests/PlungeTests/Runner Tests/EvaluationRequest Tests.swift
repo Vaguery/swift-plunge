@@ -23,7 +23,7 @@ struct EvaluationRequestTests {
             individuals: [
                 Individual(
                     id: "add",
-                    program: [InstructionItem(.input(0)), InstructionItem(.constant(0)), InstructionItem(.intAdd)],
+                    program: instructions(.input(0), .constant(0), .intAdd),
                     constants: [.constant(0): IntItem(10)]
                 )
             ],

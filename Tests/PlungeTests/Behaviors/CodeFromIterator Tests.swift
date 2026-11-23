@@ -65,7 +65,7 @@ struct CodeFromIteratorTests {
             ),
             (
                 "instructions, which are pending work rather than values",
-                walking(CodeItem([InstructionItem(.intAdd), InstructionItem(.intSubtract)])),
+                walking(CodeItem(instructions(.intAdd, .intSubtract))),
                 "[ ( .intAdd .intSubtract ) ]"
             ),
             (
@@ -116,8 +116,8 @@ struct CodeFromIteratorTests {
             IntItem(0), IntItem(4), IntItem(1),
             IntItem(0), IntItem(0),
             BoolItem(true), CodeItem([]),
-            InstructionItem(.iteratorFromIntRange),
-            InstructionItem(.codeFromIterator)
+            instruction(.iteratorFromIntRange),
+            instruction(.codeFromIterator)
         ])
         inty.run()
 

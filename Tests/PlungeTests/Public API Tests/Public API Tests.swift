@@ -18,11 +18,11 @@ struct PublicAPITests {
 
     @Test func `build a program, run it, and read the result — all public`() async {
         // Build a program from the public item types.
-        let program: [any Item] = [
-            InstructionItem(.input(0)),
-            InstructionItem(.constant(0)),
-            InstructionItem(.intAdd)
-        ]
+        let program: [any Item] = instructions(
+            .input(0),
+            .constant(0),
+            .intAdd
+        )
         let individual = Individual(id: "add", program: program, constants: [.constant(0): IntItem(10)])
         let trainingCase = TrainingCase(id: "c1", inputs: [.input(0): IntItem(5)])
 

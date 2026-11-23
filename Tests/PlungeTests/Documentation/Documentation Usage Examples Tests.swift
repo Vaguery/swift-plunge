@@ -340,14 +340,14 @@ extension DocumentationUsageExamplesTests {
         #expect(Self.lastError(in: refused)?.kind == .divideByZero)
         #expect(Self.lastInt("ints", in: refused) == 0)
 
-        let missed = await Self.result(of: [VecIntItem([7]), VecIntItem([1, 2]), InstructionItem(.vecIntAdd)],
+        let missed = await Self.result(of: [VecIntItem([7]), VecIntItem([1, 2]), instruction(.vecIntAdd)],
                                        recorders: recorders)
         #expect(Self.lastError(in: missed)?.kind == .notFound)
         #expect(Self.lastInt("vectors", in: missed) == 1)
 
         let unconverted = await Self.result(of: program { "abc"; PushInstruction.intFromString }, recorders: recorders)
         #expect(Self.lastError(in: unconverted)?.kind == .conversion)
-        let empty = await Self.result(of: [VecIntItem([]), InstructionItem(.vecIntFirst)], recorders: recorders)
+        let empty = await Self.result(of: [VecIntItem([]), instruction(.vecIntFirst)], recorders: recorders)
         #expect(Self.lastError(in: empty)?.kind == .emptyCollection)
 
         // A disabled instruction leaves an error and takes nothing.
@@ -383,7 +383,7 @@ extension DocumentationUsageExamplesTests {
 
         var short = InterpreterSettings()
         short.stepLimit = 100
-        let cut = await Self.result(of: [CodeItem([IntItem(1)]), InstructionItem(.execY)], settings: short, recorders: [
+        let cut = await Self.result(of: [CodeItem([IntItem(1)]), instruction(.execY)], settings: short, recorders: [
             RecorderSpec("steps", observing: .counter, keeping: .finalOnly),
             RecorderSpec("finished", observing: .isEmpty(.exec), keeping: .finalOnly),
             RecorderSpec("errors", observing: .count(.error), keeping: .finalOnly),

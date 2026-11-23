@@ -172,7 +172,7 @@ struct VecStringBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .string) == "[ ]")
         #expect(stackString(inty, .vecString) == "[ [\"1\", \"2\"] ]")
@@ -210,7 +210,7 @@ struct VecStringBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .string) == "[ ]")
         #expect(stackString(inty, .vecString) == "[ [\"skunk\", \"badger\"] ]")
@@ -250,7 +250,7 @@ struct VecStringBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .string) == "[ ]")
         #expect(stackString(inty, .vecString) == "[ «vecStr []» ]")
@@ -268,7 +268,7 @@ struct VecStringBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .string) == "[ ]")
         #expect(stackString(inty, .vecString) == "[ [\"joe\"] ]")

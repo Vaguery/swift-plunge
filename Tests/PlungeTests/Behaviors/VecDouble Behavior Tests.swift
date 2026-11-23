@@ -174,7 +174,7 @@ struct VecDoubleBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .double) == "[ ]")
         #expect(stackString(inty, .vecDouble) == "[ [4.0, 55.0] ]")
@@ -212,7 +212,7 @@ struct VecDoubleBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .double) == "[ ]")
         #expect(stackString(inty, .vecDouble) == "[ [4.0, 55.0] ]")
@@ -252,7 +252,7 @@ struct VecDoubleBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .double) == "[ ]")
         #expect(stackString(inty, .vecDouble) == "[ «vecDbl []» ]")
@@ -270,7 +270,7 @@ struct VecDoubleBehaviorTests {
                         ])
         // The mouse is a block on `.code` now: an iterate takes its body as a
         // code argument, so it must already be resting there when it fires.
-        inty.stacks[.code]!.prepend(CodeItem([InstructionItem(.boolNot)]))
+        inty.stacks[.code]!.prepend(CodeItem(instructions(.boolNot)))
 
         #expect(stackString(inty, .double) == "[ ]")
         #expect(stackString(inty, .vecDouble) == "[ [55.0] ]")

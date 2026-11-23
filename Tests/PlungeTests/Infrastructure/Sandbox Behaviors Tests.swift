@@ -15,7 +15,7 @@ import Testing
 struct SandboxBehaviorsTests {
 
     /// `«fn (int) -> int: $0 1 .intAdd»`, adding one.
-    static let addOne = FunctionItem(body: [IntItem(1), InstructionItem(.intAdd)],
+    static let addOne = FunctionItem(body: [IntItem(1), instruction(.intAdd)],
                                      holes: [.init(stack: .int, positions: [0])], output: .int)
 
     static func run(_ program: [any Item], functions: [any Item] = [], disabling: Set<PushInstruction>) -> Interpreter {
@@ -27,7 +27,7 @@ struct SandboxBehaviorsTests {
     }
 
     @Test func `a mapped function uses the run's instructions`() {
-        let program: [any Item] = [VecIntItem([1, 2, 3]), InstructionItem(.vecIntMap)]
+        let program: [any Item] = [VecIntItem([1, 2, 3]), instruction(.vecIntMap)]
         let enabled = Self.run(program, functions: [Self.addOne], disabling: [])
         #expect(enabled.stacks[.vecInt]!.first?.pretty() == "[2, 3, 4]")
         let disabled = Self.run(program, functions: [Self.addOne], disabling: [.intAdd])
@@ -36,7 +36,7 @@ struct SandboxBehaviorsTests {
     }
 
     @Test func `an applied function uses the run's instructions`() {
-        let program: [any Item] = [IntItem(5), InstructionItem(.functionApply)]
+        let program: [any Item] = [IntItem(5), instruction(.functionApply)]
         let enabled = Self.run(program, functions: [Self.addOne], disabling: [])
         #expect(enabled.stacks[.int]!.first?.pretty() == "6")
         let disabled = Self.run(program, functions: [Self.addOne], disabling: [.intAdd])
@@ -44,8 +44,8 @@ struct SandboxBehaviorsTests {
     }
 
     @Test func `a derivation uses the run's instructions`() {
-        let program: [any Item] = [CodeItem([IntItem(1), InstructionItem(.intAdd)]),
-                                   InstructionItem(.codePushAllFunctions)]
+        let program: [any Item] = [CodeItem([IntItem(1), instruction(.intAdd)]),
+                                   instruction(.codePushAllFunctions)]
         func derived(_ inty: Interpreter) -> [String] {
             inty.stacks[.function]!.map { $0.pretty() }.filter { $0.contains(".intAdd") }
         }

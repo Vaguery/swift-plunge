@@ -53,9 +53,9 @@ struct RunnerAcceptanceTests {
         // modified tail.
         let pool = Runner().definedInstructions
         var programs: [[any Item]] = (0..<20).map { _ in
-            var program: [any Item] = (0..<38).map { _ in InstructionItem(pool.randomElement()!) as any Item }
-            program.append(InstructionItem(.input(0)))
-            program.append(InstructionItem(.input(1)))
+            var program: [any Item] = (0..<38).map { _ in instruction(pool.randomElement()!) as any Item }
+            program.append(instruction(.input(0)))
+            program.append(instruction(.input(1)))
             return program
         }
         let tail: [PushInstruction] = [.input(0), .input(1), .intMultiply, .constant(0), .intMultiply]

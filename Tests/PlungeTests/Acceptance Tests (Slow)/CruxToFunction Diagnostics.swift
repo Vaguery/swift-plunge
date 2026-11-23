@@ -95,7 +95,7 @@ struct CruxToFunctionDiagnostics {
     /// is then read at the SAME point in the computation the constant was).
     func substituting(_ index: Int, with token: PushInstruction, in crux: [any Item]) -> [any Item] {
         var copy = crux
-        copy[index] = InstructionItem(token)
+        copy[index] = instruction(token)
         return copy
     }
 
@@ -138,10 +138,10 @@ struct CruxToFunctionDiagnostics {
     }
 
     func randomArithmeticProgram(leaves: Int) -> [any Item] {
-        var program: [any Item] = [InstructionItem(randomIntConstantToken())]
+        var program: [any Item] = instructions(randomIntConstantToken())
         for _ in 1..<leaves {
-            program.append(InstructionItem(randomIntConstantToken()))
-            program.append(InstructionItem(Self.propagatingOps.randomElement(using: &fuzzRNG)!))
+            program.append(instruction(randomIntConstantToken()))
+            program.append(instruction(Self.propagatingOps.randomElement(using: &fuzzRNG)!))
         }
         return program
     }
@@ -270,7 +270,7 @@ struct CruxToFunctionDiagnostics {
             // Frame it as "an arbitrary CodeItem, run": quote and codeDo.
             let host = Interpreter.recordingProvenance()
             host.load(inputs: inputs, constants: constants,
-                      program: [CodeItem(program), InstructionItem(.codeDo)])
+                      program: [CodeItem(program), instruction(.codeDo)])
             host.run(stepLimit: 3000)
 
             for item in host.stacks[.int]! {
@@ -398,8 +398,8 @@ struct CruxToFunctionDiagnostics {
             it.load(stacks: [
                 .int: [IntItem(acc)],
                 .vecInt: [VecIntItem(vec)],
-                .code: [CodeItem([InstructionItem(op)])]
-            ], program: [InstructionItem(.vecIntIterate)])
+                .code: [CodeItem(instructions(op))]
+            ], program: instructions(.vecIntIterate))
             it.run()
             return (it.stacks[.int]!.first as? IntItem)?.value
         }
@@ -413,8 +413,8 @@ struct CruxToFunctionDiagnostics {
         let noSeed = Interpreter.recordingProvenance()
         noSeed.load(stacks: [
             .vecInt: [VecIntItem([1, 2, 3])],
-            .code: [CodeItem([InstructionItem(.intAdd)])]
-        ], program: [InstructionItem(.vecIntIterate)])
+            .code: [CodeItem(instructions(.intAdd))]
+        ], program: instructions(.vecIntIterate))
         noSeed.run()
         #expect((noSeed.stacks[.int]!.first as? IntItem)?.value == 6, "e0 seeds the fold")
 
@@ -424,8 +424,8 @@ struct CruxToFunctionDiagnostics {
         let mapper = Interpreter.recordingProvenance()
         mapper.load(stacks: [
             .vecInt: [VecIntItem([1, 2, 3])],
-            .code: [CodeItem([IntItem(3), InstructionItem(.intAdd)])]
-        ], program: [InstructionItem(.vecIntIterate)])
+            .code: [CodeItem([IntItem(3), instruction(.intAdd)])]
+        ], program: instructions(.vecIntIterate))
         mapper.run()
         let mapped = mapper.stacks[.int]!.compactMap { ($0 as? IntItem)?.value }
         #expect(mapped == [6, 5, 4], "each element +3, results accumulate on the stack")
