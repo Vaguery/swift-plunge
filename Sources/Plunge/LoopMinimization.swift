@@ -221,21 +221,48 @@ nonisolated enum HistoryRewrite {
                 passes += 1
                 seed = cursor
             }
-            // A pass's body, bottom level first: each level's other arguments.
-            let body = pass.reversed().flatMap { level in level.call.dropFirst().flatMap { $0.crux() } }
-            var count = passes
-            let enough = passes >= minimumPasses || (passes == 2 && twoPassBody.map { body.count >= $0 } ?? false)
-            if let earlier = CruxCompression.Fold(seed), CruxCompression.sameLeaves(earlier.body, body) {
-                seed = earlier.seed
-                count += earlier.count
-            } else if !enough {
-                continue
-            }
-            let fold = holder.recalled([seed, CodeItem(body), IntItem(count), InstructionItem(.execDoTimes),
-                                        InstructionItem(.codePop)])
+            guard let loop = Self.loop(over: pass, passes: passes, seed: seed,
+                                       minimumPasses: minimumPasses, twoPassBody: twoPassBody) else { continue }
+            let fold = holder.recalled([loop.seed, CodeItem(loop.body), IntItem(loop.count),
+                                        InstructionItem(.execDoTimes), InstructionItem(.codePop)])
             return (fold, pass)
         }
         return nil
+    }
+
+    /// The loop that `passes` passes like `pass` over `seed` make, joining
+    /// the loop `seed` is if it has the same body; nil if they are too few.
+    ///
+    /// Writing a body costs a crux of every other argument, and done at every
+    /// node of a long history it was most of rolling one (2026-11-29). Most
+    /// nodes are one pass with no loop below, which need no body; and a pass can
+    /// join the loop below only if its body is no longer than that loop's, so it
+    /// is written only that far to find out.
+    private static func loop(over pass: [any Item], passes: Int, seed: any Item, minimumPasses: Int,
+                             twoPassBody: Int?) -> CruxCompression.Fold? {
+        let earlier = CruxCompression.Fold(seed)
+        let mayBeEnough = passes >= minimumPasses || (passes == 2 && twoPassBody != nil)
+        guard mayBeEnough || earlier != nil else { return nil }
+        if let earlier, let joining = body(of: pass, limit: earlier.body.count),
+           CruxCompression.sameLeaves(earlier.body, joining) {
+            return CruxCompression.Fold(seed: earlier.seed, body: joining, count: passes + earlier.count)
+        }
+        guard mayBeEnough, let written = body(of: pass, limit: .max),
+              passes >= minimumPasses || twoPassBody.map({ written.count >= $0 }) == true else { return nil }
+        return CruxCompression.Fold(seed: seed, body: written, count: passes)
+    }
+
+    /// A pass's body, bottom level first: each level's other arguments written
+    /// out. Nil once it would pass `limit` items.
+    static func body(of pass: [any Item], limit: Int) -> [any Item]? {
+        var body: [any Item] = []
+        for level in pass.reversed() {
+            for argument in level.call.dropFirst() {
+                guard let written = CruxSharing.crux(of: argument, limit: limit - body.count) else { return nil }
+                body.append(contentsOf: written)
+            }
+        }
+        return body
     }
 
     /// The counts of the counted loops in `root`'s history, in post-order.

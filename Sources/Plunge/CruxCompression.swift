@@ -133,6 +133,10 @@ nonisolated extension CruxCompression {
         let body: [any Item]
         let count: Int
 
+        init(seed: any Item, body: [any Item], count: Int) {
+            (self.seed, self.body, self.count) = (seed, body, count)
+        }
+
         /// The fold `item`'s `call` is, if it is one.
         init?(_ item: any Item) {
             let call = item.call
@@ -160,20 +164,65 @@ nonisolated extension CruxCompression {
             guard oneCall.count == otherCall.count else { return false }
             if oneCall.isEmpty {
                 // As a program would be written: a read value is only a note.
-                guard one.prettyProgram() == other.prettyProgram() else { return false }
+                guard sameLeaf(one, other) else { return false }
                 continue
             }
             if CruxSharing.key(one) == CruxSharing.key(other) { continue }
-            guard one.isEqual(to: other) else { return false }
+            // Depth is structural (one more than the deepest argument), so two
+            // histories of different depths differ, found without walking them:
+            // a loop that feeds its running value back in, as a Collatz step
+            // does, compares histories one pass apart at every node, and walking
+            // each to the budget was most of rolling one (2026-11-29).
+            guard one.callDepth == other.callDepth, one.isEqual(to: other) else { return false }
             pending.append(contentsOf: zip(oneCall, otherCall).map { ($0, $1) })
         }
         return true
     }
 
+    /// Whether two leaves would be written the same in a program: an input or
+    /// constant token without the value it read (only a note), anything else as
+    /// it prints. A code block is compared item by item, stopping at the first
+    /// difference, and two blocks with the same storage (one copied by dup or
+    /// yank) answer at once: a program that edits code can build blocks of many
+    /// thousands of items, and writing two out to compare them was most of the
+    /// cost of rolling such a history (2026-11-29).
+    static func sameLeaf(_ one: any Item, _ other: any Item) -> Bool {
+        var pending: [(any Item, any Item)] = [(one, other)]
+        while let (left, right) = pending.popLast() {
+            if let leftBlock = left.exactly(CodeItem.self), let rightBlock = right.exactly(CodeItem.self) {
+                let leftItems = leftBlock.value, rightItems = rightBlock.value
+                guard leftItems.count == rightItems.count else { return false }
+                if sameStorage(leftItems, rightItems) { continue }
+                pending.append(contentsOf: zip(leftItems, rightItems).map { ($0, $1) })
+                continue
+            }
+            // The commonest leaves compared without writing them out (as most of
+            // rolling a long Collatz history did, 2026-11-29): an instruction is
+            // written as its name alone, and an int as its value.
+            if let leftToken = left.exactly(InstructionItem.self),
+               let rightToken = right.exactly(InstructionItem.self) {
+                guard leftToken.value == rightToken.value else { return false }
+                continue
+            }
+            if let leftInt = left.exactly(IntItem.self), let rightInt = right.exactly(IntItem.self) {
+                guard leftInt.value == rightInt.value else { return false }
+                continue
+            }
+            guard type(of: left) == type(of: right), left.prettyProgram() == right.prettyProgram() else { return false }
+        }
+        return true
+    }
+
+    /// Whether two arrays share one buffer.
+    private static func sameStorage(_ left: [any Item], _ right: [any Item]) -> Bool {
+        left.withUnsafeBufferPointer { leftBuffer in
+            right.withUnsafeBufferPointer { $0.baseAddress == leftBuffer.baseAddress }
+        }
+    }
+
     /// Whether two leaf sequences would run the same.
     static func sameLeaves(_ left: [any Item], _ right: [any Item]) -> Bool {
-        left.count == right.count
-            && zip(left, right).allSatisfy { type(of: $0) == type(of: $1) && $0.prettyProgram() == $1.prettyProgram() }
+        left.count == right.count && zip(left, right).allSatisfy { sameLeaf($0, $1) }
     }
 
     /// Roughly how many steps running `crux` takes: one per item, and a counted
