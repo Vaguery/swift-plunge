@@ -72,13 +72,21 @@ nonisolated extension CruxDependence {
 
     /// What the contents of a code block or function read, if `item` is one:
     /// every token's own dependence and every content's history, through nested
-    /// blocks. Iterative, since blocks can nest deeply.
+    /// blocks. Iterative, since blocks can nest deeply. A block whose contents
+    /// share storage with one already opened (a copy made by dup or yank) is not
+    /// opened again: a program that edits code can hold one block of thousands of
+    /// items many times over (2026-11-29). The items being read keep that storage
+    /// alive, so no address is reused while this runs.
     static func contents(of item: any Item) -> CruxDependence {
         var found: CruxDependence = []
         var pending: [any Item] = []
+        var opened = Set<UnsafeRawPointer>()
         func open(_ item: any Item) {
             if let block = item.exactly(CodeItem.self) {
-                pending.append(contentsOf: block.value)
+                let contents = block.value
+                let storage = contents.withUnsafeBufferPointer { $0.baseAddress.map(UnsafeRawPointer.init) }
+                if let storage, !opened.insert(storage).inserted { return }
+                pending.append(contentsOf: contents)
             } else if let function = item.exactly(FunctionItem.self) {
                 pending.append(contentsOf: function.value)
             }
