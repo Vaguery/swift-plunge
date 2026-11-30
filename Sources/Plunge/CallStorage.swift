@@ -100,10 +100,40 @@ nonisolated struct CallStorage: Sendable {
 
     /// Frees `work` one item at a time, each first handing over whatever only it
     /// holds (`Item.detachForRelease(into:)`), so no release recurses.
+    ///
+    /// A code block's contents are handed over once however many blocks share
+    /// them: a block copied by dup or yank shares its contents' storage, and a
+    /// history can nest such copies inside one another, so handing over each
+    /// copy's contents made freeing exponential in the nesting (2026-11-29: a
+    /// rolled Collatz history took ten minutes to free). Each block's contents
+    /// are held until the end and let go of most deeply nesting first, so that
+    /// letting go of one frees only items whose own contents are still held:
+    /// no release recurses. The arrays held keep their storage alive, so no
+    /// address is reused while this runs.
     static func drain(_ work: inout [any Item]) {
+        var opened = Set<UnsafeRawPointer>()
+        var held: [(depth: Int, contents: [any Item])] = []
         while var item = work.popLast() {
-            item.detachForRelease(into: &work)
+            guard var block = item as? CodeItem else {
+                item.detachForRelease(into: &work)
+                continue
+            }
+            // Let go of the popped copy, so `block` alone holds what it held and can
+            // hand it over.
+            item = IntItem(0)
+            block.callStorage.detach(into: &work)
+            let contents = block.value, depth = block.nestingDepth
+            block.value = []
+            guard !contents.isEmpty,
+                  let storage = contents.withUnsafeBufferPointer({ $0.baseAddress.map(UnsafeRawPointer.init) }),
+                  opened.insert(storage).inserted else { continue }
+            work.append(contentsOf: contents)
+            held.append((depth, contents))
         }
+        // Deepest nesting first: whatever nests inside an array is still held when
+        // it goes. An order of release, not a ranking.
+        held.sort { $0.depth > $1.depth }
+        for index in held.indices { held[index].contents = [] }
     }
 
     /// The items a piece table names, for `drain`.
