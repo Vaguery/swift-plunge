@@ -300,14 +300,7 @@ nonisolated final class Behavior: Sendable {
             return fxn(arguments, interpreter.recording)
 
         case .structural(let stack, let step):
-            let view = StackView(interpreter.stacks[stack] ?? [], recording: interpreter.recording)
-            let outcome = interpreter.watchesSelections ? interpreter.select(name, arguments, view, step)
-                : step(arguments, view)
-            switch outcome {
-            case .positions(let effect): Behavior.apply(effect, to: stack, in: interpreter); return []
-            case .loop(let routers):     return routers
-            case .unchanged:             return []
-            }
+            return structuralResults(of: step, on: stack, from: arguments, in: interpreter)
 
         case .contextRead(let read):
             let context = ReadContext(interpreter)
@@ -339,6 +332,28 @@ nonisolated final class Behavior: Sendable {
 
         case .channel(let write):
             return write(arguments, interpreter.recording).map { Router(.print, $0) }
+        }
+    }
+
+    /// A structural rule's step on `stack`, and its effect performed.
+    ///
+    /// The view holds the stack's deque, so it must be gone before the effect
+    /// changes the stack: alive, it is a second reference, and copy-on-write
+    /// copies the whole stack at every push. A program that kept a stack near
+    /// `maxStackDepth` paid its depth at each dup, and stalled a search's
+    /// evaluation (2026-11-29).
+    private func structuralResults(of step: @Sendable ([any Item], StackView) -> StructuralStep,
+                                   on stack: PushStack, from arguments: [any Item],
+                                   in interpreter: Interpreter) -> [Router] {
+        let outcome: StructuralStep = {
+            let view = StackView(interpreter.stacks[stack] ?? [], recording: interpreter.recording)
+            return interpreter.watchesSelections ? interpreter.select(name, arguments, view, step)
+                : step(arguments, view)
+        }()
+        switch outcome {
+        case .positions(let effect): Behavior.apply(effect, to: stack, in: interpreter); return []
+        case .loop(let routers):     return routers
+        case .unchanged:             return []
         }
     }
 
