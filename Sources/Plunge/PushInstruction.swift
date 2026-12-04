@@ -187,4 +187,18 @@ extension PushInstruction {
             hasher.combine(slot)
         }
     }
+
+    // Compared as hashed, by case and small integers. Without this, the
+    // `RawRepresentable` conformance supplies `==`, which compares names: every
+    // match in a table keyed by instruction built `"input3"` or `"constant12"`
+    // twice. Loading a run's constants spent most of its time there (2026-12-04).
+    // Every instruction has exactly one name, so the answers are the same.
+    public nonisolated static func == (lhs: PushInstruction, rhs: PushInstruction) -> Bool {
+        switch (lhs, rhs) {
+        case let (.named(left), .named(right)): left.ordinal == right.ordinal
+        case let (.input(left), .input(right)): left == right
+        case let (.constant(left), .constant(right)): left == right
+        default: false
+        }
+    }
 }

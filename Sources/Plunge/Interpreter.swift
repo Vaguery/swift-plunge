@@ -718,8 +718,13 @@ nonisolated final class Interpreter {
         self.program = program
         self.stacks[.exec]!.prepend(contentsOf: program)
 
-        for r in recorders {
-            self.recorders[r.name] = r
+        // Merged in one assignment, so the recorders' `didSet` sorts them once per
+        // run rather than once per recorder (2026-12-04: a run with a recorder per
+        // stack spent a tenth of its time there).
+        if !recorders.isEmpty {
+            var merged = self.recorders
+            for r in recorders { merged[r.name] = r }
+            self.recorders = merged
         }
         // Anchor the incremental total to the freshly-loaded stacks.
         self.recomputeLiveWeight()

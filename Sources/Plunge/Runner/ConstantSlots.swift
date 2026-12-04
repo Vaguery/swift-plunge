@@ -18,6 +18,14 @@ nonisolated extension Interpreter {
     /// external input cannot crash a `Runner` here.
     @discardableResult
     func loadConstants(_ newConstants: [PushInstruction: any Item]) -> [PushInstruction] {
+        // A fresh interpreter, and every key a constant: take the dictionary whole,
+        // shared rather than rebuilt entry by entry (2026-12-04: rebuilding was a
+        // fifth of every run's time).
+        let allConstants = newConstants.keys.allSatisfy { ($0.isConstant ? $0.slot : nil).map { $0 >= 0 } ?? false }
+        if constants.isEmpty, allConstants {
+            constants = newConstants
+            return []
+        }
         var rejected: [PushInstruction] = []
         for (instruction, value) in newConstants {
             guard case .constant(let slot) = instruction, slot >= 0 else {

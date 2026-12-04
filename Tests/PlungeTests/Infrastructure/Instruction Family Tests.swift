@@ -24,6 +24,18 @@ struct InstructionFamilyTests {
         #expect(written.slot == nil)
     }
 
+    @Test func `two instructions are equal exactly when their names are`() {
+        // Equality goes by case and number, as hashing does, never by building names.
+        let all = PushInstruction.allCases + [.input(12), .input(250), .constant(80), .constant(1_000)]
+        for left in all {
+            for right in [left, .input(0), .constant(0), .intAdd, .constant(left.slot ?? 3)] {
+                #expect((left == right) == (left.rawValue == right.rawValue), "\(left) vs \(right)")
+                if left == right { #expect(left.hashValue == right.hashValue) }
+            }
+        }
+        #expect(PushInstruction.input(3) != .constant(3), "the same number in two families")
+    }
+
     @Test func `inputs and constants are numbered, and know their number`() {
         let input: PushInstruction = .input(12)
         let constant: PushInstruction = .constant(3)
@@ -143,6 +155,20 @@ struct InstructionFamilyTests {
                                            .input(0): IntItem(1), .constant(-1): IntItem(1)])
         #expect(Set(rejected) == [.intAdd, .input(0), .constant(-1)])
         #expect(inty.constants.keys.map(\.self) == [.constant(2)])
+    }
+
+    @Test func `constants load the same whole or one by one`() {
+        let values: [PushInstruction: any Item] = [.constant(2): IntItem(1), .constant(90): StringItem("x")]
+        let fresh = Interpreter()
+        #expect(fresh.loadConstants(values).isEmpty)
+        // Loaded onto constants already there, the new ones are merged in.
+        let merged = Interpreter()
+        merged.loadConstants([.constant(2): IntItem(7), .constant(5): IntItem(5)])
+        merged.loadConstants(values)
+        #expect(Set(fresh.constants.keys) == [.constant(2), .constant(90)])
+        #expect(Set(merged.constants.keys) == [.constant(2), .constant(5), .constant(90)])
+        #expect((merged.constants[.constant(2)] as? IntItem)?.value == 1)
+        #expect((fresh.constants[.constant(90)] as? StringItem)?.value == "x")
     }
 
     @Test func `random code spreads the listed constants over types by a convention`() {
