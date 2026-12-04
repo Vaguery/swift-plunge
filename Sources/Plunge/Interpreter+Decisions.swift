@@ -80,9 +80,14 @@ nonisolated extension Interpreter {
             behavior.act(on: self)
             return
         }
+        // Ends too far apart for their difference to fit (Int.max to a negative
+        // start, say) make as many passes as can be counted, as the loop itself
+        // reads them (`IteratorItem.hasNextPass`); neither traps.
         func passes(_ value: Int) -> Int {
             guard let start else { return max(0, value) }
-            return value == start ? 1 : abs(value - start)
+            guard value != start else { return 1 }
+            let (difference, overflow) = value.subtractingReportingOverflow(start)
+            return overflow ? .max : Int(clamping: difference.magnitude)
         }
         var made = passes(end.value)
         var forced = false
@@ -91,7 +96,8 @@ nonisolated extension Interpreter {
             if let start {
                 // A range makes at least one pass; it keeps its direction.
                 let direction = end.value < start ? -1 : 1
-                value = start + direction * max(1, wanted)
+                let (moved, overflow) = start.addingReportingOverflow(direction * max(1, wanted))
+                value = overflow ? (direction < 0 ? .min : .max) : moved
             }
             var replaced = IntItem(value)
             replaced.call = end.call

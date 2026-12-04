@@ -292,6 +292,19 @@ struct SelectionLogTests {
         #expect(CodeItem(decision.condition.item.crux()).pretty() == "( «.input0 int: 4» )")
     }
 
+    @Test func `a range whose ends are too far apart to subtract logs the most passes, and never traps`() throws {
+        // From Int.max toward the input, -5: the difference overflows Int (2026-12-04, found by tuning).
+        let program: [any Item] = [IntItem(Int.max), instruction(.input(0)), CodeItem([]),
+                                   instruction(.execDoRange)]
+        let decision = try #require(DecisionLogTests.decisions(Self.run(program, input: -5)).first)
+        #expect(decision.chosen == Int.max)
+        // Forced past Int.max upward from just below it, the end is held at Int.max.
+        let upward: [any Item] = [IntItem(Int.max - 1), instruction(.input(0)), CodeItem([]),
+                                  instruction(.execDoRange)]
+        let forced = Self.run(upward, input: Int.max, forcing: [0: 10])
+        #expect(DecisionLogTests.decisions(forced).first?.flipped == true)
+    }
+
     @Test func `a range logs its end and start, and is forced by passes in its direction`() throws {
         // From 10 toward x, adding each index.
         let program: [any Item] = [IntItem(0), IntItem(10), instruction(.input(0)),
