@@ -236,38 +236,48 @@ nonisolated func evaluatePairings(
     }
 
     let behaviors = behaviorTable(for: configuration)
-    return await withTaskGroup(of: (Int, CaseResult).self) { group in
-        let width = concurrencyWidth(configuration, count: resolved.count)
+    let width = concurrencyWidth(configuration, count: resolved.count)
+    // Runs go to tasks in chunks of consecutive pairings, several chunks a worker
+    // so a slow chunk can be balanced by the others (2026-12-04): a task per
+    // pairing cost more than a short run itself.
+    let chunk = max(1, resolved.count / (width * chunksPerWorker))
+    return await withTaskGroup(of: (Int, [CaseResult]).self) { group in
         var next = 0
         func submit() {
             guard next < resolved.count else { return }
-            let index = next
-            next += 1
-            let (pairing, individual, trainingCase) = resolved[index]
+            let start = next
+            let end = min(start + chunk, resolved.count)
+            next = end
             group.addTask {
-                guard let individual, let trainingCase else {
-                    return (index, CaseResult.unresolved(pairing))
+                var results: [CaseResult] = []
+                results.reserveCapacity(end - start)
+                for (pairing, individual, trainingCase) in resolved[start..<end] {
+                    guard let individual, let trainingCase else {
+                        results.append(CaseResult.unresolved(pairing))
+                        continue
+                    }
+                    results.append(evaluateOne(individual: individual, trainingCase: trainingCase,
+                                               configuration: configuration, behaviors: behaviors))
                 }
-                return (index, evaluateOne(
-                    individual: individual,
-                    trainingCase: trainingCase,
-                    configuration: configuration,
-                    behaviors: behaviors
-                ))
+                return (start, results)
             }
         }
 
-        // Prime the window, then replace each finished task with the next pairing, so
+        // Prime the window, then replace each finished task with the next chunk, so
         // at most `width` runs are ever in flight (bounds peak memory and worker count).
         for _ in 0..<width { submit() }
         var ordered = [CaseResult?](repeating: nil, count: resolved.count)
-        while let (index, result) = await group.next() {
-            ordered[index] = result
+        while let (start, results) = await group.next() {
+            for (offset, result) in results.enumerated() { ordered[start + offset] = result }
             submit()
         }
         return ordered.compactMap { $0 }
     }
 }
+
+/// How many chunks of pairings a request is cut into per concurrent worker: more
+/// balances uneven runs better, fewer spends less on tasks.
+private let chunksPerWorker = 8
 
 /// The evaluation window width: at most this many pairings run concurrently. Honors
 /// `RunnerConfiguration.maxConcurrentEvaluations`, defaulting to one per logical core,
