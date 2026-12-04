@@ -140,8 +140,7 @@ nonisolated extension Interpreter {
         Behavior.assembling(instruction, takes: V.self, gives: V.self) { x in
             var seen = Set<V.Key>()
             let kept = x.value.indices.filter { seen.insert(V.key(x.value[$0])).inserted }
-            let origins = x.origins()
-            return Built(kept.map { x.value[$0] }, members: kept.map { origins[$0] })
+            return Built(kept.map { x.value[$0] }, members: Behavior.picked(kept, from: x.origins()))
         }
         .described("Removes repeated elements, keeping each first occurrence in order.")
     }
@@ -198,8 +197,7 @@ nonisolated extension Interpreter {
             let characters = Array(x.value)
             var seen = Set<Character>()
             let kept = characters.indices.filter { seen.insert(characters[$0]).inserted }
-            let origins = x.origins()
-            return Built(String(kept.map { characters[$0] }), members: kept.map { origins[$0] })
+            return Built(String(kept.map { characters[$0] }), members: Behavior.picked(kept, from: x.origins()))
         }
         .described("Removes repeated chars, keeping each first occurrence in order.")
 

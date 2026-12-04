@@ -205,6 +205,30 @@ struct SequenceBehaviorTests {
         #expect(Self.errorKinds(empty) == [.emptyCollection])
     }
 
+    /// Containers rearranged by the behaviors whose origins are read lazily, an
+    /// element then taken out, and the stack it lands on.
+    static let rearranged: [(program: [any Item], stack: PushStack)] = [
+        ([VecIntItem([5, 6, 7]), IntItem(3), instruction(.vecIntRepeat), IntItem(7), instruction(.vecIntNth)], .int),
+        ([VecIntItem([5, 6, 7]), IntItem(1), instruction(.vecIntRotate), IntItem(0), instruction(.vecIntNth)], .int),
+        ([VecIntItem([7, 5, 6]), instruction(.vecIntSort), IntItem(1), instruction(.vecIntNth)], .int),
+        ([VecIntItem([5, 5, 6]), instruction(.vecIntDistinct), IntItem(1), instruction(.vecIntNth)], .int),
+        ([StringItem("abc"), IntItem(2), instruction(.stringRepeat), IntItem(4), instruction(.stringNth)], .char),
+        ([StringItem("abc"), IntItem(1), instruction(.stringRotate), IntItem(0), instruction(.stringNth)], .char),
+        ([StringItem("cab"), instruction(.stringSort), IntItem(0), instruction(.stringNth)], .char),
+        ([StringItem("aab"), instruction(.stringDistinct), IntItem(1), instruction(.stringNth)], .char),
+        ([StringItem("  ab "), instruction(.stringTrim), IntItem(1), instruction(.stringNth)], .char)
+    ]
+
+    @Test(arguments: rearranged.indices)
+    func `an element of a rearranged container keeps its origin, read only when recording`(_ index: Int) {
+        // The origins are read inside the lazy `members:` (2026-12-04); recording, an
+        // element taken out still replays from its crux, and the values match unrecorded.
+        let (program, stack) = Self.rearranged[index]
+        let on = Self.run(program)
+        #expect(on.stacks[stack]?.count == 1 && Self.replays(on, stack), "\(stackString(on, stack))")
+        #expect(stackString(on, stack) == stackString(Self.run(program, recording: false), stack))
+    }
+
     @Test func `values do not depend on recording`() {
         let program: [any Item] = [VecIntItem([3, 1, 3]), instruction(.vecIntFrequencies), IntItem(1),
                                    instruction(.vecIntRotate), VecIntItem([9]), instruction(.vecIntInterleave),

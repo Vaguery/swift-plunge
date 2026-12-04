@@ -275,11 +275,13 @@ nonisolated extension Interpreter {
                          + "bool-valued function on `.function` that fits gives true; refuses when none fits, "
                          + "filler runs short or steps run out.") { a, context in
             let vector = a[0] as! V
-            let origins = vector.origins()
+            // The origins are read only when recording (2026-12-04: read eagerly, they
+            // cost an item copy per element on every run).
             return filter(instruction, a, vector.value.map { V.Scalar($0, call: []) },
                           keep: { kept, call in
                               Router(V.pushStack, V(kept.map { vector.value[$0] }, call: context.recording(call),
-                                                    members: context.recording.pieces(kept.map { origins[$0] })))
+                                                    members: context.recording.pieces(
+                                                        Behavior.picked(kept, from: vector.origins()))))
                           }, context)
         }
     }
@@ -335,12 +337,12 @@ nonisolated extension Interpreter {
                          + "out.") { a, context in
             let text = a[0] as! StringItem
             let characters = Array(text.value)
-            let origins = text.origins()
             return filter(.stringFilter, a, characters.map { CharItem($0) },
                           keep: { kept, call in
                               Router(.string, StringItem(String(kept.map { characters[$0] }),
                                                          call: context.recording(call),
-                                                         members: context.recording.pieces(kept.map { origins[$0] })))
+                                                         members: context.recording.pieces(
+                                                             Behavior.picked(kept, from: text.origins()))))
                           }, context)
         }
 

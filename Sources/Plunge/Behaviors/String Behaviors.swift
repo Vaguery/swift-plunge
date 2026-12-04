@@ -572,8 +572,7 @@ nonisolated extension Interpreter {
                   let last = characters.lastIndex(where: { !$0.isWhitespace }) else {
                 return Built("", members: [])
             }
-            let origins = x.origins()
-            return Built(String(characters[first...last]), members: Array(origins[first...last]))
+            return Built(String(characters[first...last]), members: Array(x.origins()[first...last]))
         }
         .described("Removes whitespace from both ends of a string; an all-whitespace string gives the empty string.")
 

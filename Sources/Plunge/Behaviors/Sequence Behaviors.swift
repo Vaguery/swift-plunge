@@ -56,8 +56,7 @@ nonisolated extension Interpreter {
     ) -> Behavior {
         Behavior.assembling(label, takes: V.self, gives: V.self) { x in
             let order = sortedPositions(x.value, by: precedes)
-            let origins = x.origins()
-            return Built(order.map { x.value[$0] }, members: order.map { origins[$0] })
+            return Built(order.map { x.value[$0] }, members: Behavior.picked(order, from: x.origins()))
         }
         .described("Sorts ascending, stably" + (V.Scalar.pushStack == .double ? "; NaN sorts last" : "")
                    + (V.Scalar.pushStack == .bool ? "; false before true" : "") + ".")
@@ -72,8 +71,7 @@ nonisolated extension Interpreter {
         Behavior.assembling(.stringSort, takes: StringItem.self, gives: StringItem.self) { x in
             let characters = Array(x.value)
             let order = sortedPositions(characters) { $0 < $1 }
-            let origins = x.origins()
-            return Built(String(order.map { characters[$0] }), members: order.map { origins[$0] })
+            return Built(String(order.map { characters[$0] }), members: Behavior.picked(order, from: x.origins()))
         }
         .described("Sorts a string's chars in Unicode order, stably.")
 
@@ -203,8 +201,7 @@ nonisolated extension Interpreter {
     static func rotateBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
         Behavior.assembling(label, takes: V.self, IntItem.self, gives: V.self) { x, n in
             let k = rotation(n.value, x.value.count)
-            let origins = x.origins()
-            return Built(Array(x.value[k...] + x.value[..<k]), members: Array(origins[k...] + origins[..<k]))
+            return Built(Array(x.value[k...] + x.value[..<k]), members: Behavior.rotated(x.origins(), by: k))
         }
         .described("Rotates left: `v n .\(label)` moves the first n elements to the end (n of any sign, taken "
                    + "modulo the length).")
@@ -231,9 +228,10 @@ nonisolated extension Interpreter {
             let times = n.value
             let (total, overflowed) = x.value.count.multipliedReportingOverflow(by: times)
             try checkSize(overflowed ? Int.max : total, label)
-            let origins = x.origins()
-            return Built(Array(repeating: x.value, count: times).flatMap { $0 },
-                         members: Array(repeating: origins, count: times).flatMap { $0 })
+            var repeated: [V.Element] = []
+            repeated.reserveCapacity(total)
+            for _ in 0..<times { repeated.append(contentsOf: x.value) }
+            return Built(repeated, members: Behavior.repeated(x.origins(), times: times))
         }
         .described("Repeats: `v n .\(label)` gives v n times over; n ≤ 0 gives an empty vector; refuses a result "
                    + "over the size limit.")
@@ -256,8 +254,7 @@ nonisolated extension Interpreter {
         Behavior.assembling(.stringRotate, takes: StringItem.self, IntItem.self, gives: StringItem.self) { x, n in
             let characters = Array(x.value)
             let k = rotation(n.value, characters.count)
-            let origins = x.origins()
-            return Built(String(characters[k...] + characters[..<k]), members: Array(origins[k...] + origins[..<k]))
+            return Built(String(characters[k...] + characters[..<k]), members: Behavior.rotated(x.origins(), by: k))
         }
         .described("Rotates left: `s n .stringRotate` moves the first n chars to the end (n of any sign, taken "
                    + "modulo the length).")
@@ -284,9 +281,8 @@ nonisolated extension Interpreter {
             let times = n.value
             let (total, overflowed) = x.value.count.multipliedReportingOverflow(by: times)
             try checkSize(overflowed ? Int.max : total, .stringRepeat)
-            let origins = x.origins()
             return Built(String(repeating: x.value, count: times),
-                         members: Array(repeating: origins, count: times).flatMap { $0 })
+                         members: Behavior.repeated(x.origins(), times: times))
         }
         .described("Repeats: `s n .stringRepeat` gives s n times over; n ≤ 0 gives an empty string; refuses a "
                    + "result over the size limit.")
