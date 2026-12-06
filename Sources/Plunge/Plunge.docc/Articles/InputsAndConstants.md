@@ -109,6 +109,21 @@ different slot reads a different value, not another of the same type. (Until
 `.constant(3)`, `.double3` became `.constant(13)`, and `.vecBool9` became
 `.constant(79)`.)
 
+**To ask what a constant holds, ask the genome or the individual,** since the
+slot can't say. The answer is the stack its value rests on:
+
+```swift
+let genome = Genome(tokens: [.constant(3), .constant(0)],
+                    constants: [.constant(3): DoubleItem(1.5), .constant(0): IntItem(7)])
+genome.constantStack(of: .constant(3))    // .double
+genome.constantStack(of: .constant(4))    // nil: nothing is bound there
+genome.constantStacks                     // [.constant(0): .int, .constant(3): .double]
+genome.constantSlots(holding: .double)    // [.constant(3)]
+```
+
+An ``Individual`` answers the same three questions, and
+``PushStack/stack(of:)`` gives the stack of any one item.
+
 A constant instruction whose slot is empty pushes nothing and leaves an error of
 kind ``ErrorKind/missingConstant``; `.errorMissingConstantCount` counts them.
 
