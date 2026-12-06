@@ -77,6 +77,7 @@ whatever it prints.
 - ``GenomeEncoding``
 - ``TrainingCase``
 - ``InputSlot``
+- ``ConstantFilter``
 - ``InputMismatch``
 - ``Pairing``
 - ``CaseResult``

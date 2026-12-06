@@ -103,7 +103,9 @@ was what it was looking for.
 
 - **Missing inputs and constants.** `.input2` in a run whose training case binds
   no input 2, or `.constant(3)` for an individual with no constant 3, leaves an
-  error and pushes nothing. See <doc:InputsAndConstants>.
+  error and pushes nothing. So does a constant the run's
+  ``RunnerConfiguration/constantFilter`` refuses, which is left unbound. See
+  <doc:InputsAndConstants>.
 - **Size refusals.** Every result is checked against the size limits before it
   is pushed. One that is too large is dropped and an error left in its place.
   The instruction's arguments are already used up, and its other results, if it

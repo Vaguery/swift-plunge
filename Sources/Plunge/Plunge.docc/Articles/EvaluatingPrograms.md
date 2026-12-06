@@ -142,6 +142,11 @@ instruction leaves an *unknown instruction* error and does nothing else. Most
 searches should leave this empty and run with the whole language; see
 <doc:TaggingInstructions> for when to exclude and how to choose what.
 
+``RunnerConfiguration/constantFilter`` refuses constants by the type of their
+values, for a problem whose programs must build their numbers. A program that
+reads a refused constant still runs: the instruction leaves a *missing
+constant* error and pushes nothing. See <doc:InputsAndConstants>.
+
 ## Declaring the inputs
 
 ``RunnerConfiguration/inputSlots`` declares a problem's inputs, in slot order:

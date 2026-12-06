@@ -94,8 +94,8 @@ public nonisolated struct SourceTrace {
     public let inputs: [PushInstruction: any Item]
     public let constants: [PushInstruction: any Item]
 
-    /// Traces `individual` on `trainingCase` under `configuration` (its settings and
-    /// disabled behaviors; its recorders are not used).
+    /// Traces `individual` on `trainingCase` under `configuration` (its settings,
+    /// disabled behaviors and constant filter; its recorders are not used).
     public init(individual: Individual, trainingCase: TrainingCase, configuration: RunnerConfiguration) {
         var positions: [Position] = []
         let program = individual.program.map { Self.tag($0, depth: 0, parent: nil, into: &positions) }
@@ -104,7 +104,8 @@ public nonisolated struct SourceTrace {
         interpreter.config = configuration.settings
         interpreter.config.recordsProvenance = true
         interpreter.behaviors = behaviorTable(for: configuration)
-        interpreter.load(inputs: trainingCase.inputs, constants: individual.constants, program: program)
+        interpreter.load(inputs: trainingCase.inputs, constants: configuration.allowedConstants(of: individual),
+                         program: program)
 
         var ledger = Ledger()
         // Histories made while loading (the input pairs on `.binding`) belong to no

@@ -115,6 +115,32 @@ kind ``ErrorKind/missingConstant``; `.errorMissingConstantCount` counts them.
 Like an input, a constant reaches its stack by way of `.exec`, one step after
 its instruction runs.
 
+## Refusing constants
+
+A ``RunnerConfiguration`` can refuse constants by the type of their values,
+with a ``ConstantFilter``: a problem's rule that its programs get no int
+constant, say, or no constant at all.
+
+```swift
+let noInts = RunnerConfiguration(constantFilter: ConstantFilter(refusedStacks: [.int]))
+let none = RunnerConfiguration(constantFilter: ConstantFilter(refusesEverything: true))
+```
+
+**A refused constant is left unbound for the run.** Its instruction pushes
+nothing and leaves the same ``ErrorKind/missingConstant`` error as an empty
+slot. The individual still holds the value, and the rest of its program runs.
+
+**The rule is on the value, not the slot,** because a slot has no type. An
+`IntItem` is refused under `[.int]` whichever slot holds it. Each type is
+judged alone: a vector of ints is refused only under `[.vecInt]`, and a code
+block that holds ints is a code block.
+
+**Only constants are filtered.** A literal written in a program's code is not
+a constant, and neither is a value an instruction reads from the run's state
+(`.pushStepCount`, `.intStackDepth`). A search that keeps its programs as
+genomes has no literals in them, so the filter then reaches every value a
+program was given.
+
 ## Putting sets together
 
 `merged(_:)` combines maps, with later ones winning, which is convenient for

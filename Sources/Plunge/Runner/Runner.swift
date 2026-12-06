@@ -37,9 +37,10 @@ nonisolated func evaluateOne(
 
     // An input the configuration's declarations refuse is left unbound, so
     // `.inputN` reports it missing instead of handing over a value of the wrong type.
+    // A constant its filter refuses is left unbound the same way.
     interpreter.load(
         inputs: configuration.allowedInputs(of: trainingCase),
-        constants: individual.constants,
+        constants: configuration.allowedConstants(of: individual),
         program: individual.program,
         recorders: configuration.recorders.map(AnyRecorder.init)
     )
