@@ -139,6 +139,12 @@ public nonisolated struct SourceTrace {
     /// The steps so far, and the step at which each history node first appeared.
     private struct Ledger {
         var steps: [Step] = []
+        /// The position each step's new nodes are placed at: the step's own, or,
+        /// for a stand-in released from `.exec` by no position of its own, the
+        /// position of the step that put it there (a constant slot holding a
+        /// stand-in: the stand-in keeps no history, so the slot's read is not in
+        /// the released item's).
+        var placements: [Int?] = []
         var stepOfNode: [CruxSharing.Key: Int] = [:]
         /// Every item noted is held until the trace ends, so no node's storage is
         /// freed and its address reused by a later node.
@@ -178,6 +184,9 @@ public nonisolated struct SourceTrace {
             let new = Set(made.compactMap(CruxSharing.key).filter { stepOfNode[$0] == index })
             let reach = reach(of: consumed, skipping: new)
             let position = SourceTrace.origin(of: next)
+            let released = next.exactly(StandInItem.self) != nil && position == nil
+                && steps.last?.pushed.contains(.exec) == true
+            placements.append(released ? placements.last ?? nil : position)
             var slots = reach.slots
             if let token = next.exactly(InstructionItem.self)?.value, token.isInput || token.isConstant {
                 slots.insert(token)
@@ -222,7 +231,7 @@ public nonisolated struct SourceTrace {
             guard let step else { reach.untraced += 1; return }
             guard step >= 0 else { return }
             reach.steps.insert(step)
-            if step < steps.count, let position = steps[step].position { reach.instructions.insert(position) }
+            if step < placements.count, let position = placements[step] { reach.instructions.insert(position) }
         }
     }
 

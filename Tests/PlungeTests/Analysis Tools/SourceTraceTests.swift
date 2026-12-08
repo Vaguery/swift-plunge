@@ -34,6 +34,22 @@ struct SourceTraceTests {
         #expect(result.tops.first { $0.stack == .bool }?.reach.literals == [5])
     }
 
+    @Test("A constant whose value is a stand-in is placed at the constant's position")
+    func standInConstant() {
+        // 0: .constant0   1: 2   2: .intAdd; the slot holds a value observed in another run.
+        let standIn = StandInItem(standingInFor: IntItem(1), source: .intStackDepth, reason: .observed)
+        let program: [any Item] = [instruction(.constant(0)), IntItem(2), instruction(.intAdd)]
+        let result = SourceTrace(individual: Individual(id: "p", program: program,
+                                                        constants: [.constant(0): standIn]),
+                                 trainingCase: TrainingCase(id: "c", inputs: [:]),
+                                 configuration: RunnerConfiguration())
+        let top = result.tops.first { $0.stack == .int }
+        #expect(top?.item.value as? Int == 3)
+        #expect(top?.reach.instructions == [0, 2], "the released value is placed at the constant's position")
+        #expect(top?.reach.untraced == 1, "the stand-in itself is a literal no position holds")
+        #expect(result.steps[1].position == nil, "the step that released it still has no position of its own")
+    }
+
     @Test("An instruction's node is placed at its program position; input reads are slots")
     func inputs() {
         // 0: .input0   1: 2   2: .intMultiply
