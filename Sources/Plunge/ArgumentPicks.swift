@@ -29,11 +29,17 @@ public nonisolated struct ArgumentPicks: Sendable, Codable, Equatable {
     public var seed: UInt64
     /// Whether a pick copies the item (`.xYankDup`) rather than moving it (`.xYank`).
     public var copies: Bool
+    /// When given, the only steps (by the interpreter's counter, as
+    /// ``SourceTrace`` numbers its steps) at which a pick may be made: for
+    /// picks placed by a caller that has traced the plain run first, such as at
+    /// steps whose results reach an answer. `nil` lets every eligible step pick.
+    public var steps: Set<Int>?
 
-    public init(rate: Double = 1, seed: UInt64 = 0, copies: Bool = false) {
+    public init(rate: Double = 1, seed: UInt64 = 0, copies: Bool = false, steps: Set<Int>? = nil) {
         self.rate = rate
         self.seed = seed
         self.copies = copies
+        self.steps = steps
     }
 }
 
@@ -60,7 +66,7 @@ nonisolated extension Interpreter {
     /// ``InterpreterSettings/argumentPicks`` asks for picks and the step is
     /// eligible (``ArgumentPicks``).
     func pickArgument(for action: PushInstruction, _ behavior: Behavior) {
-        guard let picks = config.argumentPicks, picks.rate > 0,
+        guard let picks = config.argumentPicks, picks.rate > 0, picks.steps?.contains(counter) ?? true,
               case .takes(let stack)? = behavior.requirements.first, stack != .exec,
               let items = stacks[stack], items.count > 1, behavior.isSatisfied(by: self) else { return }
         var generator = pickGenerator ?? SeededRNG(seed: picks.seed)

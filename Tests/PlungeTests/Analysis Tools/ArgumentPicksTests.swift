@@ -77,3 +77,22 @@ struct ArgumentPicksTests {
         }
     }
 }
+
+extension ArgumentPicksTests {
+    @Test("Picks limited to given steps are made there only, numbered as the trace numbers its steps")
+    func givenSteps() {
+        // Step 5 is the first subtraction, step 7 the multiplication, step 8 the last subtraction.
+        var picked = 0
+        for seed in UInt64(0)..<20 {
+            let result = trace(program, picks: ArgumentPicks(rate: 1, seed: seed, steps: [7]))
+            for (index, step) in result.steps.enumerated() {
+                guard let pick = step.picked else { continue }
+                picked += 1
+                #expect(index == 7 && pick.step == 7 && pick.instruction == .intMultiply)
+            }
+        }
+        // At the multiplication the top (3) is smaller than both items below it, so most seeds pick.
+        #expect(picked > 0)
+        #expect(trace(program, picks: ArgumentPicks(rate: 1, seed: 1, steps: [])).steps.allSatisfy { $0.picked == nil })
+    }
+}
