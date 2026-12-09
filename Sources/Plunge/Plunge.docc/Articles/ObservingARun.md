@@ -94,6 +94,15 @@ for a selection, naming the option to take, and for a count, the number of
 passes to make; the int keeps its history.
 Conditionals and selections share one count of places.
 
+A **greedy run** (``InterpreterSettings/argumentPicks``, ``ArgumentPicks``)
+grows larger cruxes than its program would. Where an instruction will run, its
+first argument may come from deeper in its stack: an item whose history is at
+least as large as the top item's, picked at random among those, the top
+included. A pick below the top is made as `depth .xYank` would make it (or
+`depth .xYankDup`), and ``SourceTrace`` reports it on its step
+(``SourceTrace/Step/picked``). So the program with that yank inserted before each
+picked position does the same on that case.
+
 The **policy** (``RecordingPolicy``) says how much to keep:
 
 - `.everyStep`, the default, keeps one reading after each step: the whole

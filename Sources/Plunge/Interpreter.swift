@@ -208,6 +208,11 @@ public nonisolated struct InterpreterSettings: Sendable, Codable {
     /// ``forcedChoices``.
     public var maxLoggedDecisions = 10_000
 
+    /// Greedy picks of arguments (``ArgumentPicks``): an instruction's first
+    /// argument may come from deeper in its stack, from an item with a crux at
+    /// least as large as the top's. `nil`, the default, picks nothing.
+    public var argumentPicks: ArgumentPicks?
+
 
     /// The same policy, relaxed for **reconstruction** — re-running one item's
     /// crux rather than running a population.
@@ -403,6 +408,10 @@ nonisolated final class Interpreter {
     /// not: the place of the next decision, for
     /// `InterpreterSettings.flippedDecisions` and `forcedChoices`.
     var decisionsMade = 0
+    /// The greedy picks made this run (``ArgumentPicks``), in order, and the
+    /// generator they draw from (seeded from the settings at the first pick).
+    var pickLog: [ArgumentPick] = []
+    var pickGenerator: SeededRNG?
     /// The items pushed onto each stack a `.pushes` recorder watches, gathered as
     /// they are placed. Empty unless such a recorder is installed.
     private(set) var pushCollectors: [PushStack: PushCollector] = [:]
@@ -695,6 +704,8 @@ nonisolated final class Interpreter {
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
         decisionsMade = 0
+        pickLog = []
+        pickGenerator = nil
 
         // inputs and constants (both keyed by instruction token)
         for (key, value) in inputs {
@@ -801,6 +812,7 @@ nonisolated final class Interpreter {
                 self.push(nextItem!, to: .code)
             } else if let action = nextItem?.exactly(InstructionItem.self)?.value {
                 if let behavior = self.behaviors[action] {
+                    if config.argumentPicks != nil { pickArgument(for: action, behavior) }
                     if decisionLog != nil || config.flippedDecisions != nil || config.forcedChoices != nil,
                        Decision.conditionals.contains(action) {
                         logDecision(action, behavior)
@@ -892,6 +904,8 @@ nonisolated final class Interpreter {
         }
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
+        pickLog = []
+        pickGenerator = nil
     }
 
 }

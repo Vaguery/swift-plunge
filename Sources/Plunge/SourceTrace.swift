@@ -58,6 +58,9 @@ public nonisolated struct SourceTrace {
         public let slots: Set<PushInstruction>
         /// The stacks the step pushed onto, in order.
         public let pushed: [PushStack]
+        /// The greedy pick made before the step's instruction ran, in a run with
+        /// ``InterpreterSettings/argumentPicks``; nil otherwise.
+        public var picked: ArgumentPick?
     }
 
     /// What reached an item, from its history.
@@ -165,6 +168,7 @@ public nonisolated struct SourceTrace {
         /// Runs one step of `interpreter`, whose next item is `next`, and records it.
         mutating func step(_ interpreter: Interpreter, running next: any Item) -> Step {
             let index = steps.count
+            let picksBefore = interpreter.pickLog.count
             interpreter.pushLog = []
             interpreter.step()
             let pushed = interpreter.pushLog ?? []
@@ -193,8 +197,10 @@ public nonisolated struct SourceTrace {
             }
             var sources = reach.positions
             if let position { sources.remove(position) }
-            return Step(executed: next, position: position, sources: sources, slots: slots,
-                        pushed: pushed.map(\.stack))
+            var step = Step(executed: next, position: position, sources: sources, slots: slots,
+                            pushed: pushed.map(\.stack))
+            step.picked = interpreter.pickLog.count > picksBefore ? interpreter.pickLog.last : nil
+            return step
         }
 
         /// Everything in the histories of `items`: tagged literals, the steps (and so
