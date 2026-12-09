@@ -21,6 +21,30 @@ nonisolated extension Interpreter {
         }
         .described("Joins two strings: `s t .stringConcat` gives s followed by t.")
 
+    // The common separators of printed and file formats, each appended in one
+    // step (the maintainer, 2026-12-09): a program needn't make the char first.
+    // The appended char is the instruction's own, so its history is the
+    // shortest run that makes it by the same instruction,
+    // `( "" .stringAppendComma .stringFirst )`: a char taken out of the string
+    // keeps a runnable crux that names its cause.
+    static func appending(_ label: PushInstruction, _ separator: Character, _ summary: String) -> Behavior {
+        Behavior.assembling(label, takes: StringItem.self, gives: StringItem.self) { x in
+            Built(x.value + String(separator), members: x.origins() + [Origin.item(separatorItem(label, separator))])
+        }
+        .described(summary)
+    }
+
+    private static func separatorItem(_ label: PushInstruction, _ separator: Character) -> CharItem {
+        CharItem(separator, call: [StringItem(""), InstructionItem(label), InstructionItem(.stringFirst)])
+    }
+
+    static let stringAppendComma_Behavior =
+        appending(.stringAppendComma, ",", "Appends a comma to the end of a string.")
+    static let stringAppendNewline_Behavior =
+        appending(.stringAppendNewline, "\n", "Appends a newline to the end of a string.")
+    static let stringAppendSpace_Behavior =
+        appending(.stringAppendSpace, " ", "Appends a space to the end of a string.")
+
     static let stringConj_Behavior =
         Behavior.assembling(.stringConj, takes: StringItem.self, CharItem.self, gives: StringItem.self) { y, x in
             Built(y.value + String(x.value), members: y.origins() + [Origin.item(x)])
@@ -626,6 +650,9 @@ nonisolated extension Interpreter {
 
     static let stringBehaviors: [PushInstruction: Behavior] =
         [
+        .stringAppendComma: stringAppendComma_Behavior,
+        .stringAppendNewline: stringAppendNewline_Behavior,
+        .stringAppendSpace: stringAppendSpace_Behavior,
         .stringButLast: stringButLast_Behavior,
         .stringConcat: stringConcat_Behavior,
         .stringConj: stringConj_Behavior,

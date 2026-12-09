@@ -9,6 +9,9 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
 | `.stringAllWhere` | Tells whether every element of a string (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the string; refuses when none fits, filler runs short or steps run out. | `string` (read), the topmost fitting `function` | `bool`; may refuse |
+| `.stringAppendComma` | Appends a comma to the end of a string. | `string` | `string` |
+| `.stringAppendNewline` | Appends a newline to the end of a string. | `string` | `string` |
+| `.stringAppendSpace` | Appends a space to the end of a string. | `string` | `string` |
 | `.stringButLast` | Removes a string's last character; the empty string stays empty. | `string` | `string` |
 | `.stringChunks` | Chunks: `s n .stringChunks` gives the substrings of n consecutive chars, the last possibly shorter (n below 1 counts as 1). | `string`, `int` | `vecString`; may refuse |
 | `.stringConcat` | Joins two strings: `s t .stringConcat` gives s followed by t. | `string`, `string` | `string` |

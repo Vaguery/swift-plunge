@@ -283,6 +283,9 @@ public nonisolated extension PushInstruction {
     static var vecDoublePrint: PushInstruction { .named(.vecDoublePrint) }
     static var vecIntPrint: PushInstruction { .named(.vecIntPrint) }
     static var vecStringPrint: PushInstruction { .named(.vecStringPrint) }
+    static var stringAppendComma: PushInstruction { .named(.stringAppendComma) }
+    static var stringAppendNewline: PushInstruction { .named(.stringAppendNewline) }
+    static var stringAppendSpace: PushInstruction { .named(.stringAppendSpace) }
     static var stringButLast: PushInstruction { .named(.stringButLast) }
     static var stringConcat: PushInstruction { .named(.stringConcat) }
     static var stringConj: PushInstruction { .named(.stringConj) }

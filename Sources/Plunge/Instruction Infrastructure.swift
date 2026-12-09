@@ -220,7 +220,7 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
 
     // STRING instructions
     //
-    case stringButLast, stringConcat, stringConj, stringContainsRun, stringContains, stringDrop, stringFirst, stringIndexOf, stringItemIsEmpty, stringIterate, stringLast, stringLength, stringNth, stringNthWord, stringPeekNthWord, stringOccurrencesOf, stringOccurrencesOfRun, stringRemove, stringReplaceRun, stringReplace, stringReplaceFirstRun, stringReplaceFirst, stringRest, stringReverse, stringSet, stringPushAllWords, stringSlice, stringTake, stringCut, stringDropLast, stringTakeLast, stringPeekNth
+    case stringAppendComma, stringAppendNewline, stringAppendSpace, stringButLast, stringConcat, stringConj, stringContainsRun, stringContains, stringDrop, stringFirst, stringIndexOf, stringItemIsEmpty, stringIterate, stringLast, stringLength, stringNth, stringNthWord, stringPeekNthWord, stringOccurrencesOf, stringOccurrencesOfRun, stringRemove, stringReplaceRun, stringReplace, stringReplaceFirstRun, stringReplaceFirst, stringRest, stringReverse, stringSet, stringPushAllWords, stringSlice, stringTake, stringCut, stringDropLast, stringTakeLast, stringPeekNth
 
     // string comparison
     case stringEq, stringGT, stringGTE, stringLT, stringLTE
