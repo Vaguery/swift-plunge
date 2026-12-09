@@ -199,7 +199,8 @@ struct BehaviorIODeclarationTests {
             // 2026-11-15: vecBoolXor and 13 broadcast vector operations, one result each.
             // 2026-11-19: constants lost their types; the 80 deferred pushes are
             // now the 80 listed constants, whose type the individual decides.
-            "one result": 621, "fixed results": 90, "alternatives": 26,
+            // 2026-12-09: the three separator appends, one result each.
+            "one result": 624, "fixed results": 90, "alternatives": 26,
             "constant": 80, "input": 10, "delivery": 7, "several": 1,
             "positions": 183, "continuation": 49, "printed": 13
         ])
