@@ -26,6 +26,12 @@
 /// are all constant is replaced, and its value is the one the run already
 /// computed, so distilling evaluates nothing.
 ///
+/// **Not distilled.** A history that takes an item out of an input-dependent
+/// code block by its address (``CruxDependence/inputAddress``) is left as it is:
+/// on other inputs the address may name an instruction, which runs against the
+/// stacks as the work around it left them, so replacing any of that work could
+/// change the value (swift-plunge, 2026-12-09).
+///
 /// Each replaced branch is listed as a ``DerivedConstant``, with the constant
 /// slots it read and the history it replaced, so a search can tune the new
 /// constant on its own, or expand it again after changing a slot it read.
@@ -98,6 +104,9 @@ nonisolated extension Item {
     /// This item's crux with every branch of constant-only work replaced by its
     /// value. See ``DistilledCrux``.
     public func distilledCrux() -> DistilledCrux {
+        guard !cruxDependence.contains(.inputAddress) else {
+            return DistilledCrux(item: self, program: crux(), derived: [])
+        }
         var distiller = Distiller()
         let rewritten = distiller.rewrite(self)
         let program = rewritten.crux()

@@ -20,6 +20,11 @@
 /// - **`context`:** it holds an observed stand-in (provenance law 4b: a stack
 ///   depth, a step count, an error count, a refusal), or it runs a code block or
 ///   function whose contents read the run's state.
+/// - **`inputAddress`:** it takes an item out of a code block by its address
+///   (`.codeEmitNthRoot`, `.codeEmitNth`), and the block or the position reads an
+///   input. Replayed on other inputs, the address may name an instruction, which
+///   runs against whatever the stacks hold then; so the crux's value there
+///   depends on all the work around it (2026-12-09).
 ///
 /// **It is conservative.** A flag that is set may be unnecessary, but one that is
 /// clear is always right: a history with no `input` flag gives the same value on
@@ -41,10 +46,13 @@ public nonisolated struct CruxDependence: OptionSet, Sendable, Hashable, Codable
     public static let constant = CruxDependence(rawValue: 1 << 1)
     /// The history reads the run's transient state.
     public static let context = CruxDependence(rawValue: 1 << 2)
+    /// The history takes an item out of an input-dependent code block by its
+    /// address, which on other inputs may run an instruction.
+    public static let inputAddress = CruxDependence(rawValue: 1 << 3)
 
     /// Everything: what an elided stand-in decoded from an archive that predates
     /// these flags is taken to read.
-    public static let all: CruxDependence = [.input, .constant, .context]
+    public static let all: CruxDependence = [.input, .constant, .context, .inputAddress]
 
     /// **Not a dependence.** Set only on an instruction token that runs code
     /// inside one step, so that `of` knows to look inside the code blocks and
@@ -67,6 +75,7 @@ nonisolated extension CruxDependence {
             found.remove(.runsCode)
             for element in call { found.formUnion(contents(of: element)) }
         }
+        if found.contains(.input), call.contains(where: isAddressing) { found.insert(.inputAddress) }
         return found
     }
 
@@ -98,6 +107,13 @@ nonisolated extension CruxDependence {
         }
         found.remove(.runsCode)
         return found
+    }
+
+    /// Whether `element` is an instruction that takes an item out of a code block
+    /// by its address, as the containment law records it.
+    private static func isAddressing(_ element: any Item) -> Bool {
+        guard let instruction = element.exactly(InstructionItem.self)?.value else { return false }
+        return instruction == .codeEmitNthRoot || instruction == .codeEmitNth
     }
 
     /// What an instruction token depends on as an element of a history: an input

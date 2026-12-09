@@ -43,6 +43,32 @@ struct DistilledCruxTests {
 
     static func printed(_ program: [any Item]) -> String { CodeItem(program).pretty() }
 
+    // MARK: - Addresses into an input's code block
+
+    @Test func `a history that takes an item out of an input's code block by its address is not distilled`() {
+        // "abc" .stringLength is constant work; the 9 is taken out of the code block input2 by its address (the
+        // emit reads its index without consuming it, so the index is dropped before the add).
+        let inputs = Self.inputs.merging([.input(2): CodeItem([IntItem(9)] + instructions(.intAdd))]) { $1 }
+        let program: [any Item] = [StringItem("abc")] + instructions(.stringLength, .input(2))
+            + [IntItem(0)] + instructions(.codeEmitNthRoot, .intSwap, .intPop, .intAdd)
+        let inty = Self.run(program, inputs: inputs)
+        let item = inty.stacks[.int]!.first!
+        #expect(item.pretty() == "12")
+        #expect(item.cruxDependence.contains(.inputAddress))
+        let distilled = item.distilledCrux()
+        #expect(!distilled.isChanged,
+                "on other inputs the address may name an instruction: \(Self.printed(distilled.program))")
+        #expect(Self.printed(distilled.program) == Self.printed(item.crux()))
+
+        // The same work on a literal code block has no input address, and its constant work is distilled.
+        let literal: [any Item] = [StringItem("abc")] + instructions(.stringLength)
+            + [CodeItem([IntItem(9)] + instructions(.intAdd)), IntItem(0)]
+            + instructions(.codeEmitNthRoot, .intSwap, .intPop, .intAdd, .input(0), .intAdd)
+        let other = Self.top(literal, on: .int)
+        #expect(!other.cruxDependence.contains(.inputAddress))
+        #expect(other.distilledCrux().isChanged)
+    }
+
     // MARK: - Rolled, with sharing kept
 
     @Test func `the rolled program writes a loop once and replays to the same value`() {
