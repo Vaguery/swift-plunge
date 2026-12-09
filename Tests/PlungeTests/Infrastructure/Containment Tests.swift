@@ -51,6 +51,18 @@ struct ContainmentTests {
         #expect(callString(topItem(walked, .int)) == callString(unwrapped))
     }
 
+    @Test func `a repeating iterator built from a bound block repeats its first item by address`() {
+        // `( x ) n i d .iteratorRepeating`: the bound block ( 5 6 ), three copies from pass 0, depth 0. The 5 was
+        // born in the block, so each copy records its address (until 2026-12-09 it was taken out bare).
+        let inty = run([instruction(.input(3)), IntItem(3), IntItem(0), IntItem(0)]
+                       + instructions(.iteratorRepeating, .iteratorPlay))
+        #expect(stackString(inty, .int) == "[ 5 5 5 ]")
+        for five in inty.stacks[.int]! {
+            #expect(five.crux().contains { ($0 as? InstructionItem)?.value == .codeEmitNthRoot })
+            #expect(holds(five))
+        }
+    }
+
     @Test func `a tree walk addresses by pre-order point`() {
         let inty = run([instruction(.input(3)), CodeItem([]), instruction(.codeIterateEmit)])
         let six = topItem(inty, .int)

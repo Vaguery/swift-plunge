@@ -897,11 +897,15 @@ nonisolated extension Interpreter {
                 let (burial, cursor, count) = (
                     a[1] as! IntItem, a[2] as! IntItem, a[3] as! IntItem
                 )
-                guard let origin = box.value.first else {
+                guard let first = box.value.first else {
                     return [Router(.error, ErrorItem("\(name) needs an item in its block",
                                                      kind: .emptyCollection, source: name)
                         .observed(by: name, recording))]
                 }
+                // The containment law: an item born inside a block with a history (an input's
+                // block, say) records its address, as every other way out of a block does
+                // (swift-plunge, 2026-12-09: it had been taken out bare here).
+                let origin = Containment.takenOut(first, of: box, at: IntItem(0), by: .codeEmitNthRoot, recording)
 
                 let iterator = IteratorItem(
                     kind: .repeating(into: into),
