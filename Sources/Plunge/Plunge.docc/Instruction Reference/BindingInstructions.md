@@ -9,10 +9,10 @@ The `.binding` stack holds keyed bindings: an int key and any item. The topmost 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
 | `.bindingEq` | Pushes whether the top two bindings are equal, leaving both. | `binding` (read), `binding` (read) | `bool` |
-| `.bindingFromCode` | Turns a code block `( k value )` into a binding; refuses any other shape, or a value that is an iterator or a binding. | `code` | `binding`; may refuse |
+| `.bindingFromCode` | Turns a code block `( k value )` into a binding; refuses any other shape, or a value that is a binding. | `code` | `binding`; may refuse |
 | `.bindingQuote` | Turns the top binding into the code block `( k value )` on `.code`. | `binding` | `code` |
 | `.bindingRekey` | Gives the top binding the key k from `.int`, shadowing any older binding of k. | `binding`, `int` | `binding` |
-| `.bindingUnpack` | Takes the top binding apart: its value onto its own stack (a code block as data), then its key onto `.int`. | `binding` | `bool`, `int` or `char`, `int` or `code`, `int` or `double`, `int` or `function`, `int` or `int`, `int` or `string`, `int` or `vecBool`, `int` or `vecDouble`, `int` or `vecInt`, `int` or `vecString`, `int` |
+| `.bindingUnpack` | Takes the top binding apart: its value onto its own stack (a code block as data), then its key onto `.int`. | `binding` | `bool`, `int` or `char`, `int` or `code`, `int` or `double`, `int` or `function`, `int` or `int`, `int` or `iterator`, `int` or `string`, `int` or `vecBool`, `int` or `vecDouble`, `int` or `vecInt`, `int` or `vecString`, `int` |
 
 ## Reading the environment
 
@@ -31,6 +31,7 @@ The `.binding` stack holds keyed bindings: an int key and any item. The topmost 
 | `.bindingKeyOf` | Pushes the key of the topmost binding whose value is the code block on `.code`, or its lone item, leaving the code block; refuses on a miss. | `code` (read) | `int`; may refuse |
 | `.bindingNearestKey` | Pushes the bound key nearest k, the topmost on a tie, leaving k; refuses when nothing is bound. | `int` (read) | `int`; may refuse |
 | `.bindingOccurrencesOfKey` | Pushes how many bindings key k has, the shadowed ones included, leaving k; 0 when it is unbound. | `int` (read) | `int` |
+| `.bindingRun` | Runs the value bound to key k, taking k: a bound iterator runs one pass and is bound again advanced, its binding popped after the last; any other value runs as `.bindingDeref` runs it; refuses when k is unbound, handing k back. | `int` | the rest of the program; may refuse |
 
 ## Control
 

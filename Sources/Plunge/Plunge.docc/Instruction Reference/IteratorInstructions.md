@@ -38,6 +38,7 @@ The `.iterator` stack holds first-class loops: a source (a range, a collection o
 | `.iteratorPopState` | Skips a pass, advancing the cursor without emitting or running the body; skipping the last pass ends the loop and returns its body to `.code`. | `iterator` | `iterator` or `code` or — |
 | `.iteratorQuote` | Quotes an iterator as a one-item code block on `.code`, parking it where no loop continues it. | `iterator` | `code` |
 | `.iteratorReducing` | Builds an unplayed iterator that folds a function over a source: `v .iteratorReducing` takes the topmost function on `.function` with two holes and an output, all of the type v holds, and a vector or string v, and emits the running fold v[0], f(v[0], v[1]), …, carrying it on across laps; each pass applies the function once; refuses an empty source. | the topmost fitting `function`, n × `string`, n × `vecBool`, n × `vecDouble`, n × `vecInt`, n × `vecString` | `iterator`; may refuse |
+| `.iteratorRefAs` | Binds the top iterator to key k from `.int`, taking both and shadowing any older binding of k: `x k .iteratorRefAs`. | `iterator`, `int` | `binding` |
 | `.iteratorRepeating` | Builds an unplayed iterator that emits x n times: `( x ) n i d` starts at pass i at depth d, each copy landing on its stack; refuses an empty code block or nothing left to emit. | `code`, `int`, `int`, `int` | `iterator`; may refuse |
 | `.iteratorRepeatingIntoExec` | Builds an unplayed iterator that emits x n times: `( x ) n i d` starts at pass i at depth d, each copy sent to `.exec`; refuses an empty code block or nothing left to emit. | `code`, `int`, `int`, `int` | `iterator`; may refuse |
 | `.iteratorRestart` | Rewinds the cursor to the first pass of the first lap, keeping the start, end, stride, laps, depth and body; refuses if that leaves nothing to emit. | `iterator` | `iterator`; may refuse |
@@ -49,6 +50,12 @@ The `.iterator` stack holds first-class loops: a source (a range, a collection o
 | `.iteratorUnfolding` | Builds an unplayed iterator that unfolds a function: `x .iteratorUnfolding` takes the topmost step function on `.function` with one hole, of its own output's type, and a seed x of that type, and emits x, f(x), f(f(x)), … with no end; each pass applies the function once. | the topmost fitting `function`, n × `bool`, n × `int`, n × `double`, n × `code`, n × `char`, n × `string`, n × `vecBool`, n × `vecInt`, n × `vecDouble`, n × `vecString`, n × `iterator`, n × `binding`, n × `function` | `iterator` |
 | `.vecFromIterator` | Drains an iterator into a vector of what it emits, or of what its code block makes of each (chars then make a string); refuses plain chars or mixed types, handing the iterator back. | `iterator` | `vecBool` or `vecBool`, `code` or `vecDouble` or `vecDouble`, `code` or `vecInt` or `vecInt`, `code` or `vecString` or `vecString`, `code` or `string` or `string`, `code`; may refuse |
 
+## Reading the environment
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.iteratorRef` | Binds a copy of the top iterator, left in place, to a fresh key and pushes the key onto `.int`. | `iterator` (read) | `binding`, `int` |
+
 ## Control
 
 | Instruction | What it does | Takes | Gives |
@@ -56,6 +63,7 @@ The `.iterator` stack holds first-class loops: a source (a range, a collection o
 | `.iteratorPlay` | Plays the loop out: each pass emits the current item, runs the body, and queues the next pass at the iterator's depth in `.exec`; at the end the body returns to `.code`. | `iterator` | the rest of the program |
 | `.iteratorPlayDelayed` | Sets the depth, then plays: `n .iteratorPlayDelayed` stores n as the iterator's depth in `.exec` and plays as `.iteratorPlay` does; a negative n makes this pass the last. | `int`, `iterator` | the rest of the program |
 | `.iteratorStep` | Runs one pass by hand, emitting the current item and running the body, and leaves the advanced iterator; after the last pass the iterator goes and its body returns to `.code`. | `iterator` | the rest of the program |
+| `.iteratorWith` | Binds a copy of the top iterator to a fresh key, runs a body code block from `.code` with the key on `.int`, then removes the binding. | `code`, `iterator` (read) | the rest of the program |
 
 ## Output
 

@@ -697,6 +697,10 @@ public nonisolated extension PushInstruction {
     static var functionRef: PushInstruction { .named(.functionRef) }
     static var functionWith: PushInstruction { .named(.functionWith) }
     static var functionRefAs: PushInstruction { .named(.functionRefAs) }
+    static var iteratorRef: PushInstruction { .named(.iteratorRef) }
+    static var iteratorWith: PushInstruction { .named(.iteratorWith) }
+    static var iteratorRefAs: PushInstruction { .named(.iteratorRefAs) }
+    static var bindingRun: PushInstruction { .named(.bindingRun) }
     static var bindingRekey: PushInstruction { .named(.bindingRekey) }
     static var bindingScope: PushInstruction { .named(.bindingScope) }
     static var bindingQuote: PushInstruction { .named(.bindingQuote) }

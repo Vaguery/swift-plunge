@@ -202,9 +202,11 @@ struct BehaviorIODeclarationTests {
             // 2026-12-09: the three separator appends, one result each.
             // 2026-12-15: functionQuote, iteratorUnfolding, iteratorMapping and
             // iteratorReducing, one result each; iteratorPeekFunction, a result or none.
-            "one result": 628, "fixed results": 90, "alternatives": 27,
+            // Iterators bound: iteratorRefAs, one result; iteratorRef, a pair and a key;
+            // iteratorWith and bindingRun, the continuation.
+            "one result": 629, "fixed results": 91, "alternatives": 27,
             "constant": 80, "input": 10, "delivery": 7, "several": 1,
-            "positions": 183, "continuation": 49, "printed": 13
+            "positions": 183, "continuation": 51, "printed": 13
         ])
     }
 

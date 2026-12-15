@@ -361,6 +361,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case boolRefAs, intRefAs, doubleRefAs, charRefAs, stringRefAs, codeRefAs, vecBoolRefAs, vecIntRefAs, vecDoubleRefAs,
          vecStringRefAs
     case functionRef, functionWith, functionRefAs
+    /// Iterators may be bound (2026-12-15): their binders, and `.bindingRun`, the
+    /// action beside `.bindingDeref` that takes its key and, for a bound
+    /// iterator, runs one pass and binds the advanced iterator in its place.
+    case iteratorRef, iteratorWith, iteratorRefAs, bindingRun
     case bindingRekey, bindingScope, bindingQuote, bindingFromCode, bindingFreshKey, bindingUnpack
     // and the lookups.
     case bindingDeref, bindingDerefFrom, bindingDerefToCode, bindingDerefToCodeFrom, bindingDo, bindingNearestKey,

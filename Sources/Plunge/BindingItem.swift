@@ -13,8 +13,10 @@
 /// - **Keys are ints.** At every load the interpreter binds key *i* to input
 ///   slot *i*, for every bound input, and hands out fresh keys from the number
 ///   of input slots up (`Interpreter.nextRefKey`).
-/// - **The value is any item but an iterator or a pair** (loop state is private,
-///   and a pair of pairs has no binder). A copy of an item, bound, keeps the
+/// - **The value is any item but a pair** (a pair of pairs has no binder). Until
+///   2026-12-15 an iterator could not be bound either; Design Principles §10 is
+///   about a loop's state leaking onto other stacks, not about storing the loop,
+///   and a bound iterator is a generator (`.bindingRun`). A copy of an item, bound, keeps the
 ///   item's own history (law 1), so dereferencing it gives back the item with
 ///   its provenance intact.
 /// - **The key is `value`**, as an iterator's cursor is: the part a pair is
@@ -79,7 +81,7 @@ nonisolated extension BindingItem {
     static let binders: [PushStack: PushInstruction] = [
         .bool: .boolRef, .int: .intRef, .double: .doubleRef, .char: .charRef, .string: .stringRef,
         .code: .codeRef, .vecBool: .vecBoolRef, .vecInt: .vecIntRef, .vecDouble: .vecDoubleRef,
-        .vecString: .vecStringRef, .function: .functionRef
+        .vecString: .vecStringRef, .function: .functionRef, .iterator: .iteratorRef
     ]
 
     /// **How a pair binding `bound` to `key` is made again**, for its `call`:

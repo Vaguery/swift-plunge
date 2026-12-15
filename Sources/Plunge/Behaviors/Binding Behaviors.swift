@@ -67,7 +67,8 @@ nonisolated extension Interpreter {
     /// The quote instruction for each stack an item can be quoted from.
     static let quoters: [PushStack: PushInstruction] = [
         .bool: .boolQuote, .int: .intQuote, .double: .doubleQuote, .char: .charQuote, .string: .stringQuote,
-        .vecBool: .vecBoolQuote, .vecInt: .vecIntQuote, .vecDouble: .vecDoubleQuote, .vecString: .vecStringQuote
+        .vecBool: .vecBoolQuote, .vecInt: .vecIntQuote, .vecDouble: .vecDoubleQuote, .vecString: .vecStringQuote,
+        .iterator: .iteratorQuote
     ]
 
     /// `item` as data on `.code`: a code block as it is (a copy, law 1), anything else
@@ -185,14 +186,14 @@ nonisolated extension Interpreter {
         .described("Turns the top binding into the code block `( k value )` on `.code`.")
 
     /// The code block `( k value )` as a pair; refused for any other shape, and for a
-    /// value that cannot be bound (an iterator or a pair).
+    /// value that cannot be bound (a pair). An iterator can be, since 2026-12-15.
     static let bindingFromCode_Behavior =
         Behavior(.bindingFromCode, requires: [.takes(.code)], tags: [.fallible], behaviorClass: .operation,
                  body: .values { a, recording in
                      let block = a[0] as! CodeItem
                      let call = recording([block, InstructionItem(.bindingFromCode)])
                      guard block.value.count == 2, let key = block.value[0] as? IntItem,
-                           !(block.value[1] is IteratorItem), !(block.value[1] is BindingItem) else {
+                           !(block.value[1] is BindingItem) else {
                          return [Behavior.refusal("Not a ( key value ) pair in .bindingFromCode", kind: .conversion,
                                                   source: .bindingFromCode,
                                                   call: call)]
@@ -201,8 +202,8 @@ nonisolated extension Interpreter {
                      let bound = Containment.contents(of: block, recording)[1]
                      return [Router(.binding, BindingItem(key: key.value, bound: bound, call: call))]
                  }, produces: .results([.binding]))
-        .described("Turns a code block `( k value )` into a binding; refuses any other shape, or a value that is an " +
-            "iterator or a binding.")
+        .described("Turns a code block `( k value )` into a binding; refuses any other shape, or a value that is a "
+            + "binding.")
 
 
     /// Removes the topmost binding of the key on `.int` (read): weakening at the
@@ -267,6 +268,7 @@ nonisolated extension Interpreter {
             .bindingDerefToCode: bindingDerefToCode(.bindingDerefToCode, from: false),
             .bindingDerefToCodeFrom: bindingDerefToCode(.bindingDerefToCodeFrom, from: true),
             .bindingDo: bindingDo_Behavior,
+            .bindingRun: bindingRun_Behavior,
             .bindingKeyDepth: bindingKeyDepth_Behavior,
             .bindingNearestKey: bindingNearestKey_Behavior,
             .bindingFloorKey: bindingFloorKey_Behavior,

@@ -89,6 +89,63 @@ nonisolated extension Interpreter {
         .described("Pops key k's topmost binding and runs its value, as `.bindingDeref` does, leaving k; refuses when"
                    + " k is unbound.")
 
+    /// `k .bindingRun`, the action beside `.bindingDeref` (2026-12-15): it takes k,
+    /// and runs what k is bound to. A bound iterator runs one pass, as
+    /// `.iteratorStep` does, and the binding then holds the advanced iterator,
+    /// so a bound iterator is a generator: each run yields its next value. Any
+    /// other value runs as `.bindingDeref` runs it. Refuses when k is unbound,
+    /// handing k back.
+    ///
+    /// The advanced iterator replaces the old one through the continuation,
+    /// `k .bindingPopKey .intPop` then the new pair, which lands on top of
+    /// `.binding`: still k's topmost binding, so every lookup by key finds it,
+    /// though pairs counted by depth move by one. The new pair's crux binds the
+    /// advanced iterator, rebuilt at its cursor, and re-keys it to k. After the
+    /// last pass the binding is popped and not replaced, and an iterator's body
+    /// goes to `.code`, as its farewell does on `.iterator`. The pass runs
+    /// before what it emits to `.exec`, so an emitted body that runs k again sees
+    /// the advanced iterator.
+    static let bindingRun_Behavior =
+        Behavior.contextRead(.bindingRun, takes: [.int], observes: [.int, .binding], tags: [.fallible],
+                             produces: .continuation) { a, context in
+            let recording = context.recording
+            let key = a[0] as! IntItem
+            let pairs = context.items(of: .binding)
+            guard let depth = bindingDepth(of: key.value, in: pairs) else {
+                return [Router(.int, key), refNotFound(.bindingRun, "key \(key.value) is unbound", recording)]
+            }
+            let value = (pairs[depth] as! BindingItem).bound
+            guard let bound = value.exactly(IteratorItem.self) else {
+                if let block = value.exactly(CodeItem.self) {
+                    return Containment.contents(of: block, recording).reversed().map { Router(.exec, $0) }
+                }
+                return [Router(.exec, value)]
+            }
+            // The old pair goes first, while it is still k's topmost binding.
+            let unbind: [Router] = [Router(.exec, InstructionItem(.intPop)),
+                                    Router(.exec, InstructionItem(.bindingPopKey)), Router(.exec, key)]
+            guard !bound.isSpent else { return iteratorFarewell(bound) + unbind }
+            var iterator = bound
+            if iterator.applying != nil {
+                guard let live = functionPass(iterator, context) else {
+                    return [Router(.error, ErrorItem(
+                        "bindingRun: \(iterator.pretty()) could not apply its function at pass \(iterator.value)",
+                        kind: .undefined, source: .bindingRun).observed(by: .bindingRun, recording))] + unbind
+                }
+                iterator = live
+            }
+            let pass = iteratorPass(iterator, recording: recording)
+            guard iterator.hasNextPass else { return iteratorFarewell(iterator, after: pass) + unbind }
+            let next = iterator.stepped(recording: recording)
+            let pair = BindingItem(key: key.value, bound: next,
+                                   call: recording(BindingItem.rebuilt(binding: next, to: key) ?? []))
+            return pass + [Router(.exec, pair)] + unbind
+        }
+        .described(
+            "Runs the value bound to key k, taking k: a bound iterator runs one pass and is bound again advanced, "
+            + "its binding popped after the last; any other value runs as `.bindingDeref` runs it; refuses when k "
+            + "is unbound, handing k back.")
+
     /// The depth of a key's topmost binding, onto `.int`.
     static let bindingKeyDepth_Behavior =
         Behavior.contextRead(.bindingKeyDepth, reads: [.int], observes: [.int, .binding], tags: [.fallible],

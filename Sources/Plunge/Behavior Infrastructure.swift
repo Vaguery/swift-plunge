@@ -305,8 +305,11 @@ nonisolated final class Behavior: Sendable {
         case .contextRead(let read):
             let context = ReadContext(interpreter)
             let results = read(arguments, context)
-            // Fresh keys drawn from the interpreter's supply.
+            // Fresh keys drawn from the interpreter's supply, and work done in
+            // sub-interpreters (a bound iterator's pass that applies a function,
+            // `.bindingRun`), counted against this run's budget.
             interpreter.nextRefKey += context.meter.keysDrawn
+            interpreter.counter += context.meter.steps
             return results
 
         case .applying(let apply):
