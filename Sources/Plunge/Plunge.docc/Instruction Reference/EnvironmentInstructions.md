@@ -88,6 +88,7 @@ These instructions read the program's environment: its inputs and the interprete
 | `.constant79` | Pushes the run's constant 79, of whatever type it is, by way of `.exec`; refuses when the run assigns none. | — | the constant's type |
 | `.constant8` | Pushes the run's constant 8, of whatever type it is, by way of `.exec`; refuses when the run assigns none. | — | the constant's type |
 | `.constant9` | Pushes the run's constant 9, of whatever type it is, by way of `.exec`; refuses when the run assigns none. | — | the constant's type |
+| `.constantNth` | Pushes constant k, of whatever type it is, by way of `.exec`: `k .constantNth`, k clamped to the listed constant slots; refuses when slot k is unassigned. | `int` | the rest of the program; may refuse |
 | `.errorMissingArgCount` | Pushes how many instructions so far found too few arguments to run. | — | `int` |
 | `.errorMissingConstantCount` | Pushes how many constant reads (`.constant3` and the like) so far found no constant assigned. | — | `int` |
 | `.errorMissingInputCount` | Pushes how many input reads so far found no input supplied. | — | `int` |
@@ -103,4 +104,20 @@ These instructions read the program's environment: its inputs and the interprete
 | `.input7` | Pushes input 7's value onto its own stack, by way of `.exec`; refuses when that input is unbound. | — | the input's type |
 | `.input8` | Pushes input 8's value onto its own stack, by way of `.exec`; refuses when that input is unbound. | — | the input's type |
 | `.input9` | Pushes input 9's value onto its own stack, by way of `.exec`; refuses when that input is unbound. | — | the input's type |
+| `.inputNth` | Pushes input k onto its own stack, by way of `.exec`: `k .inputNth`, k clamped to the inputs the run binds; refuses when none is bound, or slot k is unbound. | `int` | the rest of the program; may refuse |
 | `.pushStepCount` | Pushes how many steps the run has completed, not counting this one. | — | `int` |
+
+## Control
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.adf0` | Runs ADF 0, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf1` | Runs ADF 1, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf2` | Runs ADF 2, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf3` | Runs ADF 3, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf4` | Runs ADF 4, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf5` | Runs ADF 5, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf6` | Runs ADF 6, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf7` | Runs ADF 7, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf8` | Runs ADF 8, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |
+| `.adf9` | Runs ADF 9, ready to run: a code block's contents, a function applied, a binding's value (its key onto `.int`), one pass of an iterator kept advanced, any other value pushed; refuses when the slot is empty. | — | the rest of the program; may refuse |

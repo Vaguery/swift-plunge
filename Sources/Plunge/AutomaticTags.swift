@@ -133,6 +133,7 @@ nonisolated struct AutomaticTagging {
         case .contextRead: .contextRead
         case .control: .control
         case .channel: .channel
+        case .storage: .storage
         }
     }
 

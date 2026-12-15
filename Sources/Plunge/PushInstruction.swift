@@ -59,6 +59,10 @@ public nonisolated extension PushInstruction {
     /// instructions include, and the ones random code assigns.
     static let listedConstantCount = 80
 
+    /// How many ADF slots a run has, `.adf0` through `.adf9`: also the store's
+    /// capacity (2026-12-15).
+    static let listedADFCount = 10
+
     /// The name, for a named instruction; nil for an input or a constant.
     var name: InstructionName? {
         if case .named(let name) = self { name } else { nil }

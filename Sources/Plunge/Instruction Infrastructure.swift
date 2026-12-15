@@ -365,6 +365,12 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     /// action beside `.bindingDeref` that takes its key and, for a bound
     /// iterator, runs one pass and binds the advanced iterator in its place.
     case iteratorRef, iteratorWith, iteratorRefAs, bindingRun
+    /// An input or a constant by an index from `.int`, clamped (2026-12-15).
+    case inputNth, constantNth
+    /// Automatically defined functions (2026-12-15): ten slots, called by name or
+    /// by an index, stored from their stacks, loaded as data.
+    case adf0, adf1, adf2, adf3, adf4, adf5, adf6, adf7, adf8, adf9
+    case codeCall, codeLoad, codeStore, functionStore, bindingStore, iteratorStore
     case bindingRekey, bindingScope, bindingQuote, bindingFromCode, bindingFreshKey, bindingUnpack
     // and the lookups.
     case bindingDeref, bindingDerefFrom, bindingDerefToCode, bindingDerefToCodeFrom, bindingDo, bindingNearestKey,

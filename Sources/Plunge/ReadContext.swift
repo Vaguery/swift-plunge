@@ -45,6 +45,8 @@ nonisolated struct ReadContext {
     var constants: [PushInstruction: any Item] { interpreter.constants }
     /// The input bindings (`.input0` …).
     var inputs: [PushInstruction: any Item] { interpreter.inputs }
+    /// What each ADF slot holds, nil for an empty one.
+    var adfs: [(any Item)?] { interpreter.adfs }
     /// This run's instructions: the language, less any the run disabled
     /// (`RunnerConfiguration.disabledBehaviors`). A sandbox runs with the same
     /// table, so a disabled instruction stays disabled inside a function.

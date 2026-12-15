@@ -42,6 +42,12 @@ The `.function` stack holds functions: a body with typed holes. An instruction t
 |---|---|---|---|
 | `.functionPrint` | Moves the top function to `.print`. | `function` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.functionStore` | Stores the top function in ADF k, replacing what it held: `x k .functionStore`, k clamped to the slots. | `function`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.function` they are `.functionDeepDup`, `.functionDeleteAtDepth`, `.functionDup`, `.functionDupItems`, `.functionDupTimes`, `.functionFlush`, `.functionPop`, `.functionPopItems`, `.functionRot`, `.functionShove`, `.functionStackDepth`, `.functionStackIsEmpty`, `.functionSwap`, `.functionYank`, `.functionYankDup`.

@@ -125,8 +125,15 @@ struct InstructionReferenceTests {
         (.contextRead, "Reading the environment"),
         (.control, "Control"),
         (.structural, "Rearranging the stack"),
-        (.channel, "Output")
+        (.channel, "Output"),
+        (.storage, "Storing in an ADF")
     ]
+
+    /// Every class has a section, or its instructions would be left off every
+    /// page without a word (the four ADF stores were, 2026-12-15).
+    @Test func `every class has a section`() {
+        #expect(Set(Self.sections.map(\.0)) == Set(BehaviorClass.allCases))
+    }
 
     static func pages() -> [String: String] {
         var pages: [String: String] = [:]

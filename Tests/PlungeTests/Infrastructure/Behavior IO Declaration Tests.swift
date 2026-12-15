@@ -204,10 +204,12 @@ struct BehaviorIODeclarationTests {
             // iteratorReducing, one result each; iteratorPeekFunction, a result or none.
             // Iterators bound: iteratorRefAs, one result; iteratorRef, a pair and a key;
             // iteratorWith and bindingRun, the continuation. The four vecXPairs,
-            // one result each: an iterator over the pairs.
-            "one result": 633, "fixed results": 91, "alternatives": 27,
-            "constant": 80, "input": 10, "delivery": 7, "several": 1,
-            "positions": 183, "continuation": 51, "printed": 13
+            // one result each: an iterator over the pairs. inputNth and constantNth,
+            // the continuation, as the derefs; the ADFs: the 10 adfK and codeCall
+            // the continuation, codeLoad one result, the 4 stores nothing.
+            "one result": 634, "fixed results": 91, "alternatives": 27,
+            "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
+            "positions": 183, "continuation": 64, "printed": 13
         ])
     }
 

@@ -45,6 +45,8 @@ struct BehaviorClassTests {
         for stack in PushStack.allCases where stack != .error {
             for _ in 0..<5 { inty.stacks[stack]!.prepend(sample(for: stack, flag: flag)) }
         }
+        // Every ADF slot holds a block, so a call has something to run (2026-12-15).
+        inty.adfs = Array(repeating: CodeItem([IntItem(1)]), count: PushInstruction.listedADFCount)
         return inty
     }
 
@@ -81,15 +83,17 @@ struct BehaviorClassTests {
                                // iteratorMapping and iteratorReducing (2026-12-15); iteratorRefAs, the 11th xRefAs;
                                // the 4 vecXPairs (2026-12-15)
             .structural: 183,   // 13 families × 14 stacks (DeleteAtDepth the 13th; .function the 14th), bindingPopKey
-            .contextRead: 210,  // 80 constants, 10 inputs, 28 depth/emptiness, 5 counts, errorPreviousStep,
+            .contextRead: 213,  // 80 constants, 10 inputs, 28 depth/emptiness, 5 counts, errorPreviousStep,
                                 // 10 readItems/readStack/fromChars,
                                 // 50 lookups, 10 xRef, bindingFreshKey, 4 derefs, bindingDo, 5 key/depth finders,
                                 // bindingContainsKey, bindingOccurrencesOfKey, functionRef; iteratorRef (the 11th xRef)
-                                // and bindingRun (2026-12-15)
-            .control: 47,       // incl. 12 xWith (iteratorWith 2026-12-15) and bindingScope; the 6 function loops
-            .channel: 13        // one print for every stack but the channels and `.exec` (2026-11-13:
+                                // and bindingRun (2026-12-15); inputNth, constantNth and codeLoad (2026-12-15)
+            .control: 58,       // incl. 12 xWith (iteratorWith 2026-12-15) and bindingScope; the 6 function loops;
+                                // the 10 adfK and codeCall (2026-12-15)
+            .channel: 13,       // one print for every stack but the channels and `.exec` (2026-11-13:
                                 // printNewline gone, bindingPrint and functionPrint added, execPrint gone)
                                 // (2026-11-13: execQuote, an operation, gone)
+            .storage: 4         // codeStore, functionStore, bindingStore, iteratorStore (2026-12-15)
         ], "\(counts)")
     }
 
@@ -101,21 +105,24 @@ struct BehaviorClassTests {
     /// a structural rule changes positions in place. Operations and control share
     /// `values`, and control alone may also write the continuation directly.
     /// Control may also run a function, as operations that apply one do: an
-    /// unfolding iterator's pass applies its step (2026-12-15).
+    /// unfolding iterator's pass applies its step (2026-12-15). A store's body is
+    /// control effects, which is how a slot is written (2026-12-15).
     @Test func `every class has the body that lets it do what it says`() {
         for (name, behavior) in Interpreter.language {
             let fits = switch (behavior.behaviorClass, behavior.body) {
             case (.operation, .values), (.operation, .applying), (.control, .values), (.control, .control),
                  (.control, .controlApplying),
-                 (.structural, .structural), (.contextRead, .contextRead), (.channel, .channel): true
+                 (.structural, .structural), (.contextRead, .contextRead), (.channel, .channel),
+                 (.storage, .control): true
             default: false
             }
             #expect(fits, "\(name) is \(behavior.behaviorClass) with a mismatched body")
         }
     }
 
-    /// A context read consumes no data. `readItems` takes a count, and nothing in
-    /// the class takes more; a probe, a key or an item to bind is read and left.
+    /// A context read consumes no data but an int: `readItems` takes a count, and
+    /// `.inputNth`, `.constantNth`, `.codeLoad` and `.bindingRun` an index or a key
+    /// (2026-12-15); a probe or an item to bind is read and left.
     @Test func `a context read takes at most a count, and reads the rest`() {
         for name in members(.contextRead) {
             for requirement in Interpreter.language[name]!.requirements {
@@ -159,6 +166,22 @@ struct BehaviorClassTests {
                 for item in inty.stacks[stack]! where !item.call.isEmpty {
                     Issue.record("\(name) left \(item.pretty()) on .\(stack) with a call")
                 }
+            }
+        }
+    }
+
+    /// A store writes one ADF slot and nothing else: the item it took is in the
+    /// slot, and no stack but the one it took from (and `.int`, for the index)
+    /// changed (2026-12-15).
+    @Test func `a store writes only its slot`() {
+        for name in members(.storage) {
+            let inty = seeded()
+            inty.adfs = Array(repeating: nil, count: PushInstruction.listedADFCount)
+            let before = PushStack.allCases.map { inty.stacks[$0]!.count }
+            Interpreter.language[name]!.act(on: inty)
+            #expect(inty.adfs.compactMap { $0 }.count == 1, "\(name) filled no slot")
+            for (stack, count) in zip(PushStack.allCases, before) where stack != .error {
+                #expect(inty.stacks[stack]!.count <= count, "\(name) added to .\(stack)")
             }
         }
     }

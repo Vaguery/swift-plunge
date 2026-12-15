@@ -68,7 +68,7 @@ nonisolated extension Interpreter {
     static let quoters: [PushStack: PushInstruction] = [
         .bool: .boolQuote, .int: .intQuote, .double: .doubleQuote, .char: .charQuote, .string: .stringQuote,
         .vecBool: .vecBoolQuote, .vecInt: .vecIntQuote, .vecDouble: .vecDoubleQuote, .vecString: .vecStringQuote,
-        .iterator: .iteratorQuote
+        .iterator: .iteratorQuote, .function: .functionQuote
     ]
 
     /// `item` as data on `.code`: a code block as it is (a copy, law 1), anything else

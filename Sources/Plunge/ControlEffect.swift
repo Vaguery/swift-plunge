@@ -17,4 +17,7 @@ nonisolated enum ControlEffect: Sendable {
     /// Push `payload`, then insert `token` into `.exec` `depth` items below it
     /// (clamped): how `.iteratorPlay` schedules its next pass.
     case bury(any Item, depth: Int, under: [Router])
+    /// Put `item` in ADF `slot`, or empty it (nil): how a store, and a call that
+    /// advanced or finished an iterator, write the slots (2026-12-15).
+    case storeADF(Int, (any Item)?)
 }

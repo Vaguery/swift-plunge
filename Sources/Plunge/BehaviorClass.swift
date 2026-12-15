@@ -50,8 +50,10 @@ public nonisolated enum BehaviorClass: String, Sendable, Codable, Hashable, Case
     /// (reproducible), and reads of the interpreter's state, which are not, and so
     /// record stand-ins (law 4b): `StackDepth`, `StackIsEmpty`, the error counts,
     /// `.pushStepCount`, `readItems`, `readStack`, the stack lookups, the binders
-    /// and the binding lookups. Only a count may be taken as an argument; a probe,
-    /// a key or an item to bind is read and left.
+    /// and the binding lookups. Only an int may be taken as an argument: a count,
+    /// or an index or a key that names where to read (`.inputNth`, `.constantNth`,
+    /// `.codeLoad`, and `.bindingRun`, the action beside `.bindingDeref`, all
+    /// 2026-12-15). A probe, or an item to bind, is read and left.
     case contextRead
 
     /// **A write to the continuation**: its output is the rest of the program, not
@@ -64,6 +66,12 @@ public nonisolated enum BehaviorClass: String, Sendable, Codable, Hashable, Case
     /// channel the program never reads. (An operation's error branch is also a
     /// channel write, to `.error`, but it belongs to the operation that refused.)
     case channel
+
+    /// **A write to the run's ADF slots** (2026-12-15): the stores, which take an
+    /// item from its stack into a slot and make nothing on any stack. Neither
+    /// control, since it writes no continuation, nor an operation, since it
+    /// changes the run's state. Its body is control effects, `.storeADF` only.
+    case storage
 }
 
 

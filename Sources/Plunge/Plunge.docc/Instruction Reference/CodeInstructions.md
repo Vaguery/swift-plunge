@@ -57,6 +57,7 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.codeLoad` | Pushes a copy of what ADF k holds onto `.code` as data, a code block as it is and anything else quoted: `k .codeLoad`, k clamped; refuses when the slot is empty, handing k back. | `int` | `code`; may refuse |
 | `.codeLookupContaining` | Reads the top code block as a probe and copies the topmost one below containing it, or its lone item, anywhere inside, pushing its depth + 1 onto `.int`; refuses on a miss. | `code` (read) | `code`, `int`; may refuse |
 | `.codeLookupContainingFrom` | Reads the top code block as a probe and copies the topmost one below containing it, or its lone item, anywhere inside, searching from depth i (at least 1), pushing its depth + 1 onto `.int`; refuses on a miss. | `int`, `code` (read) | `code`, `int`; may refuse |
 | `.codeLookupEqual` | Reads the top code block as a probe and copies the topmost one below that equals it, pushing its depth + 1 onto `.int`; refuses on a miss. | `code` (read) | `code`, `int`; may refuse |
@@ -71,6 +72,7 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.codeCall` | Runs ADF k as `.adfK` does: `k .codeCall`, k clamped to the slots; refuses when it is empty. | `int` | the rest of the program; may refuse |
 | `.codeDo` | Runs a code block: its items go onto `.exec`, the first to run first. | `code` | the rest of the program |
 | `.codeDoIf` | Runs the code block as `.codeDo` would if the bool is true; otherwise does nothing, leaving the code block on `.code`. `.execWhen` discards it instead. | `bool`, `code` | the rest of the program |
 | `.codeDoNth` | Runs point i (clamped), leaving the code block and index: a nested code block's contents execute, a leaf goes to its stack. | `code` (read), `int` (read) | the rest of the program |
@@ -88,6 +90,12 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
 | `.codePrint` | Moves the top code block to `.print`. | `code` | `print` |
+
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.codeStore` | Stores the top code block in ADF k, replacing what it held: `x k .codeStore`, k clamped to the slots. | `code`, `int` | — |
 
 ## The stack's own instructions
 

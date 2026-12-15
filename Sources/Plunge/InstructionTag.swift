@@ -121,6 +121,8 @@ public nonisolated struct InstructionTag: RawRepresentable, Hashable, Codable, S
     public static let control = InstructionTag("control")
     /// Prints (`BehaviorClass.channel`).
     public static let channel = InstructionTag("channel")
+    /// Writes an ADF slot (`BehaviorClass.storage`).
+    public static let storage = InstructionTag("storage")
 
     // MARK: - Kind
 
@@ -280,6 +282,8 @@ nonisolated extension InstructionTag {
         Entry(tag: .control, facet: .mechanics, provenance: .derived, summary: "Writes the rest of the program.",
               rationale: "Its declared BehaviorClass."),
         Entry(tag: .channel, facet: .mechanics, provenance: .derived, summary: "Prints.",
+              rationale: "Its declared BehaviorClass."),
+        Entry(tag: .storage, facet: .mechanics, provenance: .derived, summary: "Writes an ADF slot.",
               rationale: "Its declared BehaviorClass."),
 
         Entry(tag: .calculation, facet: .kind, provenance: .derived, summary: "Arithmetic or logic within one scalar type.",

@@ -272,6 +272,7 @@ nonisolated final class Interpreter {
     static let language: [PushInstruction: Behavior] = {
         var starter: [PushInstruction: Behavior] = [:]
 
+        integrateBehaviors(fromThese: adfBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: boolBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: charBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: stackFamilyBehaviors, intoLanguage: &starter)
@@ -341,6 +342,9 @@ nonisolated final class Interpreter {
     /// the inputs (`firstFreshKey(after:)`); advanced by `Behavior.act` for each key
     /// a context read draws (`ReadContext.freshKey`).
     @exclusivity(unchecked) var nextRefKey = PushInstruction.listedInputCount
+    /// The ADF slots (`ADF Behaviors.swift`): one item each or nothing, empty at
+    /// every load, written only by the `.storeADF` control effect.
+    var adfs: [(any Item)?] = Array(repeating: nil, count: PushInstruction.listedADFCount)
     // Step at which the runaway guard last examined the stacks; -1 means never.
     // Throttles the (only-when-a-stack-is-deep) examination. See enforceRunawayGuard.
     @exclusivity(unchecked) var lastRunawayCheck = -1
@@ -707,6 +711,7 @@ nonisolated final class Interpreter {
         self.lastErrorStep = -2
         self.derivations = [:]
         self.nextRefKey = PushInstruction.listedInputCount
+        self.adfs = Array(repeating: nil, count: PushInstruction.listedADFCount)
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
         decisionsMade = 0

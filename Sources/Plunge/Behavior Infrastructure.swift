@@ -350,6 +350,8 @@ nonisolated final class Behavior: Sendable {
                 interpreter.place(contentsOf: items, on: .exec)
             case .bury(let token, let depth, let payload):
                 Interpreter.bury(token, depth, under: payload, in: interpreter)
+            case .storeADF(let slot, let item):
+                interpreter.adfs[slot] = item
             }
         }
         return results

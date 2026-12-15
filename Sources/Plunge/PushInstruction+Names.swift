@@ -701,6 +701,24 @@ public nonisolated extension PushInstruction {
     static var iteratorWith: PushInstruction { .named(.iteratorWith) }
     static var iteratorRefAs: PushInstruction { .named(.iteratorRefAs) }
     static var bindingRun: PushInstruction { .named(.bindingRun) }
+    static var inputNth: PushInstruction { .named(.inputNth) }
+    static var constantNth: PushInstruction { .named(.constantNth) }
+    static var adf0: PushInstruction { .named(.adf0) }
+    static var adf1: PushInstruction { .named(.adf1) }
+    static var adf2: PushInstruction { .named(.adf2) }
+    static var adf3: PushInstruction { .named(.adf3) }
+    static var adf4: PushInstruction { .named(.adf4) }
+    static var adf5: PushInstruction { .named(.adf5) }
+    static var adf6: PushInstruction { .named(.adf6) }
+    static var adf7: PushInstruction { .named(.adf7) }
+    static var adf8: PushInstruction { .named(.adf8) }
+    static var adf9: PushInstruction { .named(.adf9) }
+    static var codeCall: PushInstruction { .named(.codeCall) }
+    static var codeLoad: PushInstruction { .named(.codeLoad) }
+    static var codeStore: PushInstruction { .named(.codeStore) }
+    static var functionStore: PushInstruction { .named(.functionStore) }
+    static var bindingStore: PushInstruction { .named(.bindingStore) }
+    static var iteratorStore: PushInstruction { .named(.iteratorStore) }
     static var bindingRekey: PushInstruction { .named(.bindingRekey) }
     static var bindingScope: PushInstruction { .named(.bindingScope) }
     static var bindingQuote: PushInstruction { .named(.bindingQuote) }

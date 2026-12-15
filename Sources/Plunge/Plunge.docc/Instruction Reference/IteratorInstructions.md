@@ -71,6 +71,12 @@ The `.iterator` stack holds first-class loops: a source (a range, a collection o
 |---|---|---|---|
 | `.iteratorPrint` | Puts a copy of the top iterator on `.print`, leaving the loop on `.iterator`. | `iterator` (read) | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.iteratorStore` | Stores the top iterator in ADF k, replacing what it held: `x k .iteratorStore`, k clamped to the slots. | `iterator`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.iterator` they are `.iteratorDeepDup`, `.iteratorDeleteAtDepth`, `.iteratorDup`, `.iteratorDupItems`, `.iteratorDupTimes`, `.iteratorFlush`, `.iteratorPop`, `.iteratorPopItems`, `.iteratorRot`, `.iteratorShove`, `.iteratorStackDepth`, `.iteratorStackIsEmpty`, `.iteratorSwap`, `.iteratorYank`, `.iteratorYankDup`.
