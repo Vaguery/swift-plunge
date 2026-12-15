@@ -471,7 +471,7 @@ nonisolated final class Interpreter {
         // inside `recording(…)`; see `ProvenanceRecording`), so there is nothing to
         // strip. `Provenance Off Parity Tests` holds the whole language to that.
         // An item loaded from outside keeps whatever `call` it was handed.
-        let placed = self.elidingOverBudgetProvenance(item)
+        let placed = self.elidingOverBudgetProvenance(item, restingOn: stack)
         // As placed, so its history is the one the stack holds.
         if !pushCollectors.isEmpty, let collector = pushCollectors[stack] { collector.note(placed) }
         self.place(placed, on: stack)
@@ -529,13 +529,28 @@ nonisolated final class Interpreter {
     /// A structural rule's moves (`Behavior.apply`) insert directly and bypass
     /// this, which is acceptable: they are provenance-transparent under law 1, so
     /// they cannot grow a `call`. Its copies go through `push`.
-    func elidingOverBudgetProvenance(_ item: any Item) -> any Item {
+    ///
+    /// An item printed onto `.print`, which is not its own stack, keeps the move
+    /// there: its elided history is the stand-in and its type's print, so a
+    /// replay prints it rather than leaving it on its own stack (found by the
+    /// crux fuzz, 2026-12-15: an iterator printed with an elided history).
+    func elidingOverBudgetProvenance(_ item: any Item, restingOn stack: PushStack? = nil) -> any Item {
         if let kept = withinBudget(item) { return kept }
         // A loop's chain, folded into a counted loop over its seed
         // (`CruxCompression.folded`), may fit where the chain did not.
         if let folded = CruxCompression.folded(item), let kept = withinBudget(folded) { return kept }
         var lightened = item
-        lightened.call = [StandInItem(standingInFor: item, source: Self.producer(in: item.call), reason: .elided)]
+        let standIn = StandInItem(standingInFor: item, source: Self.producer(in: item.call), reason: .elided)
+        if let stack, stack.isChannel, let home = PushStack.defaultStack(for: item), home != stack,
+           let printer = PushInstruction(rawValue: home.rawValue + "Print") {
+            // `.iteratorPrint` reads its loop and leaves it; its record clears
+            // the copy away, as the print's own record does.
+            lightened.call = printer == .iteratorPrint
+                ? Behavior.reading([.iterator: 1], producing: .print, from: [standIn, InstructionItem(printer)])
+                : [standIn, InstructionItem(printer)]
+        } else {
+            lightened.call = [standIn]
+        }
         return lightened
     }
 
