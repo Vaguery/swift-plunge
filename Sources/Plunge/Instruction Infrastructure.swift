@@ -87,6 +87,15 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     /// `.iterator`. Nothing new was needed for the return trip.
     case iteratorQuote
 
+    /// Boxes the top function in a one-item code block on `.code` (2026-12-15).
+    /// Before this, the only way a function reached code was `.codeFromFunction`,
+    /// which gives its body with the holes left out, so the function did not
+    /// survive the trip. `( «fn» ) .codeDo` gives it back, as for an iterator:
+    /// a function is not an instruction, so `pushDefault` routes it home to
+    /// `.function`. The function is not applied by running the block; code
+    /// that wants it applied says so (`.functionApply`).
+    case functionQuote
+
     // code combinators
     case codeDeepDup, codeDup, codeDupItems, codeDupTimes, codeStackIsEmpty, codeFlush, codePop, codePopItems, codeRot, codeShove, codeStackDepth, codeSwap, codeYank, codeYankDup
 

@@ -649,10 +649,30 @@ nonisolated extension Interpreter {
     )
     .described("Quotes an iterator as a one-item code block on `.code`, parking it where no loop continues it.")
 
+    /// Box the top function in a one-item code block on `.code`, the function
+    /// itself, holes and all: the route a function lacked into code, since
+    /// `.codeFromFunction` keeps only the body. Provenance records as the other
+    /// quotes do: `«fn» .functionQuote`.
+    static let functionQuote_Behavior =
+    Behavior(
+        .functionQuote,
+        takes: [.function],
+        produces: .results([.code]),
+        fxn: { a, recording in
+            let (x) = (a[0])
+            var result = CodeItem([x])
+            result.call = recording([x, InstructionItem(.functionQuote)])
+            return [ Router(.code, result) ]
+        }
+    )
+    .described("Quotes a function as a one-item code block on `.code`, the function itself with its holes; " +
+        "running the block puts it back on `.function`, unapplied.")
+
     static let codeBehaviors: [PushInstruction: Behavior] =
     [
         .codeFromIterator: codeFromIterator_Behavior,
         .iteratorQuote: iteratorQuote_Behavior,
+        .functionQuote: functionQuote_Behavior,
         .codeConcat: codeConcat_Behavior,
         .codePair: codePair_Behavior,
         .codeDoIf: codeDoIf_Behavior,
