@@ -599,6 +599,17 @@ nonisolated extension Interpreter {
             // crux has to clear it, or the fragment leaves debris on the very
             // stack it lands on — so it records the same
             // swap-and-pop `reading` uses. No body, nothing to clear.
+            // An unfolding iterator applies a function to collect, which needs the
+            // run's sandbox; `.vecFromIterator` has it, and this does not.
+            guard iterator.kind != .unfolding else {
+                return [
+                    Router(.iterator, iterator),
+                    Router(.error, ErrorItem(
+                        "codeFromIterator: an unfolding iterator is collected by .vecFromIterator",
+                        kind: .undefined, source: .codeFromIterator)
+                        .observed(by: .codeFromIterator, recording))
+                ]
+            }
             // Over `collectionLimit` the sequence has no answer worth computing: refuse
             // as `.vecFromIterator` does, handing the iterator back untouched.
             guard let items = iterator.collected(recording: recording) else {

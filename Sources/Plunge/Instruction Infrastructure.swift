@@ -96,6 +96,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     /// that wants it applied says so (`.functionApply`).
     case functionQuote
 
+    /// An iterator that unfolds a self-contained step function from a seed,
+    /// x, f(x), f(f(x)), …, and the getter for its function (2026-12-15).
+    case iteratorUnfolding, iteratorPeekFunction
+
     // code combinators
     case codeDeepDup, codeDup, codeDupItems, codeDupTimes, codeStackIsEmpty, codeFlush, codePop, codePopItems, codeRot, codeShove, codeStackDepth, codeSwap, codeYank, codeYankDup
 

@@ -316,23 +316,35 @@ nonisolated final class Behavior: Sendable {
             interpreter.counter += context.meter.steps
             return results
 
+        case .controlApplying(let fxn):
+            let context = ReadContext(interpreter)
+            let effects = fxn(arguments, context)
+            // Work done in sub-interpreters counts against this run's budget.
+            interpreter.counter += context.meter.steps
+            return performed(effects, on: interpreter)
+
         case .control(let fxn):
-            var results: [Router] = []
-            for effect in fxn(arguments, interpreter.recording) {
-                switch effect {
-                case .result(let router):
-                    results.append(router)
-                case .place(let items):
-                    interpreter.place(contentsOf: items, on: .exec)
-                case .bury(let token, let depth, let payload):
-                    Interpreter.bury(token, depth, under: payload, in: interpreter)
-                }
-            }
-            return results
+            return performed(fxn(arguments, interpreter.recording), on: interpreter)
 
         case .channel(let write):
             return write(arguments, interpreter.recording).map { Router(.print, $0) }
         }
+    }
+
+    /// A control body's effects done, but for its results, which are returned.
+    private func performed(_ effects: [ControlEffect], on interpreter: Interpreter) -> [Router] {
+        var results: [Router] = []
+        for effect in effects {
+            switch effect {
+            case .result(let router):
+                results.append(router)
+            case .place(let items):
+                interpreter.place(contentsOf: items, on: .exec)
+            case .bury(let token, let depth, let payload):
+                Interpreter.bury(token, depth, under: payload, in: interpreter)
+            }
+        }
+        return results
     }
 
     /// A structural rule's step on `stack`, and its effect performed.

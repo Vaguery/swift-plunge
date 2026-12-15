@@ -116,6 +116,8 @@ public nonisolated extension PushInstruction {
     static var doubleQuote: PushInstruction { .named(.doubleQuote) }
     static var iteratorQuote: PushInstruction { .named(.iteratorQuote) }
     static var functionQuote: PushInstruction { .named(.functionQuote) }
+    static var iteratorUnfolding: PushInstruction { .named(.iteratorUnfolding) }
+    static var iteratorPeekFunction: PushInstruction { .named(.iteratorPeekFunction) }
     static var codeDeepDup: PushInstruction { .named(.codeDeepDup) }
     static var codeDup: PushInstruction { .named(.codeDup) }
     static var codeDupItems: PushInstruction { .named(.codeDupItems) }

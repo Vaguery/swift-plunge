@@ -142,6 +142,8 @@ nonisolated struct ArchivedIterator: Codable, Sendable {
     var origin: Int
     var destination: Int?
     var body: Int?
+    /// An unfolding iterator's step function (2026-12-15); absent for every other kind.
+    var step: Int?
     var emits: Bool
     var laps: Int
     var burial: Int
@@ -154,8 +156,15 @@ nonisolated struct ArchivedIterator: Codable, Sendable {
             }
             block = code
         }
+        var function: FunctionItem?
+        if let step {
+            guard let held = try resolve(step).exactly(FunctionItem.self) else {
+                throw ArchiveError.malformed("an iterator's step must be a function")
+            }
+            function = held
+        }
         return IteratorItem(kind: kind, origin: try resolve(origin), destination: try destination.map(resolve),
-                            body: block, emits: emits, cursor: cursor, laps: laps, burial: burial)
+                            body: block, step: function, emits: emits, cursor: cursor, laps: laps, burial: burial)
     }
 }
 
@@ -259,7 +268,7 @@ nonisolated struct ArchiveWriter {
     static func held(by item: any Item) -> [any Item] {
         if let code = item.exactly(CodeItem.self) { return code.value }
         if let iterator = item.exactly(IteratorItem.self) {
-            return [iterator.origin] + [iterator.destination, iterator.body].compactMap { $0 }
+            return [iterator.origin] + [iterator.destination, iterator.body, iterator.step].compactMap { $0 }
         }
         if let standIn = item.exactly(StandInItem.self) { return [standIn.value] }
         if let pair = item.exactly(BindingItem.self) { return [pair.bound] }
@@ -307,6 +316,7 @@ nonisolated struct ArchiveWriter {
                 cursor: iterator.value, kind: iterator.kind, origin: held[0],
                 destination: iterator.destination == nil ? nil : rest.popFirst(),
                 body: iterator.body == nil ? nil : rest.popFirst(),
+                step: iterator.step == nil ? nil : rest.popFirst(),
                 emits: iterator.emits, laps: iterator.laps, burial: iterator.burial)
         } else if let standIn = item.exactly(StandInItem.self) {
             node.standIn = ArchivedStandIn(value: held[0], source: standIn.source, reason: standIn.reason,

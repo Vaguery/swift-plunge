@@ -71,6 +71,8 @@ nonisolated struct IteratorState: Codable, Sendable {
     var destination: AnyItem?
     /// Absent for a sequence — an iterator that only emits and has no body to run.
     var body: AnyItem?
+    /// An unfolding iterator's step function (2026-12-15); absent for every other kind.
+    var step: AnyItem?
     var emits: Bool
     var burial: Int
     /// Absent from anything encoded before 2026-11-08, which dropped it (a
@@ -171,11 +173,22 @@ public nonisolated struct AnyItem: Codable, Sendable, Equatable {
                 }
                 body = block
             }
+            var step: FunctionItem?
+            if let encoded = state.step?.item {
+                guard let function = encoded.exactly(FunctionItem.self) else {
+                    throw DecodingError.dataCorruptedError(
+                        forKey: .value, in: container,
+                        debugDescription: "an iterator's step must be a function, got \(type(of: encoded))"
+                    )
+                }
+                step = function
+            }
             item = IteratorItem(
                 kind: state.kind,
                 origin: state.origin.item,
                 destination: state.destination?.item,
                 body: body,
+                step: step,
                 emits: state.emits,
                 cursor: state.cursor,
                 laps: state.laps ?? 1,
@@ -248,6 +261,7 @@ public nonisolated struct AnyItem: Codable, Sendable, Equatable {
                     origin: AnyItem(concrete.origin),
                     destination: concrete.destination.map(AnyItem.init),
                     body: concrete.body.map(AnyItem.init),
+                    step: concrete.step.map(AnyItem.init),
                     emits: concrete.emits,
                     burial: concrete.burial,
                     laps: concrete.laps

@@ -34,11 +34,16 @@ nonisolated extension Interpreter {
     /// Provenance: the body copy is combinatory (laws 1 and 1b) and the `.codeDo`
     /// token is freshly minted (law 4), so neither records anything. The
     /// projection carries its own record; see `IteratorItem.projection`.
-    static func iteratorPass(_ iterator: IteratorItem, recording: ProvenanceRecording) -> [Router] {
+    ///
+    /// An unfolding iterator's value is worked out by the caller, which has the
+    /// run's sandbox (`unfoldingPass`), and arrives as `unfolded`.
+    static func iteratorPass(_ iterator: IteratorItem, recording: ProvenanceRecording,
+                             unfolded: (any Item)? = nil) -> [Router] {
         var results = [Router]()
         var runsFirst = [Router]()   // emitted items bound for `.exec`: routed last, so they run first
 
-        if iterator.emits, let projected = iterator.projection(recording: recording) {
+        let projection = iterator.kind == .unfolding ? unfolded : iterator.projection(recording: recording)
+        if iterator.emits, let projected = projection {
             if case .points(.unwrapped) = iterator.kind {
                 // Do: the boxed point runs. A block met on `.exec` only rests on
                 // `.code` (it does not spill), so `.codeDo` is what unwraps it —
@@ -138,25 +143,50 @@ nonisolated extension Interpreter {
         return [Router(.exec, body)] + payload
     }
 
+    /// An unfolding iterator's value for this pass, worked out in `context`, and
+    /// the iterator holding it as its latest, so the next pass applies the
+    /// function once; nil when it cannot be worked out (the function refused, or
+    /// the steps ran out), and the loop ends there (`unfoldingEnded`).
+    static func unfoldingPass(_ iterator: IteratorItem, _ context: ReadContext)
+        -> (value: any Item, iterator: IteratorItem)? {
+        guard let value = iterator.unfoldedValue(context, recording: context.recording) else { return nil }
+        var live = iterator
+        live.unfolded = .init(cursor: iterator.value, value: value)
+        return (value, live)
+    }
+
+    /// The end of an unfolding loop whose value could not be worked out: the
+    /// iterator goes, and the error says where.
+    static func unfoldingEnded(_ iterator: IteratorItem, by name: PushInstruction,
+                               _ recording: ProvenanceRecording) -> [ControlEffect] {
+        [.result(Router(.error, ErrorItem(
+            "\(name): \(iterator.pretty()) could not apply its function at pass \(iterator.value)",
+            kind: .undefined, source: name).observed(by: name, recording)))]
+    }
+
     /// One pass, by hand — no continuation. A program driving a loop itself calls
     /// this as often as it wants a pass.
     static let iteratorStep_Behavior =
-        Behavior.control(
-            .iteratorStep,
-            takes: [.iterator],
-            fxn: { a, recording in
-                let iterator = a[0] as! IteratorItem
-                guard !iterator.isSpent else { return iteratorFarewell(iterator) }
-
-                var results = iteratorPass(iterator, recording: recording)
-                if iterator.hasNextPass {
-                    results.append(Router(.iterator, iterator.stepped(recording: recording)))
-                } else {
-                    results = iteratorFarewell(iterator, after: results)
+        Behavior.control(.iteratorStep, takes: [.iterator], applying: { a, context in
+            let recording = context.recording
+            var iterator = a[0] as! IteratorItem
+            guard !iterator.isSpent else { return iteratorFarewell(iterator).map { .result($0) } }
+            var unfolded: (any Item)?
+            if iterator.kind == .unfolding {
+                guard let pass = unfoldingPass(iterator, context) else {
+                    return unfoldingEnded(iterator, by: .iteratorStep, recording)
                 }
-                return results
+                (unfolded, iterator) = (pass.value, pass.iterator)
             }
-        )
+
+            var results = iteratorPass(iterator, recording: recording, unfolded: unfolded)
+            if iterator.hasNextPass {
+                results.append(Router(.iterator, iterator.stepped(recording: recording)))
+            } else {
+                results = iteratorFarewell(iterator, after: results)
+            }
+            return results.map { .result($0) }
+        })
         .described(
             "Runs one pass by hand, emitting the current item and running the body, and leaves the advanced "
             + "iterator; after the last pass the iterator goes and its body returns to `.code`.")
@@ -177,11 +207,19 @@ nonisolated extension Interpreter {
     /// `.iteratorPlay` can only arise if the body itself removed the iterator, and
     /// then "missing args" on `.error` is the honest answer.
     static let iteratorPlay_Behavior =
-        Behavior.control(.iteratorPlay, takes: [.iterator], tags: [.reEntrant]) { collectedItems, recording in
-            let iterator = collectedItems[0] as! IteratorItem
+        Behavior.control(.iteratorPlay, takes: [.iterator], tags: [.reEntrant], applying: { collectedItems, context in
+            let recording = context.recording
+            var iterator = collectedItems[0] as! IteratorItem
             guard !iterator.isSpent else { return iteratorFarewell(iterator).map { .result($0) } }
+            var unfolded: (any Item)?
+            if iterator.kind == .unfolding {
+                guard let pass = unfoldingPass(iterator, context) else {
+                    return unfoldingEnded(iterator, by: .iteratorPlay, recording)
+                }
+                (unfolded, iterator) = (pass.value, pass.iterator)
+            }
 
-            let payload = iteratorPass(iterator, recording: recording)
+            let payload = iteratorPass(iterator, recording: recording, unfolded: unfolded)
             guard iterator.hasNextPass else {
                 return iteratorFarewell(iterator, after: payload).map { .result($0) }
             }
@@ -190,7 +228,7 @@ nonisolated extension Interpreter {
                 .bury(InstructionItem(.iteratorPlay), depth: iterator.burial, under: payload),
                 .result(Router(.iterator, iterator.stepped(recording: recording)))
             ]
-        }
+        })
         .described(
             "Plays the loop out: each pass emits the current item, runs the body, and queues the next pass at the "
             + "iterator's depth in `.exec`; at the end the body returns to `.code`.")
@@ -216,12 +254,21 @@ nonisolated extension Interpreter {
     /// iterator un-popped: the loop stalls with its state intact rather than
     /// vanishing, and can be played again.
     static let iteratorPlayDelayed_Behavior =
-        Behavior.control(.iteratorPlayDelayed, takes: [.int, .iterator], tags: [.reEntrant]) { collectedItems, recording in
+        Behavior.control(.iteratorPlayDelayed, takes: [.int, .iterator], tags: [.reEntrant],
+                         applying: { collectedItems, context in
+                let recording = context.recording
                 let burial = (collectedItems[0] as! IntItem).value
                 var iterator = collectedItems[1] as! IteratorItem
                 guard !iterator.isSpent else { return iteratorFarewell(iterator).map { .result($0) } }
+                var unfolded: (any Item)?
+                if iterator.kind == .unfolding {
+                    guard let pass = unfoldingPass(iterator, context) else {
+                        return unfoldingEnded(iterator, by: .iteratorPlayDelayed, recording)
+                    }
+                    (unfolded, iterator) = (pass.value, pass.iterator)
+                }
 
-                let payload = iteratorPass(iterator, recording: recording)
+                let payload = iteratorPass(iterator, recording: recording, unfolded: unfolded)
                 guard burial >= 0, iterator.hasNextPass else {
                     return iteratorFarewell(iterator, after: payload).map { .result($0) }
                 }
@@ -235,7 +282,7 @@ nonisolated extension Interpreter {
                     .bury(InstructionItem(.iteratorPlay), depth: burial, under: payload),
                     .result(Router(.iterator, iterator.stepped(recording: recording)))
                 ]
-        }
+        })
         .described(
             "Sets the depth, then plays: `n .iteratorPlayDelayed` stores n as the iterator's depth in `.exec` and "
             + "plays as `.iteratorPlay` does; a negative n makes this pass the last.")
@@ -331,6 +378,16 @@ nonisolated extension Interpreter {
         .described(
             "Pushes a copy of the body onto `.code` without running it, leaving the iterator; pushes nothing for a "
             + "bodyless iterator.")
+
+    /// An unfolding iterator's step function, a copy onto `.function`; nothing
+    /// for any other kind (2026-12-15).
+    static let iteratorPeekFunction_Behavior =
+        iteratorGetter_Behavior(.iteratorPeekFunction, produces: .optional([.function])) { iterator, _ in
+            iterator.step
+        }
+        .described(
+            "Pushes a copy of an unfolding iterator's step function onto `.function`, leaving the iterator; pushes "
+            + "nothing for any other iterator.")
 
     /// How many times this iterator goes round its source — `1` for anything that
     /// does not cycle, which is most iterators and every counting one.
@@ -495,7 +552,7 @@ nonisolated extension Interpreter {
     static let iteratorSetEnd_Behavior =
         iteratorSetter_Behavior(.iteratorSetEnd, takes: .code) { iterator, boxed in
             switch iterator.kind {
-            case .counting, .repeating: break
+            case .counting, .repeating, .unfolding: break
             default:
                 return Refusal("iteratorSetEnd: a walking iterator's end is its source's length", kind: .undefined)
             }
@@ -548,7 +605,7 @@ nonisolated extension Interpreter {
     static let iteratorSetLaps_Behavior =
         iteratorSetter_Behavior(.iteratorSetLaps, takes: .int) { iterator, n in
             guard iterator.kind.cycles else {
-                return Refusal("iteratorSetLaps: a counting or repeating loop's length is its destination",
+                return Refusal("iteratorSetLaps: a counting, repeating or unfolding loop's length is its destination",
                                kind: .undefined)
             }
             iterator.laps = (n as! IntItem).value
@@ -943,8 +1000,42 @@ nonisolated extension Interpreter {
         iteratorFromVector_Behavior(.iteratorFromVecString, over: VecStringItem.self)
 
 
+    /// Builds an unfolding iterator and leaves it alone: `x .iteratorUnfolding`
+    /// takes the topmost self-contained step function on `.function` (one hole, of
+    /// its own output's type) and a seed x from that type's stack, and gives an
+    /// iterator that emits x, f(x), f(f(x)), … with no end, no body, and its
+    /// cursor at 0 (2026-12-15). It is the continuation form of a recursive
+    /// application, as a counting iterator is of a loop. Each pass applies the
+    /// function once, in the run's sandbox; an end is a count of passes, set by
+    /// `.iteratorSetEnd`.
+    ///
+    /// Provenance: the ordinary shape, `x «f» .iteratorUnfolding`, which is what
+    /// `IteratorItem.reconstruction` writes. A function in a code block routes
+    /// home to `.function` when the record is replayed.
+    static let iteratorUnfolding_Behavior: Behavior = {
+        let step: Requirement = .takesFirst(.function) { candidate, _ in
+            maybeFunction(candidate).map(IteratorItem.isSelfContainedStep) == true
+        }
+        let seed: [Requirement] = holeSourceStacks.map { stack in
+            .takesMany(stack) { maybeFunction($0[0])?.output == stack ? 1 : 0 }
+        }
+        return Behavior(.iteratorUnfolding, requires: [step] + seed, tags: [], behaviorClass: .operation,
+                        body: .values { a, recording in
+            let (function, seed) = (asFunction(a[0]), a[1])
+            var iterator = IteratorItem(kind: .unfolding, origin: seed, step: function, emits: true)
+            iterator.call = recording(iterator.reconstruction())
+            return iteratorBuilt(iterator, by: .iteratorUnfolding, recording)
+        }, produces: .results([.iterator]))
+        .described(
+            "Builds an unplayed iterator that unfolds a function: `x .iteratorUnfolding` takes the topmost "
+            + "step function on `.function` with one hole, of its own output's type, and a seed x of that type, "
+            + "and emits x, f(x), f(f(x)), … with no end; each pass applies the function once.")
+    }()
+
     static let iteratorBehaviors: [PushInstruction: Behavior] =
     [
+        .iteratorUnfolding: iteratorUnfolding_Behavior,
+        .iteratorPeekFunction: iteratorPeekFunction_Behavior,
         .iteratorFromCodeRoot: iteratorFromCodeRoot_Behavior,
         .iteratorFromCodeRootIntoExec: iteratorFromCodeRootIntoExec_Behavior,
         .iteratorFromCode: iteratorFromCode_Behavior,

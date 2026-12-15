@@ -17,6 +17,7 @@
 /// | `contextRead` | the interpreter, read-only | results | context read |
 /// | `applying` | its arguments, and the environment read-only | results, and work done | operation that runs a function |
 /// | `control` | its arguments | continuation writes and results | control |
+/// | `controlApplying` | its arguments, and the environment | continuation writes, results, work | control |
 /// | `channel` | its arguments | the items to put on `.print` | channel |
 nonisolated enum BehaviorBody: Sendable {
     case values(@Sendable ([any Item], ProvenanceRecording) -> [Router])
@@ -28,5 +29,9 @@ nonisolated enum BehaviorBody: Sendable {
     /// charges to the run.
     case applying(@Sendable ([any Item], ReadContext) -> [Router])
     case control(@Sendable ([any Item], ProvenanceRecording) -> [ControlEffect])
+    /// Control that may run a function in a sub-interpreter, as `applying` does:
+    /// the iterator passes, since an unfolding iterator applies its step function
+    /// each pass (2026-12-15). Work done is charged to the run.
+    case controlApplying(@Sendable ([any Item], ReadContext) -> [ControlEffect])
     case channel(@Sendable ([any Item], ProvenanceRecording) -> [any Item])
 }

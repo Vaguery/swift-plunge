@@ -120,6 +120,10 @@ nonisolated enum NestedRendering {
             return [.text("words of "), origin] + destination
         case .points(let emission):
             return [.text("\(emission) points of "), origin] + destination
+        case .unfolding:
+            let step = iterator.step.map { [Piece.text(" by "), .item($0)] } ?? []
+            let passes = iterator.destination.map { [Piece.text(" for "), .item($0)] } ?? []
+            return [.text("unfolding "), origin] + step + passes
         }
     }
 }

@@ -57,6 +57,19 @@ nonisolated extension Behavior {
                  tags: tags, behaviorClass: .control, body: .control(effects), produces: .continuation)
     }
 
+    /// Control that may run a function, as an unfolding iterator's pass does
+    /// (2026-12-15): the body sees the environment read-only, and work done in
+    /// sub-interpreters is charged to the run.
+    static func control(
+        _ label: PushInstruction,
+        takes: [PushStack],
+        tags: Set<InstructionTag> = [],
+        applying effects: @escaping @Sendable ([any Item], ReadContext) -> [ControlEffect]
+    ) -> Behavior {
+        Behavior(label, requires: takes.map { Requirement.takes($0) },
+                 tags: tags, behaviorClass: .control, body: .controlApplying(effects), produces: .continuation)
+    }
+
 
     // MARK: - Structural
 

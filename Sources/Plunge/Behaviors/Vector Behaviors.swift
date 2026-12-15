@@ -1613,7 +1613,8 @@ nonisolated extension Interpreter {
 
             // The items are collected with their histories when recording, so each
             // element's origin is the item it was (`Pieces`).
-            guard let items = iterator.collected(recording: recording) else {
+            // An unfolding iterator applies its function in the run's sandbox.
+            guard let items = iterator.collected(recording: recording, context: context) else {
                 return refuse("iterator emits more than \(IteratorItem.collectionLimit) items", .sizeRefusal)
             }
             // Unreachable while a spent iterator cannot rest on a stack, but the
