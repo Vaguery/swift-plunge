@@ -31,7 +31,9 @@ nonisolated enum BehaviorBody: Sendable {
     case control(@Sendable ([any Item], ProvenanceRecording) -> [ControlEffect])
     /// Control that may run a function in a sub-interpreter, as `applying` does:
     /// the iterator passes, since an unfolding iterator applies its step function
-    /// each pass (2026-12-15). Work done is charged to the run.
-    case controlApplying(@Sendable ([any Item], ReadContext) -> [ControlEffect])
+    /// each pass (2026-12-15). The context is made only when the body asks for it
+    /// (the third argument), so a pass that applies nothing pays nothing for it;
+    /// work done is charged to the run.
+    case controlApplying(@Sendable ([any Item], ProvenanceRecording, () -> ReadContext) -> [ControlEffect])
     case channel(@Sendable ([any Item], ProvenanceRecording) -> [any Item])
 }

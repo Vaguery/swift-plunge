@@ -151,7 +151,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
         didSet {
             source = SourceView(kind: kind, origin: origin)
             nestingDepth = Self.depth(origin, destination, body, step)
-            unfolded = nil
+            if unfolding?.cache != nil { unfolded = nil }
         }
     }
 
@@ -185,9 +185,10 @@ public nonisolated struct IteratorItem: Item, Pretty {
     /// An `.unfolding` iterator's step function; nil for every other kind. Fixed
     /// for the loop's life, as `origin` is.
     public var step: FunctionItem? {
-        didSet {
-            nestingDepth = Self.depth(origin, destination, body, step)
-            unfolded = nil
+        get { unfolding?.step }
+        set {
+            unfolding = newValue.map { UnfoldingState(step: $0, cache: nil) }
+            nestingDepth = Self.depth(origin, destination, body, newValue)
         }
     }
 
@@ -195,7 +196,23 @@ public nonisolated struct IteratorItem: Item, Pretty {
     /// pass applies the function once rather than n times. A cache only: never
     /// part of equality, encoding or weight, since it says nothing `origin`,
     /// `step` and the cursor do not. Cleared when either changes.
-    var unfolded: Unfolded?
+    var unfolded: Unfolded? {
+        get { unfolding?.cache }
+        set { unfolding = unfolding.map { UnfoldingState(step: $0.step, cache: newValue) } }
+    }
+
+    /// The step function and its cache, behind one reference, so that every other
+    /// iterator carries one optional pointer for them rather than two wide fields:
+    /// an iterator is copied on every pass, and the wider struct cost an ordinary
+    /// counting loop about a quarter of its speed (measured 2026-12-15). Immutable,
+    /// so the iterator keeps its value semantics: a change makes a new one.
+    var unfolding: UnfoldingState?
+
+    final class UnfoldingState: Sendable {
+        let step: FunctionItem
+        let cache: Unfolded?
+        init(step: FunctionItem, cache: Unfolded?) { (self.step, self.cache) = (step, cache) }
+    }
 
     /// A worked-out value of an unfolding iterator, at the cursor it belongs to.
     struct Unfolded: Sendable {
@@ -291,7 +308,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
         // An empty body is no body: normalizing here is what keeps nil and
         // `CodeItem([])` from being two spellings of the same iterator.
         self.body = (body?.value.isEmpty ?? true) ? nil : body
-        self.step = step
+        self.unfolding = step.map { UnfoldingState(step: $0, cache: nil) }
         self.emits = emits
         // A kind that cannot cycle is normalized rather than trusted, so `laps`
         // can never disagree with a span the iterator already stores.
@@ -609,13 +626,13 @@ nonisolated extension IteratorItem {
                             context: ReadContext? = nil) -> [any Item]? {
         var items: [any Item] = []
         var cursor = self
-        while let projected = cursor.kind == .unfolding
+        while let projected = cursor.unfolding != nil
                 ? cursor.unfoldedValue(context, recording: recording)
                 : cursor.projection(recording: recording) {
             guard items.count < limit else { return nil }
             items.append(projected)
             guard cursor.hasNextPass else { break }
-            if cursor.kind == .unfolding { cursor.unfolded = Unfolded(cursor: cursor.value, value: projected) }
+            if cursor.unfolding != nil { cursor.unfolded = Unfolded(cursor: cursor.value, value: projected) }
             cursor = cursor.stepped(recording: .off)
         }
         return items

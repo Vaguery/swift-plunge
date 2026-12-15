@@ -317,10 +317,15 @@ nonisolated final class Behavior: Sendable {
             return results
 
         case .controlApplying(let fxn):
-            let context = ReadContext(interpreter)
-            let effects = fxn(arguments, context)
+            var made: ReadContext?
+            let effects = fxn(arguments, interpreter.recording) {
+                if let made { return made }
+                let context = ReadContext(interpreter)
+                made = context
+                return context
+            }
             // Work done in sub-interpreters counts against this run's budget.
-            interpreter.counter += context.meter.steps
+            if let made { interpreter.counter += made.meter.steps }
             return performed(effects, on: interpreter)
 
         case .control(let fxn):

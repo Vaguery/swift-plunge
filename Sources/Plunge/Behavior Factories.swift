@@ -64,7 +64,7 @@ nonisolated extension Behavior {
         _ label: PushInstruction,
         takes: [PushStack],
         tags: Set<InstructionTag> = [],
-        applying effects: @escaping @Sendable ([any Item], ReadContext) -> [ControlEffect]
+        applying effects: @escaping @Sendable ([any Item], ProvenanceRecording, () -> ReadContext) -> [ControlEffect]
     ) -> Behavior {
         Behavior(label, requires: takes.map { Requirement.takes($0) },
                  tags: tags, behaviorClass: .control, body: .controlApplying(effects), produces: .continuation)
