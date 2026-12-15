@@ -36,7 +36,7 @@ nonisolated extension Interpreter {
     /// projection carries its own record; see `IteratorItem.projection`.
     ///
     /// An unfolding iterator's value is worked out first, by the caller, which has
-    /// the run's sandbox (`unfoldingPass`), and its projection reads it back.
+    /// the run's sandbox (`functionPass`), and its projection reads it back.
     static func iteratorPass(_ iterator: IteratorItem, recording: ProvenanceRecording) -> [Router] {
         var results = [Router]()
         var runsFirst = [Router]()   // emitted items bound for `.exec`: routed last, so they run first
@@ -145,18 +145,18 @@ nonisolated extension Interpreter {
     /// held as its latest, so its projection gives the value and the next pass
     /// applies the function once; nil when it cannot be worked out (the steps ran
     /// out, or the sandboxes nest too deep), and the loop ends there
-    /// (`unfoldingEnded`). A pass of any other iterator never calls this: it is
+    /// (`functionPassEnded`). A pass of any other iterator never calls this: it is
     /// told apart by `unfolding`, one pointer, so an ordinary loop runs as before.
-    static func unfoldingPass(_ iterator: IteratorItem, _ context: ReadContext) -> IteratorItem? {
-        guard let value = iterator.unfoldedValue(context, recording: context.recording) else { return nil }
+    static func functionPass(_ iterator: IteratorItem, _ context: ReadContext) -> IteratorItem? {
+        guard let value = iterator.appliedValue(context, recording: context.recording) else { return nil }
         var live = iterator
-        live.unfolded = .init(cursor: iterator.value, value: value)
+        live.applied = .init(cursor: iterator.value, value: value)
         return live
     }
 
     /// The end of an unfolding loop whose value could not be worked out: the
     /// iterator goes, and the error says where.
-    static func unfoldingEnded(_ iterator: IteratorItem, by name: PushInstruction,
+    static func functionPassEnded(_ iterator: IteratorItem, by name: PushInstruction,
                                _ recording: ProvenanceRecording) -> [ControlEffect] {
         [.result(Router(.error, ErrorItem(
             "\(name): \(iterator.pretty()) could not apply its function at pass \(iterator.value)",
@@ -180,9 +180,9 @@ nonisolated extension Interpreter {
     static let iteratorStep_Behavior =
         Behavior.control(.iteratorStep, takes: [.iterator], applying: { a, recording, context in
             let iterator = a[0] as! IteratorItem
-            if iterator.unfolding != nil, !iterator.isSpent {
-                guard let live = unfoldingPass(iterator, context()) else {
-                    return unfoldingEnded(iterator, by: .iteratorStep, recording)
+            if iterator.applying != nil, !iterator.isSpent {
+                guard let live = functionPass(iterator, context()) else {
+                    return functionPassEnded(iterator, by: .iteratorStep, recording)
                 }
                 return stepped(live, recording)
             }
@@ -224,9 +224,9 @@ nonisolated extension Interpreter {
         Behavior.control(.iteratorPlay, takes: [.iterator], tags: [.reEntrant],
                          applying: { collectedItems, recording, context in
             let iterator = collectedItems[0] as! IteratorItem
-            if iterator.unfolding != nil, !iterator.isSpent {
-                guard let live = unfoldingPass(iterator, context()) else {
-                    return unfoldingEnded(iterator, by: .iteratorPlay, recording)
+            if iterator.applying != nil, !iterator.isSpent {
+                guard let live = functionPass(iterator, context()) else {
+                    return functionPassEnded(iterator, by: .iteratorPlay, recording)
                 }
                 return played(live, recording)
             }
@@ -262,9 +262,9 @@ nonisolated extension Interpreter {
                 let burial = (collectedItems[0] as! IntItem).value
                 var iterator = collectedItems[1] as! IteratorItem
                 guard !iterator.isSpent else { return iteratorFarewell(iterator).map { .result($0) } }
-                if iterator.unfolding != nil {
-                    guard let live = unfoldingPass(iterator, context()) else {
-                        return unfoldingEnded(iterator, by: .iteratorPlayDelayed, recording)
+                if iterator.applying != nil {
+                    guard let live = functionPass(iterator, context()) else {
+                        return functionPassEnded(iterator, by: .iteratorPlayDelayed, recording)
                     }
                     iterator = live
                 }
@@ -1033,8 +1033,41 @@ nonisolated extension Interpreter {
             + "and emits x, f(x), f(f(x)), … with no end; each pass applies the function once.")
     }()
 
+    /// Builds a mapping iterator and leaves it alone: `v .iteratorMapping` takes the
+    /// topmost self-contained function of one element on `.function` (one hole, of
+    /// a type a vector or a string holds) and a source v of those elements, and
+    /// gives an iterator that emits f(v[0]), f(v[1]), … (2026-12-15). It walks v as
+    /// any walk does, and cycles with `.iteratorSetLaps`; each pass applies the
+    /// function once, in the run's sandbox. A function that leaves nothing keeps
+    /// the element, as map does.
+    static let iteratorMapping_Behavior: Behavior = {
+        let step: Requirement = .takesFirst(.function) { candidate, _ in
+            maybeFunction(candidate).map(IteratorItem.isSelfContainedMap) == true
+        }
+        let sources = Set(IteratorItem.mappedSources.values).sorted { $0.rawValue < $1.rawValue }
+        let source: [Requirement] = sources.map { stack in
+            .takesMany(stack) { resolved in
+                guard let hole = maybeFunction(resolved[0])?.holes.first?.stack else { return 0 }
+                return IteratorItem.mappedSources[hole] == stack ? 1 : 0
+            }
+        }
+        return Behavior(.iteratorMapping, requires: [step] + source, tags: [.fallible], behaviorClass: .operation,
+                        body: .values { a, recording in
+            let (function, source) = (asFunction(a[0]), a[1])
+            var iterator = IteratorItem(kind: .mapping, origin: source, step: function, emits: true)
+            iterator.call = recording(iterator.reconstruction())
+            return iteratorBuilt(iterator, by: .iteratorMapping, recording)
+        }, produces: .results([.iterator]))
+        .described(
+            "Builds an unplayed iterator that maps a function over a source: `v .iteratorMapping` takes the "
+            + "topmost function on `.function` with one hole, of the type v holds, and a vector or string v, and "
+            + "emits f(v[0]), f(v[1]), …; each pass applies the function once, and one that leaves nothing keeps "
+            + "the element; refuses an empty source.")
+    }()
+
     static let iteratorBehaviors: [PushInstruction: Behavior] =
     [
+        .iteratorMapping: iteratorMapping_Behavior,
         .iteratorUnfolding: iteratorUnfolding_Behavior,
         .iteratorPeekFunction: iteratorPeekFunction_Behavior,
         .iteratorFromCodeRoot: iteratorFromCodeRoot_Behavior,

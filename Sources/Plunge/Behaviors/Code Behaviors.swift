@@ -601,11 +601,11 @@ nonisolated extension Interpreter {
             // swap-and-pop `reading` uses. No body, nothing to clear.
             // An unfolding iterator applies a function to collect, which needs the
             // run's sandbox; `.vecFromIterator` has it, and this does not.
-            guard iterator.kind != .unfolding else {
+            guard iterator.applying == nil else {
                 return [
                     Router(.iterator, iterator),
                     Router(.error, ErrorItem(
-                        "codeFromIterator: an unfolding iterator is collected by .vecFromIterator",
+                        "codeFromIterator: an iterator that applies a function is collected by .vecFromIterator",
                         kind: .undefined, source: .codeFromIterator)
                         .observed(by: .codeFromIterator, recording))
                 ]

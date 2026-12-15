@@ -77,8 +77,16 @@ public nonisolated enum IteratorKind: Sendable, Equatable, Codable {
     /// count of passes), and it does not cycle. Pass `i` is a pure function of
     /// `(origin, step, i)`, so the type's invariant holds; applying the function
     /// needs the run's sandbox, so the passes work the value out
-    /// (`unfoldedValue`) and keep the latest in `unfolded`.
+    /// (`unfoldedValue`) and keep the latest in `applied`.
     case unfolding
+
+    /// `origin` is a vector or a string and `step` a self-contained function of
+    /// one element: one hole, of the elements' type, and an output of any type.
+    /// Pass `i` emits f(origin[i]), the elements walked as `.elements` walks them,
+    /// cycling with laps (2026-12-15). A function that leaves nothing keeps the
+    /// element, as map does. Pass `i` is a pure function of `(origin, step, i)`;
+    /// the passes apply the function in the run's sandbox, as for `.unfolding`.
+    case mapping
 }
 
 
@@ -92,7 +100,7 @@ nonisolated extension IteratorKind {
     /// `destination`; laps there would be a second number meaning the same thing.
     var cycles: Bool {
         switch self {
-        case .elements, .letters, .words, .points: true
+        case .elements, .letters, .words, .points, .mapping: true
         case .counting, .repeating, .unfolding:    false
         }
     }
@@ -151,7 +159,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
         didSet {
             source = SourceView(kind: kind, origin: origin)
             nestingDepth = Self.depth(origin, destination, body, step)
-            if unfolding?.cache != nil { unfolded = nil }
+            if applying?.cache != nil { applied = nil }
         }
     }
 
@@ -185,9 +193,9 @@ public nonisolated struct IteratorItem: Item, Pretty {
     /// An `.unfolding` iterator's step function; nil for every other kind. Fixed
     /// for the loop's life, as `origin` is.
     public var step: FunctionItem? {
-        get { unfolding?.step }
+        get { applying?.step }
         set {
-            unfolding = newValue.map { UnfoldingState(step: $0, cache: nil) }
+            applying = newValue.map { ApplyingState(step: $0, cache: nil) }
             nestingDepth = Self.depth(origin, destination, body, newValue)
         }
     }
@@ -196,9 +204,9 @@ public nonisolated struct IteratorItem: Item, Pretty {
     /// pass applies the function once rather than n times. A cache only: never
     /// part of equality, encoding or weight, since it says nothing `origin`,
     /// `step` and the cursor do not. Cleared when either changes.
-    var unfolded: Unfolded? {
-        get { unfolding?.cache }
-        set { unfolding = unfolding.map { UnfoldingState(step: $0.step, cache: newValue) } }
+    var applied: Applied? {
+        get { applying?.cache }
+        set { applying = applying.map { ApplyingState(step: $0.step, cache: newValue) } }
     }
 
     /// The step function and its cache, behind one reference, so that every other
@@ -206,16 +214,16 @@ public nonisolated struct IteratorItem: Item, Pretty {
     /// an iterator is copied on every pass, and the wider struct cost an ordinary
     /// counting loop about a quarter of its speed (measured 2026-12-15). Immutable,
     /// so the iterator keeps its value semantics: a change makes a new one.
-    var unfolding: UnfoldingState?
+    var applying: ApplyingState?
 
-    final class UnfoldingState: Sendable {
+    final class ApplyingState: Sendable {
         let step: FunctionItem
-        let cache: Unfolded?
-        init(step: FunctionItem, cache: Unfolded?) { (self.step, self.cache) = (step, cache) }
+        let cache: Applied?
+        init(step: FunctionItem, cache: Applied?) { (self.step, self.cache) = (step, cache) }
     }
 
     /// A worked-out value of an unfolding iterator, at the cursor it belongs to.
-    struct Unfolded: Sendable {
+    struct Applied: Sendable {
         let cursor: Int
         let value: any Item
     }
@@ -308,7 +316,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
         // An empty body is no body: normalizing here is what keeps nil and
         // `CodeItem([])` from being two spellings of the same iterator.
         self.body = (body?.value.isEmpty ?? true) ? nil : body
-        self.unfolding = step.map { UnfoldingState(step: $0, cache: nil) }
+        self.applying = step.map { ApplyingState(step: $0, cache: nil) }
         self.emits = emits
         // A kind that cannot cycle is normalized rather than trusted, so `laps`
         // can never disagree with a span the iterator already stores.
@@ -454,8 +462,13 @@ nonisolated extension IteratorItem {
         case .unfolding:
             guard !isSpent else { return nil }
             guard value != 0 else { return origin }
-            guard let unfolded, unfolded.cursor == value else { return nil }
-            return unfolded.value
+            guard let applied, applied.cursor == value else { return nil }
+            return applied.value
+
+        // The mapped element the passes worked out for this cursor, if they have.
+        case .mapping:
+            guard wrappedCursor != nil, let applied, applied.cursor == value else { return nil }
+            return applied.value
         }
     }
 
@@ -480,7 +493,7 @@ nonisolated extension IteratorItem {
         switch kind {
         case .counting, .repeating, .unfolding:
             return nil
-        case .elements, .letters, .words, .points:
+        case .elements, .letters, .words, .points, .mapping:
             let (total, overflowed) = laps.multipliedReportingOverflow(by: sourceCount)
             return overflowed ? Int.max : total
         }
@@ -530,7 +543,7 @@ nonisolated extension IteratorItem {
         // Laps multiply the source, so this is the one reading that changed
         // when cycling arrived: `sourceCount` was the end, and now it is the end
         // of the *first* lap.
-        case .elements, .letters, .words, .points:
+        case .elements, .letters, .words, .points, .mapping:
             return value < 0 || value >= (totalEmissions ?? 0)
         }
     }
@@ -564,7 +577,7 @@ nonisolated extension IteratorItem {
             guard let destination else { return true }
             guard let end = (destination as? IntItem)?.value else { return false }
             return value + 1 < end
-        case .elements, .letters, .words, .points:
+        case .elements, .letters, .words, .points, .mapping:
             return value + 1 < (totalEmissions ?? 0)
         }
     }
@@ -616,7 +629,7 @@ nonisolated extension IteratorItem {
     func collected(recording: ProvenanceRecording,
                    limit: Int = IteratorItem.collectionLimit, context: ReadContext? = nil) -> [any Item]? {
         guard !certainlyEmitsMore(than: limit) else { return nil }
-        guard kind != .unfolding || context != nil else { return nil }
+        guard applying == nil || context != nil else { return nil }
         return collectedByWalking(recording: recording, limit: limit, context: context)
     }
 
@@ -626,13 +639,13 @@ nonisolated extension IteratorItem {
                             context: ReadContext? = nil) -> [any Item]? {
         var items: [any Item] = []
         var cursor = self
-        while let projected = cursor.unfolding != nil
-                ? cursor.unfoldedValue(context, recording: recording)
+        while let projected = cursor.applying != nil
+                ? cursor.appliedValue(context, recording: recording)
                 : cursor.projection(recording: recording) {
             guard items.count < limit else { return nil }
             items.append(projected)
             guard cursor.hasNextPass else { break }
-            if cursor.unfolding != nil { cursor.unfolded = Unfolded(cursor: cursor.value, value: projected) }
+            if cursor.applying != nil { cursor.applied = Applied(cursor: cursor.value, value: projected) }
             cursor = cursor.stepped(recording: .off)
         }
         return items
@@ -650,8 +663,8 @@ nonisolated extension IteratorItem {
         guard kind == .unfolding, !isSpent, let step, let stack = step.output else { return nil }
         guard value != 0 else { return origin }
         var known = 0, current = origin
-        if let unfolded, unfolded.cursor >= 0, unfolded.cursor <= value {
-            (known, current) = (unfolded.cursor, unfolded.value)
+        if let applied, applied.cursor >= 0, applied.cursor <= value {
+            (known, current) = (applied.cursor, applied.value)
         }
         guard known < value else { return current }
         guard let context, value - known <= Self.collectionLimit,
@@ -666,6 +679,50 @@ nonisolated extension IteratorItem {
         }
         return Interpreter.stamped(current,
                                    recording([origin, IntItem(value), step, InstructionItem(.functionIterate)]))
+    }
+
+    /// The value at the cursor of an iterator that applies a function (`.unfolding`,
+    /// `.mapping`), worked out in `context`'s sandbox; nil for any other kind.
+    func appliedValue(_ context: ReadContext?, recording: ProvenanceRecording) -> (any Item)? {
+        switch kind {
+        case .unfolding: unfoldedValue(context, recording: recording)
+        case .mapping:   mappedValue(context, recording: recording)
+        default:         nil
+        }
+    }
+
+    /// For `.mapping`: f of the element at the cursor, with the provenance that
+    /// reproduces it, `element «step» .functionApply` (the element keeping its own
+    /// record); or the element itself when the function leaves nothing on its
+    /// output stack, as map keeps it. Nil when the loop is spent, when the steps
+    /// run out, or with no context.
+    func mappedValue(_ context: ReadContext?, recording: ProvenanceRecording) -> (any Item)? {
+        guard kind == .mapping, let step, let index = wrappedCursor,
+              let element = element(at: index, recording: recording) else { return nil }
+        if let applied, applied.cursor == value { return applied.value }
+        guard let context, let hole = step.holes.first?.stack,
+              case .success(let application) = Interpreter.prepare(step, .map, over: hole, context)
+        else { return nil }
+        let result: (any Item)?
+        do throws(Interpreter.ApplicationFailure) {
+            result = try Interpreter.call(application, [element], context)
+        } catch {
+            return nil
+        }
+        guard let result else { return element }
+        return Interpreter.stamped(result, recording([element, step, InstructionItem(.functionApply)]))
+    }
+
+    /// The source stack each element type is walked from, for a mapping iterator.
+    static let mappedSources: [PushStack: PushStack] = [
+        .int: .vecInt, .double: .vecDouble, .bool: .vecBool, .string: .vecString, .char: .string]
+
+    /// Whether `function` can drive a mapping iterator: applicable, with an output,
+    /// and exactly one hole, of a type some vector or string holds. Nothing it
+    /// needs is read from the run.
+    static func isSelfContainedMap(_ function: FunctionItem) -> Bool {
+        guard function.isApplicable, function.output != nil, function.holes.count == 1 else { return false }
+        return mappedSources[function.holes[0].stack] != nil
     }
 
     /// Whether `function` can drive an unfolding iterator: applicable, with an
@@ -705,7 +762,7 @@ nonisolated extension IteratorItem {
             // Projects at value, value + 1, …, end − 1.
             guard let end = (destination as? IntItem)?.value, end > value, value >= 0 else { return nil }
             return UInt(bitPattern: end &- value)
-        case .elements, .letters, .words, .points:
+        case .elements, .letters, .words, .points, .mapping:
             guard let total = totalEmissions, total > value, value >= 0 else { return nil }
             return UInt(total - value)
         case .counting(let stride):
@@ -825,6 +882,15 @@ nonisolated extension IteratorItem {
             guard let step else { return [] }
             var record: [any Item] = [origin, step, InstructionItem(.iteratorUnfolding)]
             if let destination { record += [CodeItem([destination]), InstructionItem(.iteratorSetEnd)] }
+            if burial != 0 { record += [IntItem(burial), InstructionItem(.iteratorSetDepth)] }
+            if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }
+            return record
+
+        // As for a cycling walk: built at cursor 0, then its laps, then its cursor.
+        case .mapping:
+            guard let step else { return [] }
+            var record: [any Item] = [origin, step, InstructionItem(.iteratorMapping)]
+            if laps > 1 { record += [IntItem(laps), InstructionItem(.iteratorSetLaps)] }
             if burial != 0 { record += [IntItem(burial), InstructionItem(.iteratorSetDepth)] }
             if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }
             return record

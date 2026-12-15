@@ -99,6 +99,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     /// An iterator that unfolds a self-contained step function from a seed,
     /// x, f(x), f(f(x)), …, and the getter for its function (2026-12-15).
     case iteratorUnfolding, iteratorPeekFunction
+    /// An iterator that maps a self-contained function over a vector's or a
+    /// string's elements, f(v[0]), f(v[1]), … (2026-12-15).
+    case iteratorMapping
 
     // code combinators
     case codeDeepDup, codeDup, codeDupItems, codeDupTimes, codeStackIsEmpty, codeFlush, codePop, codePopItems, codeRot, codeShove, codeStackDepth, codeSwap, codeYank, codeYankDup
