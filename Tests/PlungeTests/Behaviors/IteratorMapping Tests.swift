@@ -101,6 +101,12 @@ struct IteratorMappingTests {
         #expect(inty.stacks[.iterator]!.count == 1, "handed back untouched")
     }
 
+    @Test func `a source the function cannot take ends the loop`() {
+        let inty = run(doubling + [VecIntItem([1, 2]), InstructionItem(.iteratorMapping),
+                                   CodeItem([StringItem("ab")]), InstructionItem(.iteratorSetStart)])
+        #expect(inty.stacks[.iterator]!.isEmpty)
+    }
+
     // MARK: - provenance
 
     @Test func `each value's crux replays to it`() {

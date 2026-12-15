@@ -1065,8 +1065,43 @@ nonisolated extension Interpreter {
             + "the element; refuses an empty source.")
     }()
 
+    /// Builds a reducing iterator and leaves it alone: `v .iteratorReducing` takes
+    /// the topmost self-contained function of two elements on `.function` (two
+    /// holes and an output, all of a type a vector or a string holds: the fit
+    /// `.vecXReduce` takes) and a source v of those elements, and gives an
+    /// iterator that emits the running fold, v[0], f(v[0], v[1]), …, ending with
+    /// what `.vecXReduce` gives (2026-12-15). It walks v as any walk does; with
+    /// `.iteratorSetLaps` the fold carries on into the next lap. Each pass applies
+    /// the function once, in the run's sandbox; a function that leaves nothing
+    /// keeps the running value, as reduce does.
+    static let iteratorReducing_Behavior: Behavior = {
+        let step: Requirement = .takesFirst(.function) { candidate, _ in
+            maybeFunction(candidate).map(IteratorItem.isSelfContainedFold) == true
+        }
+        let sources = Set(IteratorItem.mappedSources.values).sorted { $0.rawValue < $1.rawValue }
+        let source: [Requirement] = sources.map { stack in
+            .takesMany(stack) { resolved in
+                guard let output = maybeFunction(resolved[0])?.output else { return 0 }
+                return IteratorItem.mappedSources[output] == stack ? 1 : 0
+            }
+        }
+        return Behavior(.iteratorReducing, requires: [step] + source, tags: [.fallible], behaviorClass: .operation,
+                        body: .values { a, recording in
+            let (function, source) = (asFunction(a[0]), a[1])
+            var iterator = IteratorItem(kind: .reducing, origin: source, step: function, emits: true)
+            iterator.call = recording(iterator.reconstruction())
+            return iteratorBuilt(iterator, by: .iteratorReducing, recording)
+        }, produces: .results([.iterator]))
+        .described(
+            "Builds an unplayed iterator that folds a function over a source: `v .iteratorReducing` takes the "
+            + "topmost function on `.function` with two holes and an output, all of the type v holds, and a "
+            + "vector or string v, and emits the running fold v[0], f(v[0], v[1]), …, carrying it on across laps; "
+            + "each pass applies the function once; refuses an empty source.")
+    }()
+
     static let iteratorBehaviors: [PushInstruction: Behavior] =
     [
+        .iteratorReducing: iteratorReducing_Behavior,
         .iteratorMapping: iteratorMapping_Behavior,
         .iteratorUnfolding: iteratorUnfolding_Behavior,
         .iteratorPeekFunction: iteratorPeekFunction_Behavior,

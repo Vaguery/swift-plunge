@@ -87,6 +87,15 @@ public nonisolated enum IteratorKind: Sendable, Equatable, Codable {
     /// element, as map does. Pass `i` is a pure function of `(origin, step, i)`;
     /// the passes apply the function in the run's sandbox, as for `.unfolding`.
     case mapping
+
+    /// `origin` is a vector or a string and `step` a self-contained function of
+    /// two elements that gives an element: two holes, both of the elements' type,
+    /// and an output of that type, the fit `.vecXReduce` takes. Pass `i` emits the
+    /// fold of the elements walked so far, `v[0]`, `f(v[0], v[1])`, …; the fold
+    /// carries on across laps (2026-12-15). A function that leaves nothing keeps
+    /// the running value, as reduce does. Pass `i` is a pure function of `(origin,
+    /// step, i)`; the passes apply the function in the run's sandbox.
+    case reducing
 }
 
 
@@ -100,7 +109,7 @@ nonisolated extension IteratorKind {
     /// `destination`; laps there would be a second number meaning the same thing.
     var cycles: Bool {
         switch self {
-        case .elements, .letters, .words, .points, .mapping: true
+        case .elements, .letters, .words, .points, .mapping, .reducing: true
         case .counting, .repeating, .unfolding:    false
         }
     }
@@ -465,8 +474,9 @@ nonisolated extension IteratorItem {
             guard let applied, applied.cursor == value else { return nil }
             return applied.value
 
-        // The mapped element the passes worked out for this cursor, if they have.
-        case .mapping:
+        // The mapped element or running value the passes worked out for this
+        // cursor, if they have.
+        case .mapping, .reducing:
             guard wrappedCursor != nil, let applied, applied.cursor == value else { return nil }
             return applied.value
         }
@@ -493,7 +503,7 @@ nonisolated extension IteratorItem {
         switch kind {
         case .counting, .repeating, .unfolding:
             return nil
-        case .elements, .letters, .words, .points, .mapping:
+        case .elements, .letters, .words, .points, .mapping, .reducing:
             let (total, overflowed) = laps.multipliedReportingOverflow(by: sourceCount)
             return overflowed ? Int.max : total
         }
@@ -535,16 +545,41 @@ nonisolated extension IteratorItem {
             return value < 0 || value >= (destination as? IntItem)?.value ?? 0
         // No end until one is set, and then a count of passes; an end of any other
         // type leaves nothing to emit, as a counting loop's does.
+        // A seed the function cannot take leaves nothing to emit either, as a
+        // start of the wrong type does in every kind (`.iteratorSetStart`).
         case .unfolding:
-            guard value >= 0 else { return true }
+            guard value >= 0, originFitsStep else { return true }
             guard let destination else { return false }
             guard let end = (destination as? IntItem)?.value else { return true }
             return value >= end
         // Laps multiply the source, so this is the one reading that changed
         // when cycling arrived: `sourceCount` was the end, and now it is the end
         // of the *first* lap.
-        case .elements, .letters, .words, .points, .mapping:
+        // A source whose elements the function cannot take: nothing to emit.
+        case .mapping, .reducing:
+            return value < 0 || !originFitsStep || value >= (totalEmissions ?? 0)
+        case .elements, .letters, .words, .points:
             return value < 0 || value >= (totalEmissions ?? 0)
+        }
+    }
+
+    /// For the kinds that apply a function: whether the origin is what the
+    /// function takes — a seed of its output's type for `.unfolding`, a source of
+    /// its hole's elements for `.mapping` and `.reducing`. The builders make only
+    /// fitting iterators; `.iteratorSetStart` can make one that does not, and that
+    /// one has nothing to emit (2026-12-15). True for every other kind.
+    var originFitsStep: Bool {
+        guard let step else { return true }
+        let stack = PushStack.defaultStack(for: origin)
+        switch kind {
+        case .unfolding: return stack != nil && stack == step.output
+        case .mapping:
+            guard let hole = step.holes.first?.stack else { return false }
+            return stack != nil && Self.mappedSources[hole] == stack
+        case .reducing:
+            guard let output = step.output else { return false }
+            return stack != nil && Self.mappedSources[output] == stack
+        default: return true
         }
     }
 
@@ -577,7 +612,7 @@ nonisolated extension IteratorItem {
             guard let destination else { return true }
             guard let end = (destination as? IntItem)?.value else { return false }
             return value + 1 < end
-        case .elements, .letters, .words, .points, .mapping:
+        case .elements, .letters, .words, .points, .mapping, .reducing:
             return value + 1 < (totalEmissions ?? 0)
         }
     }
@@ -687,6 +722,7 @@ nonisolated extension IteratorItem {
         switch kind {
         case .unfolding: unfoldedValue(context, recording: recording)
         case .mapping:   mappedValue(context, recording: recording)
+        case .reducing:  reducedValue(context, recording: recording)
         default:         nil
         }
     }
@@ -711,6 +747,96 @@ nonisolated extension IteratorItem {
         }
         guard let result else { return element }
         return Interpreter.stamped(result, recording([element, step, InstructionItem(.functionApply)]))
+    }
+
+    /// For `.reducing`: the fold of the elements walked through the cursor, with
+    /// the provenance that reproduces it, `v n .vecXTake «step» .vecXReduce` in the
+    /// first lap and `v laps .vecXRepeat n .vecXTake «step» .vecXReduce` after it
+    /// (`foldRecord`). Worked out from the latest value the passes kept, so a pass
+    /// applies the function once. Nil when the loop is spent, when the steps run
+    /// out, with no context, or when the record could not be replayed (the
+    /// repeated source would be over `collectionLimit`).
+    func reducedValue(_ context: ReadContext?, recording: ProvenanceRecording) -> (any Item)? {
+        guard kind == .reducing, !isSpent, let step, sourceCount > 0,
+              let record = foldRecord(step, recording) else { return nil }
+        var known = 0
+        guard var current = element(at: 0, recording: recording) else { return nil }
+        if let applied, applied.cursor >= 0, applied.cursor <= value {
+            (known, current) = (applied.cursor, applied.value)
+        }
+        guard known < value else { return known == 0 ? stampedFold(current, record, recording) : current }
+        guard let context, value - known <= Self.collectionLimit, let element = step.output,
+              case .success(let application) = Interpreter.prepare(step, .reduce, over: element, context)
+        else { return nil }
+        do throws(Interpreter.ApplicationFailure) {
+            for index in (known + 1)...value {
+                guard let next = self.element(at: index % sourceCount, recording: recording) else { return nil }
+                current = try Interpreter.call(application, [current, next], context) ?? current
+            }
+        } catch {
+            return nil
+        }
+        return stampedFold(current, record, recording)
+    }
+
+    private func stampedFold(_ value: any Item, _ record: [any Item], _ recording: ProvenanceRecording) -> any Item {
+        Interpreter.stamped(value, recording(record))
+    }
+
+    /// The record of a reducing iterator's value at the cursor: the source, cycled
+    /// to the lap the cursor is in, cut to the elements walked, and reduced:
+    /// `cut «step» .vecXReduce`, where `cut` is the vector the cut gives, carrying
+    /// its own record `v n .vecXTake` (after the first lap `v laps .vecXRepeat`
+    /// for its source). The cut and the repeat are real items with their own
+    /// records, not loose tokens, so the record has the shape a replay of it
+    /// makes, and distilling the replay gives the same crux (the distilled crux
+    /// fuzz found the loose form, 2026-12-15). Built only while recording; empty
+    /// when not. Nil when the cycled source would be over `collectionLimit`,
+    /// which the repeat would refuse on replay.
+    func foldRecord(_ step: FunctionItem, _ recording: ProvenanceRecording) -> [any Item]? {
+        guard let names = Self.foldInstructions[PushStack.defaultStack(for: origin) ?? .exec] else { return nil }
+        let lapsWalked = value / sourceCount + 1
+        let (cycledCount, overflowed) = lapsWalked.multipliedReportingOverflow(by: sourceCount)
+        guard !overflowed, cycledCount <= Self.collectionLimit else { return nil }
+        guard recording.isOn else { return [] }
+        let walked = (0...value).compactMap { element(at: $0 % sourceCount, recording: .off) }
+        var source: any Item = origin
+        if lapsWalked > 1 {
+            let cycled = (0..<cycledCount).compactMap { element(at: $0 % sourceCount, recording: .off) }
+            guard let repeated = Interpreter.collected(
+                cycled, call: recording([origin, IntItem(lapsWalked), InstructionItem(names.repeat)])) else {
+                return nil
+            }
+            source = repeated
+        }
+        guard let cut = Interpreter.collected(
+            walked, call: recording([source, IntItem(value + 1), InstructionItem(names.take)])) else { return nil }
+        return [cut, step, InstructionItem(names.reduce)]
+    }
+
+    /// The instructions a fold's record is written with, for each source stack.
+    struct FoldInstructions: Sendable {
+        let `repeat`: PushInstruction, take: PushInstruction, reduce: PushInstruction
+        init(_ repeated: PushInstruction, _ take: PushInstruction, _ reduce: PushInstruction) {
+            (self.repeat, self.take, self.reduce) = (repeated, take, reduce)
+        }
+    }
+
+    static let foldInstructions: [PushStack: FoldInstructions] = [
+        .vecInt: FoldInstructions(.vecIntRepeat, .vecIntTake, .vecIntReduce),
+        .vecDouble: FoldInstructions(.vecDoubleRepeat, .vecDoubleTake, .vecDoubleReduce),
+        .vecBool: FoldInstructions(.vecBoolRepeat, .vecBoolTake, .vecBoolReduce),
+        .vecString: FoldInstructions(.vecStringRepeat, .vecStringTake, .vecStringReduce),
+        .string: FoldInstructions(.stringRepeat, .stringTake, .stringReduce)
+    ]
+
+    /// Whether `function` can drive a reducing iterator: applicable, with exactly
+    /// two holes, both of a type some vector or string holds, and an output of
+    /// that type. Nothing it needs is read from the run.
+    static func isSelfContainedFold(_ function: FunctionItem) -> Bool {
+        guard function.isApplicable, let output = function.output, function.holes.count == 2,
+              mappedSources[output] != nil else { return false }
+        return function.holes.allSatisfy { $0.stack == output }
     }
 
     /// The source stack each element type is walked from, for a mapping iterator.
@@ -762,7 +888,7 @@ nonisolated extension IteratorItem {
             // Projects at value, value + 1, …, end − 1.
             guard let end = (destination as? IntItem)?.value, end > value, value >= 0 else { return nil }
             return UInt(bitPattern: end &- value)
-        case .elements, .letters, .words, .points, .mapping:
+        case .elements, .letters, .words, .points, .mapping, .reducing:
             guard let total = totalEmissions, total > value, value >= 0 else { return nil }
             return UInt(total - value)
         case .counting(let stride):
@@ -887,9 +1013,10 @@ nonisolated extension IteratorItem {
             return record
 
         // As for a cycling walk: built at cursor 0, then its laps, then its cursor.
-        case .mapping:
+        case .mapping, .reducing:
             guard let step else { return [] }
-            var record: [any Item] = [origin, step, InstructionItem(.iteratorMapping)]
+            let builder: PushInstruction = kind == .mapping ? .iteratorMapping : .iteratorReducing
+            var record: [any Item] = [origin, step, InstructionItem(builder)]
             if laps > 1 { record += [IntItem(laps), InstructionItem(.iteratorSetLaps)] }
             if burial != 0 { record += [IntItem(burial), InstructionItem(.iteratorSetDepth)] }
             if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }

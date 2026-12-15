@@ -102,6 +102,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     /// An iterator that maps a self-contained function over a vector's or a
     /// string's elements, f(v[0]), f(v[1]), … (2026-12-15).
     case iteratorMapping
+    /// An iterator that folds a self-contained function of two elements over a
+    /// vector's or a string's elements, giving each running value (2026-12-15).
+    case iteratorReducing
 
     // code combinators
     case codeDeepDup, codeDup, codeDupItems, codeDupTimes, codeStackIsEmpty, codeFlush, codePop, codePopItems, codeRot, codeShove, codeStackDepth, codeSwap, codeYank, codeYankDup

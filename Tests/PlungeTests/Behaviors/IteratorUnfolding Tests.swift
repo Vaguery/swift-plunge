@@ -128,6 +128,16 @@ struct IteratorUnfoldingTests {
         }
     }
 
+    /// Found by the distilled crux fuzz (2026-12-15): `( «vecBool []» )
+    /// .iteratorSetStart` gave a double unfolding a seed its function cannot
+    /// take, and the crux could not rebuild it. A start the kind cannot use
+    /// leaves nothing to emit, as in every kind, so the iterator goes.
+    @Test func `a seed the function cannot take ends the loop`() {
+        let inty = run(doubling + [IntItem(1), InstructionItem(.iteratorUnfolding),
+                                   CodeItem([BoolItem(true)]), InstructionItem(.iteratorSetStart)])
+        #expect(inty.stacks[.iterator]!.isEmpty)
+    }
+
     // MARK: - provenance
 
     /// Every value records `seed n «f» .functionIterate`, so its crux replays to
