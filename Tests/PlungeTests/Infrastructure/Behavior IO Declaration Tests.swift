@@ -203,8 +203,9 @@ struct BehaviorIODeclarationTests {
             // 2026-12-15: functionQuote, iteratorUnfolding, iteratorMapping and
             // iteratorReducing, one result each; iteratorPeekFunction, a result or none.
             // Iterators bound: iteratorRefAs, one result; iteratorRef, a pair and a key;
-            // iteratorWith and bindingRun, the continuation.
-            "one result": 629, "fixed results": 91, "alternatives": 27,
+            // iteratorWith and bindingRun, the continuation. The four vecXPairs,
+            // one result each: an iterator over the pairs.
+            "one result": 633, "fixed results": 91, "alternatives": 27,
             "constant": 80, "input": 10, "delivery": 7, "several": 1,
             "positions": 183, "continuation": 51, "printed": 13
         ])

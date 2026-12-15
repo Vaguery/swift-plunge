@@ -443,6 +443,8 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolLT, vecBoolLTE, vecBoolGT, vecBoolGTE, vecBoolMax, vecBoolMin,
          vecBoolChunks, vecIntChunks, vecDoubleChunks, vecStringChunks, stringChunks,
          vecBoolWindows, vecIntWindows, vecDoubleWindows, vecStringWindows, stringWindows,
+         // every pair (v[i], v[j]), i < j (2026-12-15)
+         vecBoolPairs, vecIntPairs, vecDoublePairs, vecStringPairs,
          codeReverseRoot, codeFirstRoot, codeLastRoot, codeTakeRoot, codeDropRoot
 
     // Collection operations with functions (2026-11-12): each takes the topmost

@@ -924,6 +924,10 @@ public nonisolated extension PushInstruction {
     static var vecDoubleWindows: PushInstruction { .named(.vecDoubleWindows) }
     static var vecStringWindows: PushInstruction { .named(.vecStringWindows) }
     static var stringWindows: PushInstruction { .named(.stringWindows) }
+    static var vecBoolPairs: PushInstruction { .named(.vecBoolPairs) }
+    static var vecIntPairs: PushInstruction { .named(.vecIntPairs) }
+    static var vecDoublePairs: PushInstruction { .named(.vecDoublePairs) }
+    static var vecStringPairs: PushInstruction { .named(.vecStringPairs) }
     static var codeReverseRoot: PushInstruction { .named(.codeReverseRoot) }
     static var codeFirstRoot: PushInstruction { .named(.codeFirstRoot) }
     static var codeLastRoot: PushInstruction { .named(.codeLastRoot) }

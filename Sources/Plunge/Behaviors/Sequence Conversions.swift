@@ -225,6 +225,30 @@ nonisolated extension Interpreter {
     static let vecDoubleWindows_Behavior = piecesBehavior(.vecDoubleWindows, VecDoubleItem.self, sliding: true)
     static let vecStringWindows_Behavior = piecesBehavior(.vecStringWindows, VecStringItem.self, sliding: true)
 
+    /// `v .vecXPairs` (2026-12-15): an unplayed iterator over every pair (v[a],
+    /// v[b]), a < b, each a two-element vector, (v[0], v[1]) first: Ruby's
+    /// `combination(2)`, for patterns over every pair. An iterator rather than
+    /// every pair pushed at once (the maintainer, 2026-12-15): the order is fixed
+    /// and each pair is worked out from the cursor alone, so a pass delivers one
+    /// within the step budget, `.iteratorSetCounter` fast-forwards, and
+    /// `.codeFromIterator` collects them, within the size limit. Refuses fewer
+    /// than two elements, which leave nothing to emit.
+    static func pairsBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
+        Behavior(label, requires: [.takes(V.pushStack)], tags: [.fallible], behaviorClass: .operation,
+                 body: .values { a, recording in
+            var iterator = IteratorItem(kind: .pairs, origin: a[0], body: nil, emits: true)
+            iterator.call = recording(iterator.reconstruction())
+            return iteratorBuilt(iterator, by: label, recording)
+        }, produces: .results([.iterator]))
+        .described("Every pair: `v .\(label)` builds an unplayed iterator whose pass i emits the ith pair (v[a], "
+                   + "v[b]), a < b, as a two-element vector, (v[0], v[1]) first; refuses fewer than two elements.")
+    }
+
+    static let vecBoolPairs_Behavior = pairsBehavior(.vecBoolPairs, VecBoolItem.self)
+    static let vecIntPairs_Behavior = pairsBehavior(.vecIntPairs, VecIntItem.self)
+    static let vecDoublePairs_Behavior = pairsBehavior(.vecDoublePairs, VecDoubleItem.self)
+    static let vecStringPairs_Behavior = pairsBehavior(.vecStringPairs, VecStringItem.self)
+
     static func stringPiecesBehavior(_ label: PushInstruction, sliding: Bool) -> Behavior {
         Behavior.operation(label, takes: StringItem.self, IntItem.self,
                            gives: VecStringItem.self) { x, n throws(Refusal) in

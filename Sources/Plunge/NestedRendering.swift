@@ -127,6 +127,8 @@ nonisolated enum NestedRendering {
         case .mapping:
             let step = iterator.step.map { [Piece.item($0), .text(" over ")] } ?? []
             return [.text("mapping ")] + step + [origin]
+        case .pairs:
+            return [.text("pairs of "), origin]
         case .reducing:
             let step = iterator.step.map { [Piece.item($0), .text(" over ")] } ?? []
             return [.text("reducing ")] + step + [origin]

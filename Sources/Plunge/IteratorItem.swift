@@ -96,6 +96,13 @@ public nonisolated enum IteratorKind: Sendable, Equatable, Codable {
     /// the running value, as reduce does. Pass `i` is a pure function of `(origin,
     /// step, i)`; the passes apply the function in the run's sandbox.
     case reducing
+
+    /// `origin` is a vector, and pass `i` emits its `i`th pair (v[a], v[b]), a < b,
+    /// as a two-element vector, in order (v[0], v[1]), (v[0], v[2]), …,
+    /// (v[n-2], v[n-1]): Ruby's `combination(2)`, n(n−1)/2 of them, each worked
+    /// out from the cursor alone (2026-12-15). Built by `.vecXPairs`; a walk in
+    /// every other way, cycling with laps.
+    case pairs
 }
 
 
@@ -109,7 +116,7 @@ nonisolated extension IteratorKind {
     /// `destination`; laps there would be a second number meaning the same thing.
     var cycles: Bool {
         switch self {
-        case .elements, .letters, .words, .points, .mapping, .reducing: true
+        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing: true
         case .counting, .repeating, .unfolding:    false
         }
     }
@@ -455,7 +462,7 @@ nonisolated extension IteratorItem {
 
         // The wrap is the identity at `laps == 1`, so this one expression is both
         // the plain walk and the cycling one.
-        case .elements, .letters, .words, .points:
+        case .elements, .letters, .words, .points, .pairs:
             guard let index = wrappedCursor else { return nil }
             return element(at: index, recording: recording)
 
@@ -503,7 +510,7 @@ nonisolated extension IteratorItem {
         switch kind {
         case .counting, .repeating, .unfolding:
             return nil
-        case .elements, .letters, .words, .points, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
             let (total, overflowed) = laps.multipliedReportingOverflow(by: sourceCount)
             return overflowed ? Int.max : total
         }
@@ -558,7 +565,7 @@ nonisolated extension IteratorItem {
         // A source whose elements the function cannot take: nothing to emit.
         case .mapping, .reducing:
             return value < 0 || !originFitsStep || value >= (totalEmissions ?? 0)
-        case .elements, .letters, .words, .points:
+        case .elements, .letters, .words, .points, .pairs:
             return value < 0 || value >= (totalEmissions ?? 0)
         }
     }
@@ -612,7 +619,7 @@ nonisolated extension IteratorItem {
             guard let destination else { return true }
             guard let end = (destination as? IntItem)?.value else { return false }
             return value + 1 < end
-        case .elements, .letters, .words, .points, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
             return value + 1 < (totalEmissions ?? 0)
         }
     }
@@ -888,7 +895,7 @@ nonisolated extension IteratorItem {
             // Projects at value, value + 1, …, end − 1.
             guard let end = (destination as? IntItem)?.value, end > value, value >= 0 else { return nil }
             return UInt(bitPattern: end &- value)
-        case .elements, .letters, .words, .points, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
             guard let total = totalEmissions, total > value, value >= 0 else { return nil }
             return UInt(total - value)
         case .counting(let stride):
@@ -1012,6 +1019,15 @@ nonisolated extension IteratorItem {
             if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }
             return record
 
+        // Built bare by `.vecXPairs`, then laps, depth and cursor, as a mapping is.
+        case .pairs:
+            guard let builder = Self.pairsConstructors[PushStack.defaultStack(for: origin) ?? .exec] else { return [] }
+            var record: [any Item] = [origin, InstructionItem(builder)]
+            if laps > 1 { record += [IntItem(laps), InstructionItem(.iteratorSetLaps)] }
+            if burial != 0 { record += [IntItem(burial), InstructionItem(.iteratorSetDepth)] }
+            if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }
+            return record
+
         // As for a cycling walk: built at cursor 0, then its laps, then its cursor.
         case .mapping, .reducing:
             guard let step else { return [] }
@@ -1072,6 +1088,53 @@ nonisolated extension IteratorItem {
 
 nonisolated extension IteratorItem {
 
+    /// The pairs' constructor for each vector stack, for the record.
+    static let pairsConstructors: [PushStack: PushInstruction] = [
+        .vecBool: .vecBoolPairs, .vecInt: .vecIntPairs, .vecDouble: .vecDoublePairs, .vecString: .vecStringPairs]
+
+    /// The `index`th pair (a, b), a < b, of `n` elements, in order: row a holds the
+    /// n − 1 − a pairs that start with a. O(1), by the triangular numbers, then
+    /// nudged in case the floating point lands one row off.
+    static func pair(_ index: Int, of n: Int) -> (Int, Int) {
+        func start(_ row: Int) -> Int { row * (2 * n - row - 1) / 2 }
+        let total = Double(n * (n - 1) / 2), left = total - Double(index)
+        var row = n - 2 - Int(((8 * left - 7).squareRoot() - 1) / 2)
+        row = min(max(row, 0), max(n - 2, 0))
+        while row > 0 && start(row) > index { row -= 1 }
+        while row < n - 2 && start(row + 1) <= index { row += 1 }
+        return (row, row + 1 + index - start(row))
+    }
+
+    /// The pair (v[a], v[b]) as a two-element vector, recorded as the steps that
+    /// make it alone, nested as they nest — `«[]» v[a] .vecXConj`, then `v[b]
+    /// .vecXConj` — each element as `.vecXNth` hands it back (its own origin when
+    /// v traces one), so the record is the shape of its own replay and the crux a
+    /// fixed point. The pair keeps its two elements' origins.
+    static func pairItem(_ origin: any Item, _ a: Int, _ b: Int, _ recording: ProvenanceRecording) -> (any Item)? {
+        func make<V: VectorItem>(_ v: V) -> any Item {
+            guard recording.isOn else { return V([v.value[a], v.value[b]], call: []) }
+            let conj = InstructionItem(PushInstruction(rawValue: V.pushStack.rawValue + "Conj")!)
+            func element(_ index: Int) -> any Item {
+                v.traced(at: index, recording)
+                    ?? V.Scalar(v.value[index], call: recording([v, IntItem(index),
+                                                                 InstructionItem(V.nthInstruction)]))
+            }
+            let (first, second) = (element(a), element(b))
+            let inner = V([v.value[a]], call: recording([V([], call: []), first, conj]),
+                          members: recording.pieces(items: [first]))
+            let origins = v.origins()
+            let built = Built([v.value[a], v.value[b]], members: [origins[a], origins[b]])
+            return V(built.value, call: recording([inner, second, conj]), members: recording.pieces(built))
+        }
+        switch origin {
+        case let v as VecIntItem:    return make(v)
+        case let v as VecDoubleItem: return make(v)
+        case let v as VecBoolItem:   return make(v)
+        case let v as VecStringItem: return make(v)
+        default:                     return nil
+        }
+    }
+
     /// The whitespace-delimited chunks of a string origin. `.words` only.
     var sourceWords: [Substring] { source.words }
 
@@ -1091,6 +1154,10 @@ nonisolated extension IteratorItem {
         }
 
         switch kind {
+        case .pairs:
+            let (a, b) = Self.pair(index, of: source.elementCount)
+            return Self.pairItem(origin, a, b, recording)
+
         // A one-character *string*, not a char: `stringPushAllLetters`. Two
         // instructions to reproduce, still O(1). Built exactly as `.stringNth` then
         // `.stringFromChar` would build it, members included, so a replay of
@@ -1182,6 +1249,9 @@ nonisolated extension IteratorItem {
 nonisolated struct SourceView: Sendable {
     /// How many elements one lap emits — what `sourceCount` reports.
     let count: Int
+    /// How many elements the origin holds: `count` but for `.pairs`, whose lap is
+    /// every pair of them.
+    let elementCount: Int
     /// A string origin's characters, indexable (`.letters`, and `.elements`).
     let characters: [Character]
     /// A string origin's whitespace-separated words (`.words`).
@@ -1216,7 +1286,13 @@ nonisolated struct SourceView: Sendable {
             default:                     count = 0
             }
         }
-        self.count = count
+        self.elementCount = count
+        if case .pairs = kind {
+            // Vectors only; a string's chars are not paired.
+            self.count = origin is StringItem || origin is CodeItem ? 0 : count * max(0, count - 1) / 2
+        } else {
+            self.count = count
+        }
         self.characters = characters
         self.words = words
         self.points = points

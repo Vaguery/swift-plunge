@@ -326,6 +326,8 @@ nonisolated extension Interpreter {
         .vecBoolWindows: vecBoolWindows_Behavior, .vecIntWindows: vecIntWindows_Behavior,
         .vecDoubleWindows: vecDoubleWindows_Behavior, .vecStringWindows: vecStringWindows_Behavior,
         .stringWindows: stringWindows_Behavior,
+        .vecBoolPairs: vecBoolPairs_Behavior, .vecIntPairs: vecIntPairs_Behavior,
+        .vecDoublePairs: vecDoublePairs_Behavior, .vecStringPairs: vecStringPairs_Behavior,
         .codeReverseRoot: codeReverseRoot_Behavior, .codeFirstRoot: codeFirstRoot_Behavior,
         .codeLastRoot: codeLastRoot_Behavior, .codeTakeRoot: codeTakeRoot_Behavior,
         .codeDropRoot: codeDropRoot_Behavior
