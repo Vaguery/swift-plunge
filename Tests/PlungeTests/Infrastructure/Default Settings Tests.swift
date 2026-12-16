@@ -11,10 +11,10 @@ import Testing
 
 struct DefaultSettingsTests {
 
-    @Test func `the default step limit is 10,000`() {
-        #expect(InterpreterSettings().stepLimit == 10_000)
-        #expect(Interpreter.defaultSettings.stepLimit == 10_000)
-        #expect(Interpreter().config.stepLimit == 10_000)
+    @Test func `the default step limit is 5,000`() {
+        #expect(InterpreterSettings().stepLimit == 5_000)
+        #expect(Interpreter.defaultSettings.stepLimit == 5_000)
+        #expect(Interpreter().config.stepLimit == 5_000)
     }
 
     /// The relation the settings' comment says nothing enforces: a walk over the

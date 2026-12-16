@@ -43,9 +43,9 @@ struct SizeLimitsTests {
         #expect(instruction(.intAdd).weight == 1)
     }
 
-    @Test func `string weight is its byte count`() {
+    @Test func `string weight is its byte count, and at least 1`() {
         #expect(StringItem("hello").weight == 5)
-        #expect(StringItem("").weight == 0)
+        #expect(StringItem("").weight == 1)   // never 0 since 2026-12-15
     }
 
     @Test func `vector weight is element count, but total chars for vecString`() {
@@ -55,13 +55,13 @@ struct SizeLimitsTests {
         #expect(VecStringItem(["ab", "cde", ""]).weight == 5)
     }
 
-    @Test func `code weight sums its contents recursively`() {
-        let code = CodeItem([
+    @Test func `code weight is 1 for each block plus its contents, recursively`() {
+        let code = CodeItem([                 // 1 for this block (since 2026-12-15)
             IntItem(1),                       // 1
             VecStringItem(["abcd"]),          // 4
-            CodeItem([StringItem("xyz")])    // 3
+            CodeItem([StringItem("xyz")])    // 1 + 3
         ])
-        #expect(code.weight == 8)
+        #expect(code.weight == 10)
     }
 
     // MARK: push-boundary enforcement
@@ -99,6 +99,49 @@ struct SizeLimitsTests {
         #expect(inty.stacks[.code]!.isEmpty)
         #expect(inty.stacks[.error]!.count == 1)
         #expect(errorText(inty).contains("maxCodePoints"))
+    }
+
+    /// Empty code blocks have no leaves and no weight, so a shared, doubled tree of them passed both caps
+    /// with about 2⁶¹ points, and `.codeEmitNth` walked them all, filling memory until a retain count
+    /// overflowed (2026-12-15). The cap counts points, code blocks included.
+    @Test func `a doubled tree of empty code blocks is refused by its points`() {
+        var bomb = CodeItem([])
+        for _ in 0..<60 { bomb = CodeItem([bomb, bomb]) }
+        #expect(bomb.flatSize == 0 && bomb.weight > inty.config.maxItemWeight)   // weighed 0 before the floor
+        #expect(bomb.pointCount == (1 << 61) - 1)
+        #expect(inty.overflow(of: bomb)?.contains("maxCodePoints") == true)
+
+        var nested = CodeItem([])
+        for _ in 0..<2 { nested = CodeItem([nested]) }           // ( ( ( ) ) ): three points
+        #expect(nested.pointCount == 3)
+        inty.config.maxCodePoints = 2
+        inty.push(nested, to: .code)
+        #expect(inty.stacks[.code]!.isEmpty)
+        #expect(errorText(inty).contains("maxCodePoints"))
+    }
+
+    /// Nothing weighs 0, so the weight guards see structures built of empty pieces (2026-12-15).
+    @Test func `empty items weigh 1, and a code block 1 more than its contents`() {
+        #expect(CodeItem([]).weight == 1 && StringItem("").weight == 1 && VecIntItem([]).weight == 1)
+        #expect(VecStringItem(["", ""]).weight == 1 && VecStringItem(["ab", "c"]).weight == 3)
+        #expect(CodeItem([CodeItem([]), IntItem(1)]).weight == 3)
+    }
+
+    /// A function whose body was a hole and empty code blocks weighed 1 however long its body, so
+    /// composing it with itself doubled the body at no weight: 4 million items after 20 rounds, with no
+    /// refusal (2026-12-15). Now each round doubles its weight too, and the compose guard refuses it.
+    @Test func `a function of empty code blocks composed with itself is refused by weight`() {
+        let empty = CodeItem([])
+        let function = FunctionItem(derivedBody: [empty, empty, empty, empty],
+                                    holes: [.init(stack: .int, positions: [0])], output: .int)
+        var program: [any Item] = [function]
+        for _ in 0..<30 { program += [InstructionItem(.functionDup), InstructionItem(.functionCompose)] }
+        inty.load(program: program)
+        inty.run()
+        let top = try? #require(inty.stacks[.function]!.first as? FunctionItem)
+        #expect((top?.value.count ?? 0) < 100_000)
+        #expect((top?.weight ?? 0) <= inty.config.maxItemWeight)
+        #expect(errorText(inty).contains("over the limit"))
     }
 
     // The key guarantee: only the overflowing item disappears, not the rest.

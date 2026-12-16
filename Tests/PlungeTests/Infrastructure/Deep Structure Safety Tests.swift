@@ -115,6 +115,10 @@ struct DeepStructureSafetyTests {
         let (deepest, refusals, bound) = await Task.detached {
             let inty = Interpreter()
             inty.config.stepLimit = 100_000
+            // Each wrap adds a point too (since 2026-12-15 the point cap counts code blocks), so with
+            // the default caps `maxCodePoints` refuses it a level before `maxCodeDepth`; this test is
+            // about the depth cap, so the point cap is set out of its way.
+            inty.config.maxCodePoints = 100_000
             inty.load(program: [CodeItem([IntItem(7)]), CodeItem(instructions(.codeWrap)),
                                 IntItem(5_000), instruction(.execDoTimes)])
             inty.run()

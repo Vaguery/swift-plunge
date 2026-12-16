@@ -48,20 +48,22 @@ public nonisolated struct InterpreterSettings: Sendable, Codable {
     // **A relation nothing enforces**: `stepLimit` must exceed `maxVectorLength`
     // and `maxStringLength`, or the largest collection the interpreter will ACCEPT
     // cannot be walked to completion. At 1,000 steps it did not (a 1,000-element
-    // walk emitted 997 and died three short); at 10,000 it does.
+    // walk emitted 997 and died three short); at 5,000 it does.
 
-    // CHOSEN (2026-11-11), raised from the inherited 1,000. The step limit is a
-    // simple proxy for "the cruxes got too complicated". Measured on random
-    // programs: at 10,000 the share a run's limit cuts short falls from 12.7% to
-    // 7.8%, the median and 90th-percentile crux are unchanged, and only the
-    // longest grows (tenfold); the time goes to the runaways. Function derivation
-    // and application spend from it too, so 1,000 starved them.
+    // CHOSEN (2026-11-11), raised from the inherited 1,000 to 10,000; lowered to
+    // 5,000 on 2026-12-15 (the maintainer: generous, and a constraint helps). The
+    // step limit is a simple proxy for "the cruxes got too complicated". Measured
+    // on random programs: at 10,000 the share a run's limit cuts short falls from
+    // 12.7% to 7.8%, the median and 90th-percentile crux are unchanged, and only
+    // the longest grows (tenfold); the time goes to the runaways. Function
+    // derivation and application spend from it too, so 1,000 starved them. 5,000
+    // was not measured on its own.
     /// The most steps one run may take, counting the steps of every sandbox it
     /// starts. A run that reaches the limit stops where it is, without an error.
     ///
     /// Keep it larger than ``maxVectorLength`` and ``maxStringLength``, or a
     /// program can hold a collection too long to walk to the end.
-    public var stepLimit: Int = 10_000
+    public var stepLimit: Int = 5_000
     // INHERITED, loosely after propeller's limits.cljc:
     //   https://github.com/lspector/propeller/blob/master/src/propeller/push/limits.cljc
     // None of these five was chosen here on its own merits.
@@ -71,7 +73,8 @@ public nonisolated struct InterpreterSettings: Sendable, Codable {
     public var maxStringLength: Int = 1_000
     /// The most elements a vector may have. A longer result is refused.
     public var maxVectorLength: Int = 1_000
-    /// The most items a code block may hold, counted at every level of nesting. A larger result is refused.
+    /// The most points a code block may have: itself, and every item and code block in it at every level
+    /// of nesting, empty code blocks included. A larger result is refused.
     public var maxCodePoints: Int = 1_000
     /// How deeply code blocks and iterators may nest inside one item. A deeper result is
     /// refused. This protects the thread's stack as well as memory, so raise it
@@ -219,7 +222,7 @@ public nonisolated struct InterpreterSettings: Sendable, Codable {
     ///
     /// Without this the interpreter can refuse its own reconstruction. A walking
     /// `IteratorItem` may hold a 2,432-point origin code block and rest on `.iterator`
-    /// quite legally — `SizeLimits.overflow(of:)` only measures `flatSize` when
+    /// quite legally — `SizeLimits.overflow(of:)` only counts a code block's points when
     /// the item *is* a `CodeItem`, and an iterator is not. But
     /// `IteratorItem.reconstruction()` re-pushes that origin **through `.code`**,
     /// where the cap does apply, so the constructor loses its argument and the

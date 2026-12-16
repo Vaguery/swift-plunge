@@ -61,8 +61,9 @@ nonisolated extension Interpreter {
         }
         if T.self == CodeItem.self {
             let code = unsafeBitCast(item, to: CodeItem.self)
-            if code.flatSize > config.maxCodePoints {
-                return "code size \(code.flatSize) exceeds maxCodePoints \(config.maxCodePoints)"
+            // Points, not leaves: code blocks count, empty ones included (2026-12-15).
+            if code.pointCount > config.maxCodePoints {
+                return "code points \(code.pointCount) exceed maxCodePoints \(config.maxCodePoints)"
             }
         }
         // Stack safety rather than size: walking or releasing nested structure

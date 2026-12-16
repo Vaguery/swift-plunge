@@ -373,7 +373,7 @@ extension DocumentationUsageExamplesTests {
         settings.maxVectorLength = 200
         let configuration = RunnerConfiguration(settings: settings)
         #expect(configuration.settings.stepLimit == 2_000)
-        #expect(InterpreterSettings().stepLimit == 10_000)
+        #expect(InterpreterSettings().stepLimit == 5_000)
 
         var small = InterpreterSettings()
         small.maxStringLength = 5

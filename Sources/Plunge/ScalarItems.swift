@@ -242,7 +242,7 @@ public nonisolated struct StringItem: Item, Equatable, Comparable, Pretty {
     /// The string's UTF-8 length, which a native `String` stores, so this is O(1).
     /// Not cached: a stored copy would put a `StringItem` over the three words an
     /// `any Item` holds inline (see `CallStorage`).
-    public var weight: Int { value.utf8.count }
+    public var weight: Int { Swift.max(1, value.utf8.count) }   // never 0: see `Item.weight`
 
     /// Where each character came from, when recording; see `Pieces`.
     var members: Pieces? { callStorage.members }

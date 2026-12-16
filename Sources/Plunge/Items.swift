@@ -152,13 +152,20 @@ public nonisolated protocol Item: Pretty, Sendable {
 
     // A recursive memory-proxy: the total primitive content this item holds,
     // summed through nesting (a vector's elements, a string's characters, a
-    // code block's leaves). Scalars weigh 1. Container types store it, computed
-    // once at construction. Declared here (not only in an extension) so it
-    // dispatches correctly through `any Item`.
+    // code block's leaves and blocks). Scalars weigh 1. Container types store it,
+    // computed once at construction. Declared here (not only in an extension) so
+    // it dispatches correctly through `any Item`.
+    //
+    // NEVER 0 (2026-12-15). Every guard on a container's growth is stated in
+    // weight, and each assumes that holding more weighs more. Empty code blocks,
+    // strings and vectors once weighed 0, so a tree of empty code blocks, shared
+    // and doubled, or a function whose body was empty code blocks composed with
+    // itself, grew exponentially at a weight of 0 or 1 until memory ran out.
     //
     /// The size of this item's content, summed through any nesting: 1 for a bool, a
-    /// number or a char, and the total of its elements for a collection. The size
-    /// limits are stated in weight. See <doc:LimitsAndGuards>.
+    /// number or a char, the total of its elements for a collection, and 1 more for a
+    /// code block itself. It is never less than 1, so an empty string, vector or code
+    /// block weighs 1. The size limits are stated in weight. See <doc:LimitsAndGuards>.
     var weight: Int {get}
 
     // The provenance counterpart of `weight`: roughly the number of items

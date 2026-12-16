@@ -38,7 +38,7 @@ public nonisolated struct VecBoolItem: Item, Equatable, Pretty {
     init(_ value: [Bool], call: [any Item], members: Pieces?) {
         self.value = value
         self.callStorage = CallStorage(call, members: members.flatMap { $0.count == value.count ? $0 : nil })
-        self.weight = value.count
+        self.weight = Swift.max(1, value.count)   // never 0: see `Item.weight`
     }
 
     public static func == (lhs: VecBoolItem, rhs: VecBoolItem) -> Bool {
@@ -81,7 +81,7 @@ public nonisolated struct VecDoubleItem: Item, Equatable, Pretty {
     init(_ value: [Double], call: [any Item], members: Pieces?) {
         self.value = value
         self.callStorage = CallStorage(call, members: members.flatMap { $0.count == value.count ? $0 : nil })
-        self.weight = value.count
+        self.weight = Swift.max(1, value.count)   // never 0: see `Item.weight`
     }
 
     /// Equal as vector operations compare doubles: every NaN is the same NaN
@@ -126,7 +126,7 @@ public nonisolated struct VecIntItem: Item, Equatable, Pretty {
     init(_ value: [Int], call: [any Item], members: Pieces?) {
         self.value = value
         self.callStorage = CallStorage(call, members: members.flatMap { $0.count == value.count ? $0 : nil })
-        self.weight = value.count
+        self.weight = Swift.max(1, value.count)   // never 0: see `Item.weight`
     }
 
     public static func == (lhs: VecIntItem, rhs: VecIntItem) -> Bool {
@@ -172,7 +172,7 @@ public nonisolated struct VecStringItem: Item, Equatable, Pretty {
     init(_ value: [String], call: [any Item], members: Pieces?) {
         self.value = value
         self.callStorage = CallStorage(call, members: members.flatMap { $0.count == value.count ? $0 : nil })
-        self.weight = value.reduce(0) { $0 + $1.utf8.count }
+        self.weight = Swift.max(1, value.reduce(0) { $0 + $1.utf8.count })   // never 0: see `Item.weight`
     }
 
     public static func == (lhs: VecStringItem, rhs: VecStringItem) -> Bool {

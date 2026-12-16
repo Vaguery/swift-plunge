@@ -73,8 +73,16 @@ public nonisolated struct CodeItem: Item, Equatable, Pretty {
     /// because `value` is never mutated after construction.
     public let flatSize: Int
 
-    /// Recursive content weight: the sum of the weights of everything this code block
-    /// holds, at every level. Reuses each child's already-stored weight.
+    /// The total number of pre-order points, including the root. `( (1 2) 3 )` is
+    /// 5: a leaf is 1, a code block 1 + its children's counts. Unlike `flatSize`,
+    /// every code block counts, empty ones included, so this is what `maxCodePoints`
+    /// caps: a code block of empty code blocks, shared and doubled, has `flatSize`
+    /// and weight 0 and yet billions of points to walk (2026-12-15). Stored, as
+    /// `flatSize` is: counting it again on a shared tree costs as much as walking it.
+    let pointCount: Int
+
+    /// Recursive content weight: 1 for the code block itself, plus the weights of everything
+    /// it holds, at every level. Reuses each child's already-stored weight.
     public let weight: Int
 
     /// How deeply code blocks nest inside this one, counting code blocks only: 0 for an
@@ -97,18 +105,24 @@ public nonisolated struct CodeItem: Item, Equatable, Pretty {
         // rebuilds every block on its path, so this runs for most points of a block a
         // code instruction touches, and four passes with two `as?` casts per element
         // were most of what a code edit on a large block cost.
-        var flatSize = 0, weight = 0, deepestBlock = 0, deepestNesting = 0
+        // The block itself weighs 1, as it is a point (2026-12-15): see `Item.weight`. Both sums saturate,
+        // since a block is built before the push boundary measures it.
+        var flatSize = 0, pointCount = 1, weight = 1, deepestBlock = 0, deepestNesting = 0
         for element in value {
-            weight += element.weight
+            weight = weight.addingReportingOverflow(element.weight).overflow ? .max : weight + element.weight
             deepestNesting = Swift.max(deepestNesting, element.nestingDepth)
             if let block = element.exactly(CodeItem.self) {
                 flatSize += block.flatSize
+                pointCount = pointCount.addingReportingOverflow(block.pointCount).overflow
+                    ? .max : pointCount + block.pointCount
                 deepestBlock = Swift.max(deepestBlock, block.blockDepth)
             } else {
                 flatSize += 1
+                pointCount += 1
             }
         }
         self.flatSize = flatSize
+        self.pointCount = pointCount
         self.weight = weight
         self.blockDepth = value.isEmpty ? 0 : 1 + deepestBlock
         self.nestingDepth = value.isEmpty ? 0 : 1 + deepestNesting
@@ -166,12 +180,6 @@ nonisolated extension CodeItem {
         }
         walk(self)
         return out
-    }
-
-    /// The total number of pre-order points, including the root. `( (1 2) 3 )` is
-    /// 5. Recursive: a leaf is 1, a CodeItem is 1 + its children's counts.
-    var pointCount: Int {
-        1 + value.reduce(0) { $0 + (($1.exactly(CodeItem.self))?.pointCount ?? 1) }
     }
 
     /// The pre-order point at `index`, clamped (`Position.item`) so any int lands

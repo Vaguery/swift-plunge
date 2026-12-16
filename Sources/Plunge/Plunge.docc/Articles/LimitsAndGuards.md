@@ -28,11 +28,11 @@ let configuration = RunnerConfiguration(settings: settings)
 
 | Setting | Default | Bounds | The number is |
 |---|---|---|---|
-| ``InterpreterSettings/stepLimit`` | 10,000 | steps in one run | chosen |
+| ``InterpreterSettings/stepLimit`` | 5,000 | steps in one run | chosen |
 | ``InterpreterSettings/maxStackDepth`` | 10,000 | items on any one stack but `.error` and `.print` | inherited |
 | ``InterpreterSettings/maxStringLength`` | 1,000 | characters in a string | inherited |
 | ``InterpreterSettings/maxVectorLength`` | 1,000 | elements in a vector | inherited |
-| ``InterpreterSettings/maxCodePoints`` | 1,000 | items in a code block, at every level | inherited |
+| ``InterpreterSettings/maxCodePoints`` | 1,000 | points in a code block: itself and every item and code block in it, at every level | inherited |
 | ``InterpreterSettings/maxCodeDepth`` | 1,000 | how deeply code blocks and iterators nest | inherited |
 | ``InterpreterSettings/maxItemWeight`` | 100,000 | the total content of one item | chosen |
 | ``InterpreterSettings/maxLiveWeight`` | 50,000,000 | the total content of all stacks together | chosen |
@@ -55,12 +55,14 @@ The last column says how free you are to change the number:
 
 One relation between the limits is not enforced: the step limit must be larger
 than the largest collection, or a program can hold a vector it can't walk to the
-end. With the defaults, a 1,000-element vector fits easily in 10,000 steps.
+end. With the defaults, a 1,000-element vector fits easily in 5,000 steps.
 
 *Weight* is the measure of an item's content: 1 for a bool, a number or a char,
 the number of bytes of UTF-8 for a string, the number of elements for a vector
-of numbers, the total length of the strings for a vector of strings, and the sum
-of the contents for a code block. ``InterpreterSettings/maxItemWeight`` catches
+of numbers, the total length of the strings for a vector of strings, and 1 plus
+the sum of the contents for a code block. Nothing weighs less than 1: an empty
+string, vector or code block weighs 1, so a structure built of empty pieces still
+weighs as much as it holds. ``InterpreterSettings/maxItemWeight`` catches
 what the other limits can't see one at a time, such as a vector of a thousand
 strings of a thousand characters each.
 
