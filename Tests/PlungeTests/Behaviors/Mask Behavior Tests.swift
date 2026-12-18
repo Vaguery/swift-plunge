@@ -52,11 +52,25 @@ struct MaskBehaviorTests {
         #expect((text.stacks[.string]!.first as? StringItem)?.value == "ac")
     }
 
-    @Test func `keeping consumes the collection and the mask`() {
+    @Test func `keeping takes the collection and leaves the mask`() {
         let inty = Self.run([VecBoolItem([true, false, true]), VecIntItem([5, 6, 7]), instruction(.vecIntKeepWhere)])
         #expect(inty.stacks[.vecInt]!.count == 1)
-        #expect(inty.stacks[.vecBool]!.isEmpty)
+        #expect((inty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [true, false, true])
+        #expect(inty.stacks[.vecBool]!.count == 1)
         #expect(inty.stacks[.error]!.isEmpty)
+    }
+
+    /// The maintainer's ruling (2026-12-18): the mask is read, so one mask keeps
+    /// two collections that run in step in step.
+    @Test func `one mask can be laid over several collections in turn`() {
+        let inty = Self.run([VecBoolItem([true, false, true]), VecIntItem([5, 6, 7]), instruction(.vecIntKeepWhere),
+                             VecStringItem(["ant", "bee", "cat"]), instruction(.vecStringKeepWhere)])
+        #expect((inty.stacks[.vecInt]!.first as? VecIntItem)?.value == [5, 7])
+        #expect((inty.stacks[.vecString]!.first as? VecStringItem)?.value == ["ant", "cat"])
+        #expect(inty.stacks[.vecBool]!.count == 1)
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(inty, .vecInt))
+        #expect(SequenceBehaviorTests.replays(inty, .vecString))
     }
 
     @Test func `the order the two are pushed in does not matter across stacks`() {
@@ -94,8 +108,9 @@ struct MaskBehaviorTests {
         let inty = Self.run([VecBoolItem([true, false, true]), VecBoolItem([true, true]), VecIntItem([5, 6, 7]),
                              instruction(.vecIntKeepWhere)])
         #expect((inty.stacks[.vecInt]!.first as? VecIntItem)?.value == [5, 7])
-        #expect((inty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [true, true])
-        #expect(inty.stacks[.vecBool]!.count == 1)
+        // Both masks are still there: the one passed over, and the one read.
+        let masks = inty.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
+        #expect(masks == [[true, true], [true, false, true]])
         #expect(inty.stacks[.error]!.isEmpty)
         #expect(SequenceBehaviorTests.replays(inty, .vecInt))
     }
@@ -107,7 +122,8 @@ struct MaskBehaviorTests {
                              VecIntItem([8, 9]), instruction(.vecIntKeepWhere)])
         let ints = inty.stacks[.vecInt]!.compactMap { ($0 as? VecIntItem)?.value }
         #expect(ints == [[9], [5, 6, 7]])
-        #expect((inty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [true, false, true])
+        let masks = inty.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
+        #expect(masks == [[false, true], [true, false, true]])
     }
 
     @Test func `no mask of the collection's length is a miss, which takes the collection`() {
@@ -123,8 +139,9 @@ struct MaskBehaviorTests {
         // Written mask first: `m v .vecBoolKeepWhere`.
         let inty = Self.run([VecBoolItem([true, false, true]), VecBoolItem([false, true, true]),
                              instruction(.vecBoolKeepWhere)])
-        #expect((inty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [false, true])
-        #expect(inty.stacks[.vecBool]!.count == 1)
+        // The result is on top, with the mask it read just beneath.
+        let vectors = inty.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
+        #expect(vectors == [[false, true], [true, false, true]])
         #expect(SequenceBehaviorTests.replays(inty, .vecBool))
     }
 

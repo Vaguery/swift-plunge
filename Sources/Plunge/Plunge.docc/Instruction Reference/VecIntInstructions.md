@@ -54,7 +54,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntIntersect` | Filters: `a b .vecIntIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIsSubset` | Tells whether every element of a occurs in b: `a b .vecIntIsSubset`, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecInt` (read) | `bool` |
-| `.vecIntKeepWhere` | Keeps the elements where a mask is true, in order: `m v .vecIntKeepWhere`, where v is the top vector of ints and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none). | `vecInt`, the topmost fitting `vecBool` | `vecInt` |
+| `.vecIntKeepWhere` | Keeps the elements where a mask is true, in order: `m v .vecIntKeepWhere`, where v is the top vector of ints and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none); takes v and leaves m. | `vecInt`, the topmost fitting `vecBool` (read) | `vecInt` |
 | `.vecIntLT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecIntLT` gives a < b. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntLTE` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecIntLTE` gives a ≤ b. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntLTEach` | Pushes whether each element of a is less than the matching element of b: `a b .vecIntLTEach`, where b is the top vector of ints and a the first one below it of the same length (a miss if there is none); leaves both. | `vecInt` (read), the topmost fitting `vecInt` (read) | `vecBool` |

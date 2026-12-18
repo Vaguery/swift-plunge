@@ -40,7 +40,8 @@ A vector of bools made this way is a *mask*: it says which elements are meant.
 the elements of v where m is true, with a form for every collection
 (`.stringKeepWhere` for a string's chars). The mask is found as a second vector
 is: v is the top collection, and m is the first vector of bools, from the top of
-`.vecBool` down, with as many elements as v.
+`.vecBool` down, with as many elements as v. Keeping takes the collection and
+leaves the mask, so one mask can be laid over several collections in turn.
 
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
