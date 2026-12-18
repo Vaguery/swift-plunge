@@ -164,11 +164,7 @@ nonisolated extension Interpreter {
     /// single value, so it is refused.
     static let doubleFromChar_Behavior =
         Behavior.operation(.doubleFromChar, takes: CharItem.self, gives: DoubleItem.self) { c throws(Refusal) in
-            let scalars = c.unicodeScalars
-            guard scalars.count == 1, let scalar = scalars.first else {
-                throw Refusal("Several Unicode scalars in .doubleFromChar: \(c)", kind: .conversion)
-            }
-            return Double(scalar.value)
+            Double(try ScalarConversion.scalarValue(of: c, for: .doubleFromChar))
         }
         .described("Converts a char to its Unicode scalar value; refuses a char made of several scalars.")
 
@@ -176,15 +172,7 @@ nonisolated extension Interpreter {
     /// a non-finite value.
     static let doubleFromString_Behavior =
         Behavior.operation(.doubleFromString, takes: StringItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            guard let num = Double(x) else {
-                throw Refusal("Not a number in .doubleFromString: \"\(x)\"", kind: .conversion)
-            }
-            // "inf"/"infinity"/"nan"/"1e400" parse to non-finite values;
-            // reject them here so they cannot poison later numeric behaviors
-            guard !(num.isInfinite || num.isNaN) else {
-                throw Refusal("Overflow in .doubleFromString: \"\(x)\"", kind: .overflow)
-            }
-            return num
+            try ScalarConversion.double(parsing: x, for: .doubleFromString)
         }
         .described("Parses a string as a double; refuses one that is not a number or that reads as infinite or NaN.")
 

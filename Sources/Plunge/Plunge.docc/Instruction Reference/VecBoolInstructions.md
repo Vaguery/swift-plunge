@@ -31,6 +31,8 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolFindWhere` | Pushes the first element of a vector of bools for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of bools; refuses when there is none, or when none fits, filler runs short or steps run out. | `vecBool` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecBoolFirst` | Pushes the first element, consuming the vector; refuses an empty vector. | `vecBool` | `bool`; may refuse |
 | `.vecBoolFrequencies` | Counts each distinct element: gives the distinct elements in ascending order, then a vector of ints with how many times each occurs. | `vecBool` | `vecBool`, `vecInt` |
+| `.vecBoolFromVecDouble` | Converts every double: false for 0.0, true for anything else, NaN included. | `vecDouble` | `vecBool` |
+| `.vecBoolFromVecInt` | Converts every int: false for 0, true for anything else. | `vecInt` | `vecBool` |
 | `.vecBoolGT` | Compares lexicographically, false before true, leaving both: `a b .vecBoolGT` gives a > b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolGTE` | Compares lexicographically, false before true, leaving both: `a b .vecBoolGTE` gives a ≥ b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolIndexOf` | Finds x: `v x .vecBoolIndexOf` gives the index of its first occurrence, leaving both; refuses when x is absent. | `vecBool` (read), `bool` (read) | `int`; may refuse |

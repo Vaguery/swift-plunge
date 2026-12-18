@@ -94,22 +94,23 @@ struct RouteMapTests {
     /// noticed. Adding a conversion closes one on purpose: update the numbers and
     /// say so in the commit.
     @Test func `the map's gaps`() {
-        // 2026-12-18: first pinned. 13 stacks, 156 ordered pairs of different ones.
-        #expect(Self.map.gaps.count == 63)
+        // 2026-12-18: first pinned at 63. 13 stacks, 156 ordered pairs of different ones.
+        // Later that day: the lifted conversions close 8, all between collections.
+        #expect(Self.map.gaps.count == 55)
         // Nothing leads to `.function` by a direct route but two function instructions.
         #expect(Self.map.gaps.count { $0.to == .function } == 12)
     }
 
-    /// The collections' own grid: 10 of its 20 pairs have no direct route.
+    /// The collections' own grid. 10 of its 20 pairs had no direct route until the
+    /// scalar conversions were lifted over collections (2026-12-18). The two left
+    /// are between a string and a vector of bools: no scalar conversion goes
+    /// between a char and a bool.
     @Test func `the gaps between collections`() {
         let collections = Set(Interpreter.functionCollections)
         let gaps = Self.map.gaps.filter { collections.contains($0.from) && collections.contains($0.to) }
         #expect(Self.text(gaps) == [
-            "string>vecBool", "string>vecDouble",
-            "vecBool>string", "vecBool>vecDouble", "vecBool>vecString",
-            "vecInt>string", "vecInt>vecString",
-            "vecDouble>string", "vecDouble>vecString",
-            "vecString>vecDouble"
+            "string>vecBool",
+            "vecBool>string"
         ])
     }
 

@@ -446,6 +446,11 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolFrequencies, vecIntFrequencies, vecDoubleFrequencies, vecStringFrequencies, stringFrequencies,
          vecIntPrefixSums, vecDoublePrefixSums,
          vecDoubleFromVecInt, vecIntFromVecDouble, vecIntFromVecBool, vecIntFromInt, intFromVecInt,
+         // every other scalar conversion, applied to each element (2026-12-18)
+         vecBoolFromVecInt, vecBoolFromVecDouble, vecIntFromVecString, vecIntFromString,
+         vecDoubleFromVecBool, vecDoubleFromVecString, vecDoubleFromString,
+         stringFromVecInt, stringFromVecDouble,
+         vecStringFromVecBool, vecStringFromVecInt, vecStringFromVecDouble, vecStringFromString,
          vecBoolLT, vecBoolLTE, vecBoolGT, vecBoolGTE, vecBoolMax, vecBoolMin,
          vecBoolChunks, vecIntChunks, vecDoubleChunks, vecStringChunks, stringChunks,
          vecBoolWindows, vecIntWindows, vecDoubleWindows, vecStringWindows, stringWindows,

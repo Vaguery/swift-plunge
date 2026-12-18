@@ -926,6 +926,19 @@ public nonisolated extension PushInstruction {
     static var vecIntFromVecBool: PushInstruction { .named(.vecIntFromVecBool) }
     static var vecIntFromInt: PushInstruction { .named(.vecIntFromInt) }
     static var intFromVecInt: PushInstruction { .named(.intFromVecInt) }
+    static var vecBoolFromVecInt: PushInstruction { .named(.vecBoolFromVecInt) }
+    static var vecBoolFromVecDouble: PushInstruction { .named(.vecBoolFromVecDouble) }
+    static var vecIntFromVecString: PushInstruction { .named(.vecIntFromVecString) }
+    static var vecIntFromString: PushInstruction { .named(.vecIntFromString) }
+    static var vecDoubleFromVecBool: PushInstruction { .named(.vecDoubleFromVecBool) }
+    static var vecDoubleFromVecString: PushInstruction { .named(.vecDoubleFromVecString) }
+    static var vecDoubleFromString: PushInstruction { .named(.vecDoubleFromString) }
+    static var stringFromVecInt: PushInstruction { .named(.stringFromVecInt) }
+    static var stringFromVecDouble: PushInstruction { .named(.stringFromVecDouble) }
+    static var vecStringFromVecBool: PushInstruction { .named(.vecStringFromVecBool) }
+    static var vecStringFromVecInt: PushInstruction { .named(.vecStringFromVecInt) }
+    static var vecStringFromVecDouble: PushInstruction { .named(.vecStringFromVecDouble) }
+    static var vecStringFromString: PushInstruction { .named(.vecStringFromString) }
     static var vecBoolLT: PushInstruction { .named(.vecBoolLT) }
     static var vecBoolLTE: PushInstruction { .named(.vecBoolLTE) }
     static var vecBoolGT: PushInstruction { .named(.vecBoolGT) }

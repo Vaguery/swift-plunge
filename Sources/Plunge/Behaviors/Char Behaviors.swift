@@ -26,15 +26,7 @@ nonisolated extension Interpreter {
     /// Truncates toward zero, then reads the result as a Unicode scalar value.
     static let charFromDouble_behavior =
         Behavior.operation(.charFromDouble, takes: DoubleItem.self, gives: CharItem.self) { x throws(Refusal) in
-            // Int(x) traps on non-finite or out-of-Int-range doubles,
-            // so guard the conversion first.
-            guard x.isFinite, x >= Double(Int.min), x < Double(Int.max) else {
-                throw Refusal("Overflow in .charFromDouble: \(x) → Int", kind: .overflow)
-            }
-            guard let c = character(scalar: Int(x)) else {
-                throw Refusal("Not a Unicode scalar in .charFromDouble: \(x)", kind: .conversion)
-            }
-            return c
+            try ScalarConversion.char(truncating: x, for: .charFromDouble)
         }
         .described("Truncates a double toward zero and converts it to the char with that Unicode scalar value; " +
                    "refuses a non-finite or invalid value.")
@@ -42,10 +34,7 @@ nonisolated extension Interpreter {
     /// The character with this Unicode scalar value; an error if there is none.
     static let charFromInt_Behavior =
         Behavior.operation(.charFromInt, takes: IntItem.self, gives: CharItem.self) { x throws(Refusal) in
-            guard let c = character(scalar: x) else {
-                throw Refusal("Not a Unicode scalar in .charFromInt: \(x)", kind: .conversion)
-            }
-            return c
+            try ScalarConversion.char(scalar: x, for: .charFromInt)
         }
         .described("Converts an int to the char with that Unicode scalar value; refuses a negative value, a " +
                    "surrogate, or one past 0x10FFFF.")
