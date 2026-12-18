@@ -28,6 +28,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringEndsWith` | Tests whether s ends with t, leaving both: `s t .stringEndsWith`; an empty t gives true. | `string` (read), `string` (read) | `bool` |
 | `.stringEq` | Pushes whether the top two strings are equal, leaving both. | `string` (read), `string` (read) | `bool` |
 | `.stringEqChar` | Pushes whether each char of a string is equal to one char: `s c .stringEqChar` gives v[i] = k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
+| `.stringEqEach` | Pushes whether each char of a is equal to the matching char of b: `a b .stringEqEach`, where b is the top string and a the first one below it of the same length (a miss if there is none); leaves both. | `string` (read), the topmost fitting `string` (read) | `vecBool` |
 | `.stringFilter` | Keeps the chars of a string for which the topmost bool-valued function on `.function` that fits gives true; refuses when none fits, filler runs short or steps run out. | `string`, the topmost fitting `function` | `string`; may refuse |
 | `.stringFindNearest` | Finds the char of s nearest c by code point, the first on a tie, pushing its index and it, leaving both; refuses on an empty s. | `string` (read), `char` (read) | `char`, `int`; may refuse |
 | `.stringFindNearestFrom` | Finds the char of s nearest c by code point at index i or later, the first on a tie, pushing its index and it, leaving all three; refuses when there is none. | `string` (read), `char` (read), `int` (read) | `char`, `int`; may refuse |
@@ -43,6 +44,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringGT` | Compares in Unicode order, leaving both strings: `s t .stringGT` gives s > t. | `string` (read), `string` (read) | `bool` |
 | `.stringGTChar` | Pushes whether each char of a string is greater than one char: `s c .stringGTChar` gives v[i] > k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
 | `.stringGTE` | Compares in Unicode order, leaving both strings: `s t .stringGTE` gives s ≥ t. | `string` (read), `string` (read) | `bool` |
+| `.stringGTEach` | Pushes whether each char of a is greater than, in Unicode order, the matching char of b: `a b .stringGTEach`, where b is the top string and a the first one below it of the same length (a miss if there is none); leaves both. | `string` (read), the topmost fitting `string` (read) | `vecBool` |
 | `.stringIndexOf` | Finds a char: `s c .stringIndexOf` gives the index of its first occurrence, leaving both; refuses when absent. | `string` (read), `char` (read) | `int`; may refuse |
 | `.stringIndexOfFrom` | Finds a char from an index: `s c i .stringIndexOfFrom` gives the index of the first c in s at index i or later, leaving all three; refuses on a miss. | `string` (read), `char` (read), `int` (read) | `int`; may refuse |
 | `.stringIndexOfRun` | Finds where t first occurs in s, in characters, leaving both: `s t .stringIndexOfRun`; an empty t gives 0; refuses when absent. | `string` (read), `string` (read) | `int`; may refuse |
@@ -55,6 +57,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringLT` | Compares in Unicode order, leaving both strings: `s t .stringLT` gives s < t. | `string` (read), `string` (read) | `bool` |
 | `.stringLTChar` | Pushes whether each char of a string is less than one char: `s c .stringLTChar` gives v[i] < k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
 | `.stringLTE` | Compares in Unicode order, leaving both strings: `s t .stringLTE` gives s ≤ t. | `string` (read), `string` (read) | `bool` |
+| `.stringLTEach` | Pushes whether each char of a is less than, in Unicode order, the matching char of b: `a b .stringLTEach`, where b is the top string and a the first one below it of the same length (a miss if there is none); leaves both. | `string` (read), the topmost fitting `string` (read) | `vecBool` |
 | `.stringLast` | Takes a string's last character; refuses the empty string. | `string` | `char`; may refuse |
 | `.stringLastIndexOf` | Finds a char from the end: `s c .stringLastIndexOf` gives the index of its last occurrence, leaving both; refuses when absent. | `string` (read), `char` (read) | `int`; may refuse |
 | `.stringLastIndexOfWhere` | Pushes the index of the last element of a string for which the topmost bool-valued function on `.function` that fits gives true, leaving the string; refuses when there is none, or when none fits, filler runs short or steps run out. | `string` (read), the topmost fitting `function` | `int`; may refuse |

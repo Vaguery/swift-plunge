@@ -23,7 +23,7 @@ The number of instructions that are a direct route from the stack at the left to
 | `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | — | 11 | — | — | 2 | — |
 | `.code` | 4 | 18 | — | 37 | — | — | — | — | — | — | 21 | 3 | — |
 | `.char` | 11 | 12 | 1 | 1 | 8 | 6 | 3 | — | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 46 | 6 | 2 | 1 | 10 | 4 | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 46 | 9 | 2 | 1 | 10 | 4 | 2 | — |
 | `.vecBool` | 16 | 14 | — | 3 | — | — | 40 | 2 | 1 | 1 | 3 | 2 | — |
 | `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 43 | 1 | 1 | 3 | 2 | — |
 | `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 43 | 1 | 3 | 2 | — |
@@ -73,7 +73,7 @@ The direct routes from each collection to each of the others, by name.
 | `.vecString` | `.vecInt` | `.vecIntFromVecString`, `.vecStringFrequencies` |
 | `.vecString` | `.vecDouble` | `.vecDoubleFromVecString` |
 | `.vecString` | `.string` | `.vecStringFindContaining`, `.vecStringFindContainingFrom`, `.vecStringFindPrefix`, `.vecStringFindPrefixFrom`, `.vecStringFirst`, `.vecStringJoin`, `.vecStringLast`, `.vecStringMax`, `.vecStringMin`, `.vecStringNth`, `.vecStringPeekNth`, `.vecStringPushAll` |
-| `.string` | `.vecBool` | `.stringEqChar`, `.stringGTChar`, `.stringLTChar`, `.vecStringEqString`, `.vecStringGTString`, `.vecStringLTString` |
+| `.string` | `.vecBool` | `.stringEqChar`, `.stringEqEach`, `.stringGTChar`, `.stringGTEach`, `.stringLTChar`, `.stringLTEach`, `.vecStringEqString`, `.vecStringGTString`, `.vecStringLTString` |
 | `.string` | `.vecInt` | `.stringFrequencies`, `.vecIntFromString` |
 | `.string` | `.vecDouble` | `.vecDoubleFromString` |
 | `.string` | `.vecString` | `.stringChunks`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFromString`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet` |

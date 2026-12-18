@@ -428,6 +428,8 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          // every element compared with one scalar (2026-12-18)
          vecIntEqInt, vecIntLTInt, vecIntGTInt, vecDoubleEqDouble, vecDoubleLTDouble, vecDoubleGTDouble,
          vecStringEqString, vecStringLTString, vecStringGTString, stringEqChar, stringLTChar, stringGTChar,
+         // two strings compared char by char (2026-12-18)
+         stringEqEach, stringLTEach, stringGTEach,
          vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor
 
     // Broadcast vector operations (2026-11-15): every element with one scalar.

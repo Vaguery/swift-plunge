@@ -29,7 +29,8 @@ value, `v k .vecIntGTInt` gives whether each element is greater than k, with
 `.vecIntLTInt` and `.vecIntEqInt`, and the same three for doubles
 (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`). `s c .stringEqChar`
 does the same for a string's chars. Like every comparison, these leave their
-arguments in place.
+arguments in place. Two strings compare char by char with `.stringEqEach`,
+`.stringLTEach` and `.stringGTEach`.
 
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.

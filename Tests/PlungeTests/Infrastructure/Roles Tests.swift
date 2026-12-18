@@ -88,7 +88,11 @@ struct TagsTests {
             / Double(notEnvironment)
         // Lowered from 0.30 on 2026-11-09: that day's additions are all `.other`
         // (0.29 after the set operations, ~0.24 once all of them were built).
-        #expect(furniture > 0.20 && furniture < 0.42)
+        // Lowered from 0.20 on 2026-12-18: the lifted conversions and the
+        // comparisons with a scalar and between strings are all `.other` too, 28
+        // of them, and the third string comparison took it to 210 of 1,052, just
+        // under a fifth.
+        #expect(furniture > 0.15 && furniture < 0.42)
     }
 
     @Test func `the tags hold what their names claim`() {

@@ -295,9 +295,53 @@ nonisolated extension Interpreter {
     static let stringLTChar_Behavior = charComparison(.stringLTChar, lessThan) { $0 < $1 }
     static let stringGTChar_Behavior = charComparison(.stringGTChar, greaterThan) { $0 > $1 }
 
+    // MARK: - Two strings, char by char
+    //
+    // The `Each` comparisons for strings (2026-12-18), which only the vectors
+    // had. They pair as every `Each` does, and as `.stringZip` already pairs
+    // strings: the top string and the first one below it of the same length, a
+    // miss if there is none.
+    //
+    // **Considered and set aside (the maintainer, 2026-12-18): what to do when
+    // the lengths differ.** Strings of one length are rarer than vectors of one
+    // length, so these will miss more often. Three other rules were surveyed for
+    // the whole family. Working to the longer needs a stand-in for the missing
+    // elements, and no one stand-in serves every operation: the identity and
+    // zero disagree for multiplication and `and`, and neither works for
+    // division, the remainder or a zip. Truncating to the shorter is defined for
+    // all of them but drops data silently, and turns a recorded miss into a
+    // plausible value, which matters most for linear algebra, where a mismatch
+    // means the computation is wrong. So equal lengths stand. If the rule is
+    // ever loosened, the candidate is a fail-over: pair by equal length when a
+    // partner exists, and only on a miss take the next one down, truncated to
+    // the shorter. It needs no stand-in and would apply to every operation
+    // alike. How often these instructions miss has not been measured.
+
+    /// `a b .label`: the vector of whether `a`'s char and `b`'s at each position
+    /// stand in `relation`, both read and left.
+    static func stringComparison(
+        _ label: PushInstruction, _ relation: String,
+        _ holds: @escaping @Sendable (Character, Character) -> Bool
+    ) -> Behavior {
+        Behavior.operation(label, reads: StringItem.self, StringItem.self, gives: VecBoolItem.self,
+                           pairedBy: Behavior.sameLength) { a, b in
+            zip(a, b).map { holds($0, $1) }
+        }
+        .described("Pushes whether each char of a is \(relation) the matching char of b: `a b .\(label)`, where b "
+                   + "is the top string and a the first one below it of the same length (a miss if there is "
+                   + "none); leaves both.")
+    }
+
+    static let stringEqEach_Behavior = stringComparison(.stringEqEach, "equal to") { $0 == $1 }
+    static let stringLTEach_Behavior = stringComparison(.stringLTEach, "less than, in Unicode order,") { $0 < $1 }
+    static let stringGTEach_Behavior =
+        stringComparison(.stringGTEach, "greater than, in Unicode order,") { $0 > $1 }
+
     // MARK: - The family
 
     static let elementwiseBehaviors: [PushInstruction: Behavior] = [
+        .stringEqEach: stringEqEach_Behavior, .stringLTEach: stringLTEach_Behavior,
+        .stringGTEach: stringGTEach_Behavior,
         .vecIntEqInt: vecIntEqInt_Behavior, .vecIntLTInt: vecIntLTInt_Behavior, .vecIntGTInt: vecIntGTInt_Behavior,
         .vecDoubleEqDouble: vecDoubleEqDouble_Behavior, .vecDoubleLTDouble: vecDoubleLTDouble_Behavior,
         .vecDoubleGTDouble: vecDoubleGTDouble_Behavior,
