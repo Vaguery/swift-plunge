@@ -441,6 +441,8 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolIndices, vecIntIndices, vecDoubleIndices, vecStringIndices, stringIndices,
          vecBoolIndicesOf, vecIntIndicesOf, vecDoubleIndicesOf, vecStringIndicesOf, stringIndicesOf,
          vecBoolGather, vecIntGather, vecDoubleGather, vecStringGather, stringGather,
+         vecBoolGrade, vecIntGrade, vecDoubleGrade, vecStringGrade, stringGrade,
+         vecBoolRank, vecIntRank, vecDoubleRank, vecStringRank, stringRank,
          vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor,
          // a scalar instruction of one argument, on every element (2026-12-18)
          vecIntAbs, vecDoubleAbs

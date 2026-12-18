@@ -36,6 +36,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolGT` | Compares lexicographically, false before true, leaving both: `a b .vecBoolGT` gives a > b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolGTE` | Compares lexicographically, false before true, leaving both: `a b .vecBoolGTE` gives a ≥ b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolGather` | Takes the elements at several positions: `v p .vecBoolGather` gives v's element at each position in p, in p's order, where v is the top vector of bools and p the top vector of ints; each position is clamped into range; takes v and leaves p; refuses an empty vector of bools unless p is empty too. | `vecBool`, `vecInt` (read) | `vecBool`; may refuse |
+| `.vecBoolGrade` | Pushes the positions that would sort a vector of bools ascending, stably, as a vector of ints, consuming it: the position of the least element first. | `vecBool` | `vecInt` |
 | `.vecBoolIndexOf` | Finds x: `v x .vecBoolIndexOf` gives the index of its first occurrence, leaving both; refuses when x is absent. | `vecBool` (read), `bool` (read) | `int`; may refuse |
 | `.vecBoolIndexOfFrom` | Finds an element from an index: `v x i .vecBoolIndexOfFrom` gives the index of the first x in v at index i or later, leaving all three; refuses on a miss. | `vecBool` (read), `bool` (read), `int` (read) | `int`; may refuse |
 | `.vecBoolIndexOfRun` | Finds a run: `v w .vecBoolIndexOfRun` gives where w first occurs contiguously in v, leaving both; an empty w gives 0; refuses when absent. | `vecBool` (read), `vecBool` (read) | `int`; may refuse |
@@ -71,6 +72,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolPeekNth` | Picks an element: `v i .vecBoolPeekNth` gives element i, i clamped into range, leaving both; refuses an empty vector. | `vecBool` (read), `int` (read) | `bool`; may refuse |
 | `.vecBoolPushAll` | Pushes every element onto the bool stack, front to back, so the last element ends on top; consumes the vector. | `vecBool` | `bool`, one per step |
 | `.vecBoolQuote` | Wraps the vector in a one-item code block. | `vecBool` | `code` |
+| `.vecBoolRank` | Pushes each element's place in the sorted order of a vector of bools, as a vector of ints, consuming it: 0 for the least; equal elements rank in the order they stand. | `vecBool` | `vecInt` |
 | `.vecBoolReduce` | Folds the topmost function on `.function` that fits over a vector of bools from the first element, the running value in its first bool hole and the next element in its second; refuses an empty vector, or when none fits, filler runs short or steps run out. | `vecBool`, the topmost fitting `function` | `bool`; may refuse |
 | `.vecBoolRefAs` | Binds the top vector of bools to key k from `.int`, taking both and shadowing any older binding of k: `x k .vecBoolRefAs`. | `vecBool`, `int` | `binding` |
 | `.vecBoolRemove` | Removes every x: `v x .vecBoolRemove` gives v without its elements equal to x. | `vecBool`, `bool` | `vecBool` |

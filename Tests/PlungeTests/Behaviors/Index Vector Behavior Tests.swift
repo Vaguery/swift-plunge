@@ -182,4 +182,86 @@ struct IndexVectorBehaviorTests {
         #expect((inty.stacks[.int]!.first as? IntItem)?.value == 30)
         #expect(SequenceBehaviorTests.replays(inty, .int))
     }
+
+
+    // MARK: - Grading and ranking
+
+    @Test func `the grade is the positions that would sort`() {
+        #expect(Self.positions([VecIntItem([30, 10, 20]), instruction(.vecIntGrade)]) == [1, 2, 0])
+        #expect(Self.positions([VecDoubleItem([2.5, -1.0, 0.5]), instruction(.vecDoubleGrade)]) == [1, 2, 0])
+        #expect(Self.positions([VecStringItem(["cat", "ant", "bee"]), instruction(.vecStringGrade)]) == [1, 2, 0])
+        #expect(Self.positions([VecBoolItem([true, false, true]), instruction(.vecBoolGrade)]) == [1, 0, 2])
+        #expect(Self.positions([StringItem("cab"), instruction(.stringGrade)]) == [1, 2, 0])
+    }
+
+    @Test func `the rank is each element's place in the sorted order`() {
+        #expect(Self.positions([VecIntItem([30, 10, 20]), instruction(.vecIntRank)]) == [2, 0, 1])
+        #expect(Self.positions([VecDoubleItem([2.5, -1.0, 0.5]), instruction(.vecDoubleRank)]) == [2, 0, 1])
+        #expect(Self.positions([VecStringItem(["cat", "ant", "bee"]), instruction(.vecStringRank)]) == [2, 0, 1])
+        #expect(Self.positions([VecBoolItem([true, false, true]), instruction(.vecBoolRank)]) == [1, 0, 2])
+        #expect(Self.positions([StringItem("cab"), instruction(.stringRank)]) == [2, 0, 1])
+    }
+
+    @Test func `equal elements keep their order, and no two share a rank`() {
+        #expect(Self.positions([VecIntItem([5, 5, 3]), instruction(.vecIntGrade)]) == [2, 0, 1])
+        #expect(Self.positions([VecIntItem([5, 5, 3]), instruction(.vecIntRank)]) == [1, 2, 0])
+    }
+
+    @Test func `grading and ranking nothing give nothing`() {
+        #expect(Self.positions([VecStringItem([]), instruction(.vecStringGrade)]) == [])
+        #expect(Self.positions([StringItem(""), instruction(.stringRank)]) == [])
+    }
+
+    @Test func `grading and ranking take the collection`() {
+        let graded = Self.run([VecStringItem(["b", "a"]), instruction(.vecStringGrade)])
+        #expect(graded.stacks[.vecString]!.isEmpty)
+        // On `.vecInt` the positions replace the vector they were made from.
+        let ranked = Self.run([VecIntItem([30, 10, 20]), instruction(.vecIntRank)])
+        #expect(ranked.stacks[.vecInt]!.count == 1)
+        #expect(ranked.stacks[.error]!.isEmpty)
+    }
+
+    /// The law that makes a grade worth having, run for every collection.
+    @Test(arguments: [
+        (PushInstruction.vecBoolGrade, PushInstruction.vecBoolGather, PushInstruction.vecBoolSort),
+        (.vecIntGrade, .vecIntGather, .vecIntSort), (.vecDoubleGrade, .vecDoubleGather, .vecDoubleSort),
+        (.vecStringGrade, .vecStringGather, .vecStringSort), (.stringGrade, .stringGather, .stringSort)
+    ])
+    func `gathering a collection at its own grade sorts it`(
+        grade: PushInstruction, gather: PushInstruction, sort: PushInstruction
+    ) throws {
+        let collections: [PushInstruction: any Item] = [
+            .vecBoolGrade: VecBoolItem([true, false, true, false]), .vecIntGrade: VecIntItem([3, -1, 3, 0]),
+            .vecDoubleGrade: VecDoubleItem([2.5, -1.0, 2.5, 0.0]),
+            .vecStringGrade: VecStringItem(["cat", "ant", "cat", "bee"]), .stringGrade: StringItem("banana")
+        ]
+        let collection = try #require(collections[grade])
+        let stack = try #require(PushStack.defaultStack(for: collection))
+        // `v v .xGrade .xGather`: the copy is graded, and the original gathered at the grade.
+        let gathered = Self.run([collection, collection, instruction(grade), instruction(gather)])
+        let sorted = Self.run([collection, instruction(sort)])
+        let result = try #require(gathered.stacks[stack]!.first)
+        #expect(result.isEqual(to: try #require(sorted.stacks[stack]!.first)))
+        #expect(gathered.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(gathered, stack))
+    }
+
+    @Test func `one vector sorted by another`() {
+        // The names in order of their scores: grade the scores, gather the names.
+        let inty = Self.run([VecStringItem(["ant", "bee", "cat"]), VecDoubleItem([2.5, 0.5, 1.5]),
+                             instruction(.vecDoubleGrade), instruction(.vecStringGather)])
+        #expect((inty.stacks[.vecString]!.first as? VecStringItem)?.value == ["bee", "cat", "ant"])
+        #expect(SequenceBehaviorTests.replays(inty, .vecString))
+    }
+
+    @Test func `the grade of a grade is the rank`() {
+        let twice = Self.positions([VecIntItem([30, 10, 20, 10]), instruction(.vecIntGrade), instruction(.vecIntGrade)])
+        #expect(twice == Self.positions([VecIntItem([30, 10, 20, 10]), instruction(.vecIntRank)]))
+    }
+
+    @Test func `a grade and a rank replay from their cruxes`() {
+        #expect(SequenceBehaviorTests.replays(Self.run([VecStringItem(["b", "a"]), instruction(.vecStringGrade)]),
+                                              .vecInt))
+        #expect(SequenceBehaviorTests.replays(Self.run([StringItem("cab"), instruction(.stringRank)]), .vecInt))
+    }
 }

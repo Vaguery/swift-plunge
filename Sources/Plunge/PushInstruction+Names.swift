@@ -911,6 +911,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleGather: PushInstruction { .named(.vecDoubleGather) }
     static var vecStringGather: PushInstruction { .named(.vecStringGather) }
     static var stringGather: PushInstruction { .named(.stringGather) }
+    static var vecBoolGrade: PushInstruction { .named(.vecBoolGrade) }
+    static var vecIntGrade: PushInstruction { .named(.vecIntGrade) }
+    static var vecDoubleGrade: PushInstruction { .named(.vecDoubleGrade) }
+    static var vecStringGrade: PushInstruction { .named(.vecStringGrade) }
+    static var stringGrade: PushInstruction { .named(.stringGrade) }
+    static var vecBoolRank: PushInstruction { .named(.vecBoolRank) }
+    static var vecIntRank: PushInstruction { .named(.vecIntRank) }
+    static var vecDoubleRank: PushInstruction { .named(.vecDoubleRank) }
+    static var vecStringRank: PushInstruction { .named(.vecStringRank) }
+    static var stringRank: PushInstruction { .named(.stringRank) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }
