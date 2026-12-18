@@ -46,6 +46,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringGTE` | Compares in Unicode order, leaving both strings: `s t .stringGTE` gives s ≥ t. | `string` (read), `string` (read) | `bool` |
 | `.stringGTEach` | Pushes whether each char of a is greater than, in Unicode order, the matching char of b: `a b .stringGTEach`, where b is the top string and a the first one below it of the same length (a miss if there is none); leaves both. | `string` (read), the topmost fitting `string` (read) | `vecBool` |
 | `.stringGather` | Takes the elements at several positions: `v p .stringGather` gives v's element at each position in p, in p's order, where v is the top string and p the top vector of ints; each position is clamped into range; takes v and leaves p; refuses an empty string unless p is empty too. | `string`, `vecInt` (read) | `string`; may refuse |
+| `.stringGrade` | Pushes the positions that would sort a string's chars in Unicode order, stably, as a vector of ints, consuming it: the position of the least char first. | `string` | `vecInt` |
 | `.stringIndexOf` | Finds a char: `s c .stringIndexOf` gives the index of its first occurrence, leaving both; refuses when absent. | `string` (read), `char` (read) | `int`; may refuse |
 | `.stringIndexOfFrom` | Finds a char from an index: `s c i .stringIndexOfFrom` gives the index of the first c in s at index i or later, leaving all three; refuses on a miss. | `string` (read), `char` (read), `int` (read) | `int`; may refuse |
 | `.stringIndexOfRun` | Finds where t first occurs in s, in characters, leaving both: `s t .stringIndexOfRun`; an empty t gives 0; refuses when absent. | `string` (read), `string` (read) | `int`; may refuse |
@@ -89,6 +90,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringPushAllLetters` | Pushes each character as a one-character string, one per step, front to back; the empty string gives nothing. | `string` | `string`, one per step |
 | `.stringPushAllWords` | Pushes each whitespace-separated word of a string, one per step, front to back; a string with no words gives nothing. | `string` | `string`, one per step |
 | `.stringQuote` | Quotes a string as a one-item code block on `.code`. | `string` | `code` |
+| `.stringRank` | Pushes each char's place in the sorted order of a string, as a vector of ints, consuming it: 0 for the least; equal chars rank in the order they stand. | `string` | `vecInt` |
 | `.stringReduce` | Folds the topmost function on `.function` that fits over a string's chars from the first, the running value in its first char hole and the next char in its second; refuses an empty string, or when none fits, filler runs short or steps run out. | `string`, the topmost fitting `function` | `char`; may refuse |
 | `.stringRefAs` | Binds the top string to key k from `.int`, taking both and shadowing any older binding of k: `x k .stringRefAs`. | `string`, `int` | `binding` |
 | `.stringRemove` | Removes a char: `s c .stringRemove` gives s without its occurrences of c. | `string`, `char` | `string` |

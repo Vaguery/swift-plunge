@@ -69,6 +69,15 @@ has a form for every collection (`.stringGather` for a string's chars). Gatherin
 takes the collection and leaves the positions, so one vector of positions can
 put several collections in the same order.
 
+`.vecIntGrade` gives the positions that would sort a collection: `[30, 10, 20]`
+grades to `[1, 2, 0]`. Gathering a collection at its own grade sorts it, and
+gathering another at that grade puts it in the first one's order, so
+`names scores .vecDoubleGrade .vecStringGather` is the names in order of their
+scores. `.vecIntRank` gives each element's place in the sorted order instead,
+`[2, 0, 1]` for the same vector. Both take the collection, as `.vecIntSort`
+does, order as the sorts order, and are stable: equal elements keep their order,
+and no two share a rank.
+
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
 A vector of another length in between is passed over and left where it is:

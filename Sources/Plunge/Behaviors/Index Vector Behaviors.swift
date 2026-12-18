@@ -42,6 +42,23 @@
 //  Provenance: gathering rearranges, so each element is the element that went
 //  in, as a filter's and a sort's are.
 //
+//  - **`.vecIntGrade`** gives the positions that would sort a collection:
+//    `[30, 10, 20]` grades to `[1, 2, 0]`, since element 1 comes first, then 2,
+//    then 0. Gathering a collection at its own grade sorts it; gathering
+//    another collection at that grade puts it in the first one's order, which
+//    is how one vector is sorted by another.
+//  - **`.vecIntRank`** gives each element's place in the sorted order:
+//    `[30, 10, 20]` ranks as `[2, 0, 1]`. It is the grade turned inside out:
+//    the grade says which element goes to each place, the rank which place
+//    each element goes to.
+//
+//  **Grading and ranking take the collection** (the maintainer's ruling,
+//  2026-12-18): they turn it into something else, as `Sort` does, and a
+//  program that wants both dups it first. They order as the sorts order
+//  (false before true, NaN last, strings in Unicode order) and are stable, so
+//  equal elements keep their order: `[5, 5, 3]` grades to `[2, 0, 1]` and
+//  ranks as `[1, 2, 0]`. No two elements share a rank.
+//
 
 nonisolated extension Interpreter {
 
@@ -84,6 +101,54 @@ nonisolated extension Interpreter {
         .described("Finds every c: `s c .stringIndicesOf` gives the positions of all its occurrences, in order, "
                    + "as a vector of ints, leaving both; an empty vector when c is absent.")
 
+
+    // MARK: - Grading and ranking
+
+    /// The place each element goes to in stable order by `precedes`: the grade
+    /// (`sortedPositions`) inverted.
+    static func ranks<E>(_ values: [E], by precedes: (E, E) -> Bool) -> [Int] {
+        var result = Array(repeating: 0, count: values.count)
+        for (place, position) in sortedPositions(values, by: precedes).enumerated() { result[position] = place }
+        return result
+    }
+
+    static func gradeBehavior<V: VectorItem>(
+        _ label: PushInstruction, _ type: V.Type, by precedes: @escaping @Sendable (V.Element, V.Element) -> Bool
+    ) -> Behavior {
+        Behavior.operation(label, takes: V.self, gives: VecIntItem.self) { v in sortedPositions(v, by: precedes) }
+        .described("Pushes the positions that would sort a \(V.pushStack.noun) ascending, stably, as a vector of "
+                   + "ints, consuming it: the position of the least element first.")
+    }
+
+    static func rankBehavior<V: VectorItem>(
+        _ label: PushInstruction, _ type: V.Type, by precedes: @escaping @Sendable (V.Element, V.Element) -> Bool
+    ) -> Behavior {
+        Behavior.operation(label, takes: V.self, gives: VecIntItem.self) { v in ranks(v, by: precedes) }
+        .described("Pushes each element's place in the sorted order of a \(V.pushStack.noun), as a vector of "
+                   + "ints, consuming it: 0 for the least; equal elements rank in the order they stand.")
+    }
+
+    static let vecBoolGrade_Behavior = gradeBehavior(.vecBoolGrade, VecBoolItem.self, by: boolPrecedes)
+    static let vecIntGrade_Behavior = gradeBehavior(.vecIntGrade, VecIntItem.self) { $0 < $1 }
+    static let vecDoubleGrade_Behavior = gradeBehavior(.vecDoubleGrade, VecDoubleItem.self, by: doublePrecedes)
+    static let vecStringGrade_Behavior = gradeBehavior(.vecStringGrade, VecStringItem.self) { $0 < $1 }
+    static let stringGrade_Behavior =
+        Behavior.operation(.stringGrade, takes: StringItem.self, gives: VecIntItem.self) { s in
+            sortedPositions(Array(s)) { $0 < $1 }
+        }
+        .described("Pushes the positions that would sort a string's chars in Unicode order, stably, as a vector "
+                   + "of ints, consuming it: the position of the least char first.")
+
+    static let vecBoolRank_Behavior = rankBehavior(.vecBoolRank, VecBoolItem.self, by: boolPrecedes)
+    static let vecIntRank_Behavior = rankBehavior(.vecIntRank, VecIntItem.self) { $0 < $1 }
+    static let vecDoubleRank_Behavior = rankBehavior(.vecDoubleRank, VecDoubleItem.self, by: doublePrecedes)
+    static let vecStringRank_Behavior = rankBehavior(.vecStringRank, VecStringItem.self) { $0 < $1 }
+    static let stringRank_Behavior =
+        Behavior.operation(.stringRank, takes: StringItem.self, gives: VecIntItem.self) { s in
+            ranks(Array(s)) { $0 < $1 }
+        }
+        .described("Pushes each char's place in the sorted order of a string, as a vector of ints, consuming it: "
+                   + "0 for the least; equal chars rank in the order they stand.")
 
     // MARK: - The family
 
@@ -131,6 +196,12 @@ nonisolated extension Interpreter {
         .vecBoolGather: vecBoolGather_Behavior, .vecIntGather: vecIntGather_Behavior,
         .vecDoubleGather: vecDoubleGather_Behavior, .vecStringGather: vecStringGather_Behavior,
         .stringGather: stringGather_Behavior,
+        .vecBoolGrade: vecBoolGrade_Behavior, .vecIntGrade: vecIntGrade_Behavior,
+        .vecDoubleGrade: vecDoubleGrade_Behavior, .vecStringGrade: vecStringGrade_Behavior,
+        .stringGrade: stringGrade_Behavior,
+        .vecBoolRank: vecBoolRank_Behavior, .vecIntRank: vecIntRank_Behavior,
+        .vecDoubleRank: vecDoubleRank_Behavior, .vecStringRank: vecStringRank_Behavior,
+        .stringRank: stringRank_Behavior,
         .vecBoolIndices: vecBoolIndices_Behavior, .vecIntIndices: vecIntIndices_Behavior,
         .vecDoubleIndices: vecDoubleIndices_Behavior, .vecStringIndices: vecStringIndices_Behavior,
         .stringIndices: stringIndices_Behavior,
