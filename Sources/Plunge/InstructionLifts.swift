@@ -20,6 +20,11 @@
 /// runner.lift(giving: .vecStringFromVecInt)?.scalar    // .stringFromInt
 /// ```
 ///
+/// A lift may also run the other way across its arguments
+/// (``Kind-swift.enum/withCollection``): `.vecIntIndexOf` looks one value up in
+/// a collection, and `.vecIntIndexOfAll` looks up every element of a second
+/// collection in it.
+///
 /// A lifted instruction refuses where its scalar would, naming the element's
 /// index, so the two agree on what they refuse as well as on what they give.
 /// The one difference is in what a vector may hold that a scalar may not: a
@@ -38,6 +43,12 @@ public nonisolated struct InstructionLift: Hashable, Sendable {
         /// A scalar instruction of two arguments, applied to the matching
         /// elements of two collections of one length: `.intAdd` as `.vecIntAdd`.
         case pairwise
+        /// An instruction of one collection and one scalar, applied to that
+        /// collection and every element of a second collection, the fixed
+        /// collection first: `.vecIntIndexOf` as `.vecIntIndexOfAll`. The mirror
+        /// of ``withScalar``, where the scalar is fixed and the collection's
+        /// elements vary.
+        case withCollection
     }
 
     /// The scalar instruction.
@@ -73,6 +84,7 @@ nonisolated extension Interpreter {
         eachLifts.map { InstructionLift(scalar: $0, lifted: $1, kind: .each) }
         + withScalarLifts.map { InstructionLift(scalar: $0, lifted: $1, kind: .withScalar) }
         + pairwiseLifts.map { InstructionLift(scalar: $0, lifted: $1, kind: .pairwise) }
+        + withCollectionLifts.map { InstructionLift(scalar: $0, lifted: $1, kind: .withCollection) }
 
     private static let eachLifts: [(PushInstruction, PushInstruction)] = [
         // the sixteen conversions between scalar types
@@ -118,6 +130,24 @@ nonisolated extension Interpreter {
         (.doubleEq, .vecDoubleEqEach), (.doubleLT, .vecDoubleLTEach), (.doubleGT, .vecDoubleGTEach),
         (.stringEq, .vecStringEqEach), (.stringLT, .vecStringLTEach), (.stringGT, .vecStringGTEach),
         (.charEq, .stringEqEach), (.charLT, .stringLTEach), (.charGT, .stringGTEach)
+    ]
+
+    /// Lookups in one collection, for every element of another (2026-12-18).
+    ///
+    /// `Gather` is listed under `PeekNth`, which leaves its collection, since
+    /// that is the instruction a loop over positions can apply again and
+    /// again. `Nth` gives the same element and takes the collection with it.
+    /// Gather itself takes the collection and leaves the positions.
+    private static let withCollectionLifts: [(PushInstruction, PushInstruction)] = [
+        (.vecBoolIndexOf, .vecBoolIndexOfAll), (.vecIntIndexOf, .vecIntIndexOfAll),
+        (.vecDoubleIndexOf, .vecDoubleIndexOfAll), (.vecStringIndexOf, .vecStringIndexOfAll),
+        (.stringIndexOf, .stringIndexOfAll),
+        (.vecBoolContains, .vecBoolContainsEach), (.vecIntContains, .vecIntContainsEach),
+        (.vecDoubleContains, .vecDoubleContainsEach), (.vecStringContains, .vecStringContainsEach),
+        (.stringContains, .stringContainsEach),
+        (.vecBoolPeekNth, .vecBoolGather), (.vecIntPeekNth, .vecIntGather),
+        (.vecDoublePeekNth, .vecDoubleGather), (.vecStringPeekNth, .vecStringGather),
+        (.stringPeekNth, .stringGather)
     ]
 
     /// The lifts by their scalar, each list in the table's order.
