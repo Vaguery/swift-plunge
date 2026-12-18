@@ -8,6 +8,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecIntAbs` | Takes the absolute value of every element of a vector of ints; refuses when one is the most negative int, whose absolute value overflows, naming the index. | `vecInt` | `vecInt`; may refuse |
 | `.vecIntAdd` | Adds element by element: `a b .vecIntAdd` gives a[i] and b[i] combined, where b is the top vector of ints and a the first one below it of the same length (a miss if there is none); refuses on overflow, naming the index. | `vecInt`, the topmost fitting `vecInt` | `vecInt`; may refuse |
 | `.vecIntAddInt` | Adds every element and one int: `v k .vecIntAddInt` gives v[i] + k for each element, where v is the top vector of ints and k the top int; refuses on overflow, naming the index. | `vecInt`, `int` | `vecInt`; may refuse |
 | `.vecIntAllWhere` | Tells whether every element of a vector of ints (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of ints; refuses when none fits, filler runs short or steps run out. | `vecInt` (read), the topmost fitting `function` | `bool`; may refuse |

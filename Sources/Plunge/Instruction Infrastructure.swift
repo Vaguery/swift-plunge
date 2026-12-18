@@ -440,7 +440,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          // positions as vectors of ints (2026-12-18)
          vecBoolIndices, vecIntIndices, vecDoubleIndices, vecStringIndices, stringIndices,
          vecBoolIndicesOf, vecIntIndicesOf, vecDoubleIndicesOf, vecStringIndicesOf, stringIndicesOf,
-         vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor
+         vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor,
+         // a scalar instruction of one argument, on every element (2026-12-18)
+         vecIntAbs, vecDoubleAbs
 
     // Broadcast vector operations (2026-11-15): every element with one scalar.
     case vecIntAddInt, vecIntSubtractInt, vecIntMultiplyInt, vecIntQuotInt, vecIntModInt,

@@ -192,7 +192,7 @@ nonisolated extension Interpreter {
 
     static let doubleAbs_Behavior =
         Behavior.operation(.doubleAbs, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            try finite(abs(x), .doubleAbs, "\(x)")
+            try DoubleArithmetic.magnitude(x, .doubleAbs)
         }
         .described("Takes the absolute value; refuses a non-finite input.")
 

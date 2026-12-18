@@ -10,6 +10,13 @@
 //
 
 nonisolated enum IntArithmetic {
+    /// The absolute value, as `.intAbs` gives it: the most negative int, whose
+    /// absolute value overflows, is refused.
+    static func magnitude(_ x: Int, _ label: PushInstruction) throws(Refusal) -> Int {
+        guard x != .min else { throw Refusal("Overflow in .\(label): \(x)", kind: .overflow) }
+        return abs(x)
+    }
+
     static func add(_ y: Int, _ x: Int, _ label: PushInstruction) throws(Refusal) -> Int {
         let (result, overflowed) = y.addingReportingOverflow(x)
         guard !overflowed else { throw Refusal("Overflow in .\(label): \(y) + \(x)", kind: .overflow) }
@@ -47,6 +54,11 @@ nonisolated enum IntArithmetic {
 /// An infinite or NaN result is refused as overflow; a zero divisor, as for ints,
 /// as a division by zero.
 nonisolated enum DoubleArithmetic {
+    /// The absolute value, as `.doubleAbs` gives it: a non-finite input is refused.
+    static func magnitude(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try Interpreter.finite(abs(x), label, "\(x)")
+    }
+
     static func finite(_ result: Double, _ label: PushInstruction, _ text: @autoclosure () -> String)
         throws(Refusal) -> Double {
         guard !(result.isInfinite || result.isNaN) else {

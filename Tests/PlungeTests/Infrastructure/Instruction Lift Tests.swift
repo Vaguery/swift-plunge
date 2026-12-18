@@ -52,9 +52,10 @@ struct InstructionLiftTests {
 
     @Test func `the lifts of each kind, counted`() {
         let counts = Dictionary(grouping: Interpreter.lifts, by: \.kind).mapValues(\.count)
-        // 2026-12-18: the 16 conversions, 5 char tests and boolNot; 25 with one
-        // scalar; 26 pairwise (vecBoolEqEach has no twin with one bool).
-        #expect(counts == [.each: 22, .withScalar: 25, .pairwise: 26])
+        // 2026-12-18: the 16 conversions, 5 char tests, boolNot and the two
+        // absolute values; 25 with one scalar; 26 pairwise (vecBoolEqEach has
+        // no twin with one bool).
+        #expect(counts == [.each: 24, .withScalar: 25, .pairwise: 26])
     }
 
     /// `each` lifts are run against their scalars in the suites of the families
@@ -62,7 +63,27 @@ struct InstructionLiftTests {
     @Test func `every lift over single elements is one a family's suite runs`() {
         let tested = Set(LiftedConversionTests.lifts.map(\.lifted)).union(LiftedPredicateTests.lifts.map(\.lifted))
         let listed = Set(Interpreter.lifts.filter { $0.kind == .each }.map(\.lifted))
-        #expect(listed == tested.union([.vecBoolNot]))
+        #expect(listed == tested.union([.vecBoolNot]).union(Self.arithmeticOfOne.map(\.lifted)))
+    }
+
+    /// The lifts of one argument that stay within a type, run here against
+    /// their scalars. Negative, zero and positive elements, none refused.
+    static let arithmeticOfOne = Interpreter.lifts.filter { [.vecIntAbs, .vecDoubleAbs].contains($0.lifted) }
+
+    @Test(arguments: arithmeticOfOne)
+    func `a lift of one argument gives what its scalar gives for every element`(lift: InstructionLift) throws {
+        let collection = try Self.output(of: lift.lifted)
+        let whole: any Item = collection == .vecInt ? VecIntItem([-5, 0, 9]) : VecDoubleItem([-0.5, 0.0, 2.5])
+        let lifted = try #require(Self.run([whole, instruction(lift.lifted)]).stacks[collection]!.first)
+        let results = Interpreter.elements(of: lifted, .off).items
+        let elements = Interpreter.elements(of: whole, .off).items
+        try #require(results.count == elements.count)
+        let scalarStack = try Self.output(of: lift.scalar)
+        for index in elements.indices {
+            let alone = try #require(Self.run([elements[index], instruction(lift.scalar)]).stacks[scalarStack]!.first)
+            #expect(alone.isEqual(to: results[index]),
+                    "element \(index): \(alone.pretty()) alone, \(results[index].pretty()) lifted")
+        }
     }
 
     @Test(arguments: Interpreter.lifts)

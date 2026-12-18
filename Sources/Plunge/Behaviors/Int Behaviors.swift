@@ -132,8 +132,7 @@ nonisolated extension Interpreter {
 
     static let intAbs_Behavior =
         Behavior.operation(.intAbs, takes: IntItem.self, gives: IntItem.self) { x throws(Refusal) in
-            guard x != .min else { throw Refusal("Overflow in .intAbs: \(x)", kind: .overflow) }
-            return abs(x)
+            try IntArithmetic.magnitude(x, .intAbs)
         }
         .described("Takes the absolute value; refuses the most negative int, whose absolute value overflows.")
 

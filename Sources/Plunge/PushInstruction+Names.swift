@@ -910,6 +910,8 @@ public nonisolated extension PushInstruction {
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }
     static var vecBoolXor: PushInstruction { .named(.vecBoolXor) }
+    static var vecIntAbs: PushInstruction { .named(.vecIntAbs) }
+    static var vecDoubleAbs: PushInstruction { .named(.vecDoubleAbs) }
     static var vecIntAddInt: PushInstruction { .named(.vecIntAddInt) }
     static var vecIntSubtractInt: PushInstruction { .named(.vecIntSubtractInt) }
     static var vecIntMultiplyInt: PushInstruction { .named(.vecIntMultiplyInt) }

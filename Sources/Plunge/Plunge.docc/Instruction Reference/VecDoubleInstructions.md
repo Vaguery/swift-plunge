@@ -8,6 +8,7 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecDoubleAbs` | Takes the absolute value of every element of a vector of doubles; refuses a non-finite element, naming the index. | `vecDouble` | `vecDouble`; may refuse |
 | `.vecDoubleAdd` | Adds element by element: `a b .vecDoubleAdd` gives a[i] and b[i] combined, where b is the top vector of doubles and a the first one below it of the same length (a miss if there is none); refuses a result that is not finite, naming the index. | `vecDouble`, the topmost fitting `vecDouble` | `vecDouble`; may refuse |
 | `.vecDoubleAddDouble` | Adds every element and one double: `v k .vecDoubleAddDouble` gives v[i] + k for each element, where v is the top vector of doubles and k the top double; refuses a result that is not finite, naming the index. | `vecDouble`, `double` | `vecDouble`; may refuse |
 | `.vecDoubleAllWhere` | Tells whether every element of a vector of doubles (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of doubles; refuses when none fits, filler runs short or steps run out. | `vecDouble` (read), the topmost fitting `function` | `bool`; may refuse |

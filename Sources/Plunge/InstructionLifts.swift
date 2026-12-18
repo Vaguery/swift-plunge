@@ -89,7 +89,9 @@ nonisolated extension Interpreter {
         (.charIsWhitespace, .stringIsWhitespaceEach), (.charIsUpper, .stringIsUpperEach),
         (.charIsLower, .stringIsLowerEach),
         // logic
-        (.boolNot, .vecBoolNot)
+        (.boolNot, .vecBoolNot),
+        // magnitude
+        (.intAbs, .vecIntAbs), (.doubleAbs, .vecDoubleAbs)
     ]
 
     private static let withScalarLifts: [(PushInstruction, PushInstruction)] = [

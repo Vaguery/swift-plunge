@@ -194,6 +194,33 @@ struct ElementwiseBehaviorTests {
         #expect(inty.stacks[.error]!.count == 1)
     }
 
+    // MARK: - One vector, element by element
+
+    @Test func `the absolute value of every element`() {
+        let ints = Self.run([VecIntItem([-3, 0, 4]), instruction(.vecIntAbs)])
+        #expect(stackString(ints, .vecInt) == "[ [3, 0, 4] ]")
+        #expect(ints.stacks[.error]!.isEmpty)
+        #expect(Self.replays(ints, .vecInt))
+        let doubles = Self.run([VecDoubleItem([-1.5, 2.0, -0.0]), instruction(.vecDoubleAbs)])
+        #expect((doubles.stacks[.vecDouble]!.first as? VecDoubleItem)?.value == [1.5, 2.0, 0.0])
+        #expect(Self.replays(doubles, .vecDouble))
+    }
+
+    @Test func `the absolute values of an empty vector are an empty vector`() {
+        let inty = Self.run([VecIntItem([]), instruction(.vecIntAbs)])
+        #expect(stackString(inty, .vecInt) == "[ «vecInt []» ]")
+        #expect(inty.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `an element whose absolute value overflows refuses the whole, naming its index`() {
+        let inty = Self.run([VecIntItem([1, .min, -2]), instruction(.vecIntAbs)])
+        // The vector is taken, as `.intAbs` takes the int it refuses.
+        #expect(inty.stacks[.vecInt]!.isEmpty)
+        #expect(Self.errorKinds(inty) == [.overflow])
+        let message = (inty.stacks[.error]!.first as? ErrorItem)?.value ?? ""
+        #expect(message.contains("at index 1") && message.contains(".vecIntAbs"))
+    }
+
     @Test func `values do not depend on recording`() {
         let program: [any Item] = [VecIntItem([3, 1]), VecIntItem([9]), VecIntItem([2, 2]),
                                    instruction(.vecIntMultiply), VecIntItem([1, 1]), instruction(.vecIntGTEach)]
