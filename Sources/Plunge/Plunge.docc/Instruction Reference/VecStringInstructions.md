@@ -33,6 +33,10 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 | `.vecStringFindWhere` | Pushes the first element of a vector of strings for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of strings; refuses when there is none, or when none fits, filler runs short or steps run out. | `vecString` (read), the topmost fitting `function` | `string`; may refuse |
 | `.vecStringFirst` | Pushes the first element, consuming the vector; refuses an empty vector. | `vecString` | `string`; may refuse |
 | `.vecStringFrequencies` | Counts each distinct element: gives the distinct elements in ascending order, then a vector of ints with how many times each occurs. | `vecString` | `vecString`, `vecInt` |
+| `.vecStringFromString` | Converts every char of a string to a one-character string. | `string` | `vecString` |
+| `.vecStringFromVecBool` | Converts every bool to the string `true` or `false`. | `vecBool` | `vecString` |
+| `.vecStringFromVecDouble` | Converts every double to text, such as `2.5`, `1e-05`, `inf` or `nan`. | `vecDouble` | `vecString` |
+| `.vecStringFromVecInt` | Converts every int to its decimal text. | `vecInt` | `vecString` |
 | `.vecStringGT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecStringGT` gives a > b. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringGTE` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecStringGTE` gives a ≥ b. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringGTEach` | Pushes whether each element of a is greater than the matching element of b: `a b .vecStringGTEach`, where b is the top vector of strings and a the first one below it of the same length (a miss if there is none); leaves both. | `vecString` (read), the topmost fitting `vecString` (read) | `vecBool` |

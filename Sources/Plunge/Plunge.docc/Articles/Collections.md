@@ -80,6 +80,12 @@ vector replays as the element that went in.
   (`-305` gives `[3, 0, 5]`); `.intFromVecInt` reads them back.
 - `.vecDoubleFromVecInt`, `.vecIntFromVecDouble` (truncating) and
   `.vecIntFromVecBool` (true is 1) convert whole vectors.
+- Every conversion between two scalar types has a form like these, which
+  converts each element of a collection: `.vecStringFromVecInt` gives each
+  int's text, `.vecIntFromVecString` parses each string, and `.vecIntFromString`
+  and `.stringFromVecInt` go between a string and its chars' codes. A form
+  converts an element as its scalar does (`.intFromString`, `.charFromInt`), and
+  where the scalar would refuse, it refuses and names the index of the element.
 
 ## Pieces
 

@@ -104,19 +104,14 @@ nonisolated extension Interpreter {
     /// accent) has no single code, so it is an error.
     static let intFromChar_Behavior =
         Behavior.operation(.intFromChar, takes: CharItem.self, gives: IntItem.self) { c throws(Refusal) in
-            let scalars = c.unicodeScalars
-            guard scalars.count == 1, let scalar = scalars.first else {
-                throw Refusal("Several Unicode scalars in .intFromChar: \(c)", kind: .conversion)
-            }
-            return Int(scalar.value)
+            Int(try ScalarConversion.scalarValue(of: c, for: .intFromChar))
         }
         .described("Converts a char to its Unicode scalar value; refuses a char made of several scalars.")
 
     /// The string read as an integer; an error if it is not one.
     static let intFromString_Behavior =
         Behavior.operation(.intFromString, takes: StringItem.self, gives: IntItem.self) { s throws(Refusal) in
-            guard let v = Int(s) else { throw Refusal("Not an integer in .intFromString: \"\(s)\"", kind: .conversion) }
-            return v
+            try ScalarConversion.int(parsing: s, for: .intFromString)
         }
         .described("Parses a string as an integer; refuses one that is not.")
 

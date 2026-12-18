@@ -36,7 +36,10 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 | `.vecDoubleFindWhere` | Pushes the first element of a vector of doubles for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of doubles; refuses when there is none, or when none fits, filler runs short or steps run out. | `vecDouble` (read), the topmost fitting `function` | `double`; may refuse |
 | `.vecDoubleFirst` | Pushes the first element, consuming the vector; refuses an empty vector. | `vecDouble` | `double`; may refuse |
 | `.vecDoubleFrequencies` | Counts each distinct element: gives the distinct elements in ascending order, then a vector of ints with how many times each occurs. | `vecDouble` | `vecDouble`, `vecInt` |
+| `.vecDoubleFromString` | Converts every char of a string to its Unicode scalar value, as a double; refuses a char made of several scalars, naming the index. | `string` | `vecDouble`; may refuse |
+| `.vecDoubleFromVecBool` | Converts every bool: true is 1.0, false is 0.0. | `vecBool` | `vecDouble` |
 | `.vecDoubleFromVecInt` | Converts every int to the nearest double. | `vecInt` | `vecDouble` |
+| `.vecDoubleFromVecString` | Parses every string as a double; refuses one that is not a number or that reads as infinite or NaN, naming the index. | `vecString` | `vecDouble`; may refuse |
 | `.vecDoubleGT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecDoubleGT` gives a > b; a NaN sorts above every number. | `vecDouble` (read), `vecDouble` (read) | `bool` |
 | `.vecDoubleGTE` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecDoubleGTE` gives a > b or a = b; a NaN sorts above every number and equals any other NaN. | `vecDouble` (read), `vecDouble` (read) | `bool` |
 | `.vecDoubleGTEach` | Pushes whether each element of a is greater than the matching element of b: `a b .vecDoubleGTEach`, where b is the top vector of doubles and a the first one below it of the same length (a miss if there is none); leaves both. | `vecDouble` (read), the topmost fitting `vecDouble` (read) | `vecBool` |

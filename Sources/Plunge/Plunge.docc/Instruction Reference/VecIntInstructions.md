@@ -35,8 +35,10 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntFirst` | Pushes the first element, consuming the vector; refuses an empty vector. | `vecInt` | `int`; may refuse |
 | `.vecIntFrequencies` | Counts each distinct element: gives the distinct elements in ascending order, then a vector of ints with how many times each occurs, on top. | `vecInt` | `vecInt`, `vecInt` |
 | `.vecIntFromInt` | The decimal digits of an int, most significant first, ignoring its sign: `-305 .vecIntFromInt` gives [3, 0, 5]. | `int` | `vecInt` |
+| `.vecIntFromString` | Converts every char of a string to its Unicode scalar value; refuses a char made of several scalars, naming the index. | `string` | `vecInt`; may refuse |
 | `.vecIntFromVecBool` | Converts every bool: true is 1, false is 0. | `vecBool` | `vecInt` |
 | `.vecIntFromVecDouble` | Converts every double, truncating toward zero; refuses one that is not finite or out of range, naming the index. | `vecDouble` | `vecInt`; may refuse |
+| `.vecIntFromVecString` | Parses every string as an integer; refuses one that is not, naming the index. | `vecString` | `vecInt`; may refuse |
 | `.vecIntGT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecIntGT` gives a > b. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntGTE` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecIntGTE` gives a ≥ b. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntGTEach` | Pushes whether each element of a is greater than the matching element of b: `a b .vecIntGTEach`, where b is the top vector of ints and a the first one below it of the same length (a miss if there is none); leaves both. | `vecInt` (read), the topmost fitting `vecInt` (read) | `vecBool` |
