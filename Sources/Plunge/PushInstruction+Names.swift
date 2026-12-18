@@ -875,6 +875,11 @@ public nonisolated extension PushInstruction {
     static var stringEqEach: PushInstruction { .named(.stringEqEach) }
     static var stringLTEach: PushInstruction { .named(.stringLTEach) }
     static var stringGTEach: PushInstruction { .named(.stringGTEach) }
+    static var stringIsDigitEach: PushInstruction { .named(.stringIsDigitEach) }
+    static var stringIsLetterEach: PushInstruction { .named(.stringIsLetterEach) }
+    static var stringIsWhitespaceEach: PushInstruction { .named(.stringIsWhitespaceEach) }
+    static var stringIsUpperEach: PushInstruction { .named(.stringIsUpperEach) }
+    static var stringIsLowerEach: PushInstruction { .named(.stringIsLowerEach) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }

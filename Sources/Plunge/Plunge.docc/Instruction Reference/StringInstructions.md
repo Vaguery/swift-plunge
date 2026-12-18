@@ -52,7 +52,12 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringIndexOfWhere` | Pushes the index of the first element of a string for which the topmost bool-valued function on `.function` that fits gives true, leaving the string; refuses when there is none, or when none fits, filler runs short or steps run out. | `string` (read), the topmost fitting `function` | `int`; may refuse |
 | `.stringInterleave` | Interleaves chars: `a b .stringInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `string`, `string` | `string` |
 | `.stringIntersect` | Filters: `a b .stringIntersect` keeps the chars of a that also occur in b, in a's order, repeats included. | `string`, `string` | `string` |
+| `.stringIsDigitEach` | Pushes whether each char of a string stands for a whole number, in any script, as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
+| `.stringIsLetterEach` | Pushes whether each char of a string is a letter, in any script, as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
+| `.stringIsLowerEach` | Pushes whether each char of a string is lowercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsSubset` | Tells whether every char of a occurs in b: `a b .stringIsSubset`, leaving both. | `string` (read), `string` (read) | `bool` |
+| `.stringIsUpperEach` | Pushes whether each char of a string is uppercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
+| `.stringIsWhitespaceEach` | Pushes whether each char of a string is whitespace (space, tab, newline and the like), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringItemIsEmpty` | Tests whether the string is empty, leaving the string. | `string` (read) | `bool` |
 | `.stringLT` | Compares in Unicode order, leaving both strings: `s t .stringLT` gives s < t. | `string` (read), `string` (read) | `bool` |
 | `.stringLTChar` | Pushes whether each char of a string is less than one char: `s c .stringLTChar` gives v[i] < k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |

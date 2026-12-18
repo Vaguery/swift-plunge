@@ -64,8 +64,10 @@ code block is `( )`.
 - When an instruction combines every element of a collection with one value
   from another stack, that value's type ends the name: `.vecIntAddInt` adds one
   int to every element, and `.vecIntGTInt` compares every element with one int.
-  `Each` ends the name of a comparison between two collections, element by
-  element (`.vecIntGTEach`), where the bare `.vecIntGT` compares the two wholes.
+  `Each` ends the name of a test made element by element, whose answers come
+  as a vector of bools: `.vecIntGTEach` compares two vectors' elements, and
+  `.stringIsDigitEach` tests every char of a string. The bare name speaks of the
+  whole: `.vecIntGT` compares two vectors.
 - Another interpreter's instruction keeps its own spelling and gets no dot, and
   names its source: `exec_if` (in Clojush and Propeller).
 

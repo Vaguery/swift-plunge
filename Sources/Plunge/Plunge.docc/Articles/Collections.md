@@ -30,7 +30,10 @@ value, `v k .vecIntGTInt` gives whether each element is greater than k, with
 (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`). `s c .stringEqChar`
 does the same for a string's chars. Like every comparison, these leave their
 arguments in place. Two strings compare char by char with `.stringEqEach`,
-`.stringLTEach` and `.stringGTEach`.
+`.stringLTEach` and `.stringGTEach`. `.stringIsDigitEach` gives whether each
+char of a string is a digit, and `.stringIsLetterEach`, `.stringIsWhitespaceEach`,
+`.stringIsUpperEach` and `.stringIsLowerEach` ask the other questions a single
+char can be asked.
 
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.

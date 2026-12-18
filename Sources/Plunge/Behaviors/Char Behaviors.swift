@@ -50,15 +50,15 @@ nonisolated extension Interpreter {
         .described("Compares in Unicode order, leaving both chars: `a b .charGTE` gives a ≥ b.")
 
     static let charIsDigit_Behavior =
-        Behavior.operation(.charIsDigit, reads: CharItem.self, gives: BoolItem.self) { x in x.isWholeNumber }
+        Behavior.operation(.charIsDigit, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isDigit(x) }
         .described("Tests whether the char stands for a whole number, in any script, leaving the char.")
 
     static let charIsLetter_Behavior =
-        Behavior.operation(.charIsLetter, reads: CharItem.self, gives: BoolItem.self) { x in x.isLetter }
+        Behavior.operation(.charIsLetter, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isLetter(x) }
         .described("Tests whether the char is a letter, in any script, leaving the char.")
 
     static let charIsWhitespace_Behavior =
-        Behavior.operation(.charIsWhitespace, reads: CharItem.self, gives: BoolItem.self) { x in x.isWhitespace }
+        Behavior.operation(.charIsWhitespace, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isWhitespace(x) }
         .described("Tests whether the char is whitespace (space, tab, newline and the like), leaving the char.")
 
     static let charLT_Behavior =
@@ -100,11 +100,11 @@ nonisolated extension Interpreter {
         .described("Lowercases a char by Unicode's default rules; refuses one whose lowercase is several chars.")
 
     static let charIsUpper_Behavior =
-        Behavior.operation(.charIsUpper, reads: CharItem.self, gives: BoolItem.self) { x in x.isUppercase }
+        Behavior.operation(.charIsUpper, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isUpper(x) }
         .described("Tests whether the char is uppercase, leaving the char; a char with no case gives false.")
 
     static let charIsLower_Behavior =
-        Behavior.operation(.charIsLower, reads: CharItem.self, gives: BoolItem.self) { x in x.isLowercase }
+        Behavior.operation(.charIsLower, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isLower(x) }
         .described("Tests whether the char is lowercase, leaving the char; a char with no case gives false.")
 
 
