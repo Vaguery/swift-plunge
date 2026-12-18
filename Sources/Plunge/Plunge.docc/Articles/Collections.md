@@ -38,18 +38,24 @@ char of a string is a digit, and `.stringIsLetterEach`, `.stringIsWhitespaceEach
 char can be asked.
 
 A vector of bools made this way is a *mask*: it says which elements are meant.
-`.vecBoolIndicesOfTrue` gives their positions, and `m v .vecIntKeepWhere` keeps
+`.vecBoolIndicesOfTrue` gives their positions, and `v m .vecIntKeepWhere` keeps
 the elements of v where m is true, with a form for every collection
 (`.stringKeepWhere` for a string's chars). The mask is found as a second vector
 is: v is the top collection, and m is the first vector of bools, from the top of
 `.vecBool` down, with as many elements as v. Keeping takes the collection and
 leaves the mask, so one mask can be laid over several collections in turn.
 
-Two more instructions use a mask the same way. `m a b .vecIntSelect` chooses
+Two more instructions use a mask the same way. `a b m .vecIntSelect` chooses
 element by element between two vectors of one length: `a[i]` where m is true and
 `b[i]` elsewhere, the one written first taken on true, as `.execIf` takes its
-first code block. `m v x .vecIntSetWhere` puts the one value x wherever m is
+first code block. `v x m .vecIntSetWhere` puts the one value x wherever m is
 true. Both have a form for every collection.
+
+All three are written with the collection first and the mask last, as
+`v i .vecIntNth` puts the index last: what says *which* comes after what it
+chooses from. The order only shows where the collection is itself a vector of
+bools. There the mask is the top vector, and the collection is the first one
+below it of the same length: `v m .vecBoolKeepWhere`.
 
 Positions can be had as a vector of ints, too. `.vecIntIndices` gives every
 position of a collection, `[0, 1, …]`, and `v x .vecIntIndicesOf` gives every

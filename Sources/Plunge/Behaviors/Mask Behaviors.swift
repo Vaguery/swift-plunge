@@ -11,14 +11,21 @@
 //
 //  - **`.vecBoolIndicesOfTrue`** turns a mask into positions: `[false, true,
 //    true]` gives `[1, 2]`.
-//  - **`m v .vecIntKeepWhere`** keeps the elements of v where m is true, in
+//  - **`v m .vecIntKeepWhere`** keeps the elements of v where m is true, in
 //    order: a filter with the test already made. There is one for every
 //    collection.
-//  - **`m a b .vecIntSelect`** chooses element by element between two
+//  - **`a b m .vecIntSelect`** chooses element by element between two
 //    collections: a[i] where m is true, b[i] elsewhere. The vector form of
 //    `.execIf`, and it reads the same way: the one written first is the one
 //    taken on true.
-//  - **`m v x .vecIntSetWhere`** puts one value, x, wherever m is true.
+//  - **`v x m .vecIntSetWhere`** puts one value, x, wherever m is true.
+//
+//  **The collection is written first and the mask last** (the maintainer's
+//  ruling, 2026-12-18: "v which"). Whatever says *which* elements comes after
+//  the thing it chooses from, as `v i .vecIntNth` already has it, and as
+//  `v p .vecIntGather` has it for positions. These were first written mask
+//  first (`m v`); the order only shows where the collection is itself a vector
+//  of bools, below.
 //
 //  **The mask is found, anchored on the collection** (the maintainer's ruling,
 //  2026-12-18). The mask is on `.vecBool` and the collection on a stack of its
@@ -38,10 +45,11 @@
 //  function. A function is cheap to come by, since every starved instruction
 //  leaves one, and a mask is the saved result of a computation.
 //
-//  For `.vecBoolKeepWhere` both are on `.vecBool`: `v` is the top vector and `m`
+//  For `.vecBoolKeepWhere` both are on `.vecBool`, and written `v m` the mask
+//  is the one on top. So there `m` is the top vector, read and left, and `v` is
 //  the first one below it of the same length, exactly as the `Each` family
-//  pairs. That is why the pair is written mask first, `m v`: a crux that pushes
-//  them in that order leaves `v` on top, whichever stacks they are on.
+//  pairs. `.vecBoolSelect` and `.vecBoolSetWhere` find theirs the same way. A
+//  miss there takes nothing, since the only argument resolved was read.
 //
 //  Provenance: keeping is a rearrangement of elements, so each element kept is
 //  the element that went in (as a filter's are). The collection is a new value
@@ -59,26 +67,36 @@ nonisolated extension Interpreter {
         .described("Pushes the positions of a vector of bools' true elements, in order, as a vector of ints, "
                    + "leaving the vector of bools; none gives an empty vector.")
 
-    /// `m v .label`: the elements of `v` where `m` is true.
+    /// Whether a candidate has as many elements as the first argument resolved:
+    /// the collection, or on `.vecBool` the mask.
+    static let fitsFirstArgument: @Sendable (any Item, [any Item]) -> Bool = { candidate, claimed in
+        Behavior.sameLength(candidate, claimed[0])
+    }
+
+    /// `v m .label`: the elements of `v` where `m` is true.
     static func keepWhere(_ label: PushInstruction, on stack: PushStack) -> Behavior {
-        // `claimed[0]` is `v`, the collection already taken from the top of its stack.
-        let fitsCollection: @Sendable (any Item, [any Item]) -> Bool = { mask, claimed in
-            Behavior.sameLength(mask, claimed[0])
-        }
-        return Behavior(label, requires: [.takes(stack), .readsFirst(.vecBool, matching: fitsCollection)],
-                        tags: [], behaviorClass: .operation,
+        // On `.vecBool` the mask is the top vector and the collection is found
+        // below it; elsewhere the collection is on top and the mask is found.
+        let sameStack = stack == .vecBool
+        let requirements: [Requirement] = sameStack
+            ? [.reads(.vecBool), .takesFirst(.vecBool, matching: fitsFirstArgument)]
+            : [.takes(stack), .readsFirst(.vecBool, matching: fitsFirstArgument)]
+        return Behavior(label, requires: requirements, tags: [], behaviorClass: .operation,
                         body: .values { a, recording in
-                            // The planner took `a[1]` from `.vecBool`, which holds nothing else.
-                            guard let mask = a[1].exactly(VecBoolItem.self)?.value else { return [] }
+                            let (collection, read) = sameStack ? (a[1], a[0]) : (a[0], a[1])
+                            // The planner took `read` from `.vecBool`, which holds nothing else.
+                            guard let mask = read.exactly(VecBoolItem.self)?.value else { return [] }
                             let kept = mask.indices.filter { mask[$0] }
                             let call = recording(Behavior.reading(
-                                [.vecBool: 1], producing: stack, from: [a[1], a[0], InstructionItem(label)]))
-                            return [Router(stack, Interpreter.elements(of: a[0], recording).rebuild(kept, call))]
+                                [.vecBool: 1], producing: stack, from: [collection, read, InstructionItem(label)]))
+                            return [Router(stack, Interpreter.elements(of: collection, recording).rebuild(kept, call))]
                         }, produces: .results([stack]))
-        .described("Keeps the elements where a mask is true, in order: `m v .\(label)`, where v is the top "
-                   + "\(stack.noun) and m the first vector of bools, from the top of `.vecBool` down"
-                   + (stack == .vecBool ? " below v," : ",")
-                   + " with as many elements (a miss if there is none); takes v and leaves m.")
+        .described("Keeps the elements where a mask is true, in order: `v m .\(label)`, where "
+                   + (sameStack
+                      ? "m is the top vector of bools and v the first one below it with as many elements"
+                      : "v is the top \(stack.noun) and m the first vector of bools, from the top of `.vecBool` "
+                        + "down, with as many elements")
+                   + " (a miss if there is none); takes v and leaves m.")
     }
 
     static let vecBoolKeepWhere_Behavior = keepWhere(.vecBoolKeepWhere, on: .vecBool)
@@ -90,11 +108,13 @@ nonisolated extension Interpreter {
 
     // MARK: - Choosing between two collections
     //
-    // `m a b .vecIntSelect`. `b` is the top collection and `a` the first one
+    // `a b m .vecIntSelect`. `b` is the top collection and `a` the first one
     // below it of the same length, as the `Each` family pairs; `m` is the first
-    // vector of bools of that length, as `KeepWhere` finds its mask. Both
-    // collections are taken and the mask is left. Every element chosen is the
-    // element that went in, from whichever collection it came.
+    // vector of bools of that length, as `KeepWhere` finds its mask. On
+    // `.vecBool` the mask is the top vector, and `b` and `a` are the first two
+    // below it of its length. Both collections are taken and the mask is left.
+    // Every element chosen is the element that went in, from whichever
+    // collection it came.
 
     /// The requirements and the record every `Select` shares. `build` makes the
     /// result from `a`, `b`, the mask and the history to give it.
@@ -102,26 +122,31 @@ nonisolated extension Interpreter {
         _ label: PushInstruction, on stack: PushStack,
         _ build: @escaping @Sendable (any Item, any Item, [Bool], [any Item], ProvenanceRecording) -> (any Item)?
     ) -> Behavior {
-        // `claimed[0]` is `b`, the collection already taken from the top of its stack.
-        let fitsTop: @Sendable (any Item, [any Item]) -> Bool = { candidate, claimed in
-            Behavior.sameLength(candidate, claimed[0])
-        }
-        return Behavior(label, requires: [.takes(stack), .takesFirst(stack, matching: fitsTop),
-                                          .readsFirst(.vecBool, matching: fitsTop)],
-                        tags: [], behaviorClass: .operation,
+        // Resolved in order: on `.vecBool` the mask, then b, then a; elsewhere b,
+        // then a, then the mask.
+        let sameStack = stack == .vecBool
+        let requirements: [Requirement] = sameStack
+            ? [.reads(.vecBool), .takesFirst(.vecBool, matching: fitsFirstArgument),
+               .takesFirst(.vecBool, matching: fitsFirstArgument)]
+            : [.takes(stack), .takesFirst(stack, matching: fitsFirstArgument),
+               .readsFirst(.vecBool, matching: fitsFirstArgument)]
+        return Behavior(label, requires: requirements, tags: [], behaviorClass: .operation,
                         body: .values { args, recording in
-                            guard let mask = args[2].exactly(VecBoolItem.self)?.value else { return [] }
+                            let (a, b, read) = sameStack ? (args[2], args[1], args[0]) : (args[1], args[0], args[2])
+                            guard let mask = read.exactly(VecBoolItem.self)?.value else { return [] }
                             let call = recording(Behavior.reading(
-                                [.vecBool: 1], producing: stack,
-                                from: [args[2], args[1], args[0], InstructionItem(label)]))
-                            guard let chosen = build(args[1], args[0], mask, call, recording) else { return [] }
+                                [.vecBool: 1], producing: stack, from: [a, b, read, InstructionItem(label)]))
+                            guard let chosen = build(a, b, mask, call, recording) else { return [] }
                             return [Router(stack, chosen)]
                         }, produces: .results([stack]))
-        .described("Chooses element by element between two: `m a b .\(label)` gives a[i] where m is true and b[i] "
-                   + "elsewhere, where b is the top \(stack.noun), a the first one below it of the same length, "
-                   + "and m the first vector of bools"
-                   + (stack == .vecBool ? " below them" : "")
-                   + " of that length (a miss if either is absent); takes a and b and leaves m.")
+        .described("Chooses element by element between two: `a b m .\(label)` gives a[i] where m is true and b[i] "
+                   + "elsewhere, where "
+                   + (sameStack
+                      ? "m is the top vector of bools, and b and a the first two below it of the same length, b "
+                        + "the higher"
+                      : "b is the top \(stack.noun), a the first one below it of the same length, and m the first "
+                        + "vector of bools of that length")
+                   + " (a miss if any is absent); takes a and b and leaves m.")
     }
 
     static func selectVector<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
@@ -154,33 +179,41 @@ nonisolated extension Interpreter {
 
     // MARK: - One value wherever the mask is true
     //
-    // `m v x .vecIntSetWhere`. `v` is the top collection, `x` the top value of
-    // its element type, and `m` the first vector of bools of `v`'s length. The
-    // collection and the value are taken and the mask is left. An element set is
-    // the value that went in; the others are the elements that were there.
+    // `v x m .vecIntSetWhere`. `v` is the top collection, `x` the top value of
+    // its element type, and `m` the first vector of bools of `v`'s length. On
+    // `.vecBool` the mask is the top vector and `v` the first below it of its
+    // length. The collection and the value are taken and the mask is left. An
+    // element set is the value that went in; the others are the elements that
+    // were there.
 
     static func settingWhere(
         _ label: PushInstruction, on stack: PushStack, with scalar: PushStack,
         _ build: @escaping @Sendable (any Item, any Item, [Bool], [any Item], ProvenanceRecording) -> (any Item)?
     ) -> Behavior {
-        let fitsCollection: @Sendable (any Item, [any Item]) -> Bool = { mask, claimed in
-            Behavior.sameLength(mask, claimed[0])
-        }
-        return Behavior(label, requires: [.takes(stack), .takes(scalar),
-                                          .readsFirst(.vecBool, matching: fitsCollection)],
-                        tags: [], behaviorClass: .operation,
+        // Resolved in order: on `.vecBool` the mask, the collection, then the
+        // value; elsewhere the collection, the value, then the mask.
+        let sameStack = stack == .vecBool
+        let requirements: [Requirement] = sameStack
+            ? [.reads(.vecBool), .takesFirst(.vecBool, matching: fitsFirstArgument), .takes(scalar)]
+            : [.takes(stack), .takes(scalar), .readsFirst(.vecBool, matching: fitsFirstArgument)]
+        return Behavior(label, requires: requirements, tags: [], behaviorClass: .operation,
                         body: .values { args, recording in
-                            guard let mask = args[2].exactly(VecBoolItem.self)?.value else { return [] }
+                            let (collection, value, read) = sameStack
+                                ? (args[1], args[2], args[0]) : (args[0], args[1], args[2])
+                            guard let mask = read.exactly(VecBoolItem.self)?.value else { return [] }
                             let call = recording(Behavior.reading(
                                 [.vecBool: 1], producing: stack,
-                                from: [args[2], args[0], args[1], InstructionItem(label)]))
-                            guard let set = build(args[0], args[1], mask, call, recording) else { return [] }
+                                from: [collection, value, read, InstructionItem(label)]))
+                            guard let set = build(collection, value, mask, call, recording) else { return [] }
                             return [Router(stack, set)]
                         }, produces: .results([stack]))
-        .described("Puts one \(scalar.noun) wherever a mask is true: `m v x .\(label)`, where v is the top "
-                   + "\(stack.noun), x the top \(scalar.noun), and m the first vector of bools"
-                   + (stack == .vecBool ? " below v" : "")
-                   + " with as many elements as v (a miss if there is none); takes v and x and leaves m.")
+        .described("Puts one \(scalar.noun) wherever a mask is true: `v x m .\(label)`, where "
+                   + (sameStack
+                      ? "m is the top vector of bools, v the first one below it with as many elements, and x the "
+                        + "top \(scalar.noun)"
+                      : "v is the top \(stack.noun), x the top \(scalar.noun), and m the first vector of bools "
+                        + "with as many elements as v")
+                   + " (a miss if there is none); takes v and x and leaves m.")
     }
 
     static func setWhereVector<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {

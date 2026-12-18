@@ -95,7 +95,8 @@ struct MaskBehaviorTests {
         ]
         let collection = try #require(collections[keep])
         let stack = try #require(PushStack.defaultStack(for: collection))
-        let inty = Self.run([VecBoolItem([true, false, true]), collection, instruction(keep)])
+        // Written `v m`, which is the order that matters where both are vectors of bools.
+        let inty = Self.run([collection, VecBoolItem([true, false, true]), instruction(keep)])
         #expect(inty.stacks[.error]!.isEmpty)
         #expect(SequenceBehaviorTests.replays(inty, stack))
     }
@@ -135,20 +136,40 @@ struct MaskBehaviorTests {
         #expect(inty.stacks[.vecBool]!.count == 1)
     }
 
-    @Test func `on vecBool the mask is the first one below the top of the same length`() {
-        // Written mask first: `m v .vecBoolKeepWhere`.
-        let inty = Self.run([VecBoolItem([true, false, true]), VecBoolItem([false, true, true]),
-                             instruction(.vecBoolKeepWhere)])
+    // Until 2026-12-18 these three were written mask first (`m v`), so on
+    // `.vecBool` the collection was the top vector. The maintainer ruled the
+    // collection first and the mask last (`v m`); the programs and the values
+    // expected below follow that.
+
+    @Test func `on vecBool the mask is the top vector and the collection the first below of its length`() {
+        // Written `v m .vecBoolKeepWhere`. The vector of two between them is passed over and left.
+        let inty = Self.run([VecBoolItem([true, true, false]), VecBoolItem([false, false]),
+                             VecBoolItem([true, false, true]), instruction(.vecBoolKeepWhere)])
         // The result is on top, with the mask it read just beneath.
         let vectors = inty.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
-        #expect(vectors == [[false, true], [true, false, true]])
+        #expect(vectors == [[true, false], [true, false, true], [false, false]])
+        #expect(inty.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `on vecBool what is kept replays from its crux`() {
+        let inty = Self.run([VecBoolItem([true, true, false]), VecBoolItem([true, false, true]),
+                             instruction(.vecBoolKeepWhere)])
         #expect(SequenceBehaviorTests.replays(inty, .vecBool))
+    }
+
+    @Test func `on vecBool a mask with no collection of its length is a miss that takes nothing`() {
+        let inty = Self.run([VecBoolItem([true, true]), VecBoolItem([true, false, true]),
+                             instruction(.vecBoolKeepWhere)])
+        // The mask was only read, and nothing else was found to take.
+        #expect(inty.stacks[.vecBool]!.count == 2)
+        #expect((inty.stacks[.error]!.first as? ErrorItem)?.kind == .notFound)
     }
 
     // MARK: - Choosing between two
 
     @Test func `select takes the first-written collection where the mask is true`() {
-        // `m a b`: a where true, b elsewhere, as `( then ) ( else ) .execIf` reads.
+        // `a b m`: a where true, b elsewhere, as `( then ) ( else ) .execIf` reads. The mask is on a stack
+        // of its own here, so when it was pushed makes no difference.
         let mask = VecBoolItem([true, false, true])
         let ints = Self.run([mask, VecIntItem([1, 2, 3]), VecIntItem([10, 20, 30]), instruction(.vecIntSelect)])
         #expect((ints.stacks[.vecInt]!.first as? VecIntItem)?.value == [1, 20, 3])
@@ -194,11 +215,11 @@ struct MaskBehaviorTests {
     }
 
     @Test func `select on vectors of bools finds all three on one stack`() {
-        // `m a b`: b on top, a below it, m below them.
-        let inty = Self.run([VecBoolItem([true, false]), VecBoolItem([true, true]), VecBoolItem([false, false]),
+        // `a b m`: m on top, b below it, a below them. Element 0 is a's and element 1 is b's.
+        let inty = Self.run([VecBoolItem([false, true]), VecBoolItem([true, true]), VecBoolItem([true, false]),
                              instruction(.vecBoolSelect)])
         let vectors = inty.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
-        #expect(vectors == [[true, false], [true, false]])
+        #expect(vectors == [[false, true], [true, false]])
         #expect(SequenceBehaviorTests.replays(inty, .vecBool))
     }
 
@@ -224,9 +245,12 @@ struct MaskBehaviorTests {
         #expect((strings.stacks[.vecString]!.first as? VecStringItem)?.value == ["-", "b", "-"])
         let text = Self.run([mask, StringItem("abc"), CharItem("_"), instruction(.stringSetWhere)])
         #expect((text.stacks[.string]!.first as? StringItem)?.value == "_b_")
-        let bools = Self.run([mask, VecBoolItem([false, false, false]), BoolItem(true),
+        // `v x m`: on `.vecBool` the mask is the top vector, left beneath the result.
+        let bools = Self.run([VecBoolItem([true, true, true]), BoolItem(false), VecBoolItem([true, false, false]),
                               instruction(.vecBoolSetWhere)])
-        #expect((bools.stacks[.vecBool]!.first as? VecBoolItem)?.value == [true, false, true])
+        #expect(bools.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
+                == [[false, true, true], [true, false, false]])
+        #expect(SequenceBehaviorTests.replays(bools, .vecBool))
     }
 
     @Test func `set-where takes the collection and the value, and leaves the mask`() {
