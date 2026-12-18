@@ -34,6 +34,17 @@ struct SourceTraceTests {
         #expect(result.tops.first { $0.stack == .bool }?.reach.literals == [5])
     }
 
+    @Test("Each node in a top's history is placed at the step that made it; a literal at none")
+    func nodeSteps() throws {
+        // 0: 1   1: 2   2: .intAdd   3: 3   4: .intMultiply
+        let result = trace([IntItem(1), IntItem(2), instruction(.intAdd), IntItem(3), instruction(.intMultiply)])
+        let top = try #require(result.tops.first { $0.stack == .int })
+        #expect(result.step(making: top.item) == 4)
+        let arguments = top.item.call.prefix(top.item.callArgumentCount)
+        #expect(arguments.map { result.step(making: $0) } == [2, nil], "the sum's node, then the literal 3")
+        #expect(result.step(making: IntItem(9)) == nil, "an item with no history")
+    }
+
     @Test("A constant whose value is a stand-in is placed at the constant's position")
     func standInConstant() {
         // 0: .constant0   1: 2   2: .intAdd; the slot holds a value observed in another run.

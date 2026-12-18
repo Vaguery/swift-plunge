@@ -90,6 +90,9 @@ public nonisolated struct SourceTrace {
     public let tops: [Top]
     /// Whether the run ended because `.exec` was empty, rather than at the step limit.
     public let finished: Bool
+    /// The step that made each node in the tops' histories; the tops keep those nodes alive, so no key's storage
+    /// is reused while the trace is held.
+    private let nodeSteps: [CruxSharing.Key: Int]
     /// The input and constant slots the run was loaded with.
     public let inputs: [PushInstruction: any Item]
     public let constants: [PushInstruction: any Item]
@@ -128,6 +131,15 @@ public nonisolated struct SourceTrace {
         self.finished = interpreter.stacks[.exec]?.isEmpty ?? true
         self.inputs = interpreter.inputs
         self.constants = interpreter.constants
+        self.nodeSteps = ledger.steps(of: tops.map(\.item))
+    }
+
+    /// The step that made `item`'s node of provenance, for an item in the history of one of ``tops``: an index into
+    /// ``steps``, or -1 for a history made while loading. Nil for a literal, and for a node the trace never placed
+    /// (one built inside a step and never pushed). For tools that read a crux node by node: PlungeGP's reading of
+    /// patterns in a program's cruxes finds where a reduction's value is made (2026-12-18).
+    public func step(making item: any Item) -> Int? {
+        CruxSharing.key(item).flatMap { nodeSteps[$0] }
     }
 
     /// The step a history made while loading is placed at: before the first.
@@ -224,6 +236,22 @@ public nonisolated struct SourceTrace {
                 }
             }
             return reach
+        }
+
+        /// The step of every node in the histories of `items`, code blocks' contents included, each visited once.
+        func steps(of items: [any Item]) -> [CruxSharing.Key: Int] {
+            var found: [CruxSharing.Key: Int] = [:]
+            var visited = Set<CruxSharing.Key>()
+            var pending = items
+            while let next = pending.popLast() {
+                if let key = CruxSharing.key(next) {
+                    guard visited.insert(key).inserted else { continue }
+                    if let step = stepOfNode[key] { found[key] = step }
+                    pending.append(contentsOf: next.call)
+                }
+                if let block = next.exactly(CodeItem.self) { pending.append(contentsOf: block.value) }
+            }
+            return found
         }
 
         /// Adds a node made at `step` to `reach`.
