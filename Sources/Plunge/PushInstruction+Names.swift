@@ -921,6 +921,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleRank: PushInstruction { .named(.vecDoubleRank) }
     static var vecStringRank: PushInstruction { .named(.vecStringRank) }
     static var stringRank: PushInstruction { .named(.stringRank) }
+    static var vecBoolIndexOfAll: PushInstruction { .named(.vecBoolIndexOfAll) }
+    static var vecIntIndexOfAll: PushInstruction { .named(.vecIntIndexOfAll) }
+    static var vecDoubleIndexOfAll: PushInstruction { .named(.vecDoubleIndexOfAll) }
+    static var vecStringIndexOfAll: PushInstruction { .named(.vecStringIndexOfAll) }
+    static var stringIndexOfAll: PushInstruction { .named(.stringIndexOfAll) }
+    static var vecBoolContainsEach: PushInstruction { .named(.vecBoolContainsEach) }
+    static var vecIntContainsEach: PushInstruction { .named(.vecIntContainsEach) }
+    static var vecDoubleContainsEach: PushInstruction { .named(.vecDoubleContainsEach) }
+    static var vecStringContainsEach: PushInstruction { .named(.vecStringContainsEach) }
+    static var stringContainsEach: PushInstruction { .named(.stringContainsEach) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }

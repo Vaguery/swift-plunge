@@ -59,6 +59,22 @@
 //  equal elements keep their order: `[5, 5, 3]` grades to `[2, 0, 1]` and
 //  ranks as `[1, 2, 0]`. No two elements share a rank.
 //
+//  - **`t p .vecIntIndexOfAll`** looks up several values at once: for each
+//    element of p, the position of its first occurrence in the table t. It is
+//    `IndexOf` for every probe, and the join in vector form: the positions it
+//    gives can gather from a second table that runs in step with t.
+//  - **`t p .vecIntContainsEach`** gives, for each element of p, whether t
+//    holds it: a mask over p.
+//
+//  **A probe that is absent refuses the whole lookup** (the maintainer's
+//  ruling, 2026-12-18), naming its index, as `IndexOf` refuses one absent
+//  value: no number stands in for "not found". `ContainsEach` is how a program
+//  avoids that. It is a mask over the probes, so `KeepWhere` can drop the
+//  absent ones before they are looked up. Both read and leave their arguments,
+//  as `IndexOf` and `Contains` do. They are written table first and probes
+//  last, and nothing is matched by length: p is the top collection and t the
+//  next one below it.
+//
 
 nonisolated extension Interpreter {
 
@@ -150,6 +166,68 @@ nonisolated extension Interpreter {
         .described("Pushes each char's place in the sorted order of a string, as a vector of ints, consuming it: "
                    + "0 for the least; equal chars rank in the order they stand.")
 
+    // MARK: - Looking up several at once
+
+    /// Where `find` puts each of `probes`. The first probe it cannot place
+    /// refuses the whole, naming that probe's index.
+    static func lookingUp<E>(
+        _ probes: some Sequence<E>, _ find: (E) -> Int?, in label: PushInstruction
+    ) throws(Refusal) -> [Int] {
+        var positions: [Int] = []
+        for (index, probe) in probes.enumerated() {
+            guard let found = find(probe) else {
+                throw Refusal("at index \(index): Not found in .\(label)", kind: .notFound)
+            }
+            positions.append(found)
+        }
+        return positions
+    }
+
+    static func indexOfAllBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior
+    where V.Element: Equatable {
+        Behavior.operation(label, reads: V.self, V.self, gives: VecIntItem.self) { t, p throws(Refusal) in
+            try lookingUp(p, { probe in t.firstIndex { V.same($0, probe) } }, in: label)
+        }
+        .described("Looks up several values: `t p .\(label)` gives, for each element of p, the index of its first "
+                   + "occurrence in t, as a vector of ints, where p is the top \(V.pushStack.noun) and t the next "
+                   + "one below it; leaves both; refuses when an element of p is absent from t, naming its index.")
+    }
+
+    static func containsEachBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior
+    where V.Element: Equatable {
+        Behavior.operation(label, reads: V.self, V.self, gives: VecBoolItem.self) { t, p in
+            p.map { probe in t.contains { V.same($0, probe) } }
+        }
+        .described("Pushes whether each element of p occurs in t: `t p .\(label)`, where p is the top "
+                   + "\(V.pushStack.noun) and t the next one below it; leaves both.")
+    }
+
+    static let vecBoolIndexOfAll_Behavior = indexOfAllBehavior(.vecBoolIndexOfAll, VecBoolItem.self)
+    static let vecIntIndexOfAll_Behavior = indexOfAllBehavior(.vecIntIndexOfAll, VecIntItem.self)
+    static let vecDoubleIndexOfAll_Behavior = indexOfAllBehavior(.vecDoubleIndexOfAll, VecDoubleItem.self)
+    static let vecStringIndexOfAll_Behavior = indexOfAllBehavior(.vecStringIndexOfAll, VecStringItem.self)
+    static let stringIndexOfAll_Behavior =
+        Behavior.operation(.stringIndexOfAll, reads: StringItem.self, StringItem.self,
+                           gives: VecIntItem.self) { t, p throws(Refusal) in
+            let table = Array(t)
+            return try lookingUp(p, { table.firstIndex(of: $0) }, in: .stringIndexOfAll)
+        }
+        .described("Looks up several chars: `t p .stringIndexOfAll` gives, for each char of p, the index of its "
+                   + "first occurrence in t, as a vector of ints, where p is the top string and t the next one "
+                   + "below it; leaves both; refuses when a char of p is absent from t, naming its index.")
+
+    static let vecBoolContainsEach_Behavior = containsEachBehavior(.vecBoolContainsEach, VecBoolItem.self)
+    static let vecIntContainsEach_Behavior = containsEachBehavior(.vecIntContainsEach, VecIntItem.self)
+    static let vecDoubleContainsEach_Behavior = containsEachBehavior(.vecDoubleContainsEach, VecDoubleItem.self)
+    static let vecStringContainsEach_Behavior = containsEachBehavior(.vecStringContainsEach, VecStringItem.self)
+    static let stringContainsEach_Behavior =
+        Behavior.operation(.stringContainsEach, reads: StringItem.self, StringItem.self,
+                           gives: VecBoolItem.self) { t, p in
+            p.map { t.contains($0) }
+        }
+        .described("Pushes whether each char of p occurs in t: `t p .stringContainsEach`, where p is the top "
+                   + "string and t the next one below it; leaves both.")
+
     // MARK: - The family
 
     // MARK: - Gathering
@@ -202,6 +280,13 @@ nonisolated extension Interpreter {
         .vecBoolRank: vecBoolRank_Behavior, .vecIntRank: vecIntRank_Behavior,
         .vecDoubleRank: vecDoubleRank_Behavior, .vecStringRank: vecStringRank_Behavior,
         .stringRank: stringRank_Behavior,
+        .vecBoolIndexOfAll: vecBoolIndexOfAll_Behavior, .vecIntIndexOfAll: vecIntIndexOfAll_Behavior,
+        .vecDoubleIndexOfAll: vecDoubleIndexOfAll_Behavior, .vecStringIndexOfAll: vecStringIndexOfAll_Behavior,
+        .stringIndexOfAll: stringIndexOfAll_Behavior,
+        .vecBoolContainsEach: vecBoolContainsEach_Behavior, .vecIntContainsEach: vecIntContainsEach_Behavior,
+        .vecDoubleContainsEach: vecDoubleContainsEach_Behavior,
+        .vecStringContainsEach: vecStringContainsEach_Behavior,
+        .stringContainsEach: stringContainsEach_Behavior,
         .vecBoolIndices: vecBoolIndices_Behavior, .vecIntIndices: vecIntIndices_Behavior,
         .vecDoubleIndices: vecDoubleIndices_Behavior, .vecStringIndices: vecStringIndices_Behavior,
         .stringIndices: stringIndices_Behavior,
