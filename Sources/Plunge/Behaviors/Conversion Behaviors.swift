@@ -69,9 +69,18 @@ nonisolated extension Interpreter {
                 }
 
                 // `( [1, 2, 3] )` denotes its one vector: the inverse of `vecXQuote`.
-                // The vector is the item that went in, with its own history.
+                // The vector is the item that went in, with its own history. One
+                // with none, born inside a block that has a history (an input's
+                // block, say), records its address instead, as every other way
+                // out of a block does (the containment law, `Containment`): the
+                // block and this instruction. Taken out bare it would pass for a
+                // literal of the program, and its crux would forget the block.
                 if items.count == 1, let vector = items[0] as? any VectorItem {
-                    return [Router(type(of: vector).pushStack, vector)]
+                    var out: any Item = vector
+                    if recording.isOn, vector.call.isEmpty, !block.call.isEmpty {
+                        out.call = recording([block, InstructionItem(.vecFromCode)])
+                    }
+                    return [Router(type(of: vector).pushStack, out)]
                 }
                 guard !items.isEmpty else { return refuse("an empty block has no element type", .emptyCollection) }
 

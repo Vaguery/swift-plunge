@@ -49,6 +49,35 @@ struct ConversionBehaviorTests {
         #expect(empty.stacks[.error]!.count == 1)
     }
 
+    /// The containment law (`Containment`). Found by the crux fuzzer on
+    /// 2026-12-18, when new instructions moved its random programs: a vector of
+    /// strings came out with no history, though the block it came from had one.
+    @Test func `a vector born inside a block with a history records where it came from`() throws {
+        let inty = Interpreter.recordingProvenance()
+        inty.load(inputs: [.input(0): CodeItem([VecStringItem(["ant", "bee"])])],
+                  program: [instruction(.input(0)), instruction(.vecFromCode)])
+        inty.run(stepLimit: 1_000)
+        let vector = try #require(inty.stacks[.vecString]!.first)
+        #expect((vector as? VecStringItem)?.value == ["ant", "bee"])
+        // Its crux names the input, so it is not mistaken for a literal of the program.
+        // (It was `( ["ant", "bee"] )`, the bare vector.)
+        #expect(CodeItem(vector.crux()).pretty() == "( «.input0 code: ( [\"ant\", \"bee\"] )» .vecFromCode )")
+    }
+
+    @Test func `a vector quoted and read back keeps its own history`() throws {
+        // The vector went into the block with a history, so it comes out with that one.
+        let inty = Self.run([VecIntItem([1, 2]), VecIntItem([3]), instruction(.vecIntConcat),
+                             instruction(.vecIntQuote), instruction(.vecFromCode)])
+        let vector = try #require(inty.stacks[.vecInt]!.first)
+        #expect(CodeItem(vector.crux()).pretty() == "( [1, 2] [3] .vecIntConcat )")
+        #expect(Self.replays(inty, .vecInt))
+    }
+
+    @Test func `a vector in a literal block is a literal`() throws {
+        let inty = Self.run([CodeItem([VecIntItem([1, 2])]), instruction(.vecFromCode)])
+        #expect(try #require(inty.stacks[.vecInt]!.first).call.isEmpty)
+    }
+
     @Test func `chars collect back into a string`() {
         let inty = Self.run([StringItem("abc"), instruction(.stringPushAll),
                              IntItem(3), instruction(.stringReadItems)])
