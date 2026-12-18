@@ -125,4 +125,53 @@ struct IndexRollingTests {
         #expect(Self.top(rolled).pretty() == Self.top(crux).pretty())
         #expect(Self.top(crux).pretty() == "39")
     }
+
+    // MARK: - The step budget of a rolled crux
+
+    /// Whether `program`, given the budget a replay gives it, runs to its end.
+    static func finishes(_ program: [any Item]) -> (finished: Bool, top: Int?) {
+        let inty = Interpreter()
+        inty.config.stepLimit = CruxCompression.replaySteps(program) * 2 + program.count
+        inty.load(program: program)
+        inty.run()
+        return (inty.stacks[.exec]!.isEmpty, (inty.stacks[.int]!.first as? IntItem)?.value)
+    }
+
+    /// A crux rolled by index is short and runs long, so its budget has to count
+    /// the loop's passes (2026-12-18; found by the decision fuzzer, whose replay
+    /// of a rolled crux of 42 passes ran out of steps).
+    @Test func `the step budget counts the passes of a loop rolled by index`() {
+        // 0 + 0 + 1 + … + 199, as rolling by index writes a counted loop.
+        let counted: [any Item] = [IntItem(0), IntItem(200), CodeItem(instructions(.intAdd))]
+            + instructions(.execDoCount, .codePop)
+        #expect(CruxCompression.replaySteps(counted) > 200)
+        let ran = Self.finishes(counted)
+        #expect(ran.finished)
+        #expect(ran.top == 19_900)
+    }
+
+    @Test func `the step budget counts the passes of a range`() {
+        // 0 + 5 + 6 + … + 204.
+        let ranged: [any Item] = [IntItem(0), IntItem(5), IntItem(205), CodeItem(instructions(.intAdd))]
+            + instructions(.execDoRange, .codePop)
+        #expect(CruxCompression.replaySteps(ranged) > 200)
+        let ran = Self.finishes(ranged)
+        #expect(ran.finished)
+        #expect(ran.top == (5..<205).reduce(0, +))
+    }
+
+    @Test func `the step budget takes a count and a body in either order`() {
+        let body = CodeItem([IntItem(1)] + instructions(.intAdd))
+        let countFirst: [any Item] = [IntItem(0), IntItem(150), body] + instructions(.execDoTimes, .codePop)
+        let bodyFirst: [any Item] = [IntItem(0), body, IntItem(150)] + instructions(.execDoTimes, .codePop)
+        #expect(CruxCompression.replaySteps(countFirst) == CruxCompression.replaySteps(bodyFirst))
+        #expect(Self.finishes(countFirst).top == 150)
+        #expect(Self.finishes(bodyFirst).top == 150)
+    }
+
+    @Test func `a loop whose count is not a literal is budgeted as written`() {
+        let unknown: [any Item] = instructions(.input(0)) + [CodeItem(instructions(.intAdd))]
+            + instructions(.execDoCount)
+        #expect(CruxCompression.replaySteps(unknown) == unknown.count)
+    }
 }
