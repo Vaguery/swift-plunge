@@ -62,6 +62,13 @@ position of a collection, `[0, 1, …]`, and `v x .vecIntIndicesOf` gives every
 position where x occurs, where `.vecIntIndexOf` gives only the first. A value
 that is absent is nowhere: the result is an empty vector, not a refusal.
 
+`v p .vecIntGather` takes the elements of v at the positions in p, in p's order:
+`[10, 20, 30]` gathered at `[2, 0, 0]` is `[30, 10, 10]`. It is `.vecIntNth` at
+every position at once, each position clamped into range as an index is, and it
+has a form for every collection (`.stringGather` for a string's chars). Gathering
+takes the collection and leaves the positions, so one vector of positions can
+put several collections in the same order.
+
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
 A vector of another length in between is passed over and left where it is:
