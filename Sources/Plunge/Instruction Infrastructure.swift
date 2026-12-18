@@ -437,6 +437,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolKeepWhere, vecIntKeepWhere, vecDoubleKeepWhere, vecStringKeepWhere, stringKeepWhere,
          vecBoolSelect, vecIntSelect, vecDoubleSelect, vecStringSelect, stringSelect,
          vecBoolSetWhere, vecIntSetWhere, vecDoubleSetWhere, vecStringSetWhere, stringSetWhere,
+         // positions as vectors of ints (2026-12-18)
+         vecBoolIndices, vecIntIndices, vecDoubleIndices, vecStringIndices, stringIndices,
+         vecBoolIndicesOf, vecIntIndicesOf, vecDoubleIndicesOf, vecStringIndicesOf, stringIndicesOf,
          vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor
 
     // Broadcast vector operations (2026-11-15): every element with one scalar.

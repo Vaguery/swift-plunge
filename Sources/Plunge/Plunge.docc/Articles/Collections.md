@@ -49,6 +49,11 @@ element by element between two vectors of one length: `a[i]` where m is true and
 first code block. `m v x .vecIntSetWhere` puts the one value x wherever m is
 true. Both have a form for every collection.
 
+Positions can be had as a vector of ints, too. `.vecIntIndices` gives every
+position of a collection, `[0, 1, …]`, and `v x .vecIntIndicesOf` gives every
+position where x occurs, where `.vecIntIndexOf` gives only the first. A value
+that is absent is nowhere: the result is an empty vector, not a refusal.
+
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
 A vector of another length in between is passed over and left where it is:

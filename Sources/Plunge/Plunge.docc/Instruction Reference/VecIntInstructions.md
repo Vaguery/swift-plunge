@@ -50,6 +50,8 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntIndexOfMin` | Pushes the index of the first least element, leaving the vector; refuses an empty vector. | `vecInt` (read) | `int`; may refuse |
 | `.vecIntIndexOfRun` | Finds a run: `v w .vecIntIndexOfRun` gives where w first occurs contiguously in v, leaving both; an empty w gives 0; refuses when absent. | `vecInt` (read), `vecInt` (read) | `int`; may refuse |
 | `.vecIntIndexOfWhere` | Pushes the index of the first element of a vector of ints for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of ints; refuses when there is none, or when none fits, filler runs short or steps run out. | `vecInt` (read), the topmost fitting `function` | `int`; may refuse |
+| `.vecIntIndices` | Pushes every position of a vector of ints, 0 up to one less than its length, as a vector of ints, leaving the vector of ints; an empty one gives an empty vector. | `vecInt` (read) | `vecInt` |
+| `.vecIntIndicesOf` | Finds every x: `v x .vecIntIndicesOf` gives the positions of all its occurrences, in order, as a vector of ints, leaving both; an empty vector when x is absent. | `vecInt` (read), `int` (read) | `vecInt` |
 | `.vecIntInterleave` | Interleaves: `a b .vecIntInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIntersect` | Filters: `a b .vecIntIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIsSubset` | Tells whether every element of a occurs in b: `a b .vecIntIsSubset`, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
