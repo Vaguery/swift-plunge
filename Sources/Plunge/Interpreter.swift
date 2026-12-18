@@ -307,6 +307,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: liftedPredicateBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: maskBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: indexVectorBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: liftedArithmeticBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionCollectionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionStackBehaviors, intoLanguage: &starter)
         return starter

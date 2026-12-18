@@ -24,7 +24,9 @@ instructions combine two ints; `.vecDoubleAdd` and its siblings do the same for
 doubles, with `.vecDoubleDivide`. `.vecIntDot` and `.vecDoubleDot` give the dot
 product. `.vecXEqEach`, and `LTEach` and `GTEach` for ints, doubles and strings,
 compare element by element into a vector of bools; `.vecBoolAnd`, `.vecBoolOr`
-and `.vecBoolNot` combine vectors of bools. To compare every element with one
+and `.vecBoolNot` combine vectors of bools. `.vecIntAbs` and `.vecDoubleAbs` take
+the absolute value of every element, as `.intAbs` and `.doubleAbs` take one
+number's. To compare every element with one
 value, `v k .vecIntGTInt` gives whether each element is greater than k, with
 `.vecIntLTInt` and `.vecIntEqInt`, and the same three for doubles
 (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`). `s c .stringEqChar`
