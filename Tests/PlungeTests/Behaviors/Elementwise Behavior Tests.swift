@@ -161,6 +161,39 @@ struct ElementwiseBehaviorTests {
         #expect((empty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [])
     }
 
+    // MARK: - Two strings, char by char
+
+    @Test func `two strings compare char by char into a vector of bools`() {
+        let equal = Self.run([StringItem("jelly"), StringItem("hello"), instruction(.stringEqEach)])
+        #expect(stackString(equal, .vecBool) == "[ [false, true, true, true, false] ]")
+        // `a b`: whether a's char is less than b's, in Unicode order.
+        let less = Self.run([StringItem("abc"), StringItem("bbb"), instruction(.stringLTEach)])
+        #expect(stackString(less, .vecBool) == "[ [true, false, false] ]")
+        let greater = Self.run([StringItem("abc"), StringItem("bbb"), instruction(.stringGTEach)])
+        #expect(stackString(greater, .vecBool) == "[ [false, false, true] ]")
+        let empty = Self.run([StringItem(""), StringItem(""), instruction(.stringEqEach)])
+        #expect((empty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [])
+    }
+
+    @Test func `a string comparison finds the first string below of the same length`() {
+        // "help" is passed over and left, as a vector of another length is.
+        let inty = Self.run([StringItem("jelly"), StringItem("help"), StringItem("hello"),
+                             instruction(.stringEqEach)])
+        #expect(stackString(inty, .vecBool) == "[ [false, true, true, true, false] ]")
+        #expect(inty.stacks[.string]!.count == 3)
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(Self.replays(inty, .vecBool))
+    }
+
+    @Test func `a string comparison with no string of the same length is a miss`() {
+        let inty = Self.run([StringItem("help"), StringItem("hello"), instruction(.stringEqEach)])
+        #expect(inty.stacks[.vecBool]!.isEmpty)
+        // A comparison reads, so both strings are left.
+        #expect(inty.stacks[.string]!.count == 2)
+        #expect((inty.stacks[.error]!.first as? ErrorItem)?.kind == .notFound)
+        #expect(inty.stacks[.error]!.count == 1)
+    }
+
     @Test func `values do not depend on recording`() {
         let program: [any Item] = [VecIntItem([3, 1]), VecIntItem([9]), VecIntItem([2, 2]),
                                    instruction(.vecIntMultiply), VecIntItem([1, 1]), instruction(.vecIntGTEach)]

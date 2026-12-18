@@ -872,6 +872,9 @@ public nonisolated extension PushInstruction {
     static var stringEqChar: PushInstruction { .named(.stringEqChar) }
     static var stringLTChar: PushInstruction { .named(.stringLTChar) }
     static var stringGTChar: PushInstruction { .named(.stringGTChar) }
+    static var stringEqEach: PushInstruction { .named(.stringEqEach) }
+    static var stringLTEach: PushInstruction { .named(.stringLTEach) }
+    static var stringGTEach: PushInstruction { .named(.stringGTEach) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }
