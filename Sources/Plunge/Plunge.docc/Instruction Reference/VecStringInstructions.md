@@ -53,6 +53,7 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 | `.vecStringIsSubset` | Tells whether every element of a occurs in b: `a b .vecStringIsSubset`, leaving both. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecString` (read) | `bool` |
 | `.vecStringJoin` | Joins: `v p .vecStringJoin` gives the strings of v with p between each two. | `vecString`, `string` | `string` |
+| `.vecStringKeepWhere` | Keeps the elements where a mask is true, in order: `m v .vecStringKeepWhere`, where v is the top vector of strings and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none); takes v and leaves m. | `vecString`, the topmost fitting `vecBool` (read) | `vecString` |
 | `.vecStringLT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecStringLT` gives a < b. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringLTE` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecStringLTE` gives a ≤ b. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringLTEach` | Pushes whether each element of a is less than the matching element of b: `a b .vecStringLTEach`, where b is the top vector of strings and a the first one below it of the same length (a miss if there is none); leaves both. | `vecString` (read), the topmost fitting `vecString` (read) | `vecBool` |

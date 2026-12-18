@@ -432,6 +432,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          stringEqEach, stringLTEach, stringGTEach,
          // each char of a string tested for a class (2026-12-18)
          stringIsDigitEach, stringIsLetterEach, stringIsWhitespaceEach, stringIsUpperEach, stringIsLowerEach,
+         // a vector of bools as a mask over a collection (2026-12-18)
+         vecBoolIndicesOfTrue,
+         vecBoolKeepWhere, vecIntKeepWhere, vecDoubleKeepWhere, vecStringKeepWhere, stringKeepWhere,
          vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor
 
     // Broadcast vector operations (2026-11-15): every element with one scalar.

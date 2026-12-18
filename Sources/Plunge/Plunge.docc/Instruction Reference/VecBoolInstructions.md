@@ -39,10 +39,12 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolIndexOfFrom` | Finds an element from an index: `v x i .vecBoolIndexOfFrom` gives the index of the first x in v at index i or later, leaving all three; refuses on a miss. | `vecBool` (read), `bool` (read), `int` (read) | `int`; may refuse |
 | `.vecBoolIndexOfRun` | Finds a run: `v w .vecBoolIndexOfRun` gives where w first occurs contiguously in v, leaving both; an empty w gives 0; refuses when absent. | `vecBool` (read), `vecBool` (read) | `int`; may refuse |
 | `.vecBoolIndexOfWhere` | Pushes the index of the first element of a vector of bools for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of bools; refuses when there is none, or when none fits, filler runs short or steps run out. | `vecBool` (read), the topmost fitting `function` | `int`; may refuse |
+| `.vecBoolIndicesOfTrue` | Pushes the positions of a vector of bools' true elements, in order, as a vector of ints, leaving the vector of bools; none gives an empty vector. | `vecBool` (read) | `vecInt` |
 | `.vecBoolInterleave` | Interleaves: `a b .vecBoolInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolIntersect` | Filters: `a b .vecBoolIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolIsSubset` | Tells whether every element of a occurs in b: `a b .vecBoolIsSubset`, leaving both. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecBool` (read) | `bool` |
+| `.vecBoolKeepWhere` | Keeps the elements where a mask is true, in order: `m v .vecBoolKeepWhere`, where v is the top vector of bools and m the first vector of bools, from the top of `.vecBool` down below v, with as many elements (a miss if there is none); takes v and leaves m. | `vecBool`, the topmost fitting `vecBool` (read) | `vecBool` |
 | `.vecBoolLT` | Compares lexicographically, false before true, leaving both: `a b .vecBoolLT` gives a < b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolLTE` | Compares lexicographically, false before true, leaving both: `a b .vecBoolLTE` gives a ≤ b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolLast` | Pushes the last element, consuming the vector; refuses an empty vector. | `vecBool` | `bool`; may refuse |

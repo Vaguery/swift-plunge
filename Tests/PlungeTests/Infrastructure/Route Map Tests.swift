@@ -97,8 +97,9 @@ struct RouteMapTests {
         // 2026-12-18: first pinned at 63. 13 stacks, 156 ordered pairs of different ones.
         // Later that day: the lifted conversions close 8, all between collections.
         // Then the comparisons with one scalar close 3: a double, a char and a
-        // string each reach a vector of bools.
-        #expect(Self.map.gaps.count == 52)
+        // string each reach a vector of bools. Then `.stringKeepWhere` closes 1:
+        // a vector of bools reaches a string, as the mask that says which chars stay.
+        #expect(Self.map.gaps.count == 51)
         // Nothing leads to `.function` by a direct route but two function instructions.
         #expect(Self.map.gaps.count { $0.to == .function } == 12)
     }
@@ -107,13 +108,12 @@ struct RouteMapTests {
     /// scalar conversions were lifted over collections (2026-12-18). That left two,
     /// between a string and a vector of bools: no scalar conversion goes between
     /// a char and a bool. `.stringEqChar` and its kin then gave a string its route
-    /// to a vector of bools, so one is left.
+    /// to a vector of bools, and `.stringKeepWhere` takes a vector of bools to a
+    /// string, as its mask. So every collection now reaches every other directly.
     @Test func `the gaps between collections`() {
         let collections = Set(Interpreter.functionCollections)
         let gaps = Self.map.gaps.filter { collections.contains($0.from) && collections.contains($0.to) }
-        #expect(Self.text(gaps) == [
-            "vecBool>string"
-        ])
+        #expect(Self.text(gaps).isEmpty)
     }
 
 

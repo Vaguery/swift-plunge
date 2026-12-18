@@ -209,8 +209,9 @@ struct BehaviorIODeclarationTests {
             // the continuation, codeLoad one result, the 4 stores nothing.
             // 2026-12-18: the 13 lifted conversions, one result each; then the 12
             // comparisons with one scalar, the 3 string Each comparisons and the 5
-            // char-class masks, one result each.
-            "one result": 667, "fixed results": 91, "alternatives": 27,
+            // char-class masks, one result each. Then vecBoolIndicesOfTrue and the
+            // 5 xKeepWhere, one result each.
+            "one result": 673, "fixed results": 91, "alternatives": 27,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 183, "continuation": 64, "printed": 13
         ])
