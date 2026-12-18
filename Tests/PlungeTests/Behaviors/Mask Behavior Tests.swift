@@ -145,6 +145,120 @@ struct MaskBehaviorTests {
         #expect(SequenceBehaviorTests.replays(inty, .vecBool))
     }
 
+    // MARK: - Choosing between two
+
+    @Test func `select takes the first-written collection where the mask is true`() {
+        // `m a b`: a where true, b elsewhere, as `( then ) ( else ) .execIf` reads.
+        let mask = VecBoolItem([true, false, true])
+        let ints = Self.run([mask, VecIntItem([1, 2, 3]), VecIntItem([10, 20, 30]), instruction(.vecIntSelect)])
+        #expect((ints.stacks[.vecInt]!.first as? VecIntItem)?.value == [1, 20, 3])
+        let doubles = Self.run([mask, VecDoubleItem([1, 2, 3]), VecDoubleItem([0.5, 0.5, 0.5]),
+                                instruction(.vecDoubleSelect)])
+        #expect((doubles.stacks[.vecDouble]!.first as? VecDoubleItem)?.value == [1, 0.5, 3])
+        let strings = Self.run([mask, VecStringItem(["a", "b", "c"]), VecStringItem(["x", "y", "z"]),
+                                instruction(.vecStringSelect)])
+        #expect((strings.stacks[.vecString]!.first as? VecStringItem)?.value == ["a", "y", "c"])
+        let text = Self.run([mask, StringItem("abc"), StringItem("xyz"), instruction(.stringSelect)])
+        #expect((text.stacks[.string]!.first as? StringItem)?.value == "ayc")
+    }
+
+    @Test func `select takes both collections and leaves the mask`() {
+        let inty = Self.run([VecBoolItem([true, false]), VecIntItem([1, 2]), VecIntItem([10, 20]),
+                             instruction(.vecIntSelect)])
+        #expect(inty.stacks[.vecInt]!.count == 1)
+        #expect((inty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [true, false])
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(inty, .vecInt))
+    }
+
+    @Test func `select finds its second collection and its mask by length`() {
+        // A two-element vector and a two-element mask are passed over and left.
+        let inty = Self.run([VecBoolItem([true, false, true]), VecBoolItem([true, true]),
+                             VecIntItem([1, 2, 3]), VecIntItem([7, 7]), VecIntItem([10, 20, 30]),
+                             instruction(.vecIntSelect)])
+        let ints = inty.stacks[.vecInt]!.compactMap { ($0 as? VecIntItem)?.value }
+        #expect(ints == [[1, 20, 3], [7, 7]])
+        #expect(inty.stacks[.vecBool]!.count == 2)
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(inty, .vecInt))
+    }
+
+    @Test func `select with no second collection or no mask of the length is a miss`() {
+        let noPartner = Self.run([VecBoolItem([true, false, true]), VecIntItem([7, 7]), VecIntItem([10, 20, 30]),
+                                  instruction(.vecIntSelect)])
+        #expect((noPartner.stacks[.error]!.first as? ErrorItem)?.kind == .notFound)
+        let noMask = Self.run([VecBoolItem([true, true]), VecIntItem([1, 2, 3]), VecIntItem([10, 20, 30]),
+                               instruction(.vecIntSelect)])
+        #expect((noMask.stacks[.error]!.first as? ErrorItem)?.kind == .notFound)
+        #expect(noMask.stacks[.vecBool]!.count == 1)
+    }
+
+    @Test func `select on vectors of bools finds all three on one stack`() {
+        // `m a b`: b on top, a below it, m below them.
+        let inty = Self.run([VecBoolItem([true, false]), VecBoolItem([true, true]), VecBoolItem([false, false]),
+                             instruction(.vecBoolSelect)])
+        let vectors = inty.stacks[.vecBool]!.compactMap { ($0 as? VecBoolItem)?.value }
+        #expect(vectors == [[true, false], [true, false]])
+        #expect(SequenceBehaviorTests.replays(inty, .vecBool))
+    }
+
+    @Test func `an element taken out of a selection is the element that went in`() {
+        // Element 1 came from b, and element 0 from a; each replays on its own.
+        let inty = Self.run([VecBoolItem([true, false]), VecIntItem([1, 2]), VecIntItem([10, 20]),
+                             instruction(.vecIntSelect), IntItem(1), instruction(.vecIntNth)])
+        #expect((inty.stacks[.int]!.first as? IntItem)?.value == 20)
+        #expect(SequenceBehaviorTests.replays(inty, .int))
+    }
+
+
+    // MARK: - One value wherever the mask is true
+
+    @Test func `set-where puts one value wherever the mask is true`() {
+        let mask = VecBoolItem([true, false, true])
+        let ints = Self.run([mask, VecIntItem([-4, 5, -6]), IntItem(0), instruction(.vecIntSetWhere)])
+        #expect((ints.stacks[.vecInt]!.first as? VecIntItem)?.value == [0, 5, 0])
+        let doubles = Self.run([mask, VecDoubleItem([1, 2, 3]), DoubleItem(0.5), instruction(.vecDoubleSetWhere)])
+        #expect((doubles.stacks[.vecDouble]!.first as? VecDoubleItem)?.value == [0.5, 2, 0.5])
+        let strings = Self.run([mask, VecStringItem(["a", "b", "c"]), StringItem("-"),
+                                instruction(.vecStringSetWhere)])
+        #expect((strings.stacks[.vecString]!.first as? VecStringItem)?.value == ["-", "b", "-"])
+        let text = Self.run([mask, StringItem("abc"), CharItem("_"), instruction(.stringSetWhere)])
+        #expect((text.stacks[.string]!.first as? StringItem)?.value == "_b_")
+        let bools = Self.run([mask, VecBoolItem([false, false, false]), BoolItem(true),
+                              instruction(.vecBoolSetWhere)])
+        #expect((bools.stacks[.vecBool]!.first as? VecBoolItem)?.value == [true, false, true])
+    }
+
+    @Test func `set-where takes the collection and the value, and leaves the mask`() {
+        let inty = Self.run([VecBoolItem([true, false, true]), VecIntItem([-4, 5, -6]), IntItem(0),
+                             instruction(.vecIntSetWhere)])
+        #expect(inty.stacks[.vecInt]!.count == 1)
+        #expect(inty.stacks[.int]!.isEmpty)
+        #expect(inty.stacks[.vecBool]!.count == 1)
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(inty, .vecInt))
+    }
+
+    @Test func `set-where finds its mask by the collection's length`() {
+        let inty = Self.run([VecBoolItem([true, false, true]), VecBoolItem([true, true]), StringItem("abc"),
+                             CharItem("_"), instruction(.stringSetWhere)])
+        #expect((inty.stacks[.string]!.first as? StringItem)?.value == "_b_")
+        #expect(inty.stacks[.vecBool]!.count == 2)
+        #expect(SequenceBehaviorTests.replays(inty, .string))
+        let miss = Self.run([VecBoolItem([true, true]), StringItem("abc"), CharItem("_"),
+                             instruction(.stringSetWhere)])
+        #expect((miss.stacks[.error]!.first as? ErrorItem)?.kind == .notFound)
+    }
+
+    @Test func `a mask made from a vector sets that vector's own elements`() {
+        // Negative To Zero: the mask of negative elements, then 0 wherever it is true.
+        let inty = Self.run([VecIntItem([3, -1, 4, -5]), IntItem(0), instruction(.vecIntLTInt),
+                             instruction(.intPop), IntItem(0), instruction(.vecIntSetWhere)])
+        #expect((inty.stacks[.vecInt]!.first as? VecIntItem)?.value == [3, 0, 4, 0])
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(inty, .vecInt))
+    }
+
     @Test func `values do not depend on recording`() {
         let program: [any Item] = [VecBoolItem([true, false, true]), VecBoolItem([true, true]),
                                    VecStringItem(["ant", "bee", "cat"]), instruction(.vecStringKeepWhere),

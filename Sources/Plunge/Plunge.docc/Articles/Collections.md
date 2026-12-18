@@ -43,6 +43,12 @@ is: v is the top collection, and m is the first vector of bools, from the top of
 `.vecBool` down, with as many elements as v. Keeping takes the collection and
 leaves the mask, so one mask can be laid over several collections in turn.
 
+Two more instructions use a mask the same way. `m a b .vecIntSelect` chooses
+element by element between two vectors of one length: `a[i]` where m is true and
+`b[i]` elsewhere, the one written first taken on true, as `.execIf` takes its
+first code block. `m v x .vecIntSetWhere` puts the one value x wherever m is
+true. Both have a form for every collection.
+
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
 A vector of another length in between is passed over and left where it is:

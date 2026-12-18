@@ -435,6 +435,8 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          // a vector of bools as a mask over a collection (2026-12-18)
          vecBoolIndicesOfTrue,
          vecBoolKeepWhere, vecIntKeepWhere, vecDoubleKeepWhere, vecStringKeepWhere, stringKeepWhere,
+         vecBoolSelect, vecIntSelect, vecDoubleSelect, vecStringSelect, stringSelect,
+         vecBoolSetWhere, vecIntSetWhere, vecDoubleSetWhere, vecStringSetWhere, stringSetWhere,
          vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor
 
     // Broadcast vector operations (2026-11-15): every element with one scalar.
