@@ -35,6 +35,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolFromVecInt` | Converts every int: false for 0, true for anything else. | `vecInt` | `vecBool` |
 | `.vecBoolGT` | Compares lexicographically, false before true, leaving both: `a b .vecBoolGT` gives a > b. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolGTE` | Compares lexicographically, false before true, leaving both: `a b .vecBoolGTE` gives a ≥ b. | `vecBool` (read), `vecBool` (read) | `bool` |
+| `.vecBoolGather` | Takes the elements at several positions: `v p .vecBoolGather` gives v's element at each position in p, in p's order, where v is the top vector of bools and p the top vector of ints; each position is clamped into range; takes v and leaves p; refuses an empty vector of bools unless p is empty too. | `vecBool`, `vecInt` (read) | `vecBool`; may refuse |
 | `.vecBoolIndexOf` | Finds x: `v x .vecBoolIndexOf` gives the index of its first occurrence, leaving both; refuses when x is absent. | `vecBool` (read), `bool` (read) | `int`; may refuse |
 | `.vecBoolIndexOfFrom` | Finds an element from an index: `v x i .vecBoolIndexOfFrom` gives the index of the first x in v at index i or later, leaving all three; refuses on a miss. | `vecBool` (read), `bool` (read), `int` (read) | `int`; may refuse |
 | `.vecBoolIndexOfRun` | Finds a run: `v w .vecBoolIndexOfRun` gives where w first occurs contiguously in v, leaving both; an empty w gives 0; refuses when absent. | `vecBool` (read), `vecBool` (read) | `int`; may refuse |

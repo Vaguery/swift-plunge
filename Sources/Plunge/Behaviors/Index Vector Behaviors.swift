@@ -19,6 +19,29 @@
 //  `IndexOf` refuses a value that is absent, `IndicesOf` gives an empty vector:
 //  "nowhere" is a true answer to "where", as 0 is to "how many".
 //
+//  - **`v p .vecIntGather`** takes the elements of v at the positions in p, in
+//    p's order: `[10, 20, 30] [2, 0, 0]` gives `[30, 10, 10]`. A position may
+//    repeat or be left out, so the result is as long as p, not as v. It is
+//    `Nth` at every position at once, and what makes a vector of positions
+//    worth having: one of them can reorder several collections the same way.
+//
+//  **Gathering takes the collection and leaves the positions** (the
+//  maintainer's rulings, 2026-12-18). The collection is changed, so it is
+//  consumed; the positions are consulted and stay on `.vecInt` to be used
+//  again, as a mask is left by `KeepWhere`. Written `v p`, "v which": the
+//  collection first and what chooses from it last. Nothing is matched by
+//  length, so nothing is searched for: v is the top of its stack and p the top
+//  of `.vecInt`. For `.vecIntGather` both are vectors of ints, and p is the top
+//  one and v the next below it.
+//
+//  Each position is clamped into the collection, as every index is
+//  (`Position.item`). An empty collection has no positions, so gathering from
+//  one refuses (`emptyCollection`) unless p is empty too, which asks for
+//  nothing and gets an empty collection.
+//
+//  Provenance: gathering rearranges, so each element is the element that went
+//  in, as a filter's and a sort's are.
+//
 
 nonisolated extension Interpreter {
 
@@ -64,7 +87,50 @@ nonisolated extension Interpreter {
 
     // MARK: - The family
 
+    // MARK: - Gathering
+
+    /// `v p .label`: the elements of `v` at the positions in `p`.
+    static func gather(_ label: PushInstruction, on stack: PushStack) -> Behavior {
+        // On `.vecInt` the positions are the top vector and the collection the
+        // next; elsewhere each is the top of its own stack.
+        let sameStack = stack == .vecInt
+        let requirements: [Requirement] = sameStack
+            ? [.reads(.vecInt), .takes(.vecInt)] : [.takes(stack), .reads(.vecInt)]
+        return Behavior(label, requires: requirements, tags: [.fallible], behaviorClass: .operation,
+                        body: .values { a, recording in
+                            let (collection, read) = sameStack ? (a[1], a[0]) : (a[0], a[1])
+                            guard let positions = read.exactly(VecIntItem.self)?.value else { return [] }
+                            let source: [any Item] = [collection, read, InstructionItem(label)]
+                            let elements = Interpreter.elements(of: collection, recording)
+                            let count = elements.items.count
+                            guard count > 0 || positions.isEmpty else {
+                                return [Behavior.refusal(
+                                    "Empty \(stack.noun) in .\(label)", kind: .emptyCollection, source: label,
+                                    call: recording(Behavior.reading([.vecInt: 1], producing: .error, from: source)))]
+                            }
+                            let call = recording(Behavior.reading([.vecInt: 1], producing: stack, from: source))
+                            let taken = positions.map { Position.item($0, count: count) }
+                            return [Router(stack, elements.rebuild(taken, call))]
+                        }, produces: .results([stack]))
+        .described("Takes the elements at several positions: `v p .\(label)` gives v's element at each position in "
+                   + "p, in p's order, where "
+                   + (sameStack
+                      ? "p is the top vector of ints and v the next one below it"
+                      : "v is the top \(stack.noun) and p the top vector of ints")
+                   + "; each position is clamped into range; takes v and leaves p; refuses an empty "
+                   + "\(stack.noun) unless p is empty too.")
+    }
+
+    static let vecBoolGather_Behavior = gather(.vecBoolGather, on: .vecBool)
+    static let vecIntGather_Behavior = gather(.vecIntGather, on: .vecInt)
+    static let vecDoubleGather_Behavior = gather(.vecDoubleGather, on: .vecDouble)
+    static let vecStringGather_Behavior = gather(.vecStringGather, on: .vecString)
+    static let stringGather_Behavior = gather(.stringGather, on: .string)
+
     static let indexVectorBehaviors: [PushInstruction: Behavior] = [
+        .vecBoolGather: vecBoolGather_Behavior, .vecIntGather: vecIntGather_Behavior,
+        .vecDoubleGather: vecDoubleGather_Behavior, .vecStringGather: vecStringGather_Behavior,
+        .stringGather: stringGather_Behavior,
         .vecBoolIndices: vecBoolIndices_Behavior, .vecIntIndices: vecIntIndices_Behavior,
         .vecDoubleIndices: vecDoubleIndices_Behavior, .vecStringIndices: vecStringIndices_Behavior,
         .stringIndices: stringIndices_Behavior,

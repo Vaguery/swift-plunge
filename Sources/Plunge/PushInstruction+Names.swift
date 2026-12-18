@@ -906,6 +906,11 @@ public nonisolated extension PushInstruction {
     static var vecDoubleIndicesOf: PushInstruction { .named(.vecDoubleIndicesOf) }
     static var vecStringIndicesOf: PushInstruction { .named(.vecStringIndicesOf) }
     static var stringIndicesOf: PushInstruction { .named(.stringIndicesOf) }
+    static var vecBoolGather: PushInstruction { .named(.vecBoolGather) }
+    static var vecIntGather: PushInstruction { .named(.vecIntGather) }
+    static var vecDoubleGather: PushInstruction { .named(.vecDoubleGather) }
+    static var vecStringGather: PushInstruction { .named(.vecStringGather) }
+    static var stringGather: PushInstruction { .named(.stringGather) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }

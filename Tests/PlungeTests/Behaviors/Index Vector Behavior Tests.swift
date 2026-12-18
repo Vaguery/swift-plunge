@@ -90,4 +90,96 @@ struct IndexVectorBehaviorTests {
         #expect(Self.positions([mask, BoolItem(true), instruction(.vecBoolIndicesOf)])
                 == Self.positions([mask, instruction(.vecBoolIndicesOfTrue)]))
     }
+
+
+    // MARK: - Gathering
+
+    @Test func `gather takes the elements at the positions, in the positions' order`() {
+        let where_ = VecIntItem([2, 0, 0])
+        let bools = Self.run([VecBoolItem([true, false, false]), where_, instruction(.vecBoolGather)])
+        #expect((bools.stacks[.vecBool]!.first as? VecBoolItem)?.value == [false, true, true])
+        let doubles = Self.run([VecDoubleItem([0.5, 1.5, 2.5]), where_, instruction(.vecDoubleGather)])
+        #expect((doubles.stacks[.vecDouble]!.first as? VecDoubleItem)?.value == [2.5, 0.5, 0.5])
+        let strings = Self.run([VecStringItem(["ant", "bee", "cat"]), where_, instruction(.vecStringGather)])
+        #expect((strings.stacks[.vecString]!.first as? VecStringItem)?.value == ["cat", "ant", "ant"])
+        let text = Self.run([StringItem("abc"), where_, instruction(.stringGather)])
+        #expect((text.stacks[.string]!.first as? StringItem)?.value == "caa")
+    }
+
+    @Test func `the result is as long as the positions, not as the collection`() {
+        let longer = Self.run([StringItem("ab"), VecIntItem([0, 1, 0, 1, 0]), instruction(.stringGather)])
+        #expect((longer.stacks[.string]!.first as? StringItem)?.value == "ababa")
+        let none = Self.run([StringItem("ab"), VecIntItem([]), instruction(.stringGather)])
+        #expect((none.stacks[.string]!.first as? StringItem)?.value == "")
+        #expect(none.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `gather takes the collection and leaves the positions`() {
+        let inty = Self.run([VecStringItem(["ant", "bee"]), VecIntItem([1, 0]), instruction(.vecStringGather)])
+        #expect(inty.stacks[.vecString]!.count == 1)
+        #expect((inty.stacks[.vecInt]!.first as? VecIntItem)?.value == [1, 0])
+        #expect(inty.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `one vector of positions reorders several collections the same way`() {
+        let inty = Self.run([VecStringItem(["ant", "bee", "cat"]), VecDoubleItem([0.5, 1.5, 2.5]),
+                             VecIntItem([2, 1, 0]), instruction(.vecStringGather), instruction(.vecDoubleGather)])
+        #expect((inty.stacks[.vecString]!.first as? VecStringItem)?.value == ["cat", "bee", "ant"])
+        #expect((inty.stacks[.vecDouble]!.first as? VecDoubleItem)?.value == [2.5, 1.5, 0.5])
+        #expect(inty.stacks[.vecInt]!.count == 1)
+    }
+
+    @Test func `on vecInt the positions are the top vector and the collection the next`() {
+        // Written `v p .vecIntGather`.
+        let inty = Self.run([VecIntItem([10, 20, 30]), VecIntItem([2, 0, 0]), instruction(.vecIntGather)])
+        // The result is on top, with the positions it read just beneath.
+        let vectors = inty.stacks[.vecInt]!.compactMap { ($0 as? VecIntItem)?.value }
+        #expect(vectors == [[30, 10, 10], [2, 0, 0]])
+        #expect(inty.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `a position out of range is clamped, as an index is`() {
+        let inty = Self.run([StringItem("abc"), VecIntItem([-5, 99, 1]), instruction(.stringGather)])
+        #expect((inty.stacks[.string]!.first as? StringItem)?.value == "acb")
+    }
+
+    @Test func `gathering from an empty collection refuses, unless no position is asked for`() {
+        let refused = Self.run([VecDoubleItem([]), VecIntItem([0]), instruction(.vecDoubleGather)])
+        #expect((refused.stacks[.error]!.first as? ErrorItem)?.kind == .emptyCollection)
+        // The collection is taken, as `.vecDoubleNth` takes the one it refuses; the positions are left.
+        #expect(refused.stacks[.vecDouble]!.isEmpty)
+        #expect(refused.stacks[.vecInt]!.count == 1)
+        let nothing = Self.run([VecDoubleItem([]), VecIntItem([]), instruction(.vecDoubleGather)])
+        #expect((nothing.stacks[.vecDouble]!.first as? VecDoubleItem)?.value == [])
+        #expect(nothing.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `gather with no positions to read does nothing`() {
+        let inty = Self.run([StringItem("abc"), instruction(.stringGather)])
+        #expect((inty.stacks[.string]!.first as? StringItem)?.value == "abc")
+        #expect((inty.stacks[.error]!.first as? ErrorItem)?.kind == .missingArgument)
+    }
+
+    @Test(arguments: [PushInstruction.vecBoolGather, .vecIntGather, .vecDoubleGather, .vecStringGather,
+                      .stringGather])
+    func `what is gathered replays from its crux`(gather: PushInstruction) throws {
+        let collections: [PushInstruction: any Item] = [
+            .vecBoolGather: VecBoolItem([false, true, true]), .vecIntGather: VecIntItem([5, 6, 7]),
+            .vecDoubleGather: VecDoubleItem([0.5, 1.5, 2.5]),
+            .vecStringGather: VecStringItem(["ant", "bee", "cat"]), .stringGather: StringItem("abc")
+        ]
+        let collection = try #require(collections[gather])
+        let stack = try #require(PushStack.defaultStack(for: collection))
+        let inty = Self.run([collection, VecIntItem([2, 2, 0]), instruction(gather)])
+        #expect(inty.stacks[.error]!.isEmpty)
+        #expect(SequenceBehaviorTests.replays(inty, stack))
+    }
+
+    @Test func `an element taken out of a gathering is the element that went in`() {
+        // Element 0 of the result is element 2 of the vector; it replays on its own.
+        let inty = Self.run([VecIntItem([10, 20, 30]), VecIntItem([2, 0]), instruction(.vecIntGather),
+                             IntItem(0), instruction(.vecIntNth)])
+        #expect((inty.stacks[.int]!.first as? IntItem)?.value == 30)
+        #expect(SequenceBehaviorTests.replays(inty, .int))
+    }
 }
