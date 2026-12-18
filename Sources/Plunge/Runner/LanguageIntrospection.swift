@@ -109,6 +109,23 @@ public extension Runner {
     /// pairs no instruction connects directly. See ``RouteMap``.
     nonisolated var routeMap: RouteMap { Interpreter.routeMap }
 
+    /// Every pairing of a scalar instruction with an instruction that applies it
+    /// across a collection, in a fixed order. See ``InstructionLift``.
+    nonisolated var lifts: [InstructionLift] { Interpreter.lifts }
+
+    /// The instructions that apply `scalar` across a collection: to every
+    /// element, to every element and one scalar, or to two collections' matching
+    /// elements. Empty when it has no lifted form.
+    nonisolated func lifts(of scalar: PushInstruction) -> [InstructionLift] {
+        Interpreter.liftsByScalar[scalar] ?? []
+    }
+
+    /// The scalar instruction that `lifted` applies across a collection, and how;
+    /// nil when `lifted` is not a lifted form.
+    nonisolated func lift(giving lifted: PushInstruction) -> InstructionLift? {
+        Interpreter.liftByLifted[lifted]
+    }
+
     /// The instructions that need no arguments and so can never starve —
     /// constants, inputs, and the combinators that measure or clear a stack.
     nonisolated var alwaysSatisfiedInstructions: [PushInstruction] {
