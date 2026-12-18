@@ -9,12 +9,21 @@
 //  a refusal's message.
 //
 
+import Foundation
+
 nonisolated enum IntArithmetic {
     /// The absolute value, as `.intAbs` gives it: the most negative int, whose
     /// absolute value overflows, is refused.
     static func magnitude(_ x: Int, _ label: PushInstruction) throws(Refusal) -> Int {
         guard x != .min else { throw Refusal("Overflow in .\(label): \(x)", kind: .overflow) }
         return abs(x)
+    }
+
+    /// The negation, as `.intNegate` gives it: the most negative int, whose
+    /// negation overflows, is refused.
+    static func negated(_ x: Int, _ label: PushInstruction) throws(Refusal) -> Int {
+        guard x != .min else { throw Refusal("Overflow in .\(label): \(x)", kind: .overflow) }
+        return -x
     }
 
     static func add(_ y: Int, _ x: Int, _ label: PushInstruction) throws(Refusal) -> Int {
@@ -57,6 +66,47 @@ nonisolated enum DoubleArithmetic {
     /// The absolute value, as `.doubleAbs` gives it: a non-finite input is refused.
     static func magnitude(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
         try Interpreter.finite(abs(x), label, "\(x)")
+    }
+
+    // The rest of the instructions of one double, each as its scalar gives it.
+    // A result that is not finite is refused, so a non-finite input is too.
+
+    static func negated(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try Interpreter.finite(-x, label, "\(x)")
+    }
+
+    /// −1.0, 0.0 or 1.0; a NaN has no sign and is refused.
+    static func sign(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        guard !x.isNaN else { throw Refusal("No sign in .\(label): \(x)", kind: .undefined) }
+        return x > 0 ? 1 : (x < 0 ? -1 : 0)
+    }
+
+    static func squareRoot(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        guard x >= 0 else { throw Refusal("No real root in .\(label): \(x)", kind: .undefined) }
+        return try Interpreter.finite(x.squareRoot(), label, "\(x)")
+    }
+
+    static func exponential(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try Interpreter.finite(Foundation.exp(x), label, "\(x)")
+    }
+
+    /// The natural logarithm; refused for zero and below.
+    static func logarithm(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        guard x > 0 else { throw Refusal("No logarithm in .\(label): \(x)", kind: .undefined) }
+        return try Interpreter.finite(Foundation.log(x), label, "\(x)")
+    }
+
+    static func floor(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try Interpreter.finite(x.rounded(.down), label, "\(x)")
+    }
+
+    static func ceiling(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try Interpreter.finite(x.rounded(.up), label, "\(x)")
+    }
+
+    /// To the nearest whole number, halves away from zero (2.5 → 3, −2.5 → −3).
+    static func rounded(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try Interpreter.finite(x.rounded(.toNearestOrAwayFromZero), label, "\(x)")
     }
 
     static func finite(_ result: Double, _ label: PushInstruction, _ text: @autoclosure () -> String)

@@ -102,8 +102,11 @@ nonisolated extension Interpreter {
         (.charIsLower, .stringIsLowerEach),
         // logic
         (.boolNot, .vecBoolNot),
-        // magnitude
-        (.intAbs, .vecIntAbs), (.doubleAbs, .vecDoubleAbs)
+        // the instructions of one int or one double that give another
+        (.intAbs, .vecIntAbs), (.intNegate, .vecIntNegate), (.intSign, .vecIntSign),
+        (.doubleAbs, .vecDoubleAbs), (.doubleNegate, .vecDoubleNegate), (.doubleSign, .vecDoubleSign),
+        (.doubleSqrt, .vecDoubleSqrt), (.doubleExp, .vecDoubleExp), (.doubleLog, .vecDoubleLog),
+        (.doubleFloor, .vecDoubleFloor), (.doubleCeil, .vecDoubleCeil), (.doubleRound, .vecDoubleRound)
     ]
 
     private static let withScalarLifts: [(PushInstruction, PushInstruction)] = [

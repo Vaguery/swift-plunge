@@ -447,7 +447,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolContainsEach, vecIntContainsEach, vecDoubleContainsEach, vecStringContainsEach, stringContainsEach,
          vecBoolAnd, vecBoolOr, vecBoolNot, vecBoolXor,
          // a scalar instruction of one argument, on every element (2026-12-18)
-         vecIntAbs, vecDoubleAbs
+         vecIntAbs, vecDoubleAbs,
+         vecIntNegate, vecIntSign, vecDoubleNegate, vecDoubleSign, vecDoubleSqrt,
+         vecDoubleExp, vecDoubleLog, vecDoubleFloor, vecDoubleCeil, vecDoubleRound
 
     // Broadcast vector operations (2026-11-15): every element with one scalar.
     case vecIntAddInt, vecIntSubtractInt, vecIntMultiplyInt, vecIntQuotInt, vecIntModInt,

@@ -52,11 +52,11 @@ struct InstructionLiftTests {
 
     @Test func `the lifts of each kind, counted`() {
         let counts = Dictionary(grouping: Interpreter.lifts, by: \.kind).mapValues(\.count)
-        // 2026-12-18: the 16 conversions, 5 char tests, boolNot and the two
-        // absolute values; 25 with one scalar; 26 pairwise (vecBoolEqEach has
+        // 2026-12-18: the 16 conversions, 5 char tests, boolNot and the 12
+        // instructions of one int or one double; 25 with one scalar; 26 pairwise (vecBoolEqEach has
         // no twin with one bool); 15 over a second collection: IndexOfAll,
         // ContainsEach and Gather, for each of the five collections.
-        #expect(counts == [.each: 24, .withScalar: 25, .pairwise: 26, .withCollection: 15])
+        #expect(counts == [.each: 34, .withScalar: 25, .pairwise: 26, .withCollection: 15])
     }
 
     /// `each` lifts are run against their scalars in the suites of the families
@@ -68,13 +68,26 @@ struct InstructionLiftTests {
     }
 
     /// The lifts of one argument that stay within a type, run here against
-    /// their scalars. Negative, zero and positive elements, none refused.
-    static let arithmeticOfOne = Interpreter.lifts.filter { [.vecIntAbs, .vecDoubleAbs].contains($0.lifted) }
+    /// their scalars: the instructions of one int or one double.
+    static let arithmeticOfOne = Interpreter.lifts.filter {
+        $0.kind == .each && Interpreter.liftedArithmeticBehaviors[$0.lifted] != nil
+    }
+
+    /// A vector none of whose elements the lift refuses: negative, zero and
+    /// positive where it can be, with a half for the roundings.
+    static func sample(for lifted: PushInstruction) -> any Item {
+        switch lifted {
+        case .vecDoubleSqrt: VecDoubleItem([0.0, 2.25, 9.0])
+        case .vecDoubleLog: VecDoubleItem([0.5, 1.0, 2.5])
+        case .vecIntAbs, .vecIntNegate, .vecIntSign: VecIntItem([-5, 0, 9])
+        default: VecDoubleItem([-2.5, 0.0, 2.5, 1.25])
+        }
+    }
 
     @Test(arguments: arithmeticOfOne)
     func `a lift of one argument gives what its scalar gives for every element`(lift: InstructionLift) throws {
         let collection = try Self.output(of: lift.lifted)
-        let whole: any Item = collection == .vecInt ? VecIntItem([-5, 0, 9]) : VecDoubleItem([-0.5, 0.0, 2.5])
+        let whole = Self.sample(for: lift.lifted)
         let lifted = try #require(Self.run([whole, instruction(lift.lifted)]).stacks[collection]!.first)
         let results = Interpreter.elements(of: lifted, .off).items
         let elements = Interpreter.elements(of: whole, .off).items
