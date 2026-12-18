@@ -886,6 +886,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleKeepWhere: PushInstruction { .named(.vecDoubleKeepWhere) }
     static var vecStringKeepWhere: PushInstruction { .named(.vecStringKeepWhere) }
     static var stringKeepWhere: PushInstruction { .named(.stringKeepWhere) }
+    static var vecBoolSelect: PushInstruction { .named(.vecBoolSelect) }
+    static var vecIntSelect: PushInstruction { .named(.vecIntSelect) }
+    static var vecDoubleSelect: PushInstruction { .named(.vecDoubleSelect) }
+    static var vecStringSelect: PushInstruction { .named(.vecStringSelect) }
+    static var stringSelect: PushInstruction { .named(.stringSelect) }
+    static var vecBoolSetWhere: PushInstruction { .named(.vecBoolSetWhere) }
+    static var vecIntSetWhere: PushInstruction { .named(.vecIntSetWhere) }
+    static var vecDoubleSetWhere: PushInstruction { .named(.vecDoubleSetWhere) }
+    static var vecStringSetWhere: PushInstruction { .named(.vecStringSetWhere) }
+    static var stringSetWhere: PushInstruction { .named(.stringSetWhere) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }

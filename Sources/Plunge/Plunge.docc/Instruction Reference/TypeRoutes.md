@@ -18,16 +18,16 @@ The number of instructions that are a direct route from the stack at the left to
 
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `.bool` | 21 | 6 | 1 | 1 | — | 1 | 9 | — | — | — | 13 | 2 | — |
-| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 16 | 26 | 13 | 15 | 15 | 13 | — |
-| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | — | 11 | — | — | 2 | — |
+| `.bool` | 21 | 6 | 1 | 1 | — | 1 | 10 | — | — | — | 13 | 2 | — |
+| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 16 | 27 | 13 | 15 | 15 | 13 | — |
+| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | — | 12 | — | — | 2 | — |
 | `.code` | 4 | 18 | — | 37 | — | — | — | — | — | — | 21 | 3 | — |
-| `.char` | 11 | 12 | 1 | 1 | 8 | 6 | 3 | — | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 47 | 14 | 2 | 1 | 10 | 4 | 2 | — |
-| `.vecBool` | 16 | 14 | — | 3 | — | 1 | 41 | 4 | 2 | 2 | 3 | 2 | — |
-| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 44 | 1 | 1 | 3 | 2 | — |
-| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 44 | 1 | 3 | 2 | — |
-| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 2 | 1 | 33 | 3 | 2 | — |
+| `.char` | 11 | 12 | 1 | 1 | 8 | 7 | 3 | — | — | — | — | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 49 | 14 | 2 | 1 | 11 | 4 | 2 | — |
+| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 43 | 6 | 4 | 4 | 3 | 2 | — |
+| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 46 | 1 | 1 | 3 | 2 | — |
+| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 46 | 1 | 3 | 2 | — |
+| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 2 | 1 | 35 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 1 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 1 | — |
 | `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 2 |
@@ -57,10 +57,10 @@ The direct routes from each collection to each of the others, by name.
 
 | From | To | Direct routes |
 |---|---|---|
-| `.vecBool` | `.vecInt` | `.vecBoolFrequencies`, `.vecBoolIndicesOfTrue`, `.vecIntFromVecBool`, `.vecIntKeepWhere` |
-| `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool`, `.vecDoubleKeepWhere` |
-| `.vecBool` | `.vecString` | `.vecStringFromVecBool`, `.vecStringKeepWhere` |
-| `.vecBool` | `.string` | `.stringKeepWhere` |
+| `.vecBool` | `.vecInt` | `.vecBoolFrequencies`, `.vecBoolIndicesOfTrue`, `.vecIntFromVecBool`, `.vecIntKeepWhere`, `.vecIntSelect`, `.vecIntSetWhere` |
+| `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool`, `.vecDoubleKeepWhere`, `.vecDoubleSelect`, `.vecDoubleSetWhere` |
+| `.vecBool` | `.vecString` | `.vecStringFromVecBool`, `.vecStringKeepWhere`, `.vecStringSelect`, `.vecStringSetWhere` |
+| `.vecBool` | `.string` | `.stringKeepWhere`, `.stringSelect`, `.stringSetWhere` |
 | `.vecInt` | `.vecBool` | `.vecBoolFromVecInt`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEach`, `.vecIntLTInt` |
 | `.vecInt` | `.vecDouble` | `.vecDoubleFromVecInt` |
 | `.vecInt` | `.vecString` | `.vecStringFromVecInt` |
@@ -76,4 +76,4 @@ The direct routes from each collection to each of the others, by name.
 | `.string` | `.vecBool` | `.stringEqChar`, `.stringEqEach`, `.stringGTChar`, `.stringGTEach`, `.stringIsDigitEach`, `.stringIsLetterEach`, `.stringIsLowerEach`, `.stringIsUpperEach`, `.stringIsWhitespaceEach`, `.stringLTChar`, `.stringLTEach`, `.vecStringEqString`, `.vecStringGTString`, `.vecStringLTString` |
 | `.string` | `.vecInt` | `.stringFrequencies`, `.vecIntFromString` |
 | `.string` | `.vecDouble` | `.vecDoubleFromString` |
-| `.string` | `.vecString` | `.stringChunks`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFromString`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet` |
+| `.string` | `.vecString` | `.stringChunks`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFromString`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet`, `.vecStringSetWhere` |
