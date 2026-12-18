@@ -198,15 +198,14 @@ nonisolated extension Interpreter {
 
     static let doubleNegate_Behavior =
         Behavior.operation(.doubleNegate, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            try finite(-x, .doubleNegate, "\(x)")
+            try DoubleArithmetic.negated(x, .doubleNegate)
         }
         .described("Negates; refuses a non-finite input.")
 
     /// −1.0, 0.0 or 1.0; a NaN has no sign and is refused.
     static let doubleSign_Behavior =
         Behavior.operation(.doubleSign, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            guard !x.isNaN else { throw Refusal("No sign in .doubleSign: \(x)", kind: .undefined) }
-            return x > 0 ? 1 : (x < 0 ? -1 : 0)
+            try DoubleArithmetic.sign(x, .doubleSign)
         }
         .described("Gives the sign of a double: −1.0, 0.0 or 1.0; refuses NaN.")
 
@@ -224,41 +223,39 @@ nonisolated extension Interpreter {
 
     static let doubleSqrt_Behavior =
         Behavior.operation(.doubleSqrt, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            guard x >= 0 else { throw Refusal("No real root in .doubleSqrt: \(x)", kind: .undefined) }
-            return try finite(x.squareRoot(), .doubleSqrt, "\(x)")
+            try DoubleArithmetic.squareRoot(x, .doubleSqrt)
         }
         .described("Takes the square root; refuses a negative or non-finite input.")
 
     static let doubleExp_Behavior =
         Behavior.operation(.doubleExp, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            try finite(Foundation.exp(x), .doubleExp, "\(x)")
+            try DoubleArithmetic.exponential(x, .doubleExp)
         }
         .described("Raises e to the given power; refuses a result that is not finite.")
 
     /// The natural logarithm; refused for zero and below.
     static let doubleLog_Behavior =
         Behavior.operation(.doubleLog, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            guard x > 0 else { throw Refusal("No logarithm in .doubleLog: \(x)", kind: .undefined) }
-            return try finite(Foundation.log(x), .doubleLog, "\(x)")
+            try DoubleArithmetic.logarithm(x, .doubleLog)
         }
         .described("Takes the natural logarithm; refuses zero, negatives and non-finite inputs.")
 
     static let doubleFloor_Behavior =
         Behavior.operation(.doubleFloor, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            try finite(x.rounded(.down), .doubleFloor, "\(x)")
+            try DoubleArithmetic.floor(x, .doubleFloor)
         }
         .described("Rounds down to a whole number; refuses a non-finite input.")
 
     static let doubleCeil_Behavior =
         Behavior.operation(.doubleCeil, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            try finite(x.rounded(.up), .doubleCeil, "\(x)")
+            try DoubleArithmetic.ceiling(x, .doubleCeil)
         }
         .described("Rounds up to a whole number; refuses a non-finite input.")
 
     /// To the nearest whole number, halves away from zero (2.5 → 3, −2.5 → −3).
     static let doubleRound_Behavior =
         Behavior.operation(.doubleRound, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            try finite(x.rounded(.toNearestOrAwayFromZero), .doubleRound, "\(x)")
+            try DoubleArithmetic.rounded(x, .doubleRound)
         }
         .described(
             "Rounds to the nearest whole number, halves away from zero (2.5 gives 3); refuses a non-finite input."

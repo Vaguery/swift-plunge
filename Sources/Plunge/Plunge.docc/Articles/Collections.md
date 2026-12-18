@@ -26,7 +26,11 @@ product. `.vecXEqEach`, and `LTEach` and `GTEach` for ints, doubles and strings,
 compare element by element into a vector of bools; `.vecBoolAnd`, `.vecBoolOr`
 and `.vecBoolNot` combine vectors of bools. `.vecIntAbs` and `.vecDoubleAbs` take
 the absolute value of every element, as `.intAbs` and `.doubleAbs` take one
-number's. To compare every element with one
+number's. Every instruction of one int or one double has such a form:
+`.vecIntNegate` and `.vecIntSign`, and for doubles `Negate`, `Sign`, `Sqrt`,
+`Exp`, `Log`, `Floor`, `Ceil` and `Round` (`.vecDoubleCeil`). Each is a map with
+its function already chosen: `.doubleCeil` followed by `v .vecDoubleMap` gives
+the same vector. To compare every element with one
 value, `v k .vecIntGTInt` gives whether each element is greater than k, with
 `.vecIntLTInt` and `.vecIntEqInt`, and the same three for doubles
 (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`). `s c .stringEqChar`

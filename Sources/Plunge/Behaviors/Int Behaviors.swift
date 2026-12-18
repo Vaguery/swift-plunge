@@ -138,8 +138,7 @@ nonisolated extension Interpreter {
 
     static let intNegate_Behavior =
         Behavior.operation(.intNegate, takes: IntItem.self, gives: IntItem.self) { x throws(Refusal) in
-            guard x != .min else { throw Refusal("Overflow in .intNegate: \(x)", kind: .overflow) }
-            return -x
+            try IntArithmetic.negated(x, .intNegate)
         }
         .described("Negates; refuses the most negative int, whose negation overflows.")
 
