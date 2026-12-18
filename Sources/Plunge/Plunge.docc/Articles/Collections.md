@@ -78,6 +78,15 @@ scores. `.vecIntRank` gives each element's place in the sorted order instead,
 does, order as the sorts order, and are stable: equal elements keep their order,
 and no two share a rank.
 
+`t p .vecStringIndexOfAll` looks up several values at once: for each element of
+p, the position of its first occurrence in the table t. With a second table that
+runs in step with the first, that is a join:
+`prices names wanted .vecStringIndexOfAll .vecDoubleGather` is the price of each
+name wanted. A value that is absent refuses the whole lookup, naming its index,
+as `.vecStringIndexOf` refuses one. `t p .vecStringContainsEach` gives whether
+each element of p occurs in t, a mask over p, so `.vecStringKeepWhere` can drop
+the absent ones first. Both leave the table and the probes in place.
+
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
 A vector of another length in between is passed over and left where it is:
