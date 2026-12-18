@@ -99,7 +99,9 @@ struct RouteMapTests {
         // Then the comparisons with one scalar close 3: a double, a char and a
         // string each reach a vector of bools. Then `.stringKeepWhere` closes 1:
         // a vector of bools reaches a string, as the mask that says which chars stay.
-        #expect(Self.map.gaps.count == 51)
+        // Then the IndicesOf family closes 3: a bool, a double and a char each
+        // reach a vector of ints, as the value whose positions are sought.
+        #expect(Self.map.gaps.count == 48)
         // Nothing leads to `.function` by a direct route but two function instructions.
         #expect(Self.map.gaps.count { $0.to == .function } == 12)
     }

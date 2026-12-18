@@ -18,29 +18,29 @@ The number of instructions that are a direct route from the stack at the left to
 
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `.bool` | 21 | 6 | 1 | 1 | — | 1 | 10 | — | — | — | 13 | 2 | — |
-| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 16 | 27 | 13 | 15 | 15 | 13 | — |
-| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | — | 12 | — | — | 2 | — |
+| `.bool` | 21 | 6 | 1 | 1 | — | 1 | 10 | 1 | — | — | 13 | 2 | — |
+| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 16 | 28 | 13 | 15 | 15 | 13 | — |
+| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | 1 | 12 | — | — | 2 | — |
 | `.code` | 4 | 18 | — | 37 | — | — | — | — | — | — | 21 | 3 | — |
-| `.char` | 11 | 12 | 1 | 1 | 8 | 7 | 3 | — | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 49 | 14 | 2 | 1 | 11 | 4 | 2 | — |
-| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 43 | 6 | 4 | 4 | 3 | 2 | — |
-| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 46 | 1 | 1 | 3 | 2 | — |
-| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 46 | 1 | 3 | 2 | — |
-| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 2 | 1 | 35 | 3 | 2 | — |
+| `.char` | 11 | 12 | 1 | 1 | 8 | 7 | 3 | 1 | — | — | — | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 49 | 14 | 5 | 1 | 11 | 4 | 2 | — |
+| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 43 | 8 | 4 | 4 | 3 | 2 | — |
+| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 48 | 1 | 1 | 3 | 2 | — |
+| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 4 | 46 | 1 | 3 | 2 | — |
+| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 4 | 1 | 35 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 1 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 1 | — |
 | `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 2 |
 
 ## Pairs with no direct route
 
-51 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
+48 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
 
-- From `.bool`: `.char` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
+- From `.bool`: `.char` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
 - From `.int`: `.function` (no chain).
-- From `.double`: `.vecInt` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
+- From `.double`: `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
 - From `.code`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
-- From `.char`: `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
+- From `.char`: `.vecDouble` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
 - From `.string`: `.function` (no chain).
 - From `.vecBool`: `.double` (2 steps), `.char` (2 steps), `.function` (no chain).
 - From `.vecInt`: `.char` (2 steps), `.function` (no chain).
@@ -57,7 +57,7 @@ The direct routes from each collection to each of the others, by name.
 
 | From | To | Direct routes |
 |---|---|---|
-| `.vecBool` | `.vecInt` | `.vecBoolFrequencies`, `.vecBoolIndicesOfTrue`, `.vecIntFromVecBool`, `.vecIntKeepWhere`, `.vecIntSelect`, `.vecIntSetWhere` |
+| `.vecBool` | `.vecInt` | `.vecBoolFrequencies`, `.vecBoolIndices`, `.vecBoolIndicesOf`, `.vecBoolIndicesOfTrue`, `.vecIntFromVecBool`, `.vecIntKeepWhere`, `.vecIntSelect`, `.vecIntSetWhere` |
 | `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool`, `.vecDoubleKeepWhere`, `.vecDoubleSelect`, `.vecDoubleSetWhere` |
 | `.vecBool` | `.vecString` | `.vecStringFromVecBool`, `.vecStringKeepWhere`, `.vecStringSelect`, `.vecStringSetWhere` |
 | `.vecBool` | `.string` | `.stringKeepWhere`, `.stringSelect`, `.stringSetWhere` |
@@ -66,14 +66,14 @@ The direct routes from each collection to each of the others, by name.
 | `.vecInt` | `.vecString` | `.vecStringFromVecInt` |
 | `.vecInt` | `.string` | `.stringFromVecInt` |
 | `.vecDouble` | `.vecBool` | `.vecBoolFromVecDouble`, `.vecDoubleEqDouble`, `.vecDoubleEqEach`, `.vecDoubleGTDouble`, `.vecDoubleGTEach`, `.vecDoubleLTDouble`, `.vecDoubleLTEach` |
-| `.vecDouble` | `.vecInt` | `.vecDoubleFrequencies`, `.vecIntFromVecDouble` |
+| `.vecDouble` | `.vecInt` | `.vecDoubleFrequencies`, `.vecDoubleIndices`, `.vecDoubleIndicesOf`, `.vecIntFromVecDouble` |
 | `.vecDouble` | `.vecString` | `.vecStringFromVecDouble` |
 | `.vecDouble` | `.string` | `.stringFromVecDouble` |
 | `.vecString` | `.vecBool` | `.vecStringEqEach`, `.vecStringEqString`, `.vecStringGTEach`, `.vecStringGTString`, `.vecStringLTEach`, `.vecStringLTString` |
-| `.vecString` | `.vecInt` | `.vecIntFromVecString`, `.vecStringFrequencies` |
+| `.vecString` | `.vecInt` | `.vecIntFromVecString`, `.vecStringFrequencies`, `.vecStringIndices`, `.vecStringIndicesOf` |
 | `.vecString` | `.vecDouble` | `.vecDoubleFromVecString` |
 | `.vecString` | `.string` | `.vecStringFindContaining`, `.vecStringFindContainingFrom`, `.vecStringFindPrefix`, `.vecStringFindPrefixFrom`, `.vecStringFirst`, `.vecStringJoin`, `.vecStringLast`, `.vecStringMax`, `.vecStringMin`, `.vecStringNth`, `.vecStringPeekNth`, `.vecStringPushAll` |
 | `.string` | `.vecBool` | `.stringEqChar`, `.stringEqEach`, `.stringGTChar`, `.stringGTEach`, `.stringIsDigitEach`, `.stringIsLetterEach`, `.stringIsLowerEach`, `.stringIsUpperEach`, `.stringIsWhitespaceEach`, `.stringLTChar`, `.stringLTEach`, `.vecStringEqString`, `.vecStringGTString`, `.vecStringLTString` |
-| `.string` | `.vecInt` | `.stringFrequencies`, `.vecIntFromString` |
+| `.string` | `.vecInt` | `.stringFrequencies`, `.stringIndices`, `.stringIndicesOf`, `.vecIntFromString`, `.vecStringIndicesOf` |
 | `.string` | `.vecDouble` | `.vecDoubleFromString` |
 | `.string` | `.vecString` | `.stringChunks`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFromString`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet`, `.vecStringSetWhere` |

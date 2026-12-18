@@ -896,6 +896,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleSetWhere: PushInstruction { .named(.vecDoubleSetWhere) }
     static var vecStringSetWhere: PushInstruction { .named(.vecStringSetWhere) }
     static var stringSetWhere: PushInstruction { .named(.stringSetWhere) }
+    static var vecBoolIndices: PushInstruction { .named(.vecBoolIndices) }
+    static var vecIntIndices: PushInstruction { .named(.vecIntIndices) }
+    static var vecDoubleIndices: PushInstruction { .named(.vecDoubleIndices) }
+    static var vecStringIndices: PushInstruction { .named(.vecStringIndices) }
+    static var stringIndices: PushInstruction { .named(.stringIndices) }
+    static var vecBoolIndicesOf: PushInstruction { .named(.vecBoolIndicesOf) }
+    static var vecIntIndicesOf: PushInstruction { .named(.vecIntIndicesOf) }
+    static var vecDoubleIndicesOf: PushInstruction { .named(.vecDoubleIndicesOf) }
+    static var vecStringIndicesOf: PushInstruction { .named(.vecStringIndicesOf) }
+    static var stringIndicesOf: PushInstruction { .named(.stringIndicesOf) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }
