@@ -209,6 +209,8 @@ nonisolated extension Interpreter {
     /// none of the counting or walking is expressed in Push any more.
     ///
     /// `destination` is nil for a walker, whose end is its origin's own length.
+    /// `originSource` names the instruction when `origin` is a code block it made
+    /// itself and not one of its arguments (`IteratorItem.originSource`).
     /// Burial is 0 and deliberately not a parameter: these are all tight loops,
     /// and never gathering a burial is exactly how they avoid paying for one.
     static func iteratorLoop(
@@ -217,6 +219,7 @@ nonisolated extension Interpreter {
         destination: (any Item)? = nil,
         body: CodeItem?,
         emits: Bool,
+        originSource: PushInstruction? = nil,
         recording: ProvenanceRecording
     ) -> [Router] {
         var iterator = IteratorItem(
@@ -225,6 +228,7 @@ nonisolated extension Interpreter {
             destination: destination,
             body: body,
             emits: emits)
+        iterator.originSource = originSource
         iterator.call = recording(iterator.reconstruction())
 
         return [

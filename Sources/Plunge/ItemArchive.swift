@@ -147,6 +147,9 @@ nonisolated struct ArchivedIterator: Codable, Sendable {
     var emits: Bool
     var laps: Int
     var burial: Int
+    /// The instruction that made the origin (`IteratorItem.originSource`); absent
+    /// for most iterators, and from anything archived before 2026-12-18.
+    var originSource: PushInstruction?
 
     func item(_ resolve: (Int) throws -> any Item) throws -> IteratorItem {
         var block: CodeItem?
@@ -163,8 +166,11 @@ nonisolated struct ArchivedIterator: Codable, Sendable {
             }
             function = held
         }
-        return IteratorItem(kind: kind, origin: try resolve(origin), destination: try destination.map(resolve),
-                            body: block, step: function, emits: emits, cursor: cursor, laps: laps, burial: burial)
+        var iterator = IteratorItem(
+            kind: kind, origin: try resolve(origin), destination: try destination.map(resolve),
+            body: block, step: function, emits: emits, cursor: cursor, laps: laps, burial: burial)
+        iterator.originSource = originSource
+        return iterator
     }
 }
 
@@ -317,7 +323,8 @@ nonisolated struct ArchiveWriter {
                 destination: iterator.destination == nil ? nil : rest.popFirst(),
                 body: iterator.body == nil ? nil : rest.popFirst(),
                 step: iterator.step == nil ? nil : rest.popFirst(),
-                emits: iterator.emits, laps: iterator.laps, burial: iterator.burial)
+                emits: iterator.emits, laps: iterator.laps, burial: iterator.burial,
+                originSource: iterator.originSource)
         } else if let standIn = item.exactly(StandInItem.self) {
             node.standIn = ArchivedStandIn(value: held[0], source: standIn.source, reason: standIn.reason,
                                            dependence: standIn.keepsDependence ? standIn.cruxDependence : nil,
