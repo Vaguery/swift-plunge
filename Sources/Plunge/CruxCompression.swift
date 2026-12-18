@@ -226,19 +226,53 @@ nonisolated extension CruxCompression {
     }
 
     /// Roughly how many steps running `crux` takes: one per item, and a counted
-    /// loop's body once per pass. A replay needs a step budget, and a folded
-    /// crux is short but runs long.
+    /// loop's body once per pass. A replay needs a step budget, and a folded or
+    /// rolled crux is short but runs long.
+    ///
+    /// It knows the three counted loops a crux is written with: `.execDoTimes`,
+    /// which folding writes; and `.execDoCount` and `.execDoRange`, which rolling
+    /// by index writes. Until 2026-12-18 it knew only the first, so a crux rolled
+    /// by index was budgeted as if its loop ran once, and a replay of one with
+    /// many passes ran out of steps. The decision fuzzer read that as a rolled
+    /// crux that replays otherwise.
     public static func replaySteps(_ crux: [any Item]) -> Int {
         var steps = 0
-        for (index, item) in crux.enumerated() {
+        for index in crux.indices {
             steps += 1
-            guard item.exactly(InstructionItem.self)?.value == .execDoTimes, index >= 2,
-                  let count = crux[index - 1].exactly(IntItem.self),
-                  let body = crux[index - 2].exactly(CodeItem.self) else { continue }
-            let pass = replaySteps(body.value) + 4
-            let (total, overflow) = pass.multipliedReportingOverflow(by: max(0, count.value))
+            guard let loop = countedLoop(at: index, in: crux) else { continue }
+            let pass = replaySteps(loop.body.value) + 4
+            let (total, overflow) = pass.multipliedReportingOverflow(by: loop.passes)
             steps = overflow ? .max : steps.addingReportingOverflow(total).partialValue
         }
         return steps
+    }
+
+    /// The body and the number of passes of the counted loop whose instruction is
+    /// at `index`, when its count is written as a literal just before it; nil for
+    /// anything else. `.execDoTimes` and `.execDoCount` take a count and a body,
+    /// from different stacks, so a crux may write the two in either order.
+    /// `.execDoRange` takes its two bounds and then its body, and makes one pass
+    /// when the bounds are equal.
+    private static func countedLoop(at index: Int, in crux: [any Item]) -> (body: CodeItem, passes: Int)? {
+        guard let instruction = crux[index].exactly(InstructionItem.self)?.value, index >= 2 else { return nil }
+        switch instruction {
+        case .execDoTimes, .execDoCount:
+            let (first, second) = (crux[index - 2], crux[index - 1])
+            if let body = second.exactly(CodeItem.self), let count = first.exactly(IntItem.self) {
+                return (body, max(0, count.value))
+            }
+            if let body = first.exactly(CodeItem.self), let count = second.exactly(IntItem.self) {
+                return (body, max(0, count.value))
+            }
+            return nil
+        case .execDoRange:
+            guard index >= 3, let body = crux[index - 1].exactly(CodeItem.self),
+                  let end = crux[index - 2].exactly(IntItem.self),
+                  let start = crux[index - 3].exactly(IntItem.self) else { return nil }
+            let (distance, overflow) = end.value.subtractingReportingOverflow(start.value)
+            return (body, overflow ? .max : max(1, Int(clamping: distance.magnitude)))
+        default:
+            return nil
+        }
     }
 }
