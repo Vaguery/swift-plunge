@@ -78,6 +78,10 @@ nonisolated struct IteratorState: Codable, Sendable {
     /// Absent from anything encoded before 2026-11-08, which dropped it (a
     /// cycling walk came back as one lap); decoded as 1 then.
     var laps: Int?
+    /// The instruction that made the origin (`IteratorItem.originSource`); absent
+    /// for an origin the program handed over, and from anything encoded before
+    /// 2026-12-18.
+    var originSource: PushInstruction?
 }
 
 
@@ -183,7 +187,7 @@ public nonisolated struct AnyItem: Codable, Sendable, Equatable {
                 }
                 step = function
             }
-            item = IteratorItem(
+            var iterator = IteratorItem(
                 kind: state.kind,
                 origin: state.origin.item,
                 destination: state.destination?.item,
@@ -194,6 +198,8 @@ public nonisolated struct AnyItem: Codable, Sendable, Equatable {
                 laps: state.laps ?? 1,
                 burial: state.burial
             )
+            iterator.originSource = state.originSource
+            item = iterator
         case .binding:
             let state = try container.decode(BindingState.self, forKey: .value)
             item = BindingItem(key: state.key, bound: state.bound.item)
@@ -264,7 +270,8 @@ public nonisolated struct AnyItem: Codable, Sendable, Equatable {
                     step: concrete.step.map(AnyItem.init),
                     emits: concrete.emits,
                     burial: concrete.burial,
-                    laps: concrete.laps
+                    laps: concrete.laps,
+                    originSource: concrete.originSource
                 ),
                 forKey: .value
             )

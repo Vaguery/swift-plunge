@@ -75,6 +75,54 @@ struct StackFamilyBehaviorTests {
     }
 
     /// The count is clamped to the whole stack, as `PopItems` clamps it.
+    /// `DupItems` walks a code block it makes from the top of the stack. A loop
+    /// cut short leaves that code block where the program can reach it, so it
+    /// needs a history of its own (2026-12-18; found by the crux fuzzer).
+    @Test func `the code block DupItems walks is marked as observed`() throws {
+        let stranded = Interpreter.recordingProvenance()
+        // The first copy, `.execK`, drops the `.iteratorPlay` that would go on with
+        // the loop, so the iterator comes to rest on `.iterator`. The program's own
+        // `.execK` then starves, and `.iteratorPeekStart` reads the iterator.
+        stranded.load(program: [IntItem(2), instruction(.execDupItems), instruction(.execK),
+                                instruction(.iteratorPeekStart)])
+        stranded.run(stepLimit: 200)
+        let box = try #require(stranded.stacks[.code]!.first)
+        #expect(box.pretty() == "( .iteratorPeekStart .execK )")
+        let standIn = try #require(box.crux().first?.exactly(StandInItem.self))
+        #expect(box.crux().count == 1)
+        #expect(standIn.reason == .observed)
+        #expect(standIn.source == .execDupItems)
+    }
+
+    @Test func `the code block DupItems walks is marked on every stack`() throws {
+        let typed = Interpreter.recordingProvenance()
+        typed.load(program: [IntItem(7), IntItem(8), IntItem(2), instruction(.intDupItems)])
+        // Stop when the loop has been built and not yet played.
+        while typed.stacks[.iterator]!.isEmpty, !typed.stacks[.exec]!.isEmpty { typed.step() }
+        let iterator = try #require(typed.stacks[.iterator]!.first?.exactly(IteratorItem.self))
+        #expect(iterator.originSource == .intDupItems)
+        // The box the copies are taken from stays bare; the one a history writes is marked.
+        #expect(iterator.origin.call.isEmpty)
+        let standIn = try #require(iterator.crux().first?.exactly(StandInItem.self))
+        #expect(standIn.reason == .observed)
+        #expect(standIn.source == .intDupItems)
+        // The copies still land as before, each with the history it had.
+        typed.run(stepLimit: 200)
+        // Listed top first: 7 and 8 were copied in the order they were written.
+        #expect(stackString(typed, .int) == "[ 8 7 8 7 ]")
+        #expect(typed.stacks[.int]!.allSatisfy { $0.call.isEmpty })
+    }
+
+    @Test func `with recording off, the code block DupItems walks has no history`() throws {
+        let plain = Interpreter()
+        plain.load(program: [IntItem(2), instruction(.execDupItems), instruction(.execK),
+                             instruction(.iteratorPeekStart)])
+        plain.run(stepLimit: 200)
+        let box = try #require(plain.stacks[.code]!.first)
+        #expect(box.pretty() == "( .iteratorPeekStart .execK )")
+        #expect(box.call.isEmpty)
+    }
+
     @Test func `DupItems can copy the whole stack`() {
         loadDoubles(inty, doubles: [1.1, 2.2])
         inty.stacks[.int] = [IntItem(99)]

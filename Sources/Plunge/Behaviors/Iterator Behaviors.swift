@@ -336,8 +336,10 @@ nonisolated extension Interpreter {
     /// that item belongs to, so it is `.int` for a counting loop and `.string` or a
     /// vector stack for one walking a collection.
     static let iteratorPeekStart_Behavior =
-        iteratorGetter_Behavior(.iteratorPeekStart, produces: .optional(Produces.anyItem)) { iterator, _ in
-            iterator.origin
+        // A start the program handed over comes back as the item that went in. One
+        // an instruction made (a `DupItems` box) comes back marked as observed.
+        iteratorGetter_Behavior(.iteratorPeekStart, produces: .optional(Produces.anyItem)) { iterator, recording in
+            iterator.recordedOrigin(recording)
         }
         .described(
             "Pushes where the loop starts (the first int of a count, the source of a walk, or the repeated item) "
@@ -540,6 +542,8 @@ nonisolated extension Interpreter {
                 return Refusal("iteratorSetStart needs an item in its block", kind: .emptyCollection)
             }
             iterator.origin = item
+            // The new start is the program's own item, whoever made the old one.
+            iterator.originSource = nil
             return nil
         }
         .described(

@@ -179,6 +179,22 @@ public nonisolated struct IteratorItem: Item, Pretty {
         }
     }
 
+    /// **The instruction that made `origin`**, when the origin is not an item the
+    /// program handed over but a code block the instruction built itself, out of
+    /// whatever was on top of a stack at that moment: every `DupItems` does. Nil
+    /// for every other iterator.
+    ///
+    /// Such a code block is a reading of the run's transient state, so wherever
+    /// it is written into a history or handed back to the program it is marked as
+    /// observed (law 4b): see `recordedOrigin`. The `origin` itself stays bare,
+    /// because the loop's copies are taken out of it, and a copy taken out of a
+    /// code block that had a history would record its address there, where a dup
+    /// must leave every history untouched (law 1).
+    ///
+    /// Not part of equality or weight: it says where the origin came from, not
+    /// what the iterator is.
+    public internal(set) var originSource: PushInstruction?
+
     /// What a walk reads from `origin`, worked out once — see `SourceView`. Kept in
     /// step with `origin` and `kind` by their observers; never part of equality,
     /// encoding or weight, since it holds nothing `origin` does not already say.
@@ -933,6 +949,15 @@ nonisolated extension IteratorItem {
         return next
     }
 
+    /// `origin` as a history writes it and as a getter hands it back: marked as
+    /// observed by `originSource` when an instruction made it, and as it is
+    /// otherwise. See `originSource`.
+    func recordedOrigin(_ recording: ProvenanceRecording) -> any Item {
+        guard let originSource else { return origin }
+        func marked<T: Item>(_ item: T) -> any Item { item.observed(by: originSource, recording) }
+        return marked(origin)
+    }
+
     /// The `call` that rebuilds this iterator *by state* — the whole reason its
     /// provenance stays O(1). `origin`, `destination` and `body` are fixed for
     /// the loop's life, so only the literals differ from pass to pass.
@@ -941,6 +966,9 @@ nonisolated extension IteratorItem {
     /// normalizes an empty body away. That is what lets one constructor per
     /// source serve both a sequence and a loop.
     func reconstruction() -> [any Item] {
+        // Only the walking kinds can hold an origin an instruction made, and only
+        // they write this.
+        let origin = recordedOrigin(.on)
         switch kind {
         case .counting(let stride):
             guard let destination else { return [] }

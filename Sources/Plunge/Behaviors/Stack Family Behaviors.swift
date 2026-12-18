@@ -109,6 +109,18 @@ nonisolated extension Interpreter {
     /// Provenance: a dup changes no value, so law 1 applies and the copies keep
     /// their own `call` untouched. That is why this family needs no `Nth` to
     /// explain its copies.
+    ///
+    /// **The box is not a copy.** It is a code block the instruction makes out of
+    /// whatever was on top of the stack at that moment, so it is a reading of the
+    /// run's state (law 4b). The loop usually consumes it unseen, but a loop cut
+    /// short leaves its iterator on `.iterator`, where `.iteratorPeekStart` hands
+    /// the box back. Until 2026-12-18 that code block came out with no history: a
+    /// literal the program never contained. Giving the box itself a history would
+    /// be wrong, though: a copy taken out of a code block that has one records its
+    /// address there, and the copies must keep their histories as they were. So
+    /// the iterator is told which instruction made its origin
+    /// (`IteratorItem.originSource`), and marks the box as observed only where it
+    /// is written into a history or handed back.
     static func dupItemsFamily_Behavior(
         for stack: PushStack,
         into result: inout [PushInstruction: Behavior]
@@ -128,7 +140,7 @@ nonisolated extension Interpreter {
                 kind: .elements(into: stack.isHeterogeneous ? stack : nil),
                 origin: box,
                 body: nil,
-                emits: true, recording: view.recording
+                emits: true, originSource: name, recording: view.recording
             ))
         }
         .described(
