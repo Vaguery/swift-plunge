@@ -207,8 +207,9 @@ struct BehaviorIODeclarationTests {
             // one result each: an iterator over the pairs. inputNth and constantNth,
             // the continuation, as the derefs; the ADFs: the 10 adfK and codeCall
             // the continuation, codeLoad one result, the 4 stores nothing.
-            // 2026-12-18: the 13 lifted conversions, one result each.
-            "one result": 647, "fixed results": 91, "alternatives": 27,
+            // 2026-12-18: the 13 lifted conversions, one result each; then the 12
+            // comparisons with one scalar, one result each.
+            "one result": 659, "fixed results": 91, "alternatives": 27,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 183, "continuation": 64, "printed": 13
         ])

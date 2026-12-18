@@ -19,29 +19,29 @@ The number of instructions that are a direct route from the stack at the left to
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `.bool` | 21 | 6 | 1 | 1 | — | 1 | 9 | — | — | — | 13 | 2 | — |
-| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 13 | 26 | 13 | 15 | 15 | 13 | — |
-| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | — | — | 11 | — | — | 2 | — |
+| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 16 | 26 | 13 | 15 | 15 | 13 | — |
+| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | — | 11 | — | — | 2 | — |
 | `.code` | 4 | 18 | — | 37 | — | — | — | — | — | — | 21 | 3 | — |
-| `.char` | 11 | 12 | 1 | 1 | 8 | 6 | — | — | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 46 | — | 2 | 1 | 10 | 4 | 2 | — |
+| `.char` | 11 | 12 | 1 | 1 | 8 | 6 | 3 | — | — | — | — | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 46 | 6 | 2 | 1 | 10 | 4 | 2 | — |
 | `.vecBool` | 16 | 14 | — | 3 | — | — | 40 | 2 | 1 | 1 | 3 | 2 | — |
-| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 4 | 43 | 1 | 1 | 3 | 2 | — |
-| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 4 | 2 | 43 | 1 | 3 | 2 | — |
-| `.vecString` | 9 | 20 | — | 3 | — | 12 | 3 | 2 | 1 | 32 | 3 | 2 | — |
+| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 43 | 1 | 1 | 3 | 2 | — |
+| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 43 | 1 | 3 | 2 | — |
+| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 2 | 1 | 32 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 1 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 1 | — |
 | `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 2 |
 
 ## Pairs with no direct route
 
-55 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
+52 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
 
 - From `.bool`: `.char` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
 - From `.int`: `.function` (no chain).
-- From `.double`: `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
+- From `.double`: `.vecInt` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
 - From `.code`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
-- From `.char`: `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
-- From `.string`: `.vecBool` (2 steps), `.function` (no chain).
+- From `.char`: `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
+- From `.string`: `.function` (no chain).
 - From `.vecBool`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.function` (no chain).
 - From `.vecInt`: `.char` (2 steps), `.function` (no chain).
 - From `.vecDouble`: `.char` (2 steps), `.function` (no chain).
@@ -61,19 +61,19 @@ The direct routes from each collection to each of the others, by name.
 | `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool` |
 | `.vecBool` | `.vecString` | `.vecStringFromVecBool` |
 | `.vecBool` | `.string` | none |
-| `.vecInt` | `.vecBool` | `.vecBoolFromVecInt`, `.vecIntEqEach`, `.vecIntGTEach`, `.vecIntLTEach` |
+| `.vecInt` | `.vecBool` | `.vecBoolFromVecInt`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEach`, `.vecIntLTInt` |
 | `.vecInt` | `.vecDouble` | `.vecDoubleFromVecInt` |
 | `.vecInt` | `.vecString` | `.vecStringFromVecInt` |
 | `.vecInt` | `.string` | `.stringFromVecInt` |
-| `.vecDouble` | `.vecBool` | `.vecBoolFromVecDouble`, `.vecDoubleEqEach`, `.vecDoubleGTEach`, `.vecDoubleLTEach` |
+| `.vecDouble` | `.vecBool` | `.vecBoolFromVecDouble`, `.vecDoubleEqDouble`, `.vecDoubleEqEach`, `.vecDoubleGTDouble`, `.vecDoubleGTEach`, `.vecDoubleLTDouble`, `.vecDoubleLTEach` |
 | `.vecDouble` | `.vecInt` | `.vecDoubleFrequencies`, `.vecIntFromVecDouble` |
 | `.vecDouble` | `.vecString` | `.vecStringFromVecDouble` |
 | `.vecDouble` | `.string` | `.stringFromVecDouble` |
-| `.vecString` | `.vecBool` | `.vecStringEqEach`, `.vecStringGTEach`, `.vecStringLTEach` |
+| `.vecString` | `.vecBool` | `.vecStringEqEach`, `.vecStringEqString`, `.vecStringGTEach`, `.vecStringGTString`, `.vecStringLTEach`, `.vecStringLTString` |
 | `.vecString` | `.vecInt` | `.vecIntFromVecString`, `.vecStringFrequencies` |
 | `.vecString` | `.vecDouble` | `.vecDoubleFromVecString` |
 | `.vecString` | `.string` | `.vecStringFindContaining`, `.vecStringFindContainingFrom`, `.vecStringFindPrefix`, `.vecStringFindPrefixFrom`, `.vecStringFirst`, `.vecStringJoin`, `.vecStringLast`, `.vecStringMax`, `.vecStringMin`, `.vecStringNth`, `.vecStringPeekNth`, `.vecStringPushAll` |
-| `.string` | `.vecBool` | none |
+| `.string` | `.vecBool` | `.stringEqChar`, `.stringGTChar`, `.stringLTChar`, `.vecStringEqString`, `.vecStringGTString`, `.vecStringLTString` |
 | `.string` | `.vecInt` | `.stringFrequencies`, `.vecIntFromString` |
 | `.string` | `.vecDouble` | `.vecDoubleFromString` |
 | `.string` | `.vecString` | `.stringChunks`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFromString`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet` |

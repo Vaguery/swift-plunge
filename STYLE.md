@@ -61,6 +61,11 @@ code block is `( )`.
 - An instruction's name starts with the stack it works on, and a verb that makes
   something from another stack's item follows that stack (`.intQuote`,
   `.intRef`). See CONTRIBUTING for naming new instructions.
+- When an instruction combines every element of a collection with one value
+  from another stack, that value's type ends the name: `.vecIntAddInt` adds one
+  int to every element, and `.vecIntGTInt` compares every element with one int.
+  `Each` ends the name of a comparison between two collections, element by
+  element (`.vecIntGTEach`), where the bare `.vecIntGT` compares the two wholes.
 - Another interpreter's instruction keeps its own spelling and gets no dot, and
   names its source: `exec_if` (in Clojush and Propeller).
 
