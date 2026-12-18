@@ -113,6 +113,54 @@ struct ElementwiseBehaviorTests {
         #expect(Self.replays(inty, .vecBool))
     }
 
+    // MARK: - Every element with one scalar
+
+    @Test func `comparing every element with one value gives a vector of bools`() {
+        let ints = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntGTInt)])
+        #expect(stackString(ints, .vecBool) == "[ [false, true, false] ]")
+        let less = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntLTInt)])
+        #expect(stackString(less, .vecBool) == "[ [true, false, false] ]")
+        let equal = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntEqInt)])
+        #expect(stackString(equal, .vecBool) == "[ [false, false, true] ]")
+
+        let doubles = Self.run([VecDoubleItem([0.5, 2.5]), DoubleItem(1), instruction(.vecDoubleGTDouble)])
+        #expect(stackString(doubles, .vecBool) == "[ [false, true] ]")
+        let strings = Self.run([VecStringItem(["ant", "bee", "cat"]), StringItem("bee"),
+                                instruction(.vecStringEqString)])
+        #expect(stackString(strings, .vecBool) == "[ [false, true, false] ]")
+        let before = Self.run([VecStringItem(["ant", "bee", "cat"]), StringItem("bee"),
+                               instruction(.vecStringLTString)])
+        #expect(stackString(before, .vecBool) == "[ [true, false, false] ]")
+    }
+
+    @Test func `comparing every char of a string with one char`() {
+        let dashes = Self.run([StringItem("a-b-c"), CharItem("-"), instruction(.stringEqChar)])
+        #expect(stackString(dashes, .vecBool) == "[ [false, true, false, true, false] ]")
+        let early = Self.run([StringItem("adz"), CharItem("m"), instruction(.stringLTChar)])
+        #expect(stackString(early, .vecBool) == "[ [true, true, false] ]")
+        let late = Self.run([StringItem("adz"), CharItem("m"), instruction(.stringGTChar)])
+        #expect(stackString(late, .vecBool) == "[ [false, false, true] ]")
+    }
+
+    @Test func `a comparison with one value leaves both arguments, and replays`() {
+        let inty = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntGTInt)])
+        #expect(stackString(inty, .vecInt) == "[ [5, 12, 9] ]")
+        #expect(stackString(inty, .int) == "[ 9 ]")
+        #expect(Self.replays(inty, .vecBool))
+        let text = Self.run([StringItem("a-b"), CharItem("-"), instruction(.stringEqChar)])
+        #expect(stackString(text, .string) == "[ \"a-b\" ]")
+        #expect(text.stacks[.char]!.count == 1)
+        #expect(Self.replays(text, .vecBool))
+    }
+
+    @Test func `a comparison with one value follows the vectors' order`() {
+        // Every NaN is one value, above every number, as for `Each`.
+        let nan = Self.run([VecDoubleItem([.nan, 1]), DoubleItem(1), instruction(.vecDoubleGTDouble)])
+        #expect(stackString(nan, .vecBool) == "[ [true, false] ]")
+        let empty = Self.run([VecIntItem([]), IntItem(3), instruction(.vecIntEqInt)])
+        #expect((empty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [])
+    }
+
     @Test func `values do not depend on recording`() {
         let program: [any Item] = [VecIntItem([3, 1]), VecIntItem([9]), VecIntItem([2, 2]),
                                    instruction(.vecIntMultiply), VecIntItem([1, 1]), instruction(.vecIntGTEach)]

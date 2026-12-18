@@ -860,6 +860,18 @@ public nonisolated extension PushInstruction {
     static var vecDoubleGTEach: PushInstruction { .named(.vecDoubleGTEach) }
     static var vecStringLTEach: PushInstruction { .named(.vecStringLTEach) }
     static var vecStringGTEach: PushInstruction { .named(.vecStringGTEach) }
+    static var vecIntEqInt: PushInstruction { .named(.vecIntEqInt) }
+    static var vecIntLTInt: PushInstruction { .named(.vecIntLTInt) }
+    static var vecIntGTInt: PushInstruction { .named(.vecIntGTInt) }
+    static var vecDoubleEqDouble: PushInstruction { .named(.vecDoubleEqDouble) }
+    static var vecDoubleLTDouble: PushInstruction { .named(.vecDoubleLTDouble) }
+    static var vecDoubleGTDouble: PushInstruction { .named(.vecDoubleGTDouble) }
+    static var vecStringEqString: PushInstruction { .named(.vecStringEqString) }
+    static var vecStringLTString: PushInstruction { .named(.vecStringLTString) }
+    static var vecStringGTString: PushInstruction { .named(.vecStringGTString) }
+    static var stringEqChar: PushInstruction { .named(.stringEqChar) }
+    static var stringLTChar: PushInstruction { .named(.stringLTChar) }
+    static var stringGTChar: PushInstruction { .named(.stringGTChar) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }
