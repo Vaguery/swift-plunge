@@ -880,6 +880,12 @@ public nonisolated extension PushInstruction {
     static var stringIsWhitespaceEach: PushInstruction { .named(.stringIsWhitespaceEach) }
     static var stringIsUpperEach: PushInstruction { .named(.stringIsUpperEach) }
     static var stringIsLowerEach: PushInstruction { .named(.stringIsLowerEach) }
+    static var vecBoolIndicesOfTrue: PushInstruction { .named(.vecBoolIndicesOfTrue) }
+    static var vecBoolKeepWhere: PushInstruction { .named(.vecBoolKeepWhere) }
+    static var vecIntKeepWhere: PushInstruction { .named(.vecIntKeepWhere) }
+    static var vecDoubleKeepWhere: PushInstruction { .named(.vecDoubleKeepWhere) }
+    static var vecStringKeepWhere: PushInstruction { .named(.vecStringKeepWhere) }
+    static var stringKeepWhere: PushInstruction { .named(.stringKeepWhere) }
     static var vecBoolAnd: PushInstruction { .named(.vecBoolAnd) }
     static var vecBoolOr: PushInstruction { .named(.vecBoolOr) }
     static var vecBoolNot: PushInstruction { .named(.vecBoolNot) }

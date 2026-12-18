@@ -55,6 +55,7 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 | `.vecDoubleIntersect` | Filters: `a b .vecDoubleIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecDouble`, `vecDouble` | `vecDouble` |
 | `.vecDoubleIsSubset` | Tells whether every element of a occurs in b: `a b .vecDoubleIsSubset`, leaving both. | `vecDouble` (read), `vecDouble` (read) | `bool` |
 | `.vecDoubleItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecDouble` (read) | `bool` |
+| `.vecDoubleKeepWhere` | Keeps the elements where a mask is true, in order: `m v .vecDoubleKeepWhere`, where v is the top vector of doubles and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none). | `vecDouble`, the topmost fitting `vecBool` | `vecDouble` |
 | `.vecDoubleLT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecDoubleLT` gives a < b; a NaN sorts above every number. | `vecDouble` (read), `vecDouble` (read) | `bool` |
 | `.vecDoubleLTDouble` | Pushes whether each element is less than one double: `v k .vecDoubleLTDouble` gives v[i] < k for each element, where v is the top vector of doubles and k the top double; leaves both. | `vecDouble` (read), `double` (read) | `vecBool` |
 | `.vecDoubleLTE` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecDoubleLTE` gives a < b or a = b; a NaN sorts above every number and equals any other NaN. | `vecDouble` (read), `vecDouble` (read) | `bool` |

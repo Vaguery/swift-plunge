@@ -59,6 +59,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringIsUpperEach` | Pushes whether each char of a string is uppercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsWhitespaceEach` | Pushes whether each char of a string is whitespace (space, tab, newline and the like), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringItemIsEmpty` | Tests whether the string is empty, leaving the string. | `string` (read) | `bool` |
+| `.stringKeepWhere` | Keeps the elements where a mask is true, in order: `m v .stringKeepWhere`, where v is the top string and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none). | `string`, the topmost fitting `vecBool` | `string` |
 | `.stringLT` | Compares in Unicode order, leaving both strings: `s t .stringLT` gives s < t. | `string` (read), `string` (read) | `bool` |
 | `.stringLTChar` | Pushes whether each char of a string is less than one char: `s c .stringLTChar` gives v[i] < k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
 | `.stringLTE` | Compares in Unicode order, leaving both strings: `s t .stringLTE` gives s ≤ t. | `string` (read), `string` (read) | `bool` |

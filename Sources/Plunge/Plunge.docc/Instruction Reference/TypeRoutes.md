@@ -23,18 +23,18 @@ The number of instructions that are a direct route from the stack at the left to
 | `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | — | 11 | — | — | 2 | — |
 | `.code` | 4 | 18 | — | 37 | — | — | — | — | — | — | 21 | 3 | — |
 | `.char` | 11 | 12 | 1 | 1 | 8 | 6 | 3 | — | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 46 | 14 | 2 | 1 | 10 | 4 | 2 | — |
-| `.vecBool` | 16 | 14 | — | 3 | — | — | 40 | 2 | 1 | 1 | 3 | 2 | — |
-| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 43 | 1 | 1 | 3 | 2 | — |
-| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 43 | 1 | 3 | 2 | — |
-| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 2 | 1 | 32 | 3 | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 47 | 14 | 2 | 1 | 10 | 4 | 2 | — |
+| `.vecBool` | 16 | 14 | — | 3 | — | 1 | 41 | 4 | 2 | 2 | 3 | 2 | — |
+| `.vecInt` | 9 | 29 | 1 | 3 | — | 1 | 7 | 44 | 1 | 1 | 3 | 2 | — |
+| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 7 | 2 | 44 | 1 | 3 | 2 | — |
+| `.vecString` | 9 | 20 | — | 3 | — | 12 | 6 | 2 | 1 | 33 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 1 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 1 | — |
 | `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 2 |
 
 ## Pairs with no direct route
 
-52 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
+51 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
 
 - From `.bool`: `.char` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
 - From `.int`: `.function` (no chain).
@@ -42,7 +42,7 @@ The number of instructions that are a direct route from the stack at the left to
 - From `.code`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
 - From `.char`: `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
 - From `.string`: `.function` (no chain).
-- From `.vecBool`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.function` (no chain).
+- From `.vecBool`: `.double` (2 steps), `.char` (2 steps), `.function` (no chain).
 - From `.vecInt`: `.char` (2 steps), `.function` (no chain).
 - From `.vecDouble`: `.char` (2 steps), `.function` (no chain).
 - From `.vecString`: `.double` (2 steps), `.char` (2 steps), `.function` (no chain).
@@ -57,10 +57,10 @@ The direct routes from each collection to each of the others, by name.
 
 | From | To | Direct routes |
 |---|---|---|
-| `.vecBool` | `.vecInt` | `.vecBoolFrequencies`, `.vecIntFromVecBool` |
-| `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool` |
-| `.vecBool` | `.vecString` | `.vecStringFromVecBool` |
-| `.vecBool` | `.string` | none |
+| `.vecBool` | `.vecInt` | `.vecBoolFrequencies`, `.vecBoolIndicesOfTrue`, `.vecIntFromVecBool`, `.vecIntKeepWhere` |
+| `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool`, `.vecDoubleKeepWhere` |
+| `.vecBool` | `.vecString` | `.vecStringFromVecBool`, `.vecStringKeepWhere` |
+| `.vecBool` | `.string` | `.stringKeepWhere` |
 | `.vecInt` | `.vecBool` | `.vecBoolFromVecInt`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEach`, `.vecIntLTInt` |
 | `.vecInt` | `.vecDouble` | `.vecDoubleFromVecInt` |
 | `.vecInt` | `.vecString` | `.vecStringFromVecInt` |
