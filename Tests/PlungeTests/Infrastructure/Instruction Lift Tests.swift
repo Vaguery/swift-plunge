@@ -1,0 +1,157 @@
+//
+//  Instruction Lift Tests.swift
+//  PlungeTests
+//
+//  The table of scalar instructions and their lifted forms (`InstructionLift`):
+//  that every entry names real instructions, goes between the right stacks, and
+//  gives for each element what its scalar gives.
+//
+
+@testable import Plunge
+import Testing
+
+extension InstructionLift: CustomTestStringConvertible {
+    public var testDescription: String { ".\(lifted) (\(kind.rawValue))" }
+}
+
+@Suite
+struct InstructionLiftTests {
+
+    static func run(_ program: [any Item]) -> Interpreter {
+        let inty = Interpreter.recordingProvenance()
+        inty.load(program: program)
+        inty.run(stepLimit: 1_000)
+        return inty
+    }
+
+    /// The stacks an instruction takes or reads from, each with how many items.
+    static func arguments(of instruction: PushInstruction) throws -> [PushStack: Int] {
+        let signature = try #require(Interpreter.signatures[instruction])
+        return signature.consumes.merging(signature.reads, uniquingKeysWith: +)
+    }
+
+    /// The one stack an instruction gives its result to.
+    static func output(of instruction: PushInstruction) throws -> PushStack {
+        let stacks = try #require(Interpreter.signatures[instruction]).produces.valueStacks
+        return try #require(stacks.count == 1 ? stacks.first : nil)
+    }
+
+
+    // MARK: - The table
+
+    @Test func `every entry names instructions the language has`() {
+        for lift in Interpreter.lifts {
+            #expect(Interpreter.language[lift.scalar] != nil, ".\(lift.scalar)")
+            #expect(Interpreter.language[lift.lifted] != nil, ".\(lift.lifted)")
+        }
+    }
+
+    @Test func `a lifted instruction has one scalar`() {
+        #expect(Set(Interpreter.lifts.map(\.lifted)).count == Interpreter.lifts.count)
+    }
+
+    @Test func `the lifts of each kind, counted`() {
+        let counts = Dictionary(grouping: Interpreter.lifts, by: \.kind).mapValues(\.count)
+        // 2026-12-18: the 16 conversions, 5 char tests and boolNot; 25 with one
+        // scalar; 26 pairwise (vecBoolEqEach has no twin with one bool).
+        #expect(counts == [.each: 22, .withScalar: 25, .pairwise: 26])
+    }
+
+    /// `each` lifts are run against their scalars in the suites of the families
+    /// they belong to. This holds the table to those suites' lists.
+    @Test func `every lift over single elements is one a family's suite runs`() {
+        let tested = Set(LiftedConversionTests.lifts.map(\.lifted)).union(LiftedPredicateTests.lifts.map(\.lifted))
+        let listed = Set(Interpreter.lifts.filter { $0.kind == .each }.map(\.lifted))
+        #expect(listed == tested.union([.vecBoolNot]))
+    }
+
+    @Test(arguments: Interpreter.lifts)
+    func `a lifted instruction goes between the collections of its scalar's stacks`(lift: InstructionLift) throws {
+        let scalar = try Self.arguments(of: lift.scalar)
+        let lifted = try Self.arguments(of: lift.lifted)
+        let source = try #require(scalar.count == 1 ? scalar.keys.first : nil)
+        let collection = try #require(Interpreter.collectionOfScalar[source])
+        switch lift.kind {
+        case .each:
+            #expect(scalar == [source: 1])
+            #expect(lifted == [collection: 1])
+        case .withScalar:
+            #expect(scalar == [source: 2])
+            #expect(lifted == [collection: 1, source: 1])
+        case .pairwise:
+            #expect(scalar == [source: 2])
+            #expect(lifted == [collection: 2])
+        }
+        let scalarOutput = try Self.output(of: lift.scalar)
+        #expect(try Self.output(of: lift.lifted) == Interpreter.collectionOfScalar[scalarOutput])
+    }
+
+
+    // MARK: - The law, by running both
+
+    /// Two collections of one length and one scalar.
+    struct Sample: Sendable {
+        let a: any Item
+        let b: any Item
+        let k: any Item
+    }
+
+    /// A sample for each collection a lifted instruction of two arguments can
+    /// take. No zero, so nothing refuses.
+    static let samples: [PushStack: Sample] = [
+        .vecInt: Sample(a: VecIntItem([5, -2, 9]), b: VecIntItem([3, -2, 4]), k: IntItem(3)),
+        .vecDouble: Sample(a: VecDoubleItem([0.5, 2.5, -1.0]), b: VecDoubleItem([2.0, 0.5, -1.0]),
+                           k: DoubleItem(2.0)),
+        .vecBool: Sample(a: VecBoolItem([true, false, true]), b: VecBoolItem([true, true, false]),
+                         k: BoolItem(true)),
+        .vecString: Sample(a: VecStringItem(["ant", "bee", "cat"]), b: VecStringItem(["bee", "bee", "ape"]),
+                           k: StringItem("bee")),
+        .string: Sample(a: StringItem("adz"), b: StringItem("mdm"), k: CharItem("m"))
+    ]
+
+    @Test(arguments: Interpreter.lifts.filter { $0.kind != .each })
+    func `a lift of two arguments gives what its scalar gives for every element`(lift: InstructionLift) throws {
+        let source = try #require(Self.arguments(of: lift.scalar).keys.first)
+        let collection = try #require(Interpreter.collectionOfScalar[source])
+        let sample = try #require(Self.samples[collection])
+        let second = lift.kind == .pairwise ? sample.b : sample.k
+        let liftedStack = try Self.output(of: lift.lifted)
+        let whole = try #require(Self.run([sample.a, second, instruction(lift.lifted)]).stacks[liftedStack]!.first)
+        let results = Interpreter.elements(of: whole, .off).items
+        let firsts = Interpreter.elements(of: sample.a, .off).items
+        let seconds = lift.kind == .pairwise
+            ? Interpreter.elements(of: sample.b, .off).items
+            : Array(repeating: sample.k, count: firsts.count)
+        try #require(results.count == firsts.count)
+        let scalarStack = try Self.output(of: lift.scalar)
+        for index in firsts.indices {
+            let alone = try #require(Self.run([firsts[index], seconds[index], instruction(lift.scalar)])
+                .stacks[scalarStack]!.first)
+            #expect(alone.isEqual(to: results[index]),
+                    "element \(index): \(alone.pretty()) alone, \(results[index].pretty()) lifted")
+        }
+    }
+
+    @Test func `negating every bool gives what negating each gives`() {
+        let whole = Self.run([VecBoolItem([true, false]), instruction(.vecBoolNot)]).stacks[.vecBool]!.first
+        #expect((whole as? VecBoolItem)?.value == [false, true])
+    }
+
+
+    // MARK: - Asking
+
+    @Test func `the lifts of a scalar come in the table's order`() {
+        let runner = Runner()
+        #expect(runner.lifts(of: .intAdd).map(\.lifted) == [.vecIntAddInt, .vecIntAdd])
+        #expect(runner.lifts(of: .stringFromInt).map(\.kind) == [.each])
+        #expect(runner.lifts(of: .intDup).isEmpty)
+    }
+
+    @Test func `a lifted instruction names its scalar`() {
+        let runner = Runner()
+        #expect(runner.lift(giving: .vecStringFromVecInt)?.scalar == .stringFromInt)
+        #expect(runner.lift(giving: .stringEqChar)?.kind == .withScalar)
+        #expect(runner.lift(giving: .intAdd) == nil)
+        #expect(runner.lifts.count == Interpreter.lifts.count)
+    }
+}
