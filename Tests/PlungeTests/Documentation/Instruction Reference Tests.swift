@@ -162,6 +162,7 @@ struct InstructionReferenceTests {
             pages["\(subject.page).md"] = text
         }
         pages["StackInstructions.md"] = stackFamilyPage()
+        pages["\(routesPageName).md"] = routesPage()
         return pages
     }
 

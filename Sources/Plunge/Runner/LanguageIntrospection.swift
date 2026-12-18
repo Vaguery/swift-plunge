@@ -104,6 +104,11 @@ public extension Runner {
         (Interpreter.producers[stack] ?? []).sorted { $0.rawValue < $1.rawValue }
     }
 
+    /// How values get from one stack to another: for each pair of stacks, the
+    /// instructions that take from the first and give to the second, and the
+    /// pairs no instruction connects directly. See ``RouteMap``.
+    nonisolated var routeMap: RouteMap { Interpreter.routeMap }
+
     /// The instructions that need no arguments and so can never starve —
     /// constants, inputs, and the combinators that measure or clear a stack.
     nonisolated var alwaysSatisfiedInstructions: [PushInstruction] {

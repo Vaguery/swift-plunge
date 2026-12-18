@@ -70,3 +70,7 @@ through the ``Runner``: ``Runner/summary(of:)``, ``Runner/signature(of:)`` and
 ### Every stack
 
 - <doc:StackInstructions>
+
+### The language as a whole
+
+- <doc:TypeRoutes>
