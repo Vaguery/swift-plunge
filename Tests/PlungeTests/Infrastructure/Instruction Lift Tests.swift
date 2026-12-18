@@ -54,8 +54,9 @@ struct InstructionLiftTests {
         let counts = Dictionary(grouping: Interpreter.lifts, by: \.kind).mapValues(\.count)
         // 2026-12-18: the 16 conversions, 5 char tests, boolNot and the two
         // absolute values; 25 with one scalar; 26 pairwise (vecBoolEqEach has
-        // no twin with one bool).
-        #expect(counts == [.each: 24, .withScalar: 25, .pairwise: 26])
+        // no twin with one bool); 15 over a second collection: IndexOfAll,
+        // ContainsEach and Gather, for each of the five collections.
+        #expect(counts == [.each: 24, .withScalar: 25, .pairwise: 26, .withCollection: 15])
     }
 
     /// `each` lifts are run against their scalars in the suites of the families
@@ -90,6 +91,16 @@ struct InstructionLiftTests {
     func `a lifted instruction goes between the collections of its scalar's stacks`(lift: InstructionLift) throws {
         let scalar = try Self.arguments(of: lift.scalar)
         let lifted = try Self.arguments(of: lift.lifted)
+        let scalarOutput = try Self.output(of: lift.scalar)
+        #expect(try Self.output(of: lift.lifted) == Interpreter.collectionOfScalar[scalarOutput])
+        if lift.kind == .withCollection {
+            // One collection, held fixed, and one scalar, which becomes a collection of its own.
+            let (fixed, varying) = try Self.fixedAndVarying(of: lift.scalar)
+            #expect(scalar == [fixed: 1, varying: 1])
+            let probes = try #require(Interpreter.collectionOfScalar[varying])
+            #expect(lifted == [fixed: 1].merging([probes: 1], uniquingKeysWith: +))
+            return
+        }
         let source = try #require(scalar.count == 1 ? scalar.keys.first : nil)
         let collection = try #require(Interpreter.collectionOfScalar[source])
         switch lift.kind {
@@ -102,9 +113,26 @@ struct InstructionLiftTests {
         case .pairwise:
             #expect(scalar == [source: 2])
             #expect(lifted == [collection: 2])
+        case .withCollection:
+            break
         }
-        let scalarOutput = try Self.output(of: lift.scalar)
-        #expect(try Self.output(of: lift.lifted) == Interpreter.collectionOfScalar[scalarOutput])
+    }
+
+    /// The collection an instruction of one collection and one scalar holds
+    /// fixed, and the stack of the scalar it varies. A string is both a
+    /// collection (of chars) and a scalar (of a vector of strings), so the pair
+    /// is the one way round that makes sense: `.vecStringIndexOf` has the vector
+    /// fixed and the string varying.
+    static func fixedAndVarying(of instruction: PushInstruction) throws -> (fixed: PushStack, varying: PushStack) {
+        let stacks = try Array(arguments(of: instruction).keys)
+        let collections = Set(Interpreter.collectionOfScalar.values)
+        let ways = [(stacks.first, stacks.last), (stacks.last, stacks.first)].compactMap { fixed, varying in
+            if let fixed, let varying, fixed != varying, collections.contains(fixed),
+               Interpreter.collectionOfScalar[varying] != nil { return (fixed: fixed, varying: varying) }
+            return nil
+        }
+        try #require(stacks.count == 2 && ways.count == 1, ".\(instruction) is not one collection and one scalar")
+        return ways[0]
     }
 
 
@@ -130,7 +158,7 @@ struct InstructionLiftTests {
         .string: Sample(a: StringItem("adz"), b: StringItem("mdm"), k: CharItem("m"))
     ]
 
-    @Test(arguments: Interpreter.lifts.filter { $0.kind != .each })
+    @Test(arguments: Interpreter.lifts.filter { $0.kind == .withScalar || $0.kind == .pairwise })
     func `a lift of two arguments gives what its scalar gives for every element`(lift: InstructionLift) throws {
         let source = try #require(Self.arguments(of: lift.scalar).keys.first)
         let collection = try #require(Interpreter.collectionOfScalar[source])
@@ -153,6 +181,38 @@ struct InstructionLiftTests {
         }
     }
 
+    /// A lift over a second collection, run against its scalar for every
+    /// element of that collection. The probes are the fixed collection's own
+    /// elements where a miss would refuse (`IndexOf`), and another collection's
+    /// where it would not (`Contains`); positions for a `Gather`. On `.vecInt`
+    /// a lookup and a `Gather` have one shape, so both get the vector's own
+    /// elements, which as positions are out of range and are clamped alike.
+    @Test(arguments: Interpreter.lifts.filter { $0.kind == .withCollection })
+    func `a lift over a second collection gives what its scalar gives for every element`(
+        lift: InstructionLift
+    ) throws {
+        let (fixed, varying) = try Self.fixedAndVarying(of: lift.scalar)
+        let sample = try #require(Self.samples[fixed])
+        let scalarOutput = try Self.output(of: lift.scalar)
+        let probes: any Item
+        if Interpreter.collectionOfScalar[varying] != fixed {
+            probes = VecIntItem([2, 0, 1, 0])
+        } else {
+            probes = scalarOutput == .bool ? sample.b : sample.a
+        }
+        let liftedStack = try Self.output(of: lift.lifted)
+        let whole = try #require(Self.run([sample.a, probes, instruction(lift.lifted)]).stacks[liftedStack]!.first)
+        let results = Interpreter.elements(of: whole, .off).items
+        let each = Interpreter.elements(of: probes, .off).items
+        try #require(results.count == each.count)
+        for index in each.indices {
+            let alone = try #require(Self.run([sample.a, each[index], instruction(lift.scalar)])
+                .stacks[scalarOutput]!.first)
+            #expect(alone.isEqual(to: results[index]),
+                    "element \(index): \(alone.pretty()) alone, \(results[index].pretty()) lifted")
+        }
+    }
+
     @Test func `negating every bool gives what negating each gives`() {
         let whole = Self.run([VecBoolItem([true, false]), instruction(.vecBoolNot)]).stacks[.vecBool]!.first
         #expect((whole as? VecBoolItem)?.value == [false, true])
@@ -166,6 +226,9 @@ struct InstructionLiftTests {
         #expect(runner.lifts(of: .intAdd).map(\.lifted) == [.vecIntAddInt, .vecIntAdd])
         #expect(runner.lifts(of: .stringFromInt).map(\.kind) == [.each])
         #expect(runner.lifts(of: .intDup).isEmpty)
+        #expect(runner.lifts(of: .vecIntIndexOf).map(\.lifted) == [.vecIntIndexOfAll])
+        #expect(runner.lift(giving: .stringGather)?.scalar == .stringPeekNth)
+        #expect(runner.lift(giving: .vecStringContainsEach)?.kind == .withCollection)
     }
 
     @Test func `a lifted instruction names its scalar`() {
