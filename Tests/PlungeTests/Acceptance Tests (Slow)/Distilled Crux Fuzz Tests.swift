@@ -7,7 +7,8 @@
 //
 //  1. replaying its distilled crux with the same inputs and constants gives its
 //     value, whenever replaying its crux does;
-//  2. on other inputs, the distilled crux and the crux give the same value;
+//  2. on other inputs of the same types, the distilled crux and the crux give
+//     the same value;
 //  3. the distilled crux is never longer than the crux;
 //  4. distilling the replayed item gives the same distilled crux;
 //  5. its abstract, skeleton and tunable cruxes, in either reading, filled with
@@ -29,7 +30,7 @@ struct DistilledCruxFuzzTests {
         ProcessInfo.processInfo.environment["PUSH_DISTILL_FUZZ"].flatMap(Int.init) ?? 150
 
     struct Tally {
-        var items = 0, changed = 0, cruxLeaves = 0, distilledLeaves = 0
+        var items = 0, changed = 0, cruxLeaves = 0, distilledLeaves = 0, inputsReplaced = 0
         var sameValue = 0, otherInputs = 0, fixedPoints = 0, inconclusive = 0, abstracted = 0, overLimit = 0
         var withLoops = 0, loopsShortened = 0, passesSaved = 0
         var failures: [String] = []
@@ -57,6 +58,35 @@ struct DistilledCruxFuzzTests {
         return redo.stacks[stack]!.first
     }
 
+    /// Another case of the same problem: `made`'s inputs, each replaced by one
+    /// of `other`'s of the same type, the one in its own slot if that fits, and
+    /// kept where `other` has none.
+    ///
+    /// Until 2026-12-19 the other case was a second random one as drawn, whose
+    /// slots hold whatever types its own seed gave them. A crux promises nothing
+    /// about a case whose inputs are of other types: with a bool slot holding an
+    /// int, a stack is one item short, and the crux and the distilled crux,
+    /// which reach that item at different depths, each go wrong their own way
+    /// (seed 20: a depth clamped onto another bool in one, a missing argument in
+    /// the other). That is not a difference between them on any case of one
+    /// problem, whose cases share their types.
+    static func sameTypes(_ other: [PushInstruction: any Item], as made: [PushInstruction: any Item])
+        -> (inputs: [PushInstruction: any Item], replaced: Int) {
+        let spare = other.sorted { $0.key.rawValue < $1.key.rawValue }.map(\.value)
+        var inputs = made
+        var replaced = 0
+        for (slot, mine) in made {
+            let stack = PushStack.defaultStack(for: mine)
+            let fits: (any Item) -> Bool = { PushStack.defaultStack(for: $0) == stack }
+            guard let theirs = other[slot].flatMap({ fits($0) ? $0 : nil }) ?? spare.first(where: fits) else {
+                continue
+            }
+            inputs[slot] = theirs
+            replaced += 1
+        }
+        return (inputs, replaced)
+    }
+
     @Test func `distilled cruxes keep their promises on random programs`() {
         let instructions = Runner().definedInstructions
         let loopers = Array(Interpreter.reEntrantInstructions).sorted { $0.rawValue < $1.rawValue }
@@ -67,26 +97,31 @@ struct DistilledCruxFuzzTests {
             var settings = made.settings
             settings.stepLimit = min(settings.stepLimit, 3_000)
             settings.recordsProvenance = true
+            let another = Self.sameTypes(other.inputs, as: made.inputs)
+            tally.inputsReplaced += another.replaced
             let inty = Interpreter.recordingProvenance()
             inty.config = settings
             inty.load(inputs: made.inputs, constants: made.constants, program: Array(made.program.prefix(400)))
             inty.run(stepLimit: settings.stepLimit)
             for stack in PushStack.allStacks where stack != .error && stack != .exec {
                 guard let item = inty.stacks[stack]!.first, !item.call.isEmpty, item.weight < 100_000 else { continue }
-                Self.check(item, on: stack, Setting(made: made, other: other.inputs, settings: settings), into: &tally)
+                Self.check(item, on: stack, Setting(made: made, other: another.inputs, settings: settings),
+                           into: &tally)
             }
         }
         let ratio = Double(tally.distilledLeaves) / Double(max(tally.cruxLeaves, 1))
         print("""
             Distilled cruxes over \(Self.programs) programs: \(tally.items) items, \(tally.changed) changed; \
             leaves \(tally.cruxLeaves) → \(tally.distilledLeaves) (\(String(format: "%.1f%%", 100 * ratio))); \
-            same value \(tally.sameValue), on other inputs \(tally.otherInputs), fixed points \(tally.fixedPoints), \
+            same value \(tally.sameValue), on other inputs \(tally.otherInputs) (\(tally.inputsReplaced) inputs \
+            replaced by another of their type), fixed points \(tally.fixedPoints), \
             inconclusive \(tally.inconclusive); abstract, skeleton and tunable cruxes refilled \(tally.abstracted), \
             over the size limit \(tally.overLimit); items with loops \(tally.withLoops), loops shortened \
             \(tally.loopsShortened), passes saved \(tally.passesSaved)
             """)
         #expect(tally.failures.isEmpty, "\(tally.failures.prefix(10).joined(separator: "\n"))")
         #expect(tally.changed > 0)
+        #expect(tally.inputsReplaced > Self.programs, "the other cases should differ from the ones that ran")
     }
 
     /// One run's case, the inputs of another, and the settings both replay under.
