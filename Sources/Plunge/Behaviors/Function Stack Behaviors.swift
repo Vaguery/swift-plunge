@@ -26,6 +26,8 @@
 //    p the topmost predicate on f's type below it; the orbit x, f(x), f(f(x)), …
 //    up to and including the first value p holds for, as a vector (a string for
 //    chars). Collatz in one instruction.
+//  - **`functionOrbit`** and **`functionUntil`** are the other two of the four
+//    (`Function Orbit Behaviors.swift`).
 //
 //  Results record the arguments in written order and the instruction; the
 //  iterations add the fillers they read, cleared away as a query's are.
@@ -226,7 +228,14 @@ nonisolated extension Interpreter {
         }
         return Behavior(.functionIterateUntil, requires: [step, predicate] + seed, tags: [.fallible],
                         behaviorClass: .operation, body: .applying { a, context in
-            iteratedUntil(asFunction(a[0]), asFunction(a[1]), from: a[2], context)
+            let stack = asFunction(a[0]).output!
+            return iteratedUntil(.functionIterateUntil, a, context) { orbit, record in
+                guard let made = collected(orbit, call: []), let resting = PushStack.defaultStack(for: made) else {
+                    return refusal(.functionIterateUntil, Refusal("an orbit of .\(stack) values is not a collection",
+                                                                  kind: .mixedTypes), context)
+                }
+                return [Router(resting, collected(orbit, call: record(resting))!)]
+            }
         }, produces: mapResults, observes: fillerStacks)
         .described("The orbit: `x p f .functionIterateUntil`, f the topmost step function on `.function` and p the "
                    + "topmost predicate on its type below it, gives x, f(x), f(f(x)), … up to and including the "
@@ -234,10 +243,14 @@ nonisolated extension Interpreter {
                    + "or one that cannot be collected, or when filler runs short or steps run out.")
     }()
 
-    /// `.functionIterateUntil`'s orbit, or its refusal.
-    static func iteratedUntil(_ step: FunctionItem, _ predicate: FunctionItem, from start: any Item,
-                              _ context: ReadContext) -> [Router] {
-        let instruction = PushInstruction.functionIterateUntil
+    /// The orbit of a step function from a start, up to and including the first
+    /// value a predicate holds for, handed to `result` with the record of a
+    /// result on a stack; or `instruction`'s refusal. `arguments` are the step,
+    /// the predicate and the start, as both instructions take them.
+    /// `.functionIterateUntil` keeps the orbit and `.functionUntil` its last value.
+    static func iteratedUntil(_ instruction: PushInstruction, _ arguments: [any Item], _ context: ReadContext,
+                              giving result: ([any Item], (PushStack) -> [any Item]) -> [Router]) -> [Router] {
+        let (step, predicate, start) = (asFunction(arguments[0]), asFunction(arguments[1]), arguments[2])
         let stack = step.output!
         let stepping: Application, testing: Application
         switch (prepare(step, .step, over: stack, context), prepare(predicate, .filter, over: stack, context)) {
@@ -263,14 +276,10 @@ nonisolated extension Interpreter {
         for (key, value) in stepping.counts + testing.counts { counts[key] = max(counts[key] ?? 0, value) }
         let sorted = counts.sorted { $0.key.rawValue < $1.key.rawValue }.map { (key: $0.key, value: $0.value) }
         let read = sorted.flatMap { Array(context.items(of: $0.key).prefix($0.value).reversed()) }
-        guard let made = collected(orbit, call: []), let resting = PushStack.defaultStack(for: made) else {
-            return refusal(instruction, Refusal("an orbit of .\(stack) values is not a collection",
-                                                kind: .mixedTypes), context)
+        return result(orbit) { resting in
+            context.recording(Behavior.reading(sorted: sorted, producing: resting,
+                                               from: read + [start, predicate, step, InstructionItem(instruction)]))
         }
-        let recorded = context.recording(Behavior.reading(sorted: sorted, producing: resting,
-                                                          from: read + [start, predicate, step,
-                                                                        InstructionItem(instruction)]))
-        return [Router(resting, collected(orbit, call: recorded)!)]
     }
 
     // MARK: - Functions as loop bodies
@@ -363,6 +372,8 @@ nonisolated extension Interpreter {
         .functionFill: functionFill_Behavior,
         .functionArity: functionArity_Behavior,
         .functionIterate: functionIterate_Behavior,
-        .functionIterateUntil: functionIterateUntil_Behavior
+        .functionIterateUntil: functionIterateUntil_Behavior,
+        .functionOrbit: functionOrbit_Behavior,
+        .functionUntil: functionUntil_Behavior
     ]
 }

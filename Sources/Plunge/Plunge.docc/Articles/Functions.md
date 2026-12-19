@@ -156,8 +156,29 @@ each over the four vector types and strings. What fits depends on the job:
   f(f(x)), … up to and including the first value the predicate p holds for, as a
   vector: f is the topmost step function and p the topmost predicate on its type
   below it. Halving from 16 until 1 gives `[16, 8, 4, 2, 1]`.
+- **`.functionOrbit`**, written `x n .functionOrbit`, is the orbit of a set
+  length: the topmost step function applied n times from x, every value kept,
+  as a vector (a string for chars). The orbit includes x, so it has n + 1
+  values: `.intInc` from 5 with n = 3 gives `[5, 6, 7, 8]`, and its last value
+  is what `.functionIterate` gives.
+- **`.functionUntil`**, written `x p f`, gives the first of x, f(x), f(f(x)), …
+  that the predicate p holds for, alone: the last value of
+  `.functionIterateUntil`'s orbit. Halving from 16 until 1 gives 1. Its answer
+  need not be a value a vector holds.
 - **`.functionRef`**, `.functionWith` and `.functionRefAs` bind functions to
   keys, as the other types' binders do (<doc:Variables>).
+
+The four are one table: a count or a test stops the loop, and it gives the last
+value or the whole orbit.
+
+| | The last value | The whole orbit |
+| --- | --- | --- |
+| **A count** | `.functionIterate` | `.functionOrbit` |
+| **A test** | `.functionUntil` | `.functionIterateUntil` |
+
+Each is one instruction, finished in one step of the program. An orbit made a
+value at a time is `.iteratorUnfolding` (<doc:Iterators>), whose end counts
+passes: one ended at n emits n values, where `x n .functionOrbit` gives n + 1.
 
 ## Functions as loop bodies
 
