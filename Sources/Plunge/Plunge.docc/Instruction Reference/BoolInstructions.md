@@ -9,6 +9,7 @@ The `.bool` stack holds `true` and `false`. Comparisons on other stacks put thei
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
 | `.boolAnd` | Gives true when both bools are true. | `bool`, `bool` | `bool` |
+| `.boolChoose` | Chooses between two bools by a bool: `x y b .boolChoose` gives x when b is true and y otherwise, taking all three (the top bool chooses); the result records both and the bool. | `bool`, `bool`, `bool` | `bool` |
 | `.boolEq` | Pushes whether the top two bools are equal, leaving both. | `bool` (read), `bool` (read) | `bool` |
 | `.boolFromDouble` | Converts a double: false for 0.0, true for anything else, NaN included. | `double` | `bool` |
 | `.boolFromInt` | Converts an int: false for 0, true for anything else. | `int` | `bool` |

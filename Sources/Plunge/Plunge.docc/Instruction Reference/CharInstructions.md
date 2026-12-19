@@ -8,6 +8,7 @@ The `.char` stack holds single characters (Swift `Character`s, so one may be sev
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.charChoose` | Chooses between two chars by a bool: `x y b .charChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `char`, `char` | `char` |
 | `.charEq` | Pushes whether the top two chars are equal, leaving both. | `char` (read), `char` (read) | `bool` |
 | `.charFromDouble` | Truncates a double toward zero and converts it to the char with that Unicode scalar value; refuses a non-finite or invalid value. | `double` | `char`; may refuse |
 | `.charFromInt` | Converts an int to the char with that Unicode scalar value; refuses a negative value, a surrogate, or one past 0x10FFFF. | `int` | `char`; may refuse |

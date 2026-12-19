@@ -11,6 +11,7 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleAbs` | Takes the absolute value; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleAdd` | Adds two doubles; refuses a result that is not finite. | `double`, `double` | `double`; may refuse |
 | `.doubleCeil` | Rounds up to a whole number; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleChoose` | Chooses between two doubles by a bool: `x y b .doubleChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `double`, `double` | `double` |
 | `.doubleCos` | Takes the cosine of an angle in radians; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleDec` | Subtracts 1.0; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleDivide` | Divides: `a b .doubleDivide` gives a ÷ b; refuses when b is 0 or the result is not finite. | `double`, `double` | `double`; may refuse |

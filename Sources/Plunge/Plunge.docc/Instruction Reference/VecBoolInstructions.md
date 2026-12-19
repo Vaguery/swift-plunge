@@ -12,6 +12,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolAnd` | Ands element by element: `a b .vecBoolAnd` gives a[i] ∧ b[i], where b is the top vector and a the first one below it of the same length (a miss if there is none). | `vecBool`, the topmost fitting `vecBool` | `vecBool` |
 | `.vecBoolAndBool` | Ands every element with one bool: `v k .vecBoolAndBool` gives v[i] ∧ k for each element, where v is the top vector of bools and k the top bool. | `vecBool`, `bool` | `vecBool` |
 | `.vecBoolButLast` | Drops the last element; an empty vector stays empty. | `vecBool` | `vecBool` |
+| `.vecBoolChoose` | Chooses between two vectors of bools by a bool: `x y b .vecBoolChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolChunks` | Chunks: `v n .vecBoolChunks` gives a code block of the vectors of n consecutive elements, the last possibly shorter (n below 1 counts as 1). | `vecBool`, `int` | `code`; may refuse |
 | `.vecBoolConcat` | Joins two vectors: `a b .vecBoolConcat` gives the elements of a followed by those of b. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolConj` | Appends a bool: `v x .vecBoolConj` gives v with x added at the end. | `vecBool`, `bool` | `vecBool` |

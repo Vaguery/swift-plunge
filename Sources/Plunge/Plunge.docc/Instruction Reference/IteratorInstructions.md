@@ -8,6 +8,7 @@ The `.iterator` stack holds first-class loops: a source (a range, a collection o
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.iteratorChoose` | Chooses between two iterators by a bool: `x y b .iteratorChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `iterator`, `iterator` | `iterator` |
 | `.iteratorEq` | Pushes whether the top two iterators are equal, leaving both. | `iterator` (read), `iterator` (read) | `bool` |
 | `.iteratorFromCode` | Builds an unplayed iterator over every point of a code block, pre-order from the whole code block: `( x ) ( body ) i d e` starts at pass i at depth d, emitting if e, each point boxed onto `.code`; refuses if nothing is left to emit. | `code`, `code`, `int`, `int`, `bool` | `iterator`; may refuse |
 | `.iteratorFromCodeDo` | Builds an unplayed iterator over every point of a code block, pre-order from the whole code block: `( x ) ( body ) i d e` starts at pass i at depth d, emitting if e, each point run, before the body; refuses if nothing is left to emit. | `code`, `code`, `int`, `int`, `bool` | `iterator`; may refuse |

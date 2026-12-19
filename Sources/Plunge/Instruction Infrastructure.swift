@@ -350,6 +350,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case boolDeleteAtDepth, intDeleteAtDepth, doubleDeleteAtDepth, charDeleteAtDepth, stringDeleteAtDepth,
          codeDeleteAtDepth, execDeleteAtDepth, vecIntDeleteAtDepth, vecBoolDeleteAtDepth, vecDoubleDeleteAtDepth,
          vecStringDeleteAtDepth, iteratorDeleteAtDepth, bindingDeleteAtDepth, functionDeleteAtDepth
+    // A conditional with no code blocks (2026-12-19): `x y b .xChoose`, an operation, for every stack but .exec
+    case boolChoose, intChoose, doubleChoose, charChoose, stringChoose, codeChoose, vecIntChoose,
+         vecBoolChoose, vecDoubleChoose, vecStringChoose, iteratorChoose, bindingChoose, functionChoose
 
     // The .binding stack: its generated family,
     case bindingDeepDup, bindingDup, bindingDupItems, bindingDupTimes, bindingStackIsEmpty, bindingEq, bindingFlush, bindingPop, bindingPopItems,

@@ -649,6 +649,19 @@ public nonisolated extension PushInstruction {
     static var iteratorDeleteAtDepth: PushInstruction { .named(.iteratorDeleteAtDepth) }
     static var bindingDeleteAtDepth: PushInstruction { .named(.bindingDeleteAtDepth) }
     static var functionDeleteAtDepth: PushInstruction { .named(.functionDeleteAtDepth) }
+    static var boolChoose: PushInstruction { .named(.boolChoose) }
+    static var intChoose: PushInstruction { .named(.intChoose) }
+    static var doubleChoose: PushInstruction { .named(.doubleChoose) }
+    static var charChoose: PushInstruction { .named(.charChoose) }
+    static var stringChoose: PushInstruction { .named(.stringChoose) }
+    static var codeChoose: PushInstruction { .named(.codeChoose) }
+    static var vecIntChoose: PushInstruction { .named(.vecIntChoose) }
+    static var vecBoolChoose: PushInstruction { .named(.vecBoolChoose) }
+    static var vecDoubleChoose: PushInstruction { .named(.vecDoubleChoose) }
+    static var vecStringChoose: PushInstruction { .named(.vecStringChoose) }
+    static var iteratorChoose: PushInstruction { .named(.iteratorChoose) }
+    static var bindingChoose: PushInstruction { .named(.bindingChoose) }
+    static var functionChoose: PushInstruction { .named(.functionChoose) }
     static var bindingDeepDup: PushInstruction { .named(.bindingDeepDup) }
     static var bindingDup: PushInstruction { .named(.bindingDup) }
     static var bindingDupItems: PushInstruction { .named(.bindingDupItems) }
