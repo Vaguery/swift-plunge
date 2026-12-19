@@ -119,6 +119,23 @@ each over the four vector types and strings. What fits depends on the job:
   same length: `a b f .vecIntZip` puts a[i] and b[i] in its first two holes. As
   for the element-by-element operations (<doc:Collections>), `b` is the top
   vector and `a` the first one below it with the same length.
+- **`.functionZip`** zips two collections that need not be of one type, and
+  the function names them. It takes the topmost function whose value a
+  collection can hold and which has two holes of an element's type (bool, int,
+  double, string or char); the first two such holes say which stacks the
+  collections are on. A char and an int ask for a string and a vecInt:
+
+  ```
+  ( .stringFromChar .stringRepeat ) .codePushAllFunctions "abc" [1, 2, 3] .functionZip
+      →  .vecString holds ["a", "bb", "ccc"]
+  ```
+
+  The first hole's collection is the top of its stack, and the second hole's
+  is the topmost one of the same length on its own stack. When the two holes
+  are of one type it is that type's `Zip`: `a b f .functionZip` puts a[i] in
+  the first hole. Any other hole is read from the stacks and left, as for map.
+  Two empty collections give an empty collection of the function's value's
+  type.
 - **Scan** folds as reduce does, keeping every running value:
   `.intAdd` scanned over `[1, 2, 3, 4]` gives `[1, 3, 6, 10]`.
 - **Fold** is a fold from a seed, written `seed v .vecIntFold`, and its running

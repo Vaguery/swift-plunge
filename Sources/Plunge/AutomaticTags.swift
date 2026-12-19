@@ -75,6 +75,7 @@ nonisolated struct AutomaticTagging {
             case .takesMany(let stack, _): taken.append(stack); variadic = true
             case .takesFirst(let stack, _): taken.append(stack)
             case .readsFirst(let stack, _): read.append(stack)
+            case .takesFirstChosen(let among, _, _): taken += among; variadic = true
             }
         }
         self.taken = taken

@@ -97,7 +97,7 @@ struct BehaviorIODeclarationTests {
         // fits, a partner of the same length), so its instruction gets more draws.
         let sieves = behavior.requirements.contains {
             switch $0 {
-            case .takesFirst, .readsFirst: true
+            case .takesFirst, .readsFirst, .takesFirstChosen: true
             default: false
             }
         }
@@ -216,8 +216,9 @@ struct BehaviorIODeclarationTests {
             // value on any stack), alternatives both. The 5 seeded folds, whose value
             // lands on the stack of the function's output: alternatives.
             // The 13 xChoose, one result each. functionWhen and functionWhenElse, a
-            // function each.
-            "one result": 745, "fixed results": 91, "alternatives": 34,
+            // function each. functionZip, a collection of whatever its function gives:
+            // alternatives.
+            "one result": 745, "fixed results": 91, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 183, "continuation": 64, "printed": 13
         ])

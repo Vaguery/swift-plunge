@@ -50,6 +50,8 @@ struct BehaviorIOReport {
             case .takesMany(let stack, _): "take n .\(stack)"
             case .takesFirst(let stack, _): "take the first fitting .\(stack)"
             case .readsFirst(let stack, _): "read the first fitting .\(stack)"
+            case .takesFirstChosen(let among, _, _):
+                "take the first fitting of " + among.map { ".\($0)" }.joined(separator: "/")
             }
         }.joined(separator: ", ")
     }

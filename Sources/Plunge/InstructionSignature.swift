@@ -69,6 +69,7 @@ nonisolated extension Behavior {
             case .takesMany(let stack, _):      variadic.insert(stack)
             case .takesFirst(let stack, _):     consumes[stack, default: 0] += 1
             case .readsFirst(let stack, _):     reads[stack, default: 0] += 1
+            case .takesFirstChosen(let among, _, _): variadic.formUnion(among)
             }
         }
         return InstructionSignature(consumes: consumes, reads: reads, needs: needs, variadic: variadic,
