@@ -183,20 +183,30 @@ nonisolated extension Interpreter {
         return positions
     }
 
-    static func indexOfAllBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior
-    where V.Element: Equatable {
+    /// The first position of each distinct key, so that a lookup of many probes
+    /// reads the table once. Comparing every probe with every element took 32 ms
+    /// for two vectors of 1,000 ints, where sorting one takes a quarter of a
+    /// millisecond (a debug build, 2026-12-18).
+    static func firstPositions<K: Hashable>(_ keys: some Sequence<K>) -> [K: Int] {
+        var first: [K: Int] = [:]
+        for (index, key) in keys.enumerated() where first[key] == nil { first[key] = index }
+        return first
+    }
+
+    static func indexOfAllBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
         Behavior.operation(label, reads: V.self, V.self, gives: VecIntItem.self) { t, p throws(Refusal) in
-            try lookingUp(p, { probe in t.firstIndex { V.same($0, probe) } }, in: label)
+            let first = firstPositions(t.lazy.map(V.key))
+            return try lookingUp(p, { probe in first[V.key(probe)] }, in: label)
         }
         .described("Looks up several values: `t p .\(label)` gives, for each element of p, the index of its first "
                    + "occurrence in t, as a vector of ints, where p is the top \(V.pushStack.noun) and t the next "
                    + "one below it; leaves both; refuses when an element of p is absent from t, naming its index.")
     }
 
-    static func containsEachBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior
-    where V.Element: Equatable {
+    static func containsEachBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
         Behavior.operation(label, reads: V.self, V.self, gives: VecBoolItem.self) { t, p in
-            p.map { probe in t.contains { V.same($0, probe) } }
+            let held = Set(t.lazy.map(V.key))
+            return p.map { held.contains(V.key($0)) }
         }
         .described("Pushes whether each element of p occurs in t: `t p .\(label)`, where p is the top "
                    + "\(V.pushStack.noun) and t the next one below it; leaves both.")
@@ -209,8 +219,8 @@ nonisolated extension Interpreter {
     static let stringIndexOfAll_Behavior =
         Behavior.operation(.stringIndexOfAll, reads: StringItem.self, StringItem.self,
                            gives: VecIntItem.self) { t, p throws(Refusal) in
-            let table = Array(t)
-            return try lookingUp(p, { table.firstIndex(of: $0) }, in: .stringIndexOfAll)
+            let first = firstPositions(t)
+            return try lookingUp(p, { first[$0] }, in: .stringIndexOfAll)
         }
         .described("Looks up several chars: `t p .stringIndexOfAll` gives, for each char of p, the index of its "
                    + "first occurrence in t, as a vector of ints, where p is the top string and t the next one "
@@ -223,7 +233,8 @@ nonisolated extension Interpreter {
     static let stringContainsEach_Behavior =
         Behavior.operation(.stringContainsEach, reads: StringItem.self, StringItem.self,
                            gives: VecBoolItem.self) { t, p in
-            p.map { t.contains($0) }
+            let held = Set(t)
+            return p.map { held.contains($0) }
         }
         .described("Pushes whether each char of p occurs in t: `t p .stringContainsEach`, where p is the top "
                    + "string and t the next one below it; leaves both.")
