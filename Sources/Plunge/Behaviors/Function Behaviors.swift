@@ -19,9 +19,12 @@
 //  **Filling the holes** (the user's rulings 1–3, 2026-11-11). Holes are filled
 //  in order. The element takes the first hole of its type; for reduce the
 //  running value takes the first and the element the second, a left fold. Every
-//  other hole takes the top of its stack in the run, then the next down, **read
-//  and left**, so every element sees the same values: `.intAdd` mapped with 10 on
-//  top of `.int` adds 10. When a stack runs short of filler, the instruction
+//  other hole is filled from the top of its stack in the run, **read and left**,
+//  so every element sees the same values: `.intAdd` mapped with 10 on top of
+//  `.int` adds 10. Two or more such holes on one stack take its top items in
+//  written order, the deepest in the first, as `.functionApply` takes them
+//  (2026-12-19; the ruling of 2026-11-11 had the first take the top and the next
+//  the one below). When a stack runs short of filler, the instruction
 //  refuses with `notFound` after consuming its arguments: the filler is material
 //  it acquires, not an argument.
 //
@@ -32,6 +35,9 @@
 //  filter drops it, and reduce keeps its running value.
 //  - **Uniform or refuse.** A map's results must be one type: bools, ints,
 //    doubles or strings make that vector; chars make a string.
+//  - **An empty collection maps to an empty collection of the function's output
+//    type**, the type a full one would give (2026-12-19; before, of the type it
+//    was given).
 //  - **Reduce folds from the first element**; an empty collection is refused.
 //
 //  Provenance: a result records the fillers it read, deepest first, then
@@ -125,9 +131,10 @@ nonisolated extension Interpreter {
 
     // MARK: - The three, over any collection
 
-    /// Map over `elements` of `collection`; `empty` is the result for none.
+    /// Map over `elements` of `collection`. With none, the result is an empty
+    /// collection of the function's output type, as a full one's would be.
     static func map(_ instruction: PushInstruction, _ arguments: [any Item], _ elements: [any Item],
-                    empty: (([any Item]) -> any Item), _ context: ReadContext) -> [Router] {
+                    _ context: ReadContext) -> [Router] {
         let (collection, function) = (arguments[0], arguments[1].exactly(FunctionItem.self)!)
         let element = elementStack[PushStack.defaultStack(for: collection)!]!
         let application: Application
@@ -135,10 +142,10 @@ nonisolated extension Interpreter {
         case .failure(let why): return refusal(instruction, why, context)
         case .success(let ready): application = ready
         }
-        guard !elements.isEmpty else {
-            let stack = PushStack.defaultStack(for: collection)!
-            return [Router(stack, empty(context.recording(application.recorded(instruction, collection,
-                                                                               producing: stack))))]
+        if elements.isEmpty, let made = function.output, let stack = collectionStack[made],
+           let empty = emptyCollection(holding: made, call: context.recording(
+               application.recorded(instruction, collection, producing: stack))) {
+            return [Router(stack, empty)]
         }
         var results: [any Item] = []
         for item in elements {
@@ -262,8 +269,7 @@ nonisolated extension Interpreter {
                          + "refuses when none fits, filler runs short, results are mixed or steps run "
                          + "out.") { a, context in
             let vector = a[0] as! V
-            return map(instruction, a, vector.value.map { V.Scalar($0, call: []) },
-                       empty: { V([], call: $0) }, context)
+            return map(instruction, a, vector.value.map { V.Scalar($0, call: []) }, context)
         }
     }
 
@@ -326,8 +332,7 @@ nonisolated extension Interpreter {
                          + "in its first char hole; refuses when none fits, filler runs short, results are mixed or "
                          + "steps run out.") { a, context in
             let text = a[0] as! StringItem
-            return map(.stringMap, a, text.value.map { CharItem($0) },
-                       empty: { StringItem("", call: $0) }, context)
+            return map(.stringMap, a, text.value.map { CharItem($0) }, context)
         }
 
     static let stringFilter_Behavior =

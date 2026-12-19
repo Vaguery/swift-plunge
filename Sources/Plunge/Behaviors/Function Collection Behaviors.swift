@@ -13,7 +13,8 @@
 //  - **zip** `a b f .vecIntZip`: `b` the top vector and `a` the first below it of
 //    the same length; f's first two holes of the element type take a[i] and
 //    b[i]; the results are collected as map's are. With no result, a[i] passes
-//    through.
+//    through. Two empty collections give an empty one of the function's output
+//    type (2026-12-19; before, of the type they were).
 //  - **scan**: a fold that keeps every running value, from the first element
 //    (an empty collection gives an empty one). With no result, the running
 //    value carries on.
@@ -130,7 +131,11 @@ nonisolated extension Interpreter {
             let call = { (stack: PushStack) in
                 context.recording(app.recorded(instruction, collections: [partner, top], producing: stack))
             }
-            guard !left.items.isEmpty else { return [Router(collection, left.rebuild([], call(collection)))] }
+            // An empty zip is of the function's output type, as a full one would be.
+            if left.items.isEmpty, let made = app.function.output, let stack = collectionStack[made],
+               let empty = emptyCollection(holding: made, call: call(stack)) {
+                return [Router(stack, empty)]
+            }
             var results: [any Item] = []
             for index in left.items.indices {
                 do throws(ApplicationFailure) {

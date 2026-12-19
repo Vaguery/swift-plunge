@@ -44,11 +44,13 @@ struct IteratorMappingTests {
         #expect(errors(inty).isEmpty)
     }
 
-    /// The output need not be the elements' type: `2 $0 .intGT` gives a bool.
+    /// The output need not be the elements' type: `$0 2 .intGT` gives a bool.
+    /// (Changed 2026-12-19 with `.functionFill`, which now fills the last hole:
+    /// the function was `2 $0 .intGT`, and the answers the other way round.)
     @Test func `the function may change the type`() {
         let inty = run([InstructionItem(.intGT), IntItem(2), InstructionItem(.functionFill),
                         VecIntItem([1, 3]), InstructionItem(.iteratorMapping), InstructionItem(.iteratorPlay)])
-        #expect(stackString(inty, .bool) == "[ false true ]", "2 > 1, then 2 > 3, the last on top")
+        #expect(stackString(inty, .bool) == "[ true false ]", "1 > 2, then 3 > 2, the last on top")
     }
 
     @Test func `it cycles with laps, and collects`() {

@@ -109,18 +109,42 @@ struct FunctionInstructionTests {
         #expect(inty.stacks[.function]!.contains { $0.weight > 100 }, "it composed until the limit")
     }
 
-    @Test func `fill binds the first hole wherever it occurs`() {
-        // `.intSubtract` with 10 in its first hole: 10 − x.
+    /// Changed 2026-12-19: fill used to bind the first hole (10 − x here). The top
+    /// of a stack is the last argument written, so it binds the last hole of
+    /// that type.
+    @Test func `fill binds the last hole of its type wherever it occurs`() {
+        // `.intSubtract` with 10 in its second hole: x − 10.
         let program: [any Item] = [instruction(.intSubtract), IntItem(10), instruction(.functionFill)]
         let inty = Self.run(program)
-        #expect(stackString(inty, .function) == "[ «fn (int) -> int: 10 $0 .intSubtract» ]")
+        #expect(stackString(inty, .function) == "[ «fn (int) -> int: $0 10 .intSubtract» ]")
         #expect(Self.replays(inty, .function))
         let applied = Self.run(program + [IntItem(3), instruction(.functionApply)])
-        #expect(stackString(applied, .int) == "[ 7 ]")
+        #expect(stackString(applied, .int) == "[ -7 ]")
 
         let squareOf = Self.run(Self.derived(instruction(.intDup), instruction(.intMultiply))
                                 + [IntItem(5), instruction(.functionFill)])
         #expect(stackString(squareOf, .function) == "[ «fn () -> int: 5 .intDup .intMultiply» ]")
+    }
+
+    /// Filling takes arguments from the top as the instruction would, so however
+    /// many are filled first, applying gives what applying alone does.
+    @Test(arguments: 0...3)
+    func `filling and then applying is applying`(_ fills: Int) {
+        // a + (b − c), of 1, 10 and 100.
+        let function = Self.derived(instruction(.intSubtract), instruction(.intAdd))
+        let filling = Array(repeating: instruction(.functionFill) as any Item, count: fills)
+        let inty = Self.run(function + [IntItem(1), IntItem(10), IntItem(100)] + filling
+                            + [instruction(.functionApply)])
+        #expect(stackString(inty, .int) == "[ -89 ]", "1 + (10 − 100), after \(fills) fills")
+        #expect(Self.replays(inty, .int))
+    }
+
+    /// The item comes from the first hole's stack, and fills a hole of that type.
+    @Test func `fill takes from the first hole's stack`() {
+        // A bare .stringRepeat is (string, int): the string is filled, the int left open.
+        let inty = Self.run([instruction(.stringRepeat), IntItem(3), StringItem("ab"), instruction(.functionFill)])
+        #expect(stackString(inty, .function) == #"[ «fn (int) -> str: "ab" $0 .stringRepeat» ]"#)
+        #expect(stackString(inty, .int) == "[ 3 ]")
     }
 
     /// Filling a bare map (whose result type is not fixed) makes a derived

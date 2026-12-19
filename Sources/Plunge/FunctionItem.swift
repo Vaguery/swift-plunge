@@ -237,11 +237,20 @@ nonisolated extension FunctionItem {
         return Self.spelled(tokens { $0 == target ? innerTokens : nil }, output: output, call: call)
     }
 
-    /// **Partial application**: `filler` in the first hole, at every place it
+    /// The hole partial application fills: the **last** hole on the first hole's
+    /// stack. A function's holes on one stack are its arguments there in written
+    /// order, and the top of the stack is the last of them, so filling from the
+    /// top and then applying gives what applying alone does (2026-12-19; before,
+    /// the first hole was filled). Nil for a function with no holes.
+    var fillableHole: Int? {
+        holes.first.flatMap { first in holes.lastIndex { $0.stack == first.stack } }
+    }
+
+    /// **Partial application**: `filler` in `fillableHole`, at every place it
     /// occurs. Nil for a function with no holes.
-    func filling(firstHoleWith filler: any Item, call: [any Item] = []) -> FunctionItem? {
-        guard !holes.isEmpty else { return nil }
-        return Self.spelled(tokens { $0 == 0 ? [.item(filler)] : nil }, output: output, call: call)
+    func filling(with filler: any Item, call: [any Item] = []) -> FunctionItem? {
+        guard let target = fillableHole else { return nil }
+        return Self.spelled(tokens { $0 == target ? [.item(filler)] : nil }, output: output, call: call)
     }
 }
 
