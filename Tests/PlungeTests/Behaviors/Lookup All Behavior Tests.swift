@@ -103,4 +103,32 @@ struct LookupAllBehaviorTests {
         #expect((inty.stacks[.vecInt]!.first as? VecIntItem)?.value == [1, 0])
         #expect(SequenceBehaviorTests.replays(inty, .vecInt))
     }
+
+    /// The lookups read the table once (a hash of first positions), where they
+    /// first compared every probe with every element. These hold the answers
+    /// to what that comparison gave, at the largest vector the defaults allow.
+    @Test func `a lookup in the largest vector gives every probe's first position`() {
+        let n = InterpreterSettings().maxVectorLength
+        // Every value twice, so the first occurrence is the one that counts.
+        let table = VecIntItem((0..<n).map { $0 / 2 })
+        let probes = VecIntItem(Array((0..<(n / 2)).reversed()))
+        #expect(Self.positions([table, probes, instruction(.vecIntIndexOfAll)])
+                == (0..<(n / 2)).reversed().map { $0 * 2 })
+        let mask = (Self.run([table, VecIntItem([-1, 0, n / 2 - 1, n / 2]), instruction(.vecIntContainsEach)])
+            .stacks[.vecBool]!.first as? VecBoolItem)?.value
+        #expect(mask == [false, true, true, false])
+    }
+
+    @Test func `a lookup compares doubles as the other lookups do`() throws {
+        // What `IndexOf` finds for each probe, negative zero included.
+        let table = VecDoubleItem([0.0, 1.5, -0.0])
+        let probes = [-0.0, 1.5, 0.0]
+        let all = (Self.run([table, VecDoubleItem(probes), instruction(.vecDoubleIndexOfAll)])
+            .stacks[.vecInt]!.first as? VecIntItem)?.value
+        let each = try probes.map { probe in
+            try #require((Self.run([table, DoubleItem(probe), instruction(.vecDoubleIndexOf)])
+                .stacks[.int]!.first as? IntItem)?.value)
+        }
+        #expect(all == each)
+    }
 }
