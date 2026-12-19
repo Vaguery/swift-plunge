@@ -73,6 +73,7 @@ nonisolated final class Behavior: Sendable {
             case .reads(let s):        result[s, default: 0] += 1
             case .takesFirst(let s, _): result[s, default: 0] += 1
             case .readsFirst(let s, _): result[s, default: 0] += 1
+            case .takesFirstChosen(let among, _, _): for s in among { result[s, default: 0] += 0 }
             }
         }
         return result
@@ -94,6 +95,7 @@ nonisolated final class Behavior: Sendable {
             case .takes(let s):        result[s, default: 0] += 1
             case .takesMany(let s, _): result[s, default: 0] += 0
             case .takesFirst(let s, _): result[s, default: 0] += 1
+            case .takesFirstChosen(let among, _, _): for s in among { result[s, default: 0] += 0 }
             case .needs, .reads, .readsFirst: break
             }
         }

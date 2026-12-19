@@ -311,7 +311,7 @@ nonisolated extension FunctionItem {
             case .needs(let stack, let count):
                 if counted[stack] == nil && needed[stack] == nil { order.append(stack) }
                 needed[stack] = Swift.max(needed[stack] ?? 0, count)
-            case .takesMany:
+            case .takesMany, .takesFirstChosen:
                 continue
             }
         }

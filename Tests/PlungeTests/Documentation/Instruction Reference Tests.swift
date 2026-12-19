@@ -211,6 +211,9 @@ struct InstructionReferenceTests {
             case .takesMany(let stack, _): "n × `\(stack.rawValue)`"
             case .takesFirst(let stack, _): "the topmost fitting `\(stack.rawValue)`"
             case .readsFirst(let stack, _): "the topmost fitting `\(stack.rawValue)` (read)"
+            case .takesFirstChosen(let among, _, _):
+                "the topmost fitting item on the one of "
+                    + among.map { "`\($0.rawValue)`" }.joined(separator: ", ") + " that the arguments before it choose"
             }
         }
         return parts.isEmpty ? "—" : parts.joined(separator: ", ")

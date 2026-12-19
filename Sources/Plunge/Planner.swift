@@ -13,7 +13,7 @@ import DequeModule
 
 /// One thing a Behavior must find before it can run.
 ///
-/// Five kinds today, and they exist because the same shape kept recurring and kept
+/// Seven kinds today, and they exist because the same shape kept recurring and kept
 /// being solved separately — twice by hand and once wrongly. `takes:` alone
 /// conflated *what I consume* with *what I need*; `alsoNeeds:` split those apart;
 /// and `.vecXConstruct` still could not say "N of these, where N is the length of
@@ -25,6 +25,10 @@ import DequeModule
 /// resolving to the first item matching a predicate rather than to a position
 /// (2026-11-11, for map, filter and reduce, which take the topmost function that
 /// fits; the user expects matrices and other constrained types to need it too).
+///
+/// The seventh, `.takesFirstChosen`, is the sieve on a stack that an earlier
+/// argument names (2026-12-19, for `.functionZip`: a function's holes say which
+/// stacks its two collections are on).
 nonisolated enum Requirement: Sendable {
     /// Consume one item from the top of `stack` — the topmost not already claimed
     /// by an earlier requirement.
@@ -70,7 +74,29 @@ nonisolated enum Requirement: Sendable {
     /// and miss as for `.takesFirst`; a miss takes nothing it only read.
     case readsFirst(PushStack, matching: @Sendable (_ candidate: any Item, _ resolved: [any Item]) -> Bool)
 
-    var stack: PushStack {
+    /// The sieve on a stack the arguments resolved **so far** choose: consume the
+    /// topmost unclaimed item of the stack `choosing` names that `matching`
+    /// accepts. Where `.takesMany` lets an argument say *how many*, this lets one
+    /// say *where*; with a `matching` that accepts everything it takes the top of
+    /// the chosen stack.
+    ///
+    /// `among` lists every stack `choosing` can name. It is what can be said of
+    /// the requirement before a run (a Behavior's signature and tags), where the
+    /// chosen stack cannot be known; each is counted as `.takesMany` counts its
+    /// stack, from zero up.
+    ///
+    /// Short and miss are as for `.takesFirst`, on the chosen stack. When
+    /// `choosing` gives nil the arguments cannot say where to look: a miss, on
+    /// the first of `among` unless a sieve before it missed, whose miss stands.
+    /// A sieve that misses leaves a stand-in in its place (an `IntItem(0)`), and
+    /// the requirements after it are still asked; `choosing` must give nil for a
+    /// stand-in, as a `.takesMany` count gives zero for one.
+    case takesFirstChosen(among: [PushStack],
+                          choosing: @Sendable (_ resolved: [any Item]) -> PushStack?,
+                          matching: @Sendable (_ candidate: any Item, _ resolved: [any Item]) -> Bool)
+
+    /// The stack the requirement draws on; for a chosen one, nil.
+    var stack: PushStack? {
         switch self {
         case .takes(let s):          s
         case .needs(let s, _):       s
@@ -78,6 +104,7 @@ nonisolated enum Requirement: Sendable {
         case .reads(let s):          s
         case .takesFirst(let s, _):  s
         case .readsFirst(let s, _):  s
+        case .takesFirstChosen:      nil
         }
     }
 }
@@ -186,6 +213,29 @@ nonisolated struct Planner {
             return (IntItem(0), false)
         }
 
+        /// `count` claims from the top of `stack`, given to the transformer when
+        /// `given`; false when the stack runs short.
+        func claimMany(_ stack: PushStack, _ count: Int, consuming: Bool, given: Bool) -> Bool {
+            for _ in 0..<max(0, count) {
+                guard let item = claim(stack, consuming: consuming) else { return false }
+                if given { arguments.append(item) }
+            }
+            return true
+        }
+
+        /// One sieved argument from `stack`, a miss noted with a stand-in in its
+        /// place; false when nothing there is unclaimed (short).
+        func sift(_ stack: PushStack, consuming: Bool,
+                  _ matching: @escaping (any Item, [any Item]) -> Bool) -> Bool {
+            guard let (item, found) = sieve(stack, consuming: consuming, { resolved in { matching($0, resolved) } })
+            else { return false }
+            // A miss still checks the requirements after it: a missing
+            // argument there is starvation, which outranks a miss.
+            if !found { missed = missed ?? stack }
+            arguments.append(item)
+            return true
+        }
+
         for requirement in requirements {
             switch requirement {
             case .takes(let stack):
@@ -199,31 +249,28 @@ nonisolated struct Planner {
                 arguments.append(item)
 
             case .needs(let stack, let count):
-                for _ in 0..<count {
-                    guard claim(stack, consuming: false) != nil else { return .short(stack) }
-                }
+                guard claimMany(stack, count, consuming: false, given: false) else { return .short(stack) }
 
             case .takesMany(let stack, let count):
                 // The count is asked of the arguments already resolved — which is
                 // why this cannot happen before planning starts.
-                for _ in 0..<max(0, count(arguments)) {
-                    guard let item = claim(stack, consuming: true) else { return .short(stack) }
-                    arguments.append(item)
-                }
+                guard claimMany(stack, count(arguments), consuming: true, given: true) else { return .short(stack) }
 
             case .takesFirst(let stack, let matching):
-                guard let (item, found) = sieve(stack, consuming: true, { resolved in { matching($0, resolved) } })
-                else { return .short(stack) }
-                // A miss still checks the requirements after it: a missing
-                // argument there is starvation, which outranks a miss.
-                if !found { missed = missed ?? stack }
-                arguments.append(item)
+                guard sift(stack, consuming: true, matching) else { return .short(stack) }
 
             case .readsFirst(let stack, let matching):
-                guard let (item, found) = sieve(stack, consuming: false, { resolved in { matching($0, resolved) } })
-                else { return .short(stack) }
-                if !found { missed = missed ?? stack }
-                arguments.append(item)
+                guard sift(stack, consuming: false, matching) else { return .short(stack) }
+
+            case .takesFirstChosen(let among, let choosing, let matching):
+                guard let stack = choosing(arguments) else {
+                    // Nothing resolved says where to look: a miss, the earlier
+                    // one's if there was one. The stand-in keeps the positions.
+                    missed = missed ?? among[0]
+                    arguments.append(IntItem(0))
+                    continue
+                }
+                guard sift(stack, consuming: true, matching) else { return .short(stack) }
             }
         }
         if let missed { return .miss(missed, claims: claims) }
