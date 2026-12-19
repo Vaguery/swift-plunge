@@ -392,6 +392,8 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case vecBoolMap, vecIntMap, vecDoubleMap, vecStringMap, vecBoolFilter, vecIntFilter, vecDoubleFilter,
          vecStringFilter, vecBoolReduce, vecIntReduce, vecDoubleReduce, vecStringReduce,
          stringMap, stringFilter, stringReduce
+    // Seeded folds (2026-12-19, #76): the running value may be of another type than the elements
+    case vecBoolFold, vecIntFold, vecDoubleFold, vecStringFold, stringFold
 
     // Conversions
     case vecBoolQuote, vecIntQuote, vecDoubleQuote, vecStringQuote, vecFromCode,

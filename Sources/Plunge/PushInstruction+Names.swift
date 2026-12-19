@@ -775,6 +775,11 @@ public nonisolated extension PushInstruction {
     static var stringMap: PushInstruction { .named(.stringMap) }
     static var stringFilter: PushInstruction { .named(.stringFilter) }
     static var stringReduce: PushInstruction { .named(.stringReduce) }
+    static var vecBoolFold: PushInstruction { .named(.vecBoolFold) }
+    static var vecIntFold: PushInstruction { .named(.vecIntFold) }
+    static var vecDoubleFold: PushInstruction { .named(.vecDoubleFold) }
+    static var vecStringFold: PushInstruction { .named(.vecStringFold) }
+    static var stringFold: PushInstruction { .named(.stringFold) }
     static var vecBoolQuote: PushInstruction { .named(.vecBoolQuote) }
     static var vecIntQuote: PushInstruction { .named(.vecIntQuote) }
     static var vecDoubleQuote: PushInstruction { .named(.vecDoubleQuote) }

@@ -110,13 +110,21 @@ nonisolated extension Interpreter {
     /// sieve (`Requirement.takesFirst`).
     static func prepare(_ function: FunctionItem, _ family: Family, over element: PushStack,
                         _ context: ReadContext) -> Result<Application, Refusal> {
-        var bound = family.bound
+        prepare(function, binding: [element: family.bound], context)
+    }
+
+    /// The general form: `binding` says how many holes on each stack the caller
+    /// fills itself, the first ones in hole order (a seeded fold fills one of its
+    /// running value's type and one of the element's, which may be two stacks).
+    static func prepare(_ function: FunctionItem, binding: [PushStack: Int],
+                        _ context: ReadContext) -> Result<Application, Refusal> {
+        var bound = binding
         var taken: [PushStack: Int] = [:]
         var fixed: [(any Item)?] = []
         var read: [Filler] = []
         for hole in function.holes {
-            if hole.stack == element && bound > 0 {
-                bound -= 1
+            if let left = bound[hole.stack], left > 0 {
+                bound[hole.stack] = left - 1
                 fixed.append(nil)
                 continue
             }
