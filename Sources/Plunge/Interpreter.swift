@@ -311,6 +311,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: functionCollectionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionStackBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionFoldBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: chooseBehaviors, intoLanguage: &starter)
         return starter
     }()
 

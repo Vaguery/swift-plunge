@@ -14,6 +14,7 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 | `.vecDoubleAllWhere` | Tells whether every element of a vector of doubles (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of doubles; refuses when none fits, filler runs short or steps run out. | `vecDouble` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecDoubleButLast` | Drops the last element; an empty vector stays empty. | `vecDouble` | `vecDouble` |
 | `.vecDoubleCeil` | Rounds up every element of a vector of doubles; refuses a non-finite element, naming the index. | `vecDouble` | `vecDouble`; may refuse |
+| `.vecDoubleChoose` | Chooses between two vectors of doubles by a bool: `x y b .vecDoubleChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecDouble`, `vecDouble` | `vecDouble` |
 | `.vecDoubleChunks` | Chunks: `v n .vecDoubleChunks` gives a code block of the vectors of n consecutive elements, the last possibly shorter (n below 1 counts as 1). | `vecDouble`, `int` | `code`; may refuse |
 | `.vecDoubleConcat` | Joins two vectors: `a b .vecDoubleConcat` gives the elements of a followed by those of b. | `vecDouble`, `vecDouble` | `vecDouble` |
 | `.vecDoubleConj` | Appends a double: `v x .vecDoubleConj` gives v with x added at the end. | `vecDouble`, `double` | `vecDouble` |

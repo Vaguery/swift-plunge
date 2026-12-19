@@ -8,6 +8,7 @@ The `.binding` stack holds keyed bindings: an int key and any item. The topmost 
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.bindingChoose` | Chooses between two bindings by a bool: `x y b .bindingChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `binding`, `binding` | `binding` |
 | `.bindingEq` | Pushes whether the top two bindings are equal, leaving both. | `binding` (read), `binding` (read) | `bool` |
 | `.bindingFromCode` | Turns a code block `( k value )` into a binding; refuses any other shape, or a value that is a binding. | `code` | `binding`; may refuse |
 | `.bindingQuote` | Turns the top binding into the code block `( k value )` on `.code`. | `binding` | `code` |

@@ -101,7 +101,9 @@ struct RouteMapTests {
         // a vector of bools reaches a string, as the mask that says which chars stay.
         // Then the IndicesOf family closes 3: a bool, a double and a char each
         // reach a vector of ints, as the value whose positions are sought.
-        #expect(Self.map.gaps.count == 48)
+        // 2026-12-19: the Choose family closes 3: a bool reaches a char, a vector
+        // of doubles and a vector of strings, as what chooses between two of them.
+        #expect(Self.map.gaps.count == 45)
         // Nothing leads to `.function` by a direct route but two function instructions.
         #expect(Self.map.gaps.count { $0.to == .function } == 12)
     }

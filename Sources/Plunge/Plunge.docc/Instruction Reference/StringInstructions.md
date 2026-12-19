@@ -13,6 +13,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringAppendNewline` | Appends a newline to the end of a string. | `string` | `string` |
 | `.stringAppendSpace` | Appends a space to the end of a string. | `string` | `string` |
 | `.stringButLast` | Removes a string's last character; the empty string stays empty. | `string` | `string` |
+| `.stringChoose` | Chooses between two strings by a bool: `x y b .stringChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `string`, `string` | `string` |
 | `.stringChunks` | Chunks: `s n .stringChunks` gives the substrings of n consecutive chars, the last possibly shorter (n below 1 counts as 1). | `string`, `int` | `vecString`; may refuse |
 | `.stringConcat` | Joins two strings: `s t .stringConcat` gives s followed by t. | `string`, `string` | `string` |
 | `.stringConj` | Appends a char to the end of a string. | `string`, `char` | `string` |

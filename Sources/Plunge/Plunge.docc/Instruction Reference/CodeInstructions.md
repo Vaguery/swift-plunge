@@ -8,6 +8,7 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.codeChoose` | Chooses between two code blocks by a bool: `x y b .codeChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `code`, `code` | `code` |
 | `.codeConcat` | Concatenates two code blocks' root items: `( a ) ( b c ) .codeConcat` gives `( a b c )`. | `code`, `code` | `code` |
 | `.codeContainer` | Copies the code block directly holding n's first occurrence in h, leaving both: `h n .codeContainer`; refuses if n is absent or is h itself. | `code` (read), `code` (read) | `code`; may refuse |
 | `.codeContains` | Tests whether code block n occurs as a point of code block h, leaving both: `h n .codeContains`; a one-item n stands for its sole item. | `code` (read), `code` (read) | `bool` |

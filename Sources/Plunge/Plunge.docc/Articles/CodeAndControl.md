@@ -55,6 +55,30 @@ true ( 10 ) ( 20 ) .execIf     →  .int holds 10; the other code block is disca
 - `.codeDoIf` runs one code block when the bool is true, and otherwise leaves it
   on `.code` untouched.
 
+### Choosing a value, with no code blocks
+
+`Choose` picks between two values that are already made. It is written with
+the values first and the bool last, and true picks the first-written:
+
+```
+10 20 true .intChoose     →  .int holds 10
+```
+
+There is one for every stack but `.exec`: `.intChoose`, `.stringChoose`,
+`.vecIntChoose`, `.codeChoose`, `.functionChoose` and the rest. Each takes all
+three arguments. On `.bool` all three are bools, and the top one chooses.
+
+The difference from `.execIf` is in what a result remembers
+(<doc:Provenance>). A conditional over code records nothing: a value made in a
+branch looks as if no branch had been there, and the branch not taken never
+ran, so it has no history at all. `Choose` is an ordinary operation of three
+values, so its result's crux holds both values and the bool, and gives the
+other value on a case where the bool comes out the other way. A function made
+from a code block (<doc:Functions>) keeps the whole choice for the same reason.
+
+`.vecIntSelect` and its siblings (<doc:Collections>) are the same choice made
+for each element, by a mask.
+
 ## Repeating
 
 The loop instructions take a count from `.int` and a body from `.code`:

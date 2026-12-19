@@ -18,25 +18,25 @@ The number of instructions that are a direct route from the stack at the left to
 
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `.bool` | 21 | 6 | 1 | 1 | — | 1 | 10 | 1 | — | — | 13 | 2 | — |
-| `.int` | 10 | 66 | 6 | 30 | 6 | 20 | 16 | 28 | 13 | 15 | 15 | 13 | — |
-| `.double` | 7 | 12 | 31 | 1 | 1 | 1 | 3 | 1 | 12 | — | — | 2 | — |
-| `.code` | 4 | 18 | — | 37 | — | — | — | — | — | — | 21 | 3 | — |
-| `.char` | 11 | 12 | 1 | 1 | 8 | 7 | 3 | 1 | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 50 | 15 | 8 | 1 | 11 | 4 | 2 | — |
-| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 45 | 11 | 4 | 4 | 3 | 2 | — |
-| `.vecInt` | 9 | 29 | 1 | 3 | — | 2 | 9 | 55 | 2 | 2 | 3 | 2 | — |
-| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 8 | 7 | 56 | 1 | 3 | 2 | — |
-| `.vecString` | 9 | 20 | — | 3 | — | 12 | 7 | 7 | 1 | 36 | 3 | 2 | — |
-| `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 1 | 2 | — |
-| `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 1 | — |
-| `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 2 |
+| `.bool` | 22 | 7 | 2 | 2 | 1 | 2 | 11 | 2 | 1 | 1 | 14 | 3 | — |
+| `.int` | 10 | 67 | 6 | 30 | 6 | 20 | 16 | 28 | 13 | 15 | 15 | 13 | — |
+| `.double` | 7 | 12 | 32 | 1 | 1 | 1 | 3 | 1 | 12 | — | — | 2 | — |
+| `.code` | 4 | 18 | — | 38 | — | — | — | — | — | — | 21 | 3 | — |
+| `.char` | 11 | 12 | 1 | 1 | 9 | 7 | 3 | 1 | — | — | — | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 51 | 15 | 8 | 1 | 11 | 4 | 2 | — |
+| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 46 | 11 | 4 | 4 | 3 | 2 | — |
+| `.vecInt` | 9 | 29 | 1 | 3 | — | 2 | 9 | 56 | 2 | 2 | 3 | 2 | — |
+| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 8 | 7 | 57 | 1 | 3 | 2 | — |
+| `.vecString` | 9 | 20 | — | 3 | — | 12 | 7 | 7 | 1 | 37 | 3 | 2 | — |
+| `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 2 | 2 | — |
+| `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 2 | — |
+| `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 3 |
 
 ## Pairs with no direct route
 
-48 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
+45 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
 
-- From `.bool`: `.char` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
+- From `.bool`: `.function` (no chain).
 - From `.int`: `.function` (no chain).
 - From `.double`: `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
 - From `.code`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).

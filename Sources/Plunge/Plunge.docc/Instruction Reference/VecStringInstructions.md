@@ -10,6 +10,7 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 |---|---|---|---|
 | `.vecStringAllWhere` | Tells whether every element of a vector of strings (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of strings; refuses when none fits, filler runs short or steps run out. | `vecString` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecStringButLast` | Drops the last element; an empty vector stays empty. | `vecString` | `vecString` |
+| `.vecStringChoose` | Chooses between two vectors of strings by a bool: `x y b .vecStringChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecString`, `vecString` | `vecString` |
 | `.vecStringChunks` | Chunks: `v n .vecStringChunks` gives a code block of the vectors of n consecutive elements, the last possibly shorter (n below 1 counts as 1). | `vecString`, `int` | `code`; may refuse |
 | `.vecStringConcat` | Joins two vectors: `a b .vecStringConcat` gives the elements of a followed by those of b. | `vecString`, `vecString` | `vecString` |
 | `.vecStringConj` | Appends a string: `v x .vecStringConj` gives v with x added at the end. | `vecString`, `string` | `vecString` |

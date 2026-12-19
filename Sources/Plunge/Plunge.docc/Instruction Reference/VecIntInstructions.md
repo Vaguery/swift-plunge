@@ -13,6 +13,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntAddInt` | Adds every element and one int: `v k .vecIntAddInt` gives v[i] + k for each element, where v is the top vector of ints and k the top int; refuses on overflow, naming the index. | `vecInt`, `int` | `vecInt`; may refuse |
 | `.vecIntAllWhere` | Tells whether every element of a vector of ints (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of ints; refuses when none fits, filler runs short or steps run out. | `vecInt` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecIntButLast` | Drops the last element; an empty vector stays empty. | `vecInt` | `vecInt` |
+| `.vecIntChoose` | Chooses between two vectors of ints by a bool: `x y b .vecIntChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntChunks` | Chunks: `v n .vecIntChunks` gives a code block of the vectors of n consecutive elements, the last possibly shorter (n below 1 counts as 1). | `vecInt`, `int` | `code`; may refuse |
 | `.vecIntConcat` | Joins two vectors: `a b .vecIntConcat` gives the elements of a followed by those of b. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntConj` | Appends an int: `v x .vecIntConj` gives v with x added at the end. | `vecInt`, `int` | `vecInt` |
