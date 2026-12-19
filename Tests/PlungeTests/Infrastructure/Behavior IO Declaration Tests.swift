@@ -213,8 +213,9 @@ struct BehaviorIODeclarationTests {
             // 5 xKeepWhere, one result each; the 5 xSelect and the 5 xSetWhere, one
             // result each. The 5 xIndices and the 5 xIndicesOf, one result each.
             // 2026-12-19: functionOrbit (a vector or a string) and functionUntil (a
-            // value on any stack), alternatives both.
-            "one result": 730, "fixed results": 91, "alternatives": 29,
+            // value on any stack), alternatives both. The 5 seeded folds, whose value
+            // lands on the stack of the function's output: alternatives.
+            "one result": 730, "fixed results": 91, "alternatives": 34,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 183, "continuation": 64, "printed": 13
         ])

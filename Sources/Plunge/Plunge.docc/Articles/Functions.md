@@ -111,6 +111,7 @@ each over the four vector types and strings. What fits depends on the job:
 | map | `Map` | a hole of the element's type; a bool, int, double, string or char |
 | filter, predicate | `Filter`, the searches and cuts below | a hole of the element's type; a bool |
 | fold | `Reduce`, `Scan` | two holes of the element's type; a value of that type |
+| seeded fold | `Fold` | a hole of its own value's type and a hole of the element's type |
 | zip | `Zip` | two holes of the element's type; a value a collection can hold |
 | key | `SortBy`, `MinBy`, `MaxBy` | a hole of the element's type; a bool, int, double, string or char |
 
@@ -120,6 +121,22 @@ each over the four vector types and strings. What fits depends on the job:
   vector and `a` the first one below it with the same length.
 - **Scan** folds as reduce does, keeping every running value:
   `.intAdd` scanned over `[1, 2, 3, 4]` gives `[1, 3, 6, 10]`.
+- **Fold** is a fold from a seed, written `seed v .vecIntFold`, and its running
+  value may be of another type than the elements. Reduce starts from the first
+  element, so it can only give a value of the elements' type; a fold can count
+  chars into an int, or collect them into a vector:
+
+  ```
+  ( .intFromChar .intAdd ) .codePushAllFunctions 0 "abc" .stringFold     →  .int holds 294
+  ```
+
+  The function is found first: the topmost with a hole of its own value's type,
+  for the running value, and a hole of the element's type. The seed is then
+  taken from the stack of the function's value. When the two types are one, the
+  function has two such holes and the first is the running value, as reduce's
+  is, so a fold is then reduce with a start of its own. An empty collection
+  gives the seed, where reduce refuses. With no seed on that stack the fold is
+  short an argument, and waits on `.function` like any other.
 - **Keys** order elements by the value the function gives each: `.stringLength`
   as a key sorts words by length, stably. Keys order as everything else does:
   false before true, NaN above every number. An element with no key refuses.
