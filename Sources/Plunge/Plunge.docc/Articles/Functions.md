@@ -185,7 +185,26 @@ each over the four vector types and strings. What fits depends on the job:
 - **`.functionRef`**, `.functionWith` and `.functionRefAs` bind functions to
   keys, as the other types' binders do (<doc:Variables>).
 
-The four are one table: a count or a test stops the loop, and it gives the last
+- **`.functionWhen`**, written `p f .functionWhen`, makes the function that is
+  f(x) where the predicate p holds for x, and x itself where it does not. f is
+  the topmost function on `.function` from a type to itself, and p the next
+  predicate on that type. Negating where negative, mapped over `[-3, 4, -5]`,
+  gives `[3, 4, 5]`.
+- **`.functionWhenElse`**, written `p f g`, makes the function that is f(x)
+  where p holds and g(x) where it does not. g is the topmost function of one
+  argument, f the next with the same argument and output, and p the next
+  predicate on that argument. Halving where even and tripling and adding one
+  where odd is the Collatz step, and `.functionIterateUntil` gives its orbit.
+
+Each of the three takes one argument; a function with more is given the others
+first, with `.functionFill`. **Only the chosen function runs.** The function
+made holds the three and applies the predicate, picks one of the other two with
+`.functionChoose`, and applies it. So a function that would refuse where the
+test fails (dividing, guarded by a test for zero) never runs there. Where the
+chosen function does refuse, there is no result, as when it is applied alone.
+Where the predicate gives no bool, nothing is chosen, and there is no result.
+
+The four loops are one table: a count or a test stops the loop, and it gives the last
 value or the whole orbit.
 
 | | The last value | The whole orbit |
