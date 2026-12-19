@@ -157,7 +157,9 @@ gives a copy of your settings with the size limits relaxed for that job.
 It leaves three things alone on purpose. The history limits stay, so the replay
 elides exactly what the original did. The depth limits stay, because they
 protect the thread's stack. And the step limit stays, because only you know how
-long the crux is: ``CruxCompression/replaySteps(_:)`` estimates it.
+long the crux is: ``CruxCompression/replaySteps(_:)`` estimates it, and
+``CruxCompression/replaySteps(_:perApplication:)`` allows for the functions it
+applies, which charge steps the crux's length does not show.
 
 ## See Also
 

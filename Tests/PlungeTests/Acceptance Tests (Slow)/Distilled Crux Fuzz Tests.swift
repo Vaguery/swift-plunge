@@ -40,8 +40,13 @@ struct DistilledCruxFuzzTests {
                        on stack: PushStack) -> (any Item)? {
         // Sized by the work the program will do: a rolled crux replays every pass
         // of its loops, which can take more steps than the program that made the
-        // value (swift-plunge #70).
-        let room = max(settings.stepLimit, CruxCompression.replaySteps(program) * 2 + program.count)
+        // value (swift-plunge #70). And by the functions it applies: an abstract
+        // crux writes a shared part out once for each use, so one map in the run
+        // can be 64 in its replay, each charging what the first did, which is no
+        // more than the run's own limit.
+        let steps = CruxCompression.replaySteps(program, perApplication: settings.stepLimit)
+        let room = max(settings.stepLimit, steps.multipliedReportingOverflow(by: 2).partialValue
+            .addingReportingOverflow(program.count).partialValue)
         let redo = Interpreter.recordingProvenance()
         redo.config = settings.reconstructing
         redo.config.recordsProvenance = true

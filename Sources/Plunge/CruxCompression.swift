@@ -235,16 +235,54 @@ nonisolated extension CruxCompression {
     /// by index was budgeted as if its loop ran once, and a replay of one with
     /// many passes ran out of steps. The decision fuzzer read that as a rolled
     /// crux that replays otherwise.
+    ///
+    /// **It does not count what a function application charges.** An instruction
+    /// that runs a function in a sandbox (a map, a fold, an iteration) is one
+    /// item, and charges the run every step its applications take: `.intInc`
+    /// mapped over a thousand ints is three items and over two thousand steps.
+    /// A budget for a replay should use ``replaySteps(_:perApplication:)``.
     public static func replaySteps(_ crux: [any Item]) -> Int {
+        replaySteps(crux, perApplication: 0)
+    }
+
+    /// ``replaySteps(_:)`` with `perApplication` more steps for every instruction
+    /// that runs a function in a sandbox, in a loop once for each pass.
+    ///
+    /// What such an instruction charges depends on its function and its
+    /// collection, which the crux's length does not show. One bound is known: in
+    /// the run that made the value, it charged no more than that run's step
+    /// limit. Pass that limit, and the result is a budget enough for a crux that
+    /// repeats one application many times, as an abstract crux does when it
+    /// writes a shared part out once for each use (2026-12-19; found by the
+    /// distilled-crux fuzzer, on a crux of 152 items whose abstract form wrote
+    /// one `.stringMinBy` 64 times).
+    public static func replaySteps(_ crux: [any Item], perApplication: Int) -> Int {
         var steps = 0
         for index in crux.indices {
-            steps += 1
+            steps = steps.addingReportingOverflow(1).partialValue
+            if perApplication > 0, let instruction = crux[index].exactly(InstructionItem.self)?.value,
+               runsAFunction(instruction) {
+                let (more, overflow) = steps.addingReportingOverflow(perApplication)
+                steps = overflow ? .max : more
+            }
             guard let loop = countedLoop(at: index, in: crux) else { continue }
-            let pass = replaySteps(loop.body.value) + 4
-            let (total, overflow) = pass.multipliedReportingOverflow(by: loop.passes)
-            steps = overflow ? .max : steps.addingReportingOverflow(total).partialValue
+            let pass = replaySteps(loop.body.value, perApplication: perApplication)
+                .addingReportingOverflow(4)
+            let (total, overflow) = pass.partialValue.multipliedReportingOverflow(by: loop.passes)
+            let (sum, over) = steps.addingReportingOverflow(total)
+            steps = pass.overflow || overflow || over ? .max : sum
         }
         return steps
+    }
+
+    /// Whether `instruction` runs a function in a sandbox, charging the run for
+    /// the steps it takes there: the bodies that report work done
+    /// (`BehaviorBody.applying` and `.controlApplying`).
+    static func runsAFunction(_ instruction: PushInstruction) -> Bool {
+        switch Interpreter.languageTable[instruction]?.body {
+        case .applying, .controlApplying: true
+        default: false
+        }
     }
 
     /// The body and the number of passes of the counted loop whose instruction is
