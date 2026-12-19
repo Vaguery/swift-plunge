@@ -174,4 +174,48 @@ struct IndexRollingTests {
             + instructions(.execDoCount)
         #expect(CruxCompression.replaySteps(unknown) == unknown.count)
     }
+
+    // MARK: - The step budget of a crux that applies functions
+
+    /// A map is one item and charges every step its applications take, so the
+    /// count of items is far short of the steps (2026-12-19; found by the
+    /// distilled-crux fuzzer, on an abstract crux that wrote one `.stringMinBy`
+    /// 64 times and ran out of the budget its length gave it).
+    @Test func `the count of items does not see what a function application charges`() {
+        // .intInc, shelved as a function, mapped over 600 ints.
+        let mapped: [any Item] = instructions(.intInc) + [VecIntItem(Array(0..<600))] + instructions(.vecIntMap)
+        #expect(CruxCompression.replaySteps(mapped) == mapped.count)
+        let short = Interpreter()
+        short.config.stepLimit = CruxCompression.replaySteps(mapped) * 2 + mapped.count
+        short.load(program: mapped)
+        short.run()
+        #expect(short.stacks[.vecInt]!.isEmpty, "the map ran out of steps")
+
+        let limit = InterpreterSettings().stepLimit
+        let budget = CruxCompression.replaySteps(mapped, perApplication: limit)
+        #expect(budget == mapped.count + limit, "one instruction runs a function")
+        let roomy = Interpreter()
+        roomy.config.stepLimit = budget
+        roomy.load(program: mapped)
+        roomy.run()
+        #expect((roomy.stacks[.vecInt]!.first as? VecIntItem)?.value == Array(1...600))
+        #expect(roomy.counter > mapped.count * 100, "it took \(roomy.counter) steps for \(mapped.count) items")
+    }
+
+    @Test func `an application in a counted loop is budgeted once for each pass`() {
+        let body = CodeItem([VecIntItem([1, 2])] + instructions(.vecIntMap))
+        let looped: [any Item] = [IntItem(7), body] + instructions(.execDoTimes)
+        let plain = CruxCompression.replaySteps(looped)
+        #expect(CruxCompression.replaySteps(looped, perApplication: 100) == plain + 7 * 100)
+        #expect(CruxCompression.replaySteps(looped, perApplication: 0) == plain)
+    }
+
+    @Test func `only instructions that run a function get the allowance`() {
+        let plain: [any Item] = [IntItem(1), IntItem(2)] + instructions(.intAdd, .intDup, .execIf, .codeDo)
+        #expect(CruxCompression.replaySteps(plain, perApplication: 1_000) == plain.count)
+        #expect(CruxCompression.runsAFunction(.vecIntMap))
+        #expect(CruxCompression.runsAFunction(.functionIterate))
+        #expect(CruxCompression.runsAFunction(.stringMinBy))
+        #expect(!CruxCompression.runsAFunction(.intAdd))
+    }
 }
