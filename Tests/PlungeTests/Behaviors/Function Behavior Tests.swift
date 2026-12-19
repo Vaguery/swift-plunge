@@ -65,6 +65,60 @@ struct FunctionBehaviorTests {
         #expect(Self.replays(inty, .vecInt))
     }
 
+    /// Two holes of one type that the run fills take its top two items in the
+    /// order they were written, as `.functionApply` would (changed 2026-12-19:
+    /// the first of them used to take the top, which gave 1 + (100 − 10) here).
+    @Test func `several fillers of one type are read in written order`() {
+        // a + (b − c): the element is a, and `10 100` on .int are b and c.
+        let function = Self.derived(instruction(.intSubtract), instruction(.intAdd))
+        let mapped = Self.run(function + [IntItem(10), IntItem(100), VecIntItem([1, 2]), instruction(.vecIntMap)])
+        #expect(stackString(mapped, .vecInt) == "[ [-89, -88] ]", "1 + (10 − 100), 2 + (10 − 100)")
+        #expect(stackString(mapped, .int) == "[ 100 10 ]", "read and left")
+        #expect(Self.replays(mapped, .vecInt))
+
+        let applied = Self.run(function + [IntItem(1), IntItem(10), IntItem(100), instruction(.functionApply)])
+        #expect(stackString(applied, .int) == "[ -89 ]", "the same arguments, applied")
+
+        let iterated = Self.run(function + [IntItem(10), IntItem(100), IntItem(1), IntItem(2),
+                                            instruction(.functionIterate)])
+        #expect(stackString(iterated, .int) == "[ -179 100 10 ]", "two steps of −90 from 1")
+
+        let kept = Self.run(Self.derived(instruction(.intSubtract), instruction(.intGT))
+                            + [IntItem(10), IntItem(100), VecIntItem([-100, -80]), instruction(.vecIntFilter)])
+        #expect(stackString(kept, .vecInt) == "[ [-80] ]", "x > 10 − 100")
+        #expect(Self.replays(kept, .vecInt))
+    }
+
+    /// An empty collection maps to the type a full one would (changed
+    /// 2026-12-19: it used to give an empty collection of the type it was given).
+    @Test func `an empty map is of the function's output type`() {
+        let isLarge = Self.derived(IntItem(2), instruction(.intGT))
+        let full = Self.run(isLarge + [VecIntItem([1, 5]), instruction(.vecIntMap)])
+        #expect(stackString(full, .vecBool) == "[ [false, true] ]")
+
+        let empty = Self.run(isLarge + [VecIntItem([]), instruction(.vecIntMap)])
+        #expect((empty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [])
+        #expect(empty.stacks[.vecInt]!.isEmpty, "not an empty vecInt")
+        #expect(empty.stacks[.error]!.isEmpty)
+        #expect(Self.replays(empty, .vecBool))
+
+        // A string's chars to their codes: an empty string gives an empty vecInt.
+        let codes = Self.run([instruction(.intFromChar), StringItem(""), instruction(.stringMap)])
+        #expect((codes.stacks[.vecInt]!.first as? VecIntItem)?.value == [])
+        #expect(codes.stacks[.string]!.isEmpty)
+
+        // A map to its own type is unchanged.
+        let same = Self.run([instruction(.intInc), VecIntItem([]), instruction(.vecIntMap)])
+        #expect((same.stacks[.vecInt]!.first as? VecIntItem)?.value == [])
+    }
+
+    @Test func `an empty zip is of the function's output type`() {
+        let inty = Self.run([instruction(.intGT), VecIntItem([]), VecIntItem([]), instruction(.vecIntZip)])
+        #expect((inty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [])
+        #expect(inty.stacks[.vecInt]!.isEmpty, "both taken, and no empty vecInt made")
+        #expect(Self.replays(inty, .vecBool))
+    }
+
     @Test func `the topmost function that fits is the one taken`() {
         // `.boolNot` is on top but has no int hole; `.intAdd` below it fits.
         let inty = Self.run([instruction(.intAdd), instruction(.boolNot), IntItem(10), VecIntItem([1, 2]),

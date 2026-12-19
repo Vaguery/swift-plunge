@@ -79,8 +79,8 @@ on top, lets a suitable one further down be used.
 
 The element fills the function's first hole of its type. For reduce, the running
 value fills the first and the next element the second: a left fold from the
-first element. **Every other hole is filled from the program's own stacks**, top
-first, read and left in place, so every element sees the same values:
+first element. **Every other hole is filled from the top of the program's own
+stacks**, read and left in place, so every element sees the same values:
 
 ```
 .intAdd 10 [1, 2, 3] .vecIntMap     →  .vecInt holds [11, 12, 13], and 10 is still on .int
@@ -88,12 +88,17 @@ first, read and left in place, so every element sees the same values:
 
 Here `.intAdd` starved and became a function with two int holes. The map gave
 each element to the first hole, and filled the second from the 10 on `.int`.
+Two or more such holes of one type take the top items of that stack in the
+order they were written, as `.functionApply` takes them: with `10 100` on
+`.int`, the earlier hole gets 10 and the later one 100.
 
 Each application runs the filled function in a sandbox, which sees the
 program's inputs and constants. Its **result** is the top of the function's
 output stack afterward. An application that leaves nothing there passes its
 element through (map), drops it (filter) or keeps the running value (reduce). A
-map's results must all be one type, or the map is refused.
+map's results must all be one type, or the map is refused. An empty collection
+maps to an empty collection of the type the function gives, the type a full
+one would map to.
 
 ```
 ( 2 .intMultiply ) .codePushAllFunctions [1, 2, 3] .vecIntMap     →  .vecInt holds [2, 4, 6]
@@ -179,10 +184,11 @@ each over the four vector types and strings. What fits depends on the job:
   program goes into f's first hole of g's output type, wherever that hole
   occurs.
 - **`.functionFill`** is partial application: the topmost function with a hole
-  takes the top item of its first hole's stack, which fills that hole wherever
-  it occurs. `.intSubtract` with 10 filled is
-  `«fn (int) -> int: 10 $0 .intSubtract»`,
-  ten minus its argument.
+  takes the top item of its first hole's stack, which fills its last hole of
+  that type wherever it occurs. The top of a stack is the last argument
+  written, so filling and then applying gives what applying alone does.
+  `.intSubtract` with 10 filled is `«fn (int) -> int: $0 10 .intSubtract»`,
+  its argument minus ten.
 - **`.functionArity`** counts the holes of the top function, leaving it.
 - **`.functionIterate`**, written `x n .functionIterate`, applies the topmost
   *step* function (one with a hole of its own output's type) n times from x.

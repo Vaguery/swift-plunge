@@ -104,10 +104,12 @@ nonisolated extension Interpreter {
         let item: any Item
     }
 
-    /// The fillers for `function`'s holes but the elements': every other hole takes
-    /// the top of its stack in the run, then the next down, read and left. A refusal
-    /// (`notFound`) when a stack runs short. The function itself was found by the
-    /// sieve (`Requirement.takesFirst`).
+    /// The fillers for `function`'s holes but the elements': the other holes on a
+    /// stack take its top items in the run in **written order**, the deepest in
+    /// the first of them, as `.functionApply` takes its fillers (2026-12-19;
+    /// before, the first took the top and the next the one below). They are read
+    /// and left. A refusal (`notFound`) when a stack runs short. The function
+    /// itself was found by the sieve (`Requirement.takesFirst`).
     static func prepare(_ function: FunctionItem, _ family: Family, over element: PushStack,
                         _ context: ReadContext) -> Result<Application, Refusal> {
         prepare(function, binding: [element: family.bound], context)
@@ -118,27 +120,37 @@ nonisolated extension Interpreter {
     /// running value's type and one of the element's, which may be two stacks).
     static func prepare(_ function: FunctionItem, binding: [PushStack: Int],
                         _ context: ReadContext) -> Result<Application, Refusal> {
+        // Which holes are the caller's, and how many the run fills on each stack.
         var bound = binding
+        var wanted: [PushStack: Int] = [:]
+        let callers: [Bool] = function.holes.map { hole in
+            if let left = bound[hole.stack], left > 0 {
+                bound[hole.stack] = left - 1
+                return true
+            }
+            wanted[hole.stack, default: 0] += 1
+            return false
+        }
         var taken: [PushStack: Int] = [:]
         var fixed: [(any Item)?] = []
         var read: [Filler] = []
-        for hole in function.holes {
-            if let left = bound[hole.stack], left > 0 {
-                bound[hole.stack] = left - 1
+        for (hole, isCallers) in zip(function.holes, callers) {
+            guard !isCallers else {
                 fixed.append(nil)
                 continue
             }
-            let depth = taken[hole.stack, default: 0]
             let supply = context.items(of: hole.stack)
-            guard depth < supply.count else {
+            guard let count = wanted[hole.stack], count <= supply.count else {
                 return .failure(Refusal("nothing on .\(hole.stack) to fill \(function.pretty())", kind: .notFound))
             }
-            taken[hole.stack] = depth + 1
+            // Of `count` holes on this stack, the first takes the deepest of the top `count`.
+            let depth = count - 1 - taken[hole.stack, default: 0]
+            taken[hole.stack, default: 0] += 1
             fixed.append(supply[depth])
             read.append(Filler(depth: depth, order: read.count, item: supply[depth]))
         }
         let ordered = read.sorted { ($0.depth, $0.order) > ($1.depth, $1.order) }.map(\.item)
-        let counts = taken.sorted { $0.key.rawValue < $1.key.rawValue }.map { (key: $0.key, value: $0.value) }
+        let counts = wanted.sorted { $0.key.rawValue < $1.key.rawValue }.map { (key: $0.key, value: $0.value) }
         return .success(Application(function: function, fixed: fixed, read: ordered, counts: counts))
     }
 

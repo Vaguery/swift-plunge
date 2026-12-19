@@ -16,8 +16,10 @@
 //    function with an output, f the next one down with a hole of that type;
 //    the result is f after g, g's program in f's first such hole.
 //  - **`functionFill`**: partial application. The topmost function with a hole
-//    takes one item from its first hole's stack, which fills that hole wherever
-//    it occurs, leaving a function with one hole fewer.
+//    takes one item from its first hole's stack, which fills its **last** hole
+//    on that stack wherever it occurs, leaving a function with one hole fewer.
+//    The top of a stack is the last argument written, so filling and then
+//    applying gives what applying alone does (2026-12-19).
 //  - **`functionArity`** reads the topmost function and counts its holes.
 //  - **`functionIterate`**, `x n`: the topmost **step** function (a hole of its
 //    own output type) applied n times from x; its other holes are read from
@@ -160,16 +162,19 @@ nonisolated extension Interpreter {
         return Behavior(.functionFill, requires: [withHole] + filler, tags: [.fallible], behaviorClass: .operation,
                         body: .applying { a, context in
             let (function, value) = (asFunction(a[0]), a[1])
-            if let why = tooHeavy(function, function.holes[0].positions.count, copiesOf: value, context) {
+            let copies = function.holes[function.fillableHole!].positions.count
+            if let why = tooHeavy(function, copies, copiesOf: value, context) {
                 return refusal(.functionFill, why, context)
             }
-            let filled = function.filling(firstHoleWith: value,
+            let filled = function.filling(with: value,
                                           call: context.recording([value, function, InstructionItem(.functionFill)]))!
             return [Router(.function, filled)]
         }, produces: .results([.function]))
         .described("Partial application: the topmost function with a hole takes the top item of its first hole's "
-                   + "stack, which fills that hole wherever it occurs, leaving a function with one hole fewer; "
-                   + "refuses a result over the size limit, before building it.")
+                   + "stack, which fills its last hole of that type wherever it occurs, leaving a function with "
+                   + "one hole fewer. The top of a stack is the last argument written, so `10 3` and a bare "
+                   + "`.intSubtract`, filled and then applied, give 10 − 3 as applying alone does; refuses a "
+                   + "result over the size limit, before building it.")
     }()
 
     static let functionArity_Behavior =

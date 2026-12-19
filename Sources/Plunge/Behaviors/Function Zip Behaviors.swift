@@ -21,7 +21,7 @@
 //  - **The result** is f of each pair, collected as map's results are. With no
 //    result from an application, the first hole's element passes through, as
 //    zip's does. Two empty collections give an empty collection of the
-//    function's output type.
+//    function's output type, as every map's and zip's do.
 //
 //  A stack with no collection is a missing argument; one with collections but
 //  none of the same length is a miss (`notFound`), the function and the first
