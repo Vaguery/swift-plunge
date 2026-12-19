@@ -117,12 +117,29 @@ struct BehaviorIOSurvey {
             }
         }
 
-        /// An interpreter with 0–7 items on every stack (mostly 2–7).
+        /// Functions of one argument that go together, written `p f g`: a predicate
+        /// and two functions with its argument and one output. An instruction that
+        /// needs all three at once (`.functionWhenElse`) meets them by chance about
+        /// once in thirty draws of single functions, so some draws put a set on top.
+        static let functionSets: [[FunctionItem]] = [
+            [.charIsLetter, .charUpper, .charLower], [.charIsDigit, .charIsLetter, .charIsUpper],
+            [.boolNot, .boolNot, .boolNot]
+        ].map { $0.map { FunctionItem(bare: InstructionItem($0)) } } + [[
+            FunctionItem(body: [IntItem(0), InstructionItem(.intLT)],
+                         holes: [FunctionItem.Hole(stack: .int, positions: [0])], output: .bool),
+            FunctionItem(bare: InstructionItem(.intInc)), FunctionItem(bare: InstructionItem(.intAbs))
+        ]]
+
+        /// An interpreter with 0–7 items on every stack (mostly 2–7), and on one
+        /// draw in four a set of functions that go together on top of `.function`.
         mutating func interpreter() -> Interpreter {
             let inty = Interpreter()
             for stack in PushStack.allCases {
                 let depth = chance(0.1) ? 0 : Int.random(in: 2...7, using: &rng)
                 for _ in 0..<depth { inty.stacks[stack]!.append(item(for: stack)) }
+            }
+            if chance(0.25) {
+                for function in pick(Self.functionSets) { inty.stacks[.function]!.insert(function, at: 0) }
             }
             return inty
         }
