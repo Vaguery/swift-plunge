@@ -500,6 +500,7 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
 
     // Instructions on functions (2026-11-12)
     case functionApply, functionCompose, functionFill, functionArity, functionIterate, functionIterateUntil
+    case functionOrbit, functionUntil
     // Functions as loop bodies, and a function's body as a block
     case codeFromFunction, functionDo, functionDoTimes, functionDoCount, functionDoRange, functionWhile, functionIf
 

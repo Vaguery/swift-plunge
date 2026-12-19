@@ -41,6 +41,7 @@ struct ExecHoleFunctionTests {
 
     @Test(arguments: [
         PushInstruction.functionApply, .functionFill, .functionCompose, .functionIterate, .functionIterateUntil,
+        .functionOrbit, .functionUntil,
         .vecIntMap, .vecIntFilter, .vecIntReduce, .codeFromFunction
     ])
     func `function instructions pass over it`(_ instruction: PushInstruction) {

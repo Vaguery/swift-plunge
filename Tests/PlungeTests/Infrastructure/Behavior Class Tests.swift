@@ -74,7 +74,7 @@ struct BehaviorClassTests {
             ($0, Interpreter.instructions(in: $0).count)
         })
         #expect(counts == [
-            .operation: 739,   // incl. 18 finds and IndexOf…From; bindingEq/Rekey/Quote/FromCode/Unpack, 10 xRefAs;
+            .operation: 741,   // incl. 18 finds and IndexOf…From; bindingEq/Rekey/Quote/FromCode/Unpack, 10 xRefAs;
                                // functionEq, codePushAllFunctions; 26 element-wise (vecBoolXor 2026-11-15),
                                // 13 broadcast (2026-11-15), 70 sequence, 4 bool orderings,
                                // 70 collection operations with functions, 6 on functions, functionRefAs,
@@ -89,7 +89,8 @@ struct BehaviorClassTests {
                                // xIndicesOf (2026-12-18); vecIntAbs and vecDoubleAbs (2026-12-18);
                                // the 5 xGather, the 5 xGrade and the 5 xRank (2026-12-18);
                                // the 5 xIndexOfAll and the 5 xContainsEach (2026-12-18);
-                               // the other 10 instructions of one int or one double, lifted (2026-12-18)
+                               // the other 10 instructions of one int or one double, lifted (2026-12-18);
+                               // functionOrbit and functionUntil (2026-12-19)
             .structural: 183,   // 13 families × 14 stacks (DeleteAtDepth the 13th; .function the 14th), bindingPopKey
             .contextRead: 213,  // 80 constants, 10 inputs, 28 depth/emptiness, 5 counts, errorPreviousStep,
                                 // 10 readItems/readStack/fromChars,
