@@ -157,6 +157,17 @@ vector replays as the element that went in.
 - `.vecXFrequencies` and `.stringFrequencies` give two results: the distinct
   elements in ascending order, then a vector of ints with how many times each
   occurs. Two strings are anagrams when their frequencies are equal.
+- `a b .stringIntersect` and `a b .stringDifference` keep the chars of a that
+  occur in b, or do not; `.stringIsSubset` tells whether all of them do. There
+  is one of each for the four vectors, strings and code blocks. They ask only
+  whether an element occurs in b at all, so one "l" in b accounts for every
+  "l" in a.
+- The same three with `Bag` on the end count the repeats, pairing elements off
+  one for one: `"hello" "lo" .stringDifferenceBag` is `"hel"`, where
+  `.stringDifference` gives `"he"`. The first occurrences are the ones paired
+  off, so `.stringIntersectBag` keeps exactly what the difference removes.
+  `a b .stringIsSubsetBag` tells whether no char occurs more often in a than in
+  b: whether b has the letters to spell a.
 
 ## Ranges, digits and conversions
 

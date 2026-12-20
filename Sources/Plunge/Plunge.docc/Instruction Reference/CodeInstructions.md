@@ -16,6 +16,7 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | `.codeCutRoot` | Splits a code block's root items at gap i, clamped to 0 through their count: the front part beneath, the back part on top. | `code`, `int` | `code`, `code` |
 | `.codeDepth` | Measures how deeply code blocks nest, leaving the code block: `( )` is 0, a flat code block 1, each nested level one more. | `code` (read) | `int` |
 | `.codeDifference` | Filters: `a b .codeDifference` keeps the items of code block a that do not occur in b, compared by value, in a's order, repeats included. | `code`, `code` | `code` |
+| `.codeDifferenceBag` | Removes one for one: `a b .codeDifferenceBag` gives a without one occurrence of an item of code block for each time it occurs in b, compared by value, the first occurrences removed and the rest in a's order. | `code`, `code` | `code` |
 | `.codeDistinct` | Removes repeated items from a code block, comparing by value and keeping each first occurrence in order. | `code` | `code` |
 | `.codeDropRoot` | Drops the front: `( … ) n .codeDropRoot` removes the first n root items, n clamped to 0 through the length. | `code`, `int` | `code` |
 | `.codeEq` | Pushes whether the top two code blocks are equal, leaving both. | `code` (read), `code` (read) | `bool` |
@@ -32,7 +33,9 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | `.codeIndexOf` | Finds the first point of h equal to n, leaving both: `h n .codeIndexOf`; a one-item n stands for its sole item; refuses when absent. | `code` (read), `code` (read) | `int`; may refuse |
 | `.codeInsertAtGap` | Inserts: `s x i .codeInsertAtGap` splices code block x into s at gap i (clamped); a one-item x inserts its sole item. | `code`, `code`, `int` | `code` |
 | `.codeIntersect` | Filters: `a b .codeIntersect` keeps the items of code block a that also occur in b, compared by value, in a's order, repeats included. | `code`, `code` | `code` |
+| `.codeIntersectBag` | Keeps one for one: `a b .codeIntersectBag` keeps an item of code block of a once for each time it occurs in b, compared by value, the first occurrences kept, in a's order. | `code`, `code` | `code` |
 | `.codeIsSubset` | Tells whether every item of code block a occurs in code block b, compared by value: `a b .codeIsSubset`, leaving both. | `code` (read), `code` (read) | `bool` |
+| `.codeIsSubsetBag` | Tells whether no item of code block a, compared by value, occurs more often in a than in b: `a b .codeIsSubsetBag`, leaving both. | `code` (read), `code` (read) | `bool` |
 | `.codeItemIsEmpty` | Tests whether the code block has no items, leaving the code block. | `code` (read) | `bool` |
 | `.codeLastRoot` | Takes a code block's last root item as a code block; a leaf comes boxed as `( x )`; refuses an empty code block. | `code` | `code`; may refuse |
 | `.codeLength` | Counts the code block's points, the code block itself included, leaving the code block: `( ( 1 2 ) 3 )` has 5. | `code` (read) | `int` |

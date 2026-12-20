@@ -21,6 +21,7 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 | `.vecStringContainsWhere` | Tells whether some element of a vector of strings is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of strings; refuses when none fits, filler runs short or steps run out. | `vecString` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecStringCut` | Splits at a gap: `v i .vecStringCut` pushes the first i elements, then the rest on top, i clamped to 0 through the length. | `vecString`, `int` | `vecString`, `vecString` |
 | `.vecStringDifference` | Filters: `a b .vecStringDifference` keeps the elements of a that do not occur in b, in a's order, repeats included. | `vecString`, `vecString` | `vecString` |
+| `.vecStringDifferenceBag` | Removes one for one: `a b .vecStringDifferenceBag` gives a without one occurrence of an element for each time it occurs in b, the first occurrences removed and the rest in a's order. | `vecString`, `vecString` | `vecString` |
 | `.vecStringDistinct` | Removes repeated elements, keeping each first occurrence in order. | `vecString` | `vecString` |
 | `.vecStringDrop` | Drops the front: `v n .vecStringDrop` removes the first n elements, n clamped to 0 through the length. | `vecString`, `int` | `vecString` |
 | `.vecStringDropLast` | Drops the back: `v n .vecStringDropLast` removes the last n elements, n clamped to 0 through the length. | `vecString`, `int` | `vecString` |
@@ -59,7 +60,9 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 | `.vecStringIndicesOf` | Finds every x: `v x .vecStringIndicesOf` gives the positions of all its occurrences, in order, as a vector of ints, leaving both; an empty vector when x is absent. | `vecString` (read), `string` (read) | `vecInt` |
 | `.vecStringInterleave` | Interleaves: `a b .vecStringInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecString`, `vecString` | `vecString` |
 | `.vecStringIntersect` | Filters: `a b .vecStringIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecString`, `vecString` | `vecString` |
+| `.vecStringIntersectBag` | Keeps one for one: `a b .vecStringIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecString`, `vecString` | `vecString` |
 | `.vecStringIsSubset` | Tells whether every element of a occurs in b: `a b .vecStringIsSubset`, leaving both. | `vecString` (read), `vecString` (read) | `bool` |
+| `.vecStringIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecStringIsSubsetBag`, leaving both. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecString` (read) | `bool` |
 | `.vecStringJoin` | Joins: `v p .vecStringJoin` gives the strings of v with p between each two. | `vecString`, `string` | `string` |
 | `.vecStringKeepWhere` | Keeps the elements where a mask is true, in order: `v m .vecStringKeepWhere`, where v is the top vector of strings and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none); takes v and leaves m. | `vecString`, the topmost fitting `vecBool` (read) | `vecString` |

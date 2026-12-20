@@ -23,6 +23,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringContainsWhere` | Tells whether some element of a string is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the string; refuses when none fits, filler runs short or steps run out. | `string` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.stringCut` | Splits a string at gap i, clamped to 0 through its length: the front part beneath, the back part on top. | `string`, `int` | `string`, `string` |
 | `.stringDifference` | Filters: `a b .stringDifference` keeps the chars of a that do not occur in b, in a's order, repeats included. | `string`, `string` | `string` |
+| `.stringDifferenceBag` | Removes one for one: `a b .stringDifferenceBag` gives a without one occurrence of a char for each time it occurs in b, the first occurrences removed and the rest in a's order. | `string`, `string` | `string` |
 | `.stringDistinct` | Removes repeated chars, keeping each first occurrence in order. | `string` | `string` |
 | `.stringDrop` | Drops the front: `s n .stringDrop` removes the first n characters; a negative n removes none. | `string`, `int` | `string` |
 | `.stringDropLast` | Drops the back: `s n .stringDropLast` removes the last n characters; a negative n removes none. | `string`, `int` | `string` |
@@ -61,10 +62,12 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringIndicesOf` | Finds every c: `s c .stringIndicesOf` gives the positions of all its occurrences, in order, as a vector of ints, leaving both; an empty vector when c is absent. | `string` (read), `char` (read) | `vecInt` |
 | `.stringInterleave` | Interleaves chars: `a b .stringInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `string`, `string` | `string` |
 | `.stringIntersect` | Filters: `a b .stringIntersect` keeps the chars of a that also occur in b, in a's order, repeats included. | `string`, `string` | `string` |
+| `.stringIntersectBag` | Keeps one for one: `a b .stringIntersectBag` keeps a char of a once for each time it occurs in b, the first occurrences kept, in a's order. | `string`, `string` | `string` |
 | `.stringIsDigitEach` | Pushes whether each char of a string stands for a whole number, in any script, as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsLetterEach` | Pushes whether each char of a string is a letter, in any script, as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsLowerEach` | Pushes whether each char of a string is lowercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsSubset` | Tells whether every char of a occurs in b: `a b .stringIsSubset`, leaving both. | `string` (read), `string` (read) | `bool` |
+| `.stringIsSubsetBag` | Tells whether no char occurs more often in a than in b: `a b .stringIsSubsetBag`, leaving both. | `string` (read), `string` (read) | `bool` |
 | `.stringIsUpperEach` | Pushes whether each char of a string is uppercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsWhitespaceEach` | Pushes whether each char of a string is whitespace (space, tab, newline and the like), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringItemIsEmpty` | Tests whether the string is empty, leaving the string. | `string` (read) | `bool` |

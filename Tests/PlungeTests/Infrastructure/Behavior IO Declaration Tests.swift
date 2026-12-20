@@ -225,7 +225,8 @@ struct BehaviorIODeclarationTests {
             // The 6 xIfEmpty, one result each.
             // The 5 xReplicate and the 5 xReplicateInt, one result each.
             // The 5 xOccurrencesOfAll and vecIntTally, one result each.
-            "one result": 782, "fixed results": 93, "alternatives": 35,
+            // The 18 bag operations (Difference, Intersect and IsSubset, six stacks), one result each.
+            "one result": 800, "fixed results": 93, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 171, "continuation": 64, "printed": 13
         ])

@@ -432,6 +432,14 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case vecBoolOccurrencesOfAll, vecIntOccurrencesOfAll, vecDoubleOccurrencesOfAll, vecStringOccurrencesOfAll,
          stringOccurrencesOfAll, vecIntTally
 
+    // The set operations, counting repeats (2026-12-20)
+    case vecBoolDifferenceBag, vecIntDifferenceBag, vecDoubleDifferenceBag, vecStringDifferenceBag,
+         stringDifferenceBag, codeDifferenceBag,
+         vecBoolIntersectBag, vecIntIntersectBag, vecDoubleIntersectBag, vecStringIntersectBag,
+         stringIntersectBag, codeIntersectBag,
+         vecBoolIsSubsetBag, vecIntIsSubsetBag, vecDoubleIsSubsetBag, vecStringIsSubsetBag,
+         stringIsSubsetBag, codeIsSubsetBag
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
