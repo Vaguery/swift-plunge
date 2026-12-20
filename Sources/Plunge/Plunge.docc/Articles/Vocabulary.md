@@ -16,8 +16,8 @@ defined here.
 - term Plunge: The dialect of Push this library implements, and the name of the
   library's module. See <doc:DesignOfPlunge>.
 - term Genetic programming: Searching for programs by generating, varying and
-  selecting them. Two words, never hyphenated, and never abbreviated in this
-  documentation.
+  selecting them. Two words, never hyphenated. It may be shortened to GP after
+  its first use on a page.
 - term Search: As a noun, the process outside this library that makes programs
   and decides which to keep. Genetic programming is one kind. The instructions
   that search a stack or a collection for an item are called *lookups* and
@@ -70,8 +70,33 @@ defined here.
 - term Written order: The order a program pushes an instruction's arguments,
   first to last. In `a b .intSubtract`, `a` comes first in written order and `b`
   is on top of the stack.
+- term Selector: An argument that only says *which*: an index, a mask, a
+  vector of positions, a vector of counts. It is written last, after the
+  collection it chooses from. A mask, a vector of positions and a vector of
+  counts are read and left, even by an instruction that takes the collection.
+- term Found: Said of an argument that is not simply the top of its stack but
+  the first item down the stack that fits: a function of the right shape, a
+  second vector of the same length. An instruction that finds none misses.
 - term Clamp: Bring an out-of-range index or count to the nearest one in range,
   instead of treating it as an error.
+
+## Working on whole collections
+
+These are used in <doc:Collections>.
+
+- term Element by element: Said of an instruction that does to every element of
+  a collection what a scalar instruction does to one value: `.vecIntAdd` for
+  `.intAdd`. Two collections worked on this way must have the same length.
+- term Mask: A vector of bools that says which elements of a collection are
+  meant, made by a comparison such as `.vecIntGTInt` and used by `KeepWhere`,
+  `Select` and `SetWhere`.
+- term Positions: A vector of ints naming places in a collection, made by
+  `Indices`, `IndicesOf`, `Grade` or a lookup of several values, and used by
+  `Gather`.
+- term Bag: A collection read for how many times each element occurs, whatever
+  its order. The set operations whose names end in `Bag` count repeats.
+- term Stored code: An item kept in one of a run's ten numbered slots, the
+  ADFs, to be called by number. See <doc:CodeAndControl>.
 
 ## What can go wrong
 

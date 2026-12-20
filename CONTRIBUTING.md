@@ -19,7 +19,7 @@ swift build
 swift test
 ```
 
-The suite has about a thousand tests and takes a few minutes. Most of the time is
+The suite has about 1,800 tests and takes a minute or two. Most of the time is
 in `Tests/PlungeTests/Acceptance Tests (Slow)/`: fuzzers that run random
 programs and replay every result's history, and stress runs. While working on one
 area, run its suites with `swift test --filter`, and run the whole suite before
@@ -51,29 +51,66 @@ they match the language.
 
 ## Adding an instruction
 
-1. Add the case to `PushInstruction` in `Instruction Infrastructure.swift`.
-2. Write the Behavior in the matching file in `Behaviors/`, preferably with a typed
+1. Add the case to `InstructionName` in `Instruction Infrastructure.swift`.
+2. Add its shorthand to `PushInstruction+Names.swift`, so that `.intAdd` can be
+   written where a `PushInstruction` is wanted. That file is generated, but the
+   package won't compile without the line, so add it by hand and regenerate the
+   file afterward (below).
+3. Write the Behavior in the matching file in `Behaviors/`, preferably with a typed
    constructor (`Typed Operations.swift`), and give it a summary with
    `.described("…")`.
-3. Register it in that file's dictionary.
-4. Test it in `Tests/PlungeTests/Behaviors/`.
-5. Regenerate the instruction reference (below), and update any pinned counts.
+4. Register it in that file's dictionary. A new file's dictionary also needs a
+   line where `Interpreter.swift` assembles the language.
+5. If it is a scalar instruction applied across a collection, list the pair in
+   `InstructionLifts.swift`. `Instruction Lift Tests` then runs it against its
+   scalar on every element.
+6. Test it in `Tests/PlungeTests/Behaviors/`.
+7. Regenerate the name list and the instruction reference (below), and update
+   any pinned counts.
+
+```sh
+PUSH_WRITE_NAMES=1 swift test --filter InstructionFamilyTests
+```
 
 The language's conventions:
 
 - **Name an instruction for the stack it works on**: `.intAdd`, `.codeDo`,
   `.bindingDeref`. A verb follows its source stack when it makes something from
   it (`.intQuote`, `.intRef`).
-- **Write arguments in written order**: the order a program pushes them. An
-  instruction that looks for something takes the container first, then what is
-  sought: `v x .vecIntIndexOf`.
+- **Write arguments in written order**: the order a program pushes them. The
+  thing worked on comes first and whatever chooses from it comes last: the
+  container and then what is sought (`v x .vecIntIndexOf`), the collection and
+  then its index, mask, positions or counts (`v m .vecIntKeepWhere`), two
+  values and then the bool that chooses (`x y b .intChoose`, true picking the
+  first). Fillers for a function's holes follow the same order.
 - **Return a result or an error, never nothing**: arguments of the wrong value are
   a `Refusal`, never a silent no-op. An instruction that looks for something and
-  finds nothing refuses too (a *miss*, with the `notFound` kind).
-- **Queries read and leave their arguments**; transforms consume them. A
-  non-destructive form of a consuming instruction is a `Peek` form.
-- **Code block arguments come from `.code`**, never from `.exec`.
-- **Clamp indices** into range rather than refusing them.
+  finds nothing refuses too (a *miss*, with the `notFound` kind). No instruction
+  answers −1, or a length, to mean "not found". The one exception is a question
+  whose answer is a collection, such as "where are all of them": none is an
+  empty collection.
+- **Queries read and leave their arguments**; transforms consume their subject. A
+  non-destructive form of a consuming instruction is a `Peek` form. A mask, a
+  vector of positions or a vector of counts is read and left, even by an
+  instruction that takes the collection.
+- **Code block arguments come from `.code`**, never from `.exec`. Nothing takes
+  an item from `.exec` or rearranges it.
+- **Clamp indices and counts** into range rather than refusing them. Never wrap
+  one round with a remainder.
+- **Pair two collections by equal length.** The second is the first one down
+  the stack as long as the top one (`Behavior.sameLength`), and none is a miss.
+  Don't truncate the longer or recycle the shorter.
+- **Agree with the scalar.** A form that applies a scalar instruction to every
+  element gives what the scalar gives and refuses where it refuses, naming the
+  index. Share one definition between them (`IntArithmetic`,
+  `DoubleArithmetic`) so they can't drift apart.
+- **End the name as its family does.** The type of a one-value argument ends
+  the name (`.vecIntAddInt`); `Each` ends an element-by-element test that gives
+  a vector of bools; `Pairwise` ends an element-by-element operation whose bare
+  name already means the whole collection. [STYLE.md](STYLE.md) has the rules.
+- **A redundant instruction is welcome.** One instruction that does what
+  several others can do together gives a search another route. Say what it
+  duplicates, and build it.
 - **Nothing random**: an instruction's result depends only on its arguments and
   the run's state.
 - **Record history** through the typed constructors, or by hand following the

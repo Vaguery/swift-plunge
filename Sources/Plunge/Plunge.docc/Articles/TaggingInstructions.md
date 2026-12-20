@@ -26,7 +26,7 @@ what it describes:
 | Facet | Tags |
 |---|---|
 | Types | `scalar`, `numeric`, `textual`, `collection`, `vector`, `reified` |
-| Mechanics | `operation`, `structural`, `contextRead`, `control`, `channel` (the ``BehaviorClass``) |
+| Mechanics | `operation`, `structural`, `contextRead`, `control`, `channel`, `storage` (the ``BehaviorClass``) |
 | Kind | `calculation`, `inspection`, `detection`, `comparison`, `measurement`, `search`, `stackCombinator`, `branching`, `looping`, `higherOrder`, `execution`, `transformation`, `conversion`, `assembly`, `disassembly`, `reshaping`, `source`, `introspection`, `naming`, `iterators`, `complicated` |
 | Cost | `addsSteps`, `mayRunUnbounded`, `runsSubprograms` |
 | Flow | `consumer`, `neutral`, `producer` |

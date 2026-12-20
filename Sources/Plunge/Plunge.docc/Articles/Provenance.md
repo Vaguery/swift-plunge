@@ -86,6 +86,21 @@ whose answer ignores its inputs is a cheap thing to detect and discard.
 - **Inputs and constants** are recorded by name. They come from outside the run
   and are the same whenever the same pairing is evaluated, so naming them is
   enough to get them back.
+- **Rearranged elements** keep their origins. An element that a sort, a
+  `Gather`, a `KeepWhere` or a `Replicate` put in a new place is still the
+  element that went in: taken out again, its crux names its place in the
+  collection it first came from.
+- **Two results from one instruction** (a `Cut`, a `Partition`, `.intDivMod`)
+  each record the instruction and then the clean-up that leaves that one, so
+  either can be rebuilt alone.
+- **A branch leaves no mark.** `.execIf` and the other conditionals over code
+  record nothing: a value made in a branch has the history it would have had
+  with no branch there, and the branch not taken never ran. A choice made
+  between values is different. `Choose`, `Select` and `IfEmpty` are ordinary
+  operations, so their results record both alternatives and what chose between
+  them, and the crux gives the other value on a case where the choice goes the
+  other way (<doc:CodeAndControl>). A run's decisions can also be recorded
+  apart from any item's history; see <doc:ObservingARun>.
 
 ## Stand-ins
 

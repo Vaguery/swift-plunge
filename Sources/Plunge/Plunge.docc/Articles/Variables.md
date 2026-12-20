@@ -14,6 +14,10 @@ written `«bind: 3 -> "x"»`. A variable is every binding with one key. The topm
 its current value; older ones below it are shadowed, not lost, so each variable
 is a stack of its own values.
 
+Where an instruction takes both a value and a key, the value is written first
+and the key last, as a collection comes before its index: `7 3 .intRefAs` binds
+the value 7 under the key 3.
+
 Instructions that work on the stack are named for it, as everywhere in the
 language: `.bindingDeref`, `.bindingPopKey`. The one exception is the verb
 **ref**, which makes a binding *from* another stack's item, just as `.intQuote`

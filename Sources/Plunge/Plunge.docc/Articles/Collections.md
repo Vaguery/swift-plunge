@@ -1,7 +1,8 @@
 # Collections
 
-Work with vectors and strings as wholes: combine two element by element, sort,
-count, cut into pieces, and convert.
+Work with vectors and strings as wholes: combine them element by element, pick
+elements out by a mask or by their positions, sort, count, cut into pieces, and
+convert.
 
 ## Overview
 
@@ -16,35 +17,89 @@ A name written here with an X, as in `.vecXSort`, stands for one instruction for
 each vector type (`.vecIntSort`, `.vecStringSort` and so on). A bare ending such
 as `Rotate` stands for every instruction that ends that way.
 
+**On the order of arguments.** Two rules cover everything on this page, and
+they are the same two as everywhere else in the language:
+
+- When two collections are combined, write them in the order of the operation:
+  `a b .vecIntSubtract` is a − b, element by element. The last one written is
+  on top of the stack.
+- When something chooses from a collection, write the collection first and the
+  chooser last: an index (`v i .vecIntNth`), a mask (`v m .vecIntKeepWhere`), a
+  vector of positions (`v p .vecIntGather`), a vector of counts
+  (`v c .vecIntReplicate`).
+
+A chooser that is a vector (a mask, positions, counts) is only read: the
+instruction takes the collection and leaves the chooser on its stack, ready to
+be used on another collection.
+
 ## Element by element
+
+Many scalar instructions have a form that works on a whole collection. There
+are three ways one can: on two collections, on a collection and one value, and
+on a collection alone. Each gives, for every element, what the scalar
+instruction gives for that element, and refuses where the scalar would,
+naming the element's index.
+
+### Two collections
 
 `.vecIntAdd`, `.vecIntSubtract`, `.vecIntMultiply`, `.vecIntQuot` and
 `.vecIntMod` combine two vectors of ints element by element, as the scalar
 instructions combine two ints; `.vecDoubleAdd` and its siblings do the same for
-doubles, with `.vecDoubleDivide`. `.vecIntDot` and `.vecDoubleDot` give the dot
-product. `.vecXEqEach`, and `LTEach` and `GTEach` for ints, doubles and strings,
-compare element by element into a vector of bools; `.vecBoolAnd`, `.vecBoolOr`
-and `.vecBoolNot` combine vectors of bools. `.vecIntAbs` and `.vecDoubleAbs` take
-the absolute value of every element, as `.intAbs` and `.doubleAbs` take one
-number's. Every instruction that gives one int or one double another has such a form:
-`.vecIntNegate` and `.vecIntSign`, and for doubles `Negate`, `Sign`, `Sqrt`,
-`Exp`, `Log`, `Floor`, `Ceil` and `Round` (`.vecDoubleCeil`). Each is a map with
+doubles, with `.vecDoubleDivide`. `.vecBoolAnd`, `.vecBoolOr` and `.vecBoolXor`
+combine vectors of bools. `.vecIntDot` and `.vecDoubleDot` give the dot product.
+
+`a b .vecIntMaxPairwise` keeps the larger of each pair of elements, and
+`.vecIntMinPairwise` the smaller, with the same two for doubles. Their names
+end in `Pairwise` because the bare name is taken: `.vecIntMax` is the one
+greatest element of a vector.
+
+The two collections must have the same length, and the second is found by its
+length: see *How the second vector is found*, below.
+
+### Every element and one value
+
+`v k .vecIntAddInt` adds one int to every element, and `.vecIntSubtractInt`,
+`.vecIntMultiplyInt`, `.vecIntQuotInt` and `.vecIntModInt` do the rest of the
+arithmetic. Doubles have the same five, with `Divide` for `Quot`
+(`.vecDoubleMultiplyDouble`), and vectors of bools have `.vecBoolAndBool`,
+`.vecBoolOrBool` and `.vecBoolXorBool`. The value's type ends the name. So a
+vector can be scaled or shifted without a second vector of constants as long as
+itself.
+
+`v k .vecIntMaxInt` keeps the larger of every element and one int, and
+`.vecIntMinInt` the smaller, so `v 0 .vecIntMaxInt` raises every negative
+element to zero; doubles have `.vecDoubleMaxDouble` and `.vecDoubleMinDouble`.
+
+### Every element by itself
+
+`.vecIntAbs` and `.vecDoubleAbs` take the absolute value of every element, as
+`.intAbs` and `.doubleAbs` take one number's. Every instruction that gives one
+int or one double another has such a form: `.vecIntNegate` and `.vecIntSign`,
+and for doubles `Negate`, `Sign`, `Sqrt`, `Exp`, `Log`, `Floor`, `Ceil` and
+`Round` (`.vecDoubleCeil`). `.vecBoolNot` negates every bool. Each is a map with
 its function already chosen: `.doubleCeil` followed by `v .vecDoubleMap` gives
-the same vector. `v k .vecIntMaxInt` keeps the larger of every element and one
-int, and `.vecIntMinInt` the smaller, so `v 0 .vecIntMaxInt` raises every
-negative element to zero; doubles have `.vecDoubleMaxDouble` and
-`.vecDoubleMinDouble`. For the matching elements of two vectors the names end
-in `Pairwise` (`.vecIntMaxPairwise`), since `.vecIntMax` is the one greatest
-element. To compare every element with one
-value, `v k .vecIntGTInt` gives whether each element is greater than k, with
-`.vecIntLTInt` and `.vecIntEqInt`, and the same three for doubles
-(`.vecDoubleGTDouble`) and strings (`.vecStringEqString`). `s c .stringEqChar`
-does the same for a string's chars. Like every comparison, these leave their
-arguments in place. Two strings compare char by char with `.stringEqEach`,
-`.stringLTEach` and `.stringGTEach`. `.stringIsDigitEach` gives whether each
-char of a string is a digit, and `.stringIsLetterEach`, `.stringIsWhitespaceEach`,
-`.stringIsUpperEach` and `.stringIsLowerEach` ask the other questions a single
-char can be asked.
+the same vector.
+
+### Comparisons
+
+A comparison made element by element gives a vector of bools, and its name ends
+in `Each`, since the bare name compares the wholes (`.vecIntGT` compares two
+vectors). `.vecXEqEach`, and `LTEach` and `GTEach` for ints, doubles and
+strings, compare two vectors. Two strings compare char by char with
+`.stringEqEach`, `.stringLTEach` and `.stringGTEach`.
+
+To compare every element with one value, `v k .vecIntGTInt` gives whether each
+element is greater than k, with `.vecIntLTInt` and `.vecIntEqInt`, and the same
+three for doubles (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`).
+`s c .stringEqChar` does the same for a string's chars.
+
+`.stringIsDigitEach` gives whether each char of a string is a digit, and
+`.stringIsLetterEach`, `.stringIsWhitespaceEach`, `.stringIsUpperEach` and
+`.stringIsLowerEach` ask the other questions a single char can be asked.
+
+Like every comparison, these leave their arguments in place.
+
+### Masks
 
 A vector of bools made this way is a *mask*: it says which elements are meant.
 `.vecBoolIndicesOfTrue` gives their positions, and `v m .vecIntKeepWhere` keeps
@@ -65,6 +120,8 @@ All three are written with the collection first and the mask last, as
 chooses from. The order only shows where the collection is itself a vector of
 bools. There the mask is the top vector, and the collection is the first one
 below it of the same length: `v m .vecBoolKeepWhere`.
+
+### Positions
 
 Positions can be had as a vector of ints, too. `.vecIntIndices` gives every
 position of a collection, `[0, 1, …]`, and `v x .vecIntIndicesOf` gives every
@@ -95,6 +152,8 @@ scores. `.vecIntRank` gives each element's place in the sorted order instead,
 does, order as the sorts order, and are stable: equal elements keep their order,
 and no two share a rank.
 
+### Looking up and counting several at once
+
 `t p .vecStringIndexOfAll` looks up several values at once: for each element of
 p, the position of its first occurrence in the table t. With a second table that
 runs in step with the first, that is a join:
@@ -112,6 +171,8 @@ line up: the letters two words share, with repeats, are the sum of
 `.vecIntMinPairwise` of their counts over one alphabet. `v .vecIntTally` is the
 count of every number from 0 up to the largest element, with no keys to supply:
 `[2, 0, 2, 2]` tallies to `[1, 0, 3]`. A negative element is not counted.
+
+### How the second vector is found
 
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
@@ -203,8 +264,8 @@ Code blocks gain the root-level operations the vectors have: `.codeReverseRoot`,
 
 ## Size
 
-Every instruction that builds something large (`Range`, `Repeat`, `Windows`)
-checks the size first and refuses, with ``ErrorKind/sizeRefusal``, before
+Every instruction that builds something large (`Range`, `Repeat`, `Replicate`,
+`Tally`, `Windows`) checks the size first and refuses, with ``ErrorKind/sizeRefusal``, before
 building anything over the limit. See <doc:LimitsAndGuards>.
 
 ## See Also
