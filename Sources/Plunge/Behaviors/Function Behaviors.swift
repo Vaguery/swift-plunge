@@ -234,7 +234,7 @@ nonisolated extension Interpreter {
         let element = elementStack[collection]!
         let produces: Produces = switch family {
         case .map, .zip: mapResults
-        case .filter, .key: .results([collection])
+        case .filter, .key, .relation: .results([collection])
         case .reduce, .step: .results([element])
         }
         return functionBehavior(instruction, family, over: collection, produces: produces,

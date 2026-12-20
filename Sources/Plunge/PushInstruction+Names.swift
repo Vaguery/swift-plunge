@@ -916,6 +916,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleIndicesByColumn: PushInstruction { .named(.vecDoubleIndicesByColumn) }
     static var vecStringIndicesByColumn: PushInstruction { .named(.vecStringIndicesByColumn) }
     static var stringIndicesByColumn: PushInstruction { .named(.stringIndicesByColumn) }
+    static var vecBoolZipAdjacent: PushInstruction { .named(.vecBoolZipAdjacent) }
+    static var vecIntZipAdjacent: PushInstruction { .named(.vecIntZipAdjacent) }
+    static var vecDoubleZipAdjacent: PushInstruction { .named(.vecDoubleZipAdjacent) }
+    static var vecStringZipAdjacent: PushInstruction { .named(.vecStringZipAdjacent) }
+    static var stringZipAdjacent: PushInstruction { .named(.stringZipAdjacent) }
+    static var vecBoolSplitWhere: PushInstruction { .named(.vecBoolSplitWhere) }
+    static var vecIntSplitWhere: PushInstruction { .named(.vecIntSplitWhere) }
+    static var vecDoubleSplitWhere: PushInstruction { .named(.vecDoubleSplitWhere) }
+    static var vecStringSplitWhere: PushInstruction { .named(.vecStringSplitWhere) }
+    static var stringSplitWhere: PushInstruction { .named(.stringSplitWhere) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

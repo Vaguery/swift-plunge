@@ -128,6 +128,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringSort` | Sorts a string's chars in Unicode order, stably. | `string` | `string` |
 | `.stringSortBy` | Sorts a string stably by the key the topmost function on `.function` that fits gives each element (false before true, NaN last); refuses an element with no key, or when none fits, filler runs short or steps run out. | `string`, the topmost fitting `function` | `string`; may refuse |
 | `.stringSplitOn` | Splits: `s p .stringSplitOn` gives the pieces of s between occurrences of p, empty pieces kept; an empty p splits s into chars. | `string`, `string` | `vecString` |
+| `.stringSplitWhere` | Splits between neighbors: `v f .stringSplitWhere` cuts v between v[i] and v[i + 1] wherever the topmost bool-valued function on `.function` that fits gives true for them (v[i] in its first char hole, v[i + 1] in its second), and pushes the pieces as a vector of strings; an empty one gives no pieces; refuses when no function fits, filler runs short or steps run out. | `string`, the topmost fitting `function` | `vecString`; may refuse |
 | `.stringStartsWith` | Tests whether s begins with t, leaving both: `s t .stringStartsWith`; an empty t gives true. | `string` (read), `string` (read) | `bool` |
 | `.stringTake` | Keeps the front: `s n .stringTake` gives the first n characters; a negative n keeps none. | `string`, `int` | `string` |
 | `.stringTakeLast` | Keeps the back: `s n .stringTakeLast` gives the last n characters; a negative n keeps none. | `string`, `int` | `string` |
@@ -138,6 +139,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringUpper` | Uppercases a string by Unicode's default rules, so ß becomes SS. | `string` | `string` |
 | `.stringWindows` | Every window: `s n .stringWindows` gives the substrings of n consecutive chars, sliding by one (none when n exceeds the length; n below 1 counts as 1). | `string`, `int` | `vecString`; may refuse |
 | `.stringZip` | Zips with the topmost function on `.function` that fits: `a b f .stringZip` gives f(a[i], b[i]) for each i, a[i] and b[i] in its first two char holes, where b is the top string and a the first one below it of the same length (a miss if there is none); refuses when no function fits, filler runs short, results are mixed or steps run out. | `string`, the topmost fitting `string`, the topmost fitting `function` | `vecBool` or `vecDouble` or `vecInt` or `vecString` or `string`; may refuse |
+| `.stringZipAdjacent` | Applies a function to each element and the next: `v f .stringZipAdjacent` gives f(v[i], v[i + 1]) for each i, in the first two char holes of the topmost function on `.function` that fits, so the result is one shorter than v; fewer than two elements give an empty collection of the function's output type; refuses when no function fits, filler runs short, results are mixed or steps run out. | `string`, the topmost fitting `function` | `vecBool` or `vecDouble` or `vecInt` or `vecString` or `string`; may refuse |
 
 ## Reading the environment
 
