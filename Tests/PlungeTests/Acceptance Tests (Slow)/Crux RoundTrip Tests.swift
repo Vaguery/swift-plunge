@@ -317,7 +317,7 @@ struct CruxFuzzTests {
         func log(_ message: String) { print(message); fflush(nil) }
 
         var tally = CruxCompleteness()
-        var findings: [String] = []
+        var findings: [String] = [], needless: [String] = []
         let clock = ContinuousClock()
         let started = clock.now
 
@@ -342,7 +342,14 @@ struct CruxFuzzTests {
                     inty.run(stepLimit: settings.stepLimit)
 
                     let brokenBefore = tally.broken.count
+                    let elidedBefore = tally.count(.elided)
                     tally.record(inty, program: program, inputs: inputs, constants: constants, settings: settings)
+                    // A history may be elided only where it is honestly longer
+                    // than the budget: the program is run again with room to spare.
+                    if !shallow, tally.count(.elided) > elidedBefore,
+                       let finding = Self.needlessFinding(caseId, inty, program, (inputs, constants), settings) {
+                        needless.append(finding)
+                    }
                     let brokenHere = tally.broken[brokenBefore...]
                     guard !brokenHere.isEmpty else { continue }
 
@@ -360,41 +367,12 @@ struct CruxFuzzTests {
         let took = (clock.now - started).formatted(.units(allowed: [.seconds], width: .narrow))
         log(tally.report("\(name), group \(group) of \(Self.seedGroups): \(Self.seeds.count) seeds × "
                          + "\(Self.casesPerSeed) programs, \(took)"))
-        for finding in findings.prefix(10) { log(finding) }
+        for finding in findings.prefix(10) + needless.prefix(10) { log(finding) }
         if findings.count > 10 { log("… and \(findings.count - 10) more") }
 
-        expectComplete(tally, findings: findings, shallow: shallow)
+        expectComplete(tally, findings: findings, needless: needless)
         // Guards the test itself: a generator change that stopped producing
         // provenance would make the checks above vacuous.
         #expect(tally.holds > 1_000, "only \(tally.holds) claims held; is the generator still producing provenance?")
-    }
-
-    /// The fuzz's verdicts on one case's tally.
-    private func expectComplete(_ tally: CruxCompleteness, findings: [String], shallow: Bool) {
-        #expect(findings.isEmpty, "\(findings.count) random programs left items whose crux does not reproduce them")
-        // No item with no history may come out of a container that has one: it
-        // records its address instead (the containment law, `Containment`).
-        // Before that law, the contents of bound blocks were 15–17% of
-        // value-stack items, and blocks the structural code edits rebuild along
-        // their path left a few with no trace at all.
-        #expect(tally.count(.boundContents) == 0,
-                "contents of bound values taken out bare: \(tally.examples[.boundContents] ?? [])")
-        // No history may be elided: a shared one is written with each
-        // shared node once (`CruxSharing`), a loop's chain is folded
-        // (`CruxCompression.folded`). Before them, 0.2% and 1.3% of value-stack
-        // items under the loop-heavy and container-heavy mixes carried one.
-        // Except under the shallow budget, where a history deeper than 50 that is
-        // not one loop's chain is still elided (0.3% of items when added).
-        // (Whether a shallow group folds at all depends on whether its random
-        // programs build a long loop chain: as few as 9 folds in a group, and
-        // none in one once the language reached 1,067 instructions, 2026-11-12.
-        // The count is in the report; folding under a shallow budget is pinned
-        // deterministically by `Loop Folding Tests`.)
-        if !shallow {
-            #expect(tally.count(.elided) == 0,
-                    "items carrying an elided history: \(tally.examples[.elided] ?? [])")
-        }
-        #expect(tally.count(.unmarked) == 0,
-                "items with no history that the program never contained: \(tally.examples[.unmarked] ?? [])")
     }
 }
