@@ -79,6 +79,33 @@ nonisolated extension Interpreter {
         Behavior.operation(.intLT, reads: IntItem.self, IntItem.self, gives: BoolItem.self) { y, x in y < x }
         .described("Compares, leaving both ints: `a b .intLT` gives a < b.")
 
+    // Tests of one int (2026-12-20). Each gives what a comparison with 0 gives,
+    // and reads its int as a comparison does. A bare one is a ready predicate
+    // for the searches and cuts, where `0 .intLT` has to be derived.
+    static let intIsZero_Behavior =
+        Behavior.operation(.intIsZero, reads: IntItem.self, gives: BoolItem.self) { x in x == 0 }
+        .described("Tests whether the int is 0, leaving the int.")
+
+    static let intIsNegative_Behavior =
+        Behavior.operation(.intIsNegative, reads: IntItem.self, gives: BoolItem.self) { x in x < 0 }
+        .described("Tests whether the int is less than 0, leaving the int.")
+
+    static let intIsPositive_Behavior =
+        Behavior.operation(.intIsPositive, reads: IntItem.self, gives: BoolItem.self) { x in x > 0 }
+        .described("Tests whether the int is greater than 0, leaving the int.")
+
+    /// Whether some int times `b` is `a`. It never refuses: only 0 is a multiple
+    /// of 0, where `a 0 .intMod` refuses, and every int is a multiple of −1,
+    /// where `.intMod` refuses the most negative int as an overflow.
+    static let intIsMultipleOf_Behavior =
+        Behavior.operation(.intIsMultipleOf, reads: IntItem.self, IntItem.self, gives: BoolItem.self) { y, x in
+            y.isMultiple(of: x)
+        }
+        .described(
+            "Tests divisibility, leaving both ints: `a b .intIsMultipleOf` tells whether a is a whole multiple of b;"
+            + " only 0 is a multiple of 0."
+        )
+
     static let intInc_Behavior =
         Behavior.operation(.intInc, takes: IntItem.self, gives: IntItem.self) { x throws(Refusal) in
             let (result, overflowed) = x.addingReportingOverflow(1)
@@ -205,6 +232,10 @@ nonisolated extension Interpreter {
             .intAbs: intAbs_Behavior,
             .intNegate: intNegate_Behavior,
             .intSign: intSign_Behavior,
+            .intIsZero: intIsZero_Behavior,
+            .intIsNegative: intIsNegative_Behavior,
+            .intIsPositive: intIsPositive_Behavior,
+            .intIsMultipleOf: intIsMultipleOf_Behavior,
             .intPow: intPow_Behavior
         ]
 

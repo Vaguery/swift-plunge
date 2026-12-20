@@ -410,6 +410,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case intAbs, intNegate, intSign, intPow, doubleAbs, doubleNegate, doubleSign, doublePow,
          doubleSqrt, doubleExp, doubleLog, doubleFloor, doubleCeil, doubleRound
 
+    // Tests of one number, and of one int against another (2026-12-20)
+    case intIsZero, intIsNegative, intIsPositive, intIsMultipleOf,
+         doubleIsZero, doubleIsNegative, doubleIsPositive
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

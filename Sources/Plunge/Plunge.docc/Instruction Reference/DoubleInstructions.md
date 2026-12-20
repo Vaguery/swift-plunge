@@ -25,6 +25,9 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleGT` | Compares, leaving both doubles: `a b .doubleGT` gives a > b. | `double` (read), `double` (read) | `bool` |
 | `.doubleGTE` | Compares, leaving both doubles: `a b .doubleGTE` gives a ≥ b. | `double` (read), `double` (read) | `bool` |
 | `.doubleInc` | Adds 1.0; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleIsNegative` | Tests whether the double is less than 0, leaving the double. | `double` (read) | `bool` |
+| `.doubleIsPositive` | Tests whether the double is greater than 0, leaving the double. | `double` (read) | `bool` |
+| `.doubleIsZero` | Tests whether the double is 0, leaving the double. | `double` (read) | `bool` |
 | `.doubleLT` | Compares, leaving both doubles: `a b .doubleLT` gives a < b. | `double` (read), `double` (read) | `bool` |
 | `.doubleLTE` | Compares, leaving both doubles: `a b .doubleLTE` gives a ≤ b. | `double` (read), `double` (read) | `bool` |
 | `.doubleLog` | Takes the natural logarithm; refuses zero, negatives and non-finite inputs. | `double` | `double`; may refuse |

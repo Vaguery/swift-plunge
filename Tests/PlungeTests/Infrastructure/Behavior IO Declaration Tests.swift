@@ -219,7 +219,8 @@ struct BehaviorIODeclarationTests {
             // function each. functionZip, a collection of whatever its function gives:
             // alternatives.
             // The 12 rearrangements of `.exec` removed: 12 fewer rearrangements.
-            "one result": 745, "fixed results": 91, "alternatives": 35,
+            // 2026-12-20: the six tests of one number and intIsMultipleOf, one result each.
+            "one result": 752, "fixed results": 91, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 171, "continuation": 64, "printed": 13
         ])
