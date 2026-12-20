@@ -50,11 +50,16 @@ hole where the placeholder was:
 The code block made two items from placeholders, a sum and then a product, so it
 yields two functions, and the one made last is on top.
 
-Three things are worth knowing about a derivation:
+Four things are worth knowing about a derivation:
 
 - **One hole can sit in several places.** `( .intDup .intMultiply )` yields
   `«fn (int) -> int: $0 .intDup .intMultiply»`, which squares its one
   argument.
+- **An instruction with two results gives two functions.** `a b .intDivMod`
+  divides once and gives the quotient and then the remainder, so
+  `( 10 .intDivMod )` yields a function for each, the remainder's on top. A
+  *bare* `.intDivMod`, shelved by starvation, is one function, and its output
+  is the last result: the remainder.
 - **It runs the code block once**, so it follows only the branch its
   placeholders take. A code block that chooses with `.execIf` yields the branch
   it ran, not the choice.

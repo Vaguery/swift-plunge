@@ -134,6 +134,12 @@ nonisolated enum DoubleArithmetic {
         return try finite(y / x, label, "\(y) / \(x)")
     }
 
+    /// The whole-number quotient: `y` less its remainder, divided by `x`.
+    static func quot(_ y: Double, _ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        guard x != 0 else { throw Refusal("Divide by zero .\(label): \(y) // \(x)", kind: .divideByZero) }
+        return try finite((y - y.truncatingRemainder(dividingBy: x)) / x, label, "\(y) // \(x)")
+    }
+
     static func mod(_ y: Double, _ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
         guard x != 0 else { throw Refusal("Divide by zero .\(label): \(y) % \(x)", kind: .divideByZero) }
         return try finite(y.truncatingRemainder(dividingBy: x), label, "\(y) % \(x)")

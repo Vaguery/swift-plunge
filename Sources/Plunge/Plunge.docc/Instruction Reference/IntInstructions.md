@@ -12,6 +12,7 @@ The `.int` stack holds 64-bit signed integers. Arithmetic never wraps: a result 
 | `.intAdd` | Adds two ints; refuses on overflow. | `int`, `int` | `int`; may refuse |
 | `.intChoose` | Chooses between two ints by a bool: `x y b .intChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `int`, `int` | `int` |
 | `.intDec` | Subtracts 1; refuses on overflow. | `int` | `int`; may refuse |
+| `.intDivMod` | Divides once for both answers: `a b .intDivMod` gives the quotient, truncated toward zero, and then the remainder, with the sign of a, on top; refuses when b is 0 or on overflow. | `int`, `int` | `int`, `int`; may refuse |
 | `.intEq` | Pushes whether the top two ints are equal, leaving both. | `int` (read), `int` (read) | `bool` |
 | `.intFromBool` | Converts a bool: 1 for true, 0 for false. | `bool` | `int` |
 | `.intFromChar` | Converts a char to its Unicode scalar value; refuses a char made of several scalars. | `char` | `int`; may refuse |

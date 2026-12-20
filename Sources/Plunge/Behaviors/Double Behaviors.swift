@@ -23,12 +23,7 @@ nonisolated extension Interpreter {
     /// Whole-number quotient: `y` less its remainder, divided by `x`.
     static let doubleQuot_Behavior =
         Behavior.operation(.doubleQuot, takes: DoubleItem.self, DoubleItem.self, gives: DoubleItem.self) { y, x throws(Refusal) in
-            guard x != 0 else { throw Refusal("Divide by zero .doubleQuot: \(y) // \(x)", kind: .divideByZero) }
-            let result = (y - y.truncatingRemainder(dividingBy: x)) / x
-            guard !(result.isInfinite || result.isNaN) else {
-                throw Refusal("Overflow in .doubleQuot: \(y) // \(x)", kind: .overflow)
-            }
-            return result
+            try DoubleArithmetic.quot(y, x, .doubleQuot)
         }
         .described(
             "Divides, truncating toward zero: `a b .doubleQuot` gives a ÷ b as a whole number;"

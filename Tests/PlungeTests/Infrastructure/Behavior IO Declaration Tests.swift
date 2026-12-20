@@ -220,7 +220,8 @@ struct BehaviorIODeclarationTests {
             // alternatives.
             // The 12 rearrangements of `.exec` removed: 12 fewer rearrangements.
             // 2026-12-20: the six tests of one number and intIsMultipleOf, one result each.
-            "one result": 752, "fixed results": 91, "alternatives": 35,
+            // intDivMod and doubleDivMod, two results each on one stack.
+            "one result": 752, "fixed results": 93, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 171, "continuation": 64, "printed": 13
         ])
