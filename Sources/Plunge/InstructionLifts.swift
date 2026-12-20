@@ -140,7 +140,8 @@ nonisolated extension Interpreter {
         (.charEq, .stringEqEach), (.charLT, .stringLTEach), (.charGT, .stringGTEach)
     ]
 
-    /// Lookups in one collection, for every element of another (2026-12-18).
+    /// Lookups in one collection, for every element of another (2026-12-18),
+    /// and counts in one, of every element of another (2026-12-20).
     ///
     /// `Gather` is listed under `PeekNth`, which leaves its collection, since
     /// that is the instruction a loop over positions can apply again and
@@ -153,6 +154,10 @@ nonisolated extension Interpreter {
         (.vecBoolContains, .vecBoolContainsEach), (.vecIntContains, .vecIntContainsEach),
         (.vecDoubleContains, .vecDoubleContainsEach), (.vecStringContains, .vecStringContainsEach),
         (.stringContains, .stringContainsEach),
+        (.vecBoolOccurrencesOf, .vecBoolOccurrencesOfAll), (.vecIntOccurrencesOf, .vecIntOccurrencesOfAll),
+        (.vecDoubleOccurrencesOf, .vecDoubleOccurrencesOfAll),
+        (.vecStringOccurrencesOf, .vecStringOccurrencesOfAll),
+        (.stringOccurrencesOf, .stringOccurrencesOfAll),
         (.vecBoolPeekNth, .vecBoolGather), (.vecIntPeekNth, .vecIntGather),
         (.vecDoublePeekNth, .vecDoubleGather), (.vecStringPeekNth, .vecStringGather),
         (.stringPeekNth, .stringGather)

@@ -57,8 +57,9 @@ struct InstructionLiftTests {
         // no twin with one bool); 15 over a second collection: IndexOfAll,
         // ContainsEach and Gather, for each of the five collections.
         // 2026-12-20: the smaller and the larger, for ints and doubles: 4 more
-        // with one scalar and 4 more pairwise.
-        #expect(counts == [.each: 34, .withScalar: 29, .pairwise: 30, .withCollection: 15])
+        // with one scalar and 4 more pairwise. OccurrencesOfAll, for each of the
+        // five collections: 20 over a second collection.
+        #expect(counts == [.each: 34, .withScalar: 29, .pairwise: 30, .withCollection: 20])
     }
 
     /// `each` lifts are run against their scalars in the suites of the families
