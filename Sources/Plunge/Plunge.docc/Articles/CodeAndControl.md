@@ -79,6 +79,19 @@ from a code block (<doc:Functions>) keeps the whole choice for the same reason.
 `.vecIntSelect` and its siblings (<doc:Collections>) are the same choice made
 for each element, by a mask.
 
+`IfEmpty` is the choice a collection makes for itself: `a b .stringIfEmpty`
+gives a, unless a is empty, and then b.
+
+```
+"" "none" .stringIfEmpty     →  .string holds "none"
+```
+
+There is one for each collection: strings, code blocks and the four vectors.
+Each takes both arguments and records both, as `Choose` does, so the crux of a
+value that was kept still gives the fallback on a case where it comes out
+empty. Only an empty collection counts as nothing here: a search that misses
+still refuses.
+
 ## Repeating
 
 The loop instructions take a count from `.int` and a body from `.code`:

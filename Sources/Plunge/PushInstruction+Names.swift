@@ -831,6 +831,12 @@ public nonisolated extension PushInstruction {
     static var vecIntMaxPairwise: PushInstruction { .named(.vecIntMaxPairwise) }
     static var vecDoubleMinPairwise: PushInstruction { .named(.vecDoubleMinPairwise) }
     static var vecDoubleMaxPairwise: PushInstruction { .named(.vecDoubleMaxPairwise) }
+    static var stringIfEmpty: PushInstruction { .named(.stringIfEmpty) }
+    static var codeIfEmpty: PushInstruction { .named(.codeIfEmpty) }
+    static var vecBoolIfEmpty: PushInstruction { .named(.vecBoolIfEmpty) }
+    static var vecIntIfEmpty: PushInstruction { .named(.vecIntIfEmpty) }
+    static var vecDoubleIfEmpty: PushInstruction { .named(.vecDoubleIfEmpty) }
+    static var vecStringIfEmpty: PushInstruction { .named(.vecStringIfEmpty) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

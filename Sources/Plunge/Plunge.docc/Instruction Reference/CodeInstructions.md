@@ -28,6 +28,7 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | `.codeFlattenRange` | Flattens every code block whose first or last gap lies between gaps i and j (clamped, either order); code blocks enclosing the range keep their shape. | `code`, `int`, `int` | `code` |
 | `.codeFromFunction` | A function's body as a code block, its holes left out: run, each hole is an argument its instructions take from the stacks. | `function` | `code` |
 | `.codeFromIterator` | Collects everything the iterator has left to emit into one code block, its body returning to `.code` beneath; refuses, keeping the iterator, when that is too many items. | `iterator` | `code` or `code`, `code`; may refuse |
+| `.codeIfEmpty` | Gives a code block or its fallback: `a b .codeIfEmpty` gives a, unless a is empty, and then b, taking both; the result records both. | `code`, `code` | `code` |
 | `.codeIndexOf` | Finds the first point of h equal to n, leaving both: `h n .codeIndexOf`; a one-item n stands for its sole item; refuses when absent. | `code` (read), `code` (read) | `int`; may refuse |
 | `.codeInsertAtGap` | Inserts: `s x i .codeInsertAtGap` splices code block x into s at gap i (clamped); a one-item x inserts its sole item. | `code`, `code`, `int` | `code` |
 | `.codeIntersect` | Filters: `a b .codeIntersect` keeps the items of code block a that also occur in b, compared by value, in a's order, repeats included. | `code`, `code` | `code` |
