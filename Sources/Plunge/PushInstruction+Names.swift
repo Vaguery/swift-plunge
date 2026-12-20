@@ -886,6 +886,26 @@ public nonisolated extension PushInstruction {
     static var vecDoubleIsSorted: PushInstruction { .named(.vecDoubleIsSorted) }
     static var vecStringIsSorted: PushInstruction { .named(.vecStringIsSorted) }
     static var stringIsSorted: PushInstruction { .named(.stringIsSorted) }
+    static var vecBoolShift: PushInstruction { .named(.vecBoolShift) }
+    static var vecIntShift: PushInstruction { .named(.vecIntShift) }
+    static var vecDoubleShift: PushInstruction { .named(.vecDoubleShift) }
+    static var vecStringShift: PushInstruction { .named(.vecStringShift) }
+    static var stringShift: PushInstruction { .named(.stringShift) }
+    static var vecBoolPadStart: PushInstruction { .named(.vecBoolPadStart) }
+    static var vecIntPadStart: PushInstruction { .named(.vecIntPadStart) }
+    static var vecDoublePadStart: PushInstruction { .named(.vecDoublePadStart) }
+    static var vecStringPadStart: PushInstruction { .named(.vecStringPadStart) }
+    static var stringPadStart: PushInstruction { .named(.stringPadStart) }
+    static var vecBoolPadEnd: PushInstruction { .named(.vecBoolPadEnd) }
+    static var vecIntPadEnd: PushInstruction { .named(.vecIntPadEnd) }
+    static var vecDoublePadEnd: PushInstruction { .named(.vecDoublePadEnd) }
+    static var vecStringPadEnd: PushInstruction { .named(.vecStringPadEnd) }
+    static var stringPadEnd: PushInstruction { .named(.stringPadEnd) }
+    static var vecBoolUninterleave: PushInstruction { .named(.vecBoolUninterleave) }
+    static var vecIntUninterleave: PushInstruction { .named(.vecIntUninterleave) }
+    static var vecDoubleUninterleave: PushInstruction { .named(.vecDoubleUninterleave) }
+    static var vecStringUninterleave: PushInstruction { .named(.vecStringUninterleave) }
+    static var stringUninterleave: PushInstruction { .named(.stringUninterleave) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

@@ -207,6 +207,34 @@ number. Bools order false before true, here and everywhere else (`.boolLT`,
 - **Rearrange:** `Rotate` (left by n, any sign), `Interleave` (a[0] b[0] a[1]
   …), and `Repeat` (the whole vector n times).
 
+- **Shift:** `v x n .vecIntShift` moves every element n places toward the front.
+  The first n fall off, and x fills the places left at the end, so the length
+  stays the same: `[1, 2, 3, 4] 0 1` gives `[2, 3, 4, 0]`. A negative n moves
+  the elements toward the back and fills the front. (`Rotate` brings the
+  elements that fall off round to the other end instead.)
+- **Pad:** `v x n .vecIntPadEnd` adds x at the end until there are n elements,
+  and `.vecIntPadStart` adds it at the start: `"42" '0' 5 .stringPadStart` is
+  `"00042"`. Padding never shortens, so a collection that already has n elements
+  or more is left as it is.
+- **Uninterleave:** `v .vecIntUninterleave` undoes an `Interleave`. It gives two
+  results: the elements at even positions (0, 2, 4, …), and on top of them the
+  elements at odd positions. A flat list of points `[x0, y0, x1, y1, …]` comes
+  apart into the xs and the ys.
+
+In `Shift` and the two pads, **the fill value is written before the number**:
+`v x n`. On `.vecInt` both are ints, so n is the top int and x the one below it.
+
+A shift by one sets each element beside its neighbor. Compare the result with
+the original, element by element, and you have compared every element with the
+next one:
+
+```
+"aabcc" "aabcc" ' ' 1 .stringShift .stringEqEach
+  →  .vecBool holds [true, false, false, true, false]
+```
+
+The mask is as long as the string, so `.stringKeepWhere` can use it directly.
+
 Rearranging keeps each element's history, so an element taken out of a sorted
 vector replays as the element that went in.
 
@@ -280,7 +308,7 @@ Code blocks gain the root-level operations the vectors have: `.codeReverseRoot`,
 ## Size
 
 Every instruction that builds something large (`Range`, `Repeat`, `Replicate`,
-`Tally`, `Windows`) checks the size first and refuses, with ``ErrorKind/sizeRefusal``, before
+`Tally`, `Windows`, the pads) checks the size first and refuses, with ``ErrorKind/sizeRefusal``, before
 building anything over the limit. See <doc:LimitsAndGuards>.
 
 ## See Also
