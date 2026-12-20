@@ -68,6 +68,11 @@ code block is `( )`.
   as a vector of bools: `.vecIntGTEach` compares two vectors' elements, and
   `.stringIsDigitEach` tests every char of a string. The bare name speaks of the
   whole: `.vecIntGT` compares two vectors.
+  `Pairwise` ends the name of an operation on the matching elements of two
+  collections, where the bare name already speaks of the whole:
+  `.vecIntMaxPairwise` keeps the larger of each pair, and `.vecIntMax` is the
+  one greatest element. Where the bare name is free it is the pairwise
+  operation, as `.vecIntAdd` is.
 - Another interpreter's instruction keeps its own spelling and gets no dot, and
   names its source: `exec_if` (in Clojush and Propeller).
 

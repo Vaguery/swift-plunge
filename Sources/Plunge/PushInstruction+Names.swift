@@ -823,6 +823,14 @@ public nonisolated extension PushInstruction {
     static var doubleIsPositive: PushInstruction { .named(.doubleIsPositive) }
     static var intDivMod: PushInstruction { .named(.intDivMod) }
     static var doubleDivMod: PushInstruction { .named(.doubleDivMod) }
+    static var vecIntMinInt: PushInstruction { .named(.vecIntMinInt) }
+    static var vecIntMaxInt: PushInstruction { .named(.vecIntMaxInt) }
+    static var vecDoubleMinDouble: PushInstruction { .named(.vecDoubleMinDouble) }
+    static var vecDoubleMaxDouble: PushInstruction { .named(.vecDoubleMaxDouble) }
+    static var vecIntMinPairwise: PushInstruction { .named(.vecIntMinPairwise) }
+    static var vecIntMaxPairwise: PushInstruction { .named(.vecIntMaxPairwise) }
+    static var vecDoubleMinPairwise: PushInstruction { .named(.vecDoubleMinPairwise) }
+    static var vecDoubleMaxPairwise: PushInstruction { .named(.vecDoubleMaxPairwise) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }
