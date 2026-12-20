@@ -14,6 +14,7 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleChoose` | Chooses between two doubles by a bool: `x y b .doubleChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `double`, `double` | `double` |
 | `.doubleCos` | Takes the cosine of an angle in radians; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleDec` | Subtracts 1.0; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleDivMod` | Divides once for both answers: `a b .doubleDivMod` gives the whole-number quotient, truncated toward zero, and then the remainder, with the sign of a, on top; refuses when b is 0 or on overflow. | `double`, `double` | `double`, `double`; may refuse |
 | `.doubleDivide` | Divides: `a b .doubleDivide` gives a ÷ b; refuses when b is 0 or the result is not finite. | `double`, `double` | `double`; may refuse |
 | `.doubleEq` | Pushes whether the top two doubles are equal, leaving both. | `double` (read), `double` (read) | `bool` |
 | `.doubleExp` | Raises e to the given power; refuses a result that is not finite. | `double` | `double`; may refuse |

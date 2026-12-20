@@ -312,6 +312,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: functionStackBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionFoldBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: chooseBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: divModBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionConditionalBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionZipBehaviors, intoLanguage: &starter)
         return starter
