@@ -926,6 +926,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleSplitWhere: PushInstruction { .named(.vecDoubleSplitWhere) }
     static var vecStringSplitWhere: PushInstruction { .named(.vecStringSplitWhere) }
     static var stringSplitWhere: PushInstruction { .named(.stringSplitWhere) }
+    static var vecBoolReduceChunks: PushInstruction { .named(.vecBoolReduceChunks) }
+    static var vecIntReduceChunks: PushInstruction { .named(.vecIntReduceChunks) }
+    static var vecDoubleReduceChunks: PushInstruction { .named(.vecDoubleReduceChunks) }
+    static var vecStringReduceChunks: PushInstruction { .named(.vecStringReduceChunks) }
+    static var stringReduceChunks: PushInstruction { .named(.stringReduceChunks) }
+    static var vecBoolOuter: PushInstruction { .named(.vecBoolOuter) }
+    static var vecIntOuter: PushInstruction { .named(.vecIntOuter) }
+    static var vecDoubleOuter: PushInstruction { .named(.vecDoubleOuter) }
+    static var vecStringOuter: PushInstruction { .named(.vecStringOuter) }
+    static var stringOuter: PushInstruction { .named(.stringOuter) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

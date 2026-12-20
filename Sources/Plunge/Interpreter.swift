@@ -324,6 +324,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: functionConditionalBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionZipBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionNeighborBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: functionGridBehaviors, intoLanguage: &starter)
         return starter
     }()
 

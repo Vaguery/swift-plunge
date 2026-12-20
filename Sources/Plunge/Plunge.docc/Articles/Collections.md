@@ -334,6 +334,11 @@ row does not have:
 So the result is always a rearrangement of v. Nothing is padded or dropped, and
 a transpose never refuses. A width below 1 counts as 1.
 
+Two instructions that take a function work on rows too (<doc:Functions>):
+`v n f .vecIntReduceChunks` folds every row of n elements to one value, and
+`a b f .vecIntOuter` builds a table, row by row, from every pair of a's and b's
+elements.
+
 `v w .vecIntIndicesByColumn` gives the positions instead of the elements:
 `[0, 2, 4, 1, 3]` for the five elements above. It reads v and w and leaves both.
 Positions are worth having for two reasons. `Gather` at those positions
@@ -344,7 +349,7 @@ transposed collection back the way it was.
 ## Size
 
 Every instruction that builds something large (`Range`, `Repeat`, `Replicate`,
-`Tally`, `Windows`, the pads) checks the size first and refuses, with ``ErrorKind/sizeRefusal``, before
+`Tally`, `Windows`, the pads, `Outer`) checks the size first and refuses, with ``ErrorKind/sizeRefusal``, before
 building anything over the limit. See <doc:LimitsAndGuards>.
 
 ## See Also
