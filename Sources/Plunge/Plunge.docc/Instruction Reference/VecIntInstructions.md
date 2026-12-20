@@ -24,6 +24,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntContainsWhere` | Tells whether some element of a vector of ints is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of ints; refuses when none fits, filler runs short or steps run out. | `vecInt` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecIntCut` | Splits at a gap: `v i .vecIntCut` pushes the first i elements, then the rest on top, i clamped to 0 through the length. | `vecInt`, `int` | `vecInt`, `vecInt` |
 | `.vecIntDifference` | Filters: `a b .vecIntDifference` keeps the elements of a that do not occur in b, in a's order, repeats included. | `vecInt`, `vecInt` | `vecInt` |
+| `.vecIntDifferenceBag` | Removes one for one: `a b .vecIntDifferenceBag` gives a without one occurrence of an element for each time it occurs in b, the first occurrences removed and the rest in a's order. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntDistinct` | Removes repeated elements, keeping each first occurrence in order. | `vecInt` | `vecInt` |
 | `.vecIntDot` | Pushes the dot product of two vectors of ints, the sum of a[i] × b[i]: `a b .vecIntDot`, where b is the top vector and a the first one below it of the same length (a miss if there is none); leaves both; empty vectors give 0; refuses on overflow. | `vecInt` (read), the topmost fitting `vecInt` (read) | `int`; may refuse |
 | `.vecIntDrop` | Drops the front: `v n .vecIntDrop` removes the first n elements, n clamped to 0 through the length. | `vecInt`, `int` | `vecInt` |
@@ -62,7 +63,9 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntIndicesOf` | Finds every x: `v x .vecIntIndicesOf` gives the positions of all its occurrences, in order, as a vector of ints, leaving both; an empty vector when x is absent. | `vecInt` (read), `int` (read) | `vecInt` |
 | `.vecIntInterleave` | Interleaves: `a b .vecIntInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIntersect` | Filters: `a b .vecIntIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecInt`, `vecInt` | `vecInt` |
+| `.vecIntIntersectBag` | Keeps one for one: `a b .vecIntIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIsSubset` | Tells whether every element of a occurs in b: `a b .vecIntIsSubset`, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
+| `.vecIntIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecIntIsSubsetBag`, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecInt` (read) | `bool` |
 | `.vecIntKeepWhere` | Keeps the elements where a mask is true, in order: `v m .vecIntKeepWhere`, where v is the top vector of ints and m the first vector of bools, from the top of `.vecBool` down, with as many elements (a miss if there is none); takes v and leaves m. | `vecInt`, the topmost fitting `vecBool` (read) | `vecInt` |
 | `.vecIntLT` | Compares lexicographically (a prefix sorts first), leaving both: `a b .vecIntLT` gives a < b. | `vecInt` (read), `vecInt` (read) | `bool` |

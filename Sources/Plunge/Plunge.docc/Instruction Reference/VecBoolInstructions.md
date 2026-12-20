@@ -23,6 +23,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolContainsWhere` | Tells whether some element of a vector of bools is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of bools; refuses when none fits, filler runs short or steps run out. | `vecBool` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecBoolCut` | Splits at a gap: `v i .vecBoolCut` pushes the first i elements, then the rest on top, i clamped to 0 through the length. | `vecBool`, `int` | `vecBool`, `vecBool` |
 | `.vecBoolDifference` | Filters: `a b .vecBoolDifference` keeps the elements of a that do not occur in b, in a's order, repeats included. | `vecBool`, `vecBool` | `vecBool` |
+| `.vecBoolDifferenceBag` | Removes one for one: `a b .vecBoolDifferenceBag` gives a without one occurrence of an element for each time it occurs in b, the first occurrences removed and the rest in a's order. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolDistinct` | Removes repeated elements, keeping each first occurrence in order. | `vecBool` | `vecBool` |
 | `.vecBoolDrop` | Drops the front: `v n .vecBoolDrop` removes the first n elements, n clamped to 0 through the length. | `vecBool`, `int` | `vecBool` |
 | `.vecBoolDropLast` | Drops the back: `v n .vecBoolDropLast` removes the last n elements, n clamped to 0 through the length. | `vecBool`, `int` | `vecBool` |
@@ -51,7 +52,9 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolIndicesOfTrue` | Pushes the positions of a vector of bools' true elements, in order, as a vector of ints, leaving the vector of bools; none gives an empty vector. | `vecBool` (read) | `vecInt` |
 | `.vecBoolInterleave` | Interleaves: `a b .vecBoolInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolIntersect` | Filters: `a b .vecBoolIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecBool`, `vecBool` | `vecBool` |
+| `.vecBoolIntersectBag` | Keeps one for one: `a b .vecBoolIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolIsSubset` | Tells whether every element of a occurs in b: `a b .vecBoolIsSubset`, leaving both. | `vecBool` (read), `vecBool` (read) | `bool` |
+| `.vecBoolIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecBoolIsSubsetBag`, leaving both. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecBool` (read) | `bool` |
 | `.vecBoolKeepWhere` | Keeps the elements where a mask is true, in order: `v m .vecBoolKeepWhere`, where m is the top vector of bools and v the first one below it with as many elements (a miss if there is none); takes v and leaves m. | `vecBool` (read), the topmost fitting `vecBool` | `vecBool` |
 | `.vecBoolLT` | Compares lexicographically, false before true, leaving both: `a b .vecBoolLT` gives a < b. | `vecBool` (read), `vecBool` (read) | `bool` |

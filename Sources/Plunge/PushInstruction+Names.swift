@@ -853,6 +853,24 @@ public nonisolated extension PushInstruction {
     static var vecStringOccurrencesOfAll: PushInstruction { .named(.vecStringOccurrencesOfAll) }
     static var stringOccurrencesOfAll: PushInstruction { .named(.stringOccurrencesOfAll) }
     static var vecIntTally: PushInstruction { .named(.vecIntTally) }
+    static var vecBoolDifferenceBag: PushInstruction { .named(.vecBoolDifferenceBag) }
+    static var vecIntDifferenceBag: PushInstruction { .named(.vecIntDifferenceBag) }
+    static var vecDoubleDifferenceBag: PushInstruction { .named(.vecDoubleDifferenceBag) }
+    static var vecStringDifferenceBag: PushInstruction { .named(.vecStringDifferenceBag) }
+    static var stringDifferenceBag: PushInstruction { .named(.stringDifferenceBag) }
+    static var codeDifferenceBag: PushInstruction { .named(.codeDifferenceBag) }
+    static var vecBoolIntersectBag: PushInstruction { .named(.vecBoolIntersectBag) }
+    static var vecIntIntersectBag: PushInstruction { .named(.vecIntIntersectBag) }
+    static var vecDoubleIntersectBag: PushInstruction { .named(.vecDoubleIntersectBag) }
+    static var vecStringIntersectBag: PushInstruction { .named(.vecStringIntersectBag) }
+    static var stringIntersectBag: PushInstruction { .named(.stringIntersectBag) }
+    static var codeIntersectBag: PushInstruction { .named(.codeIntersectBag) }
+    static var vecBoolIsSubsetBag: PushInstruction { .named(.vecBoolIsSubsetBag) }
+    static var vecIntIsSubsetBag: PushInstruction { .named(.vecIntIsSubsetBag) }
+    static var vecDoubleIsSubsetBag: PushInstruction { .named(.vecDoubleIsSubsetBag) }
+    static var vecStringIsSubsetBag: PushInstruction { .named(.vecStringIsSubsetBag) }
+    static var stringIsSubsetBag: PushInstruction { .named(.stringIsSubsetBag) }
+    static var codeIsSubsetBag: PushInstruction { .named(.codeIsSubsetBag) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }
