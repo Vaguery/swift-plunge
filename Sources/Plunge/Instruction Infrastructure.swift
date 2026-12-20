@@ -128,18 +128,18 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     //
     case execDoCount, execDoRange, execDoTimes, execDoWhile, execIf, execK, execS, execWhen, execWhile, execY
 
-    // No instruction takes an argument from `.exec` but the rearrangements of
-    // its stack family. `.exec` holds what is about to run, not arguments: it is
-    // special in the way the channels are. `execEq` (removed 2026-11-07),
-    // `execQuote` and `execPrint` (removed 2026-11-13) did: with blocks landing
-    // on `.code` intact, `( A ) ( B ) .codeEq`, a literal `( x )` and
-    // `( x ) .codePrint` do the same jobs, and a crux written prefix, as theirs
-    // were, cannot reproduce an operand that was derived rather than written.
+    // No instruction takes an argument from `.exec`. It holds what is about to
+    // run, not arguments: it is special in the way the channels are. `execEq`
+    // (removed 2026-11-07), `execQuote` and `execPrint` (removed 2026-11-13) did:
+    // with blocks landing on `.code` intact, `( A ) ( B ) .codeEq`, a literal
+    // `( x )` and `( x ) .codePrint` do the same jobs, and a crux written prefix,
+    // as theirs were, cannot reproduce an operand that was derived rather than
+    // written. The twelve rearrangements of its stack family (`execDup`,
+    // `execSwap`, `execPop` and the rest) were the last, removed 2026-12-19:
+    // `.code`'s family does the same on blocks that are arguments.
 
-    // exec conversion
-
-    // exec combinators
-    case execDeepDup, execDup, execDupItems, execDupTimes, execStackIsEmpty, execFlush, execPop, execPopItems, execRot, execShove, execStackDepth, execSwap, execYank, execYankDup
+    // What is left of the stack family on .exec: stopping, and two measurements
+    case execStackIsEmpty, execFlush, execStackDepth
 
 
 
@@ -346,9 +346,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolIndexOfFrom, vecIntIndexOfFrom, vecDoubleIndexOfFrom, vecStringIndexOfFrom,
          stringIndexOfFrom, stringIndexOfRunFrom
 
-    // Deletion at a depth, every generated family
+    // Deletion at a depth, every generated family but .exec's
     case boolDeleteAtDepth, intDeleteAtDepth, doubleDeleteAtDepth, charDeleteAtDepth, stringDeleteAtDepth,
-         codeDeleteAtDepth, execDeleteAtDepth, vecIntDeleteAtDepth, vecBoolDeleteAtDepth, vecDoubleDeleteAtDepth,
+         codeDeleteAtDepth, vecIntDeleteAtDepth, vecBoolDeleteAtDepth, vecDoubleDeleteAtDepth,
          vecStringDeleteAtDepth, iteratorDeleteAtDepth, bindingDeleteAtDepth, functionDeleteAtDepth
     // A conditional with no code blocks (2026-12-19): `x y b .xChoose`, an operation, for every stack but .exec
     case boolChoose, intChoose, doubleChoose, charChoose, stringChoose, codeChoose, vecIntChoose,

@@ -61,8 +61,9 @@ struct StackOrdinalTests {
 
     /// Looked up once at launch now; each must be the instruction named for it.
     /// The channels, `.error` and `.print`, have none: nothing may pop them.
+    /// Nor has `.exec`, since 2026-12-19: no result rests there for a crux to clear.
     @Test func `per-stack cleanup instructions are named for their stack`() {
-        for stack in PushStack.allCases where !stack.isChannel {
+        for stack in PushStack.allCases where !stack.isChannel && stack != .exec {
             #expect(stack.popItemsInstruction.rawValue == "\(stack.rawValue)PopItems")
             #expect(stack.swapInstruction.rawValue == "\(stack.rawValue)Swap")
             #expect(stack.popInstruction.rawValue == "\(stack.rawValue)Pop")

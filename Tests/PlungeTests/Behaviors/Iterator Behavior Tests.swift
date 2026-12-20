@@ -467,38 +467,42 @@ struct IteratorBehaviorTests {
         }
     }
 
-    /// `execDupItems` boxes its copies in a CodeItem and walks them — which makes
-    /// it, in essence, a first `.codeIterate`: iterating a block's contents and
-    /// handing back a stack's top few are the same machinery.
+    /// A walk aimed at `.exec` over a block that mixes instructions and literals.
     ///
-    /// `.exec` is the awkward one, and the reason `into:` exists. Its contents are
-    /// heterogeneous *and* pending, so the target cannot be derived from the
+    /// `.exec` is the awkward target, and the reason `into:` exists. Its contents
+    /// are heterogeneous *and* pending, so the target cannot be derived from the
     /// element — and `defaultStack(for:)` answers **nil** for an InstructionItem,
     /// which without the `?? .exec` fallback would drop it silently.
     ///
-    /// **The copies now interleave with the loop, and that is a deliberate change
-    /// of meaning.** Emitting onto `.exec` means *run*, not *place*: each copy
-    /// executes before the next is emitted, where they used to be laid down
-    /// contiguously and run as a block. Every other stack rests its elements, so
-    /// only `.exec` notices. Here `.intInc` is copied and runs before the `7` it
-    /// wants arrives — so it complains, and the loop carries on. Accepted as the
-    /// price of one uniform mechanism.
-    @Test func `execDupItems walks a box of heterogeneous pending code`() {
-        let inty = Interpreter.recordingProvenance()
-        inty.stacks[.exec] = Deque([
-            instruction(.execDupItems), IntItem(7), instruction(.intInc),
-            BoolItem(true)
-        ] as [any Item])
-        inty.stacks[.int]!.prepend(IntItem(2))
-
-        inty.step()   // execDupItems: copies the top 2 pending items into a box
+    /// **The elements interleave with the loop.** Emitting onto `.exec` means
+    /// *run*, not *place*: each element executes before the next is emitted.
+    /// Every other stack rests its elements, so only `.exec` notices. Here
+    /// `.intInc` runs before the `7` it wants arrives — so it complains, and the
+    /// loop carries on.
+    ///
+    /// Until 2026-12-19 this state was reached by running `2 .execDupItems` over
+    /// a pending `7 .intInc`, which boxed the two as `( .intInc 7 )` and walked
+    /// them. `.execDupItems` was removed with the rest of `.exec`'s
+    /// rearrangements, so the test builds the same iterator and the same pending
+    /// program directly; `.iteratorFromCodeRootIntoExec` is how a program makes
+    /// one now.
+    @Test func `a walk into exec runs a box of heterogeneous pending code`() {
+        let inty = loaded(
+            IteratorItem(
+                kind: .elements(into: .exec),
+                origin: CodeItem([instruction(.intInc), IntItem(7)]),
+                body: nil,
+                emits: true
+            ),
+            exec: [instruction(.iteratorPlay), IntItem(7), instruction(.intInc), BoolItem(true)]
+        )
         #expect(stackString(inty, .iterator) == "[ «iter over ( .intInc 7 ) into exec at 0» ]")
 
         inty.run(stepLimit: 10_000)
-        // The copied `.intInc` ran first and found nothing — an instruction with
+        // The walked `.intInc` ran first and found nothing — an instruction with
         // no resting stack executes rather than vanishing, which is the point of
-        // the `?? .exec` fallback. Then the copied 7, then the originals: 7 and
-        // `.intInc` giving 8.
+        // the `?? .exec` fallback. Then the walked 7, then the pending items: 7
+        // and `.intInc` giving 8.
         #expect(stackString(inty, .int) == "[ 8 7 ]")
         #expect(stackString(inty, .bool) == "[ true ]")
         #expect(errorStrings(inty).contains { $0.contains("intInc missing args") })

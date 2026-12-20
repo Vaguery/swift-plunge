@@ -93,7 +93,7 @@ struct BehaviorClassTests {
                                // functionOrbit and functionUntil (2026-12-19); the 5 seeded folds (2026-12-19);
                                // the 13 xChoose, named as the stack family is but operations (2026-12-19);
                                // functionWhen and functionWhenElse (2026-12-19); functionZip (2026-12-19)
-            .structural: 183,   // 13 families × 14 stacks (DeleteAtDepth the 13th; .function the 14th), bindingPopKey
+            .structural: 171,   // 13 families × 13 stacks (DeleteAtDepth the 13th), execFlush, bindingPopKey
             .contextRead: 213,  // 80 constants, 10 inputs, 28 depth/emptiness, 5 counts, errorPreviousStep,
                                 // 10 readItems/readStack/fromChars,
                                 // 50 lookups, 10 xRef, bindingFreshKey, 4 derefs, bindingDo, 5 key/depth finders,

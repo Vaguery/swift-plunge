@@ -138,14 +138,15 @@ nonisolated extension PushStack {
 
     /// Every stack's pop/swap/popItems instruction, looked up once at launch
     /// rather than by building a name and searching every instruction's raw value per call.
-    /// `.error` has none of the three, so its entries are nil.
+    /// The channels and `.exec` have none of the three, so their entries are nil.
     private static let popItemsByOrdinal = allCases.map { PushInstruction(rawValue: "\($0.rawValue)PopItems") }
     private static let swapByOrdinal = allCases.map { PushInstruction(rawValue: "\($0.rawValue)Swap") }
     private static let popByOrdinal = allCases.map { PushInstruction(rawValue: "\($0.rawValue)Pop") }
 
-    /// The instruction a crux needs from this stack. Asking `.error` — the one stack
-    /// without pop/swap instructions — is a bug in the asking behavior, as it was
-    /// when this was looked up by name.
+    /// The instruction a crux needs from this stack. Asking a channel or `.exec`,
+    /// the stacks without pop/swap instructions, is a bug in the asking behavior,
+    /// as it was when this was looked up by name: no result rests on any of them
+    /// for a crux to clear.
     private func required(_ table: [PushInstruction?], _ suffix: String) -> PushInstruction {
         guard let instruction = table[ordinal] else {
             preconditionFailure(".\(self) has no \(suffix) instruction")
@@ -380,15 +381,15 @@ nonisolated extension PushStack {
     }
 
     /// This stack's `PopItems` instruction — the token `crux()` emits to discard
-    /// results stacked above the one it is reconstructing. Every stack has one
-    /// (`stackFamily(for:)` builds the family for all of them), so the lookup
-    /// cannot fail.
+    /// results stacked above the one it is reconstructing. Every stack a value
+    /// rests on has one (`stackFamily(for:)` builds it), so the lookup cannot
+    /// fail there; the channels and `.exec` have none.
     var popItemsInstruction: PushInstruction { required(Self.popItemsByOrdinal, "PopItems") }
 
-    /// This stack's `Swap` instruction. Every stack has one; used by a query's
+    /// This stack's `Swap` instruction. Every stack a value rests on has one; used by a query's
     /// cleanup crux to lift its result past an argument buried on the same stack.
     var swapInstruction: PushInstruction { required(Self.swapByOrdinal, "Swap") }
 
-    /// This stack's `Pop` instruction. Every stack has one.
+    /// This stack's `Pop` instruction. Every stack a value rests on has one.
     var popInstruction: PushInstruction { required(Self.popByOrdinal, "Pop") }
 }

@@ -79,19 +79,29 @@ struct StackFamilyBehaviorTests {
     /// cut short leaves that code block where the program can reach it, so it
     /// needs a history of its own (2026-12-18; found by the crux fuzzer).
     @Test func `the code block DupItems walks is marked as observed`() throws {
-        let stranded = Interpreter.recordingProvenance()
-        // The first copy, `.execK`, drops the `.iteratorPlay` that would go on with
-        // the loop, so the iterator comes to rest on `.iterator`. The program's own
-        // `.execK` then starves, and `.iteratorPeekStart` reads the iterator.
-        stranded.load(program: [IntItem(2), instruction(.execDupItems), instruction(.execK),
-                                instruction(.iteratorPeekStart)])
-        stranded.run(stepLimit: 200)
+        let stranded = try Self.strandedDupItems(in: Interpreter.recordingProvenance())
         let box = try #require(stranded.stacks[.code]!.first)
-        #expect(box.pretty() == "( .iteratorPeekStart .execK )")
+        #expect(box.pretty() == "( 7 8 )")
         let standIn = try #require(box.crux().first?.exactly(StandInItem.self))
         #expect(box.crux().count == 1)
         #expect(standIn.reason == .observed)
-        #expect(standIn.source == .execDupItems)
+        #expect(standIn.source == .intDupItems)
+    }
+
+    /// `7 8 2 .intDupItems`, stopped when its loop is built and not yet played,
+    /// with `.iteratorPeekStart` then run in place of the rest: the code block
+    /// the loop walks, handed back. Until 2026-12-19 a program stranded the loop
+    /// itself, with `2 .execDupItems .execK`, whose first copy dropped the
+    /// `.iteratorPlay` that would have gone on with it. No instruction reaches
+    /// into `.exec` now, so the test cuts the loop short from outside, as a step
+    /// limit would.
+    static func strandedDupItems(in inty: Interpreter) throws -> Interpreter {
+        inty.load(program: [IntItem(7), IntItem(8), IntItem(2), instruction(.intDupItems)])
+        while inty.stacks[.iterator]!.isEmpty, !inty.stacks[.exec]!.isEmpty { inty.step() }
+        try #require(inty.stacks[.iterator]!.count == 1)
+        inty.stacks[.exec] = [instruction(.iteratorPeekStart)]
+        inty.run(stepLimit: 200)
+        return inty
     }
 
     @Test func `the code block DupItems walks is marked on every stack`() throws {
@@ -114,12 +124,9 @@ struct StackFamilyBehaviorTests {
     }
 
     @Test func `with recording off, the code block DupItems walks has no history`() throws {
-        let plain = Interpreter()
-        plain.load(program: [IntItem(2), instruction(.execDupItems), instruction(.execK),
-                             instruction(.iteratorPeekStart)])
-        plain.run(stepLimit: 200)
+        let plain = try Self.strandedDupItems(in: Interpreter())
         let box = try #require(plain.stacks[.code]!.first)
-        #expect(box.pretty() == "( .iteratorPeekStart .execK )")
+        #expect(box.pretty() == "( 7 8 )")
         #expect(box.call.isEmpty)
     }
 

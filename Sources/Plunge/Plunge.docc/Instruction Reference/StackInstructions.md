@@ -1,6 +1,8 @@
 # Stack instructions
 
-Every stack but the channels, `.error` and `.print`, has the same family of instructions for copying, deleting, reordering and measuring its items: `.bool`, `.int`, `.double`, `.char`, `.string`, `.code`, `.exec`, `.vecInt`, `.vecBool`, `.vecDouble`, `.vecString`, `.iterator`, `.binding`, `.function`. They are listed here once, for `.int`; on another stack, replace `int` with that stack's name (`.codeDup`, `.vecStringYank`, …).
+Every stack a value rests on has the same family of instructions for copying, deleting, reordering and measuring its items: `.bool`, `.int`, `.double`, `.char`, `.string`, `.code`, `.vecInt`, `.vecBool`, `.vecDouble`, `.vecString`, `.iterator`, `.binding`, `.function`. They are listed here once, for `.int`; on another stack, replace `int` with that stack's name (`.codeDup`, `.vecStringYank`, …).
+
+The channels, `.error` and `.print`, have none of them. `.exec` has three, `.execFlush`, `.execStackDepth` and `.execStackIsEmpty`: it holds what is about to run, not arguments, so nothing takes an item from it or rearranges it. To copy, drop or reorder code, do it on `.code` and run the result with `.codeDo`.
 
 An index or a count comes from `.int`, and is clamped into the stack rather than refused. When the stack is `.int` itself, the index is popped first and the rest of the stack is counted after it.
 

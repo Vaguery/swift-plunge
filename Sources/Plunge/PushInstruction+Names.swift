@@ -182,20 +182,9 @@ public nonisolated extension PushInstruction {
     static var execWhen: PushInstruction { .named(.execWhen) }
     static var execWhile: PushInstruction { .named(.execWhile) }
     static var execY: PushInstruction { .named(.execY) }
-    static var execDeepDup: PushInstruction { .named(.execDeepDup) }
-    static var execDup: PushInstruction { .named(.execDup) }
-    static var execDupItems: PushInstruction { .named(.execDupItems) }
-    static var execDupTimes: PushInstruction { .named(.execDupTimes) }
     static var execStackIsEmpty: PushInstruction { .named(.execStackIsEmpty) }
     static var execFlush: PushInstruction { .named(.execFlush) }
-    static var execPop: PushInstruction { .named(.execPop) }
-    static var execPopItems: PushInstruction { .named(.execPopItems) }
-    static var execRot: PushInstruction { .named(.execRot) }
-    static var execShove: PushInstruction { .named(.execShove) }
     static var execStackDepth: PushInstruction { .named(.execStackDepth) }
-    static var execSwap: PushInstruction { .named(.execSwap) }
-    static var execYank: PushInstruction { .named(.execYank) }
-    static var execYankDup: PushInstruction { .named(.execYankDup) }
     static var intAdd: PushInstruction { .named(.intAdd) }
     static var intDec: PushInstruction { .named(.intDec) }
     static var intInc: PushInstruction { .named(.intInc) }
@@ -641,7 +630,6 @@ public nonisolated extension PushInstruction {
     static var charDeleteAtDepth: PushInstruction { .named(.charDeleteAtDepth) }
     static var stringDeleteAtDepth: PushInstruction { .named(.stringDeleteAtDepth) }
     static var codeDeleteAtDepth: PushInstruction { .named(.codeDeleteAtDepth) }
-    static var execDeleteAtDepth: PushInstruction { .named(.execDeleteAtDepth) }
     static var vecIntDeleteAtDepth: PushInstruction { .named(.vecIntDeleteAtDepth) }
     static var vecBoolDeleteAtDepth: PushInstruction { .named(.vecBoolDeleteAtDepth) }
     static var vecDoubleDeleteAtDepth: PushInstruction { .named(.vecDoubleDeleteAtDepth) }
