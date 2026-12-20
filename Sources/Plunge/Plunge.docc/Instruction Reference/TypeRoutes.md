@@ -19,15 +19,15 @@ The number of instructions that are a direct route from the stack at the left to
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `.bool` | 22 | 7 | 2 | 2 | 1 | 2 | 11 | 2 | 1 | 1 | 14 | 3 | — |
-| `.int` | 14 | 68 | 6 | 30 | 6 | 20 | 16 | 30 | 13 | 15 | 15 | 13 | — |
+| `.int` | 14 | 68 | 6 | 30 | 6 | 21 | 17 | 31 | 14 | 16 | 15 | 13 | — |
 | `.double` | 10 | 12 | 33 | 1 | 1 | 1 | 3 | 1 | 14 | — | — | 2 | — |
 | `.code` | 4 | 18 | — | 39 | — | — | — | — | — | — | 21 | 3 | — |
 | `.char` | 11 | 12 | 1 | 1 | 9 | 7 | 3 | 1 | — | — | — | 2 | — |
-| `.string` | 12 | 26 | 1 | 1 | 9 | 52 | 15 | 8 | 1 | 11 | 4 | 2 | — |
-| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 47 | 11 | 4 | 4 | 3 | 2 | — |
-| `.vecInt` | 9 | 29 | 1 | 3 | — | 2 | 9 | 61 | 2 | 2 | 3 | 2 | — |
-| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 8 | 7 | 62 | 1 | 3 | 2 | — |
-| `.vecString` | 9 | 20 | — | 3 | — | 12 | 7 | 7 | 1 | 38 | 3 | 2 | — |
+| `.string` | 12 | 26 | 1 | 1 | 9 | 54 | 15 | 8 | 1 | 11 | 4 | 2 | — |
+| `.vecBool` | 16 | 14 | — | 3 | — | 3 | 49 | 11 | 4 | 4 | 3 | 2 | — |
+| `.vecInt` | 9 | 29 | 1 | 3 | — | 3 | 10 | 63 | 3 | 3 | 3 | 2 | — |
+| `.vecDouble` | 9 | 18 | 13 | 3 | — | 1 | 8 | 7 | 64 | 1 | 3 | 2 | — |
+| `.vecString` | 9 | 20 | — | 3 | — | 12 | 7 | 7 | 1 | 40 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 2 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 2 | — |
 | `.function` | 15 | 21 | 4 | 2 | 4 | 10 | 6 | 6 | 6 | 6 | 3 | 2 | 5 |
@@ -61,10 +61,10 @@ The direct routes from each collection to each of the others, by name.
 | `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool`, `.vecDoubleKeepWhere`, `.vecDoubleSelect`, `.vecDoubleSetWhere` |
 | `.vecBool` | `.vecString` | `.vecStringFromVecBool`, `.vecStringKeepWhere`, `.vecStringSelect`, `.vecStringSetWhere` |
 | `.vecBool` | `.string` | `.stringKeepWhere`, `.stringSelect`, `.stringSetWhere` |
-| `.vecInt` | `.vecBool` | `.vecBoolFromVecInt`, `.vecBoolGather`, `.vecIntContainsEach`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEach`, `.vecIntLTInt` |
-| `.vecInt` | `.vecDouble` | `.vecDoubleFromVecInt`, `.vecDoubleGather` |
-| `.vecInt` | `.vecString` | `.vecStringFromVecInt`, `.vecStringGather` |
-| `.vecInt` | `.string` | `.stringFromVecInt`, `.stringGather` |
+| `.vecInt` | `.vecBool` | `.vecBoolFromVecInt`, `.vecBoolGather`, `.vecBoolReplicate`, `.vecIntContainsEach`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEach`, `.vecIntLTInt` |
+| `.vecInt` | `.vecDouble` | `.vecDoubleFromVecInt`, `.vecDoubleGather`, `.vecDoubleReplicate` |
+| `.vecInt` | `.vecString` | `.vecStringFromVecInt`, `.vecStringGather`, `.vecStringReplicate` |
+| `.vecInt` | `.string` | `.stringFromVecInt`, `.stringGather`, `.stringReplicate` |
 | `.vecDouble` | `.vecBool` | `.vecBoolFromVecDouble`, `.vecDoubleContainsEach`, `.vecDoubleEqDouble`, `.vecDoubleEqEach`, `.vecDoubleGTDouble`, `.vecDoubleGTEach`, `.vecDoubleLTDouble`, `.vecDoubleLTEach` |
 | `.vecDouble` | `.vecInt` | `.vecDoubleFrequencies`, `.vecDoubleGrade`, `.vecDoubleIndexOfAll`, `.vecDoubleIndices`, `.vecDoubleIndicesOf`, `.vecDoubleRank`, `.vecIntFromVecDouble` |
 | `.vecDouble` | `.vecString` | `.vecStringFromVecDouble` |

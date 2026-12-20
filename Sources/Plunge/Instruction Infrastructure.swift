@@ -424,6 +424,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // A collection or its fallback (2026-12-20): `a b .xIfEmpty`, for the six collections
     case stringIfEmpty, codeIfEmpty, vecBoolIfEmpty, vecIntIfEmpty, vecDoubleIfEmpty, vecStringIfEmpty
 
+    // Each element repeated (2026-12-20): `v counts .xReplicate` by a vector of counts, `v n .xReplicateInt` by one
+    case vecBoolReplicate, vecIntReplicate, vecDoubleReplicate, vecStringReplicate, stringReplicate,
+         vecBoolReplicateInt, vecIntReplicateInt, vecDoubleReplicateInt, vecStringReplicateInt, stringReplicateInt
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

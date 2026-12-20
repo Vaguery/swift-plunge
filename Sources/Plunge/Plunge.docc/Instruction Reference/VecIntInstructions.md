@@ -112,6 +112,8 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntReplaceFirst` | Substitutes once: `v a b .vecIntReplaceFirst` replaces the first element equal to a with b; no match leaves v unchanged. | `vecInt`, `int`, `int` | `vecInt` |
 | `.vecIntReplaceFirstRun` | Replaces a run: `v w r .vecIntReplaceFirstRun` puts r in place of the first w in v; an empty w changes nothing. | `vecInt`, `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntReplaceRun` | Replaces runs: `v w r .vecIntReplaceRun` puts r in place of every non-overlapping w in v, left to right; an empty w changes nothing. | `vecInt`, `vecInt`, `vecInt` | `vecInt` |
+| `.vecIntReplicate` | Repeats each element by its own count: `v counts .vecIntReplicate` gives v[i] counts[i] times over, in order, where counts is the top vector of ints and v the first one below it with as many elements (a miss if there is none); a count of 0 or less gives no copies; takes v and leaves counts; refuses a result over the size limit. | `vecInt` (read), the topmost fitting `vecInt` | `vecInt`; may refuse |
+| `.vecIntReplicateInt` | Repeats every element: `v n .vecIntReplicateInt` gives each element of v n times over, in order, where v is the top vector of ints and n the top int; n ≤ 0 gives an empty one; takes both; refuses a result over the size limit. | `vecInt`, `int` | `vecInt`; may refuse |
 | `.vecIntRest` | Drops the first element; an empty vector stays empty. | `vecInt` | `vecInt` |
 | `.vecIntReverse` | Reverses the order of the elements. | `vecInt` | `vecInt` |
 | `.vecIntRotate` | Rotates left: `v n .vecIntRotate` moves the first n elements to the end (n of any sign, taken modulo the length). | `vecInt`, `int` | `vecInt` |

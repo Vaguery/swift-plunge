@@ -315,6 +315,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: divModBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: liftedMinMaxBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: ifEmptyBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: replicateBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionConditionalBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionZipBehaviors, intoLanguage: &starter)
         return starter
