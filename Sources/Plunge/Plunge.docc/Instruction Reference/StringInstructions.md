@@ -104,6 +104,8 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringReplaceFirst` | Replaces one char: `s a b .stringReplaceFirst` turns the first a in s into b. | `string`, `char`, `char` | `string` |
 | `.stringReplaceFirstRun` | Replaces a substring: `s t u .stringReplaceFirstRun` puts u for the first t in s; an empty t puts u at the front. | `string`, `string`, `string` | `string` |
 | `.stringReplaceRun` | Replaces substrings: `s t u .stringReplaceRun` puts u for every t in s; an empty t puts u between all characters and at both ends. | `string`, `string`, `string` | `string` |
+| `.stringReplicate` | Repeats each element by its own count: `v counts .stringReplicate` gives v[i] counts[i] times over, in order, where v is the top string and counts the first vector of ints, from the top of `.vecInt` down, with as many elements (a miss if there is none); a count of 0 or less gives no copies; takes v and leaves counts; refuses a result over the size limit. | `string`, the topmost fitting `vecInt` (read) | `string`; may refuse |
+| `.stringReplicateInt` | Repeats every element: `v n .stringReplicateInt` gives each element of v n times over, in order, where v is the top string and n the top int; n ≤ 0 gives an empty one; takes both; refuses a result over the size limit. | `string`, `int` | `string`; may refuse |
 | `.stringRest` | Removes a string's first character; the empty string stays empty. | `string` | `string` |
 | `.stringReverse` | Reverses a string's characters. | `string` | `string` |
 | `.stringRotate` | Rotates left: `s n .stringRotate` moves the first n chars to the end (n of any sign, taken modulo the length). | `string`, `int` | `string` |

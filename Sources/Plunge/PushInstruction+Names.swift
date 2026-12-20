@@ -837,6 +837,16 @@ public nonisolated extension PushInstruction {
     static var vecIntIfEmpty: PushInstruction { .named(.vecIntIfEmpty) }
     static var vecDoubleIfEmpty: PushInstruction { .named(.vecDoubleIfEmpty) }
     static var vecStringIfEmpty: PushInstruction { .named(.vecStringIfEmpty) }
+    static var vecBoolReplicate: PushInstruction { .named(.vecBoolReplicate) }
+    static var vecIntReplicate: PushInstruction { .named(.vecIntReplicate) }
+    static var vecDoubleReplicate: PushInstruction { .named(.vecDoubleReplicate) }
+    static var vecStringReplicate: PushInstruction { .named(.vecStringReplicate) }
+    static var stringReplicate: PushInstruction { .named(.stringReplicate) }
+    static var vecBoolReplicateInt: PushInstruction { .named(.vecBoolReplicateInt) }
+    static var vecIntReplicateInt: PushInstruction { .named(.vecIntReplicateInt) }
+    static var vecDoubleReplicateInt: PushInstruction { .named(.vecDoubleReplicateInt) }
+    static var vecStringReplicateInt: PushInstruction { .named(.vecStringReplicateInt) }
+    static var stringReplicateInt: PushInstruction { .named(.stringReplicateInt) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

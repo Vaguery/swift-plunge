@@ -78,6 +78,14 @@ has a form for every collection (`.stringGather` for a string's chars). Gatherin
 takes the collection and leaves the positions, so one vector of positions can
 put several collections in the same order.
 
+`v counts .vecIntReplicate` repeats each element by its own count:
+`"abc" [2, 0, 1] .stringReplicate` is `"aac"`. Counts of 0 and 1 keep what a mask
+keeps, and a count below zero gives no copies. The counts are found as a mask
+is, the first vector of ints with as many elements as v, and are left in place.
+`v n .vecIntReplicateInt` repeats every element n times (`"abc"` and 2 give
+`"aabbcc"`), where `.vecIntRepeat` repeats the whole (`"abcabc"`). Both have a
+form for every collection, and both refuse a result over the size limit.
+
 `.vecIntGrade` gives the positions that would sort a collection: `[30, 10, 20]`
 grades to `[1, 2, 0]`. Gathering a collection at its own grade sorts it, and
 gathering another at that grade puts it in the first one's order, so

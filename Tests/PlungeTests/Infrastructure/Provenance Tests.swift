@@ -300,17 +300,18 @@ struct ProvenanceTests {
 
     // MARK: - Law 5: selecting one of several results on one stack
     //
-    // **Nothing in the language emits a law-5 record any more.** Its four users —
-    // `stringPushAll`, `stringPushAllLetters`, `stringPushAllWords` and the generic
-    // `vecXPushAll` — all became iterators, and an iterator never puts several
-    // results on a stack at once: it emits one per pass, and each says what it is
-    // (`v 2 .vecIntNth`) rather than which of a pile it was.
+    // **Its users today each put two results on one stack:** the cuts
+    // (`.vecXCut`, `.stringCut`, the two code cuts), the five `Partition`s,
+    // `.vecIntFrequencies`, and `.intDivMod` and `.doubleDivMod` (2026-12-20).
+    // Its first four users, `stringPushAll`, `stringPushAllLetters`,
+    // `stringPushAllWords` and the generic `vecXPushAll`, all became iterators,
+    // and an iterator never puts several results on a stack at once: it emits
+    // one per pass, and each says what it is (`v 2 .vecIntNth`) rather than
+    // which of a pile it was. For a while after that nothing used the law.
     //
-    // The law and its machinery are kept, because the obligation still holds for
-    // any future Behavior that does produce several results on one stack. So these
-    // test the mechanism directly rather than through a caller — which they should
-    // arguably have done all along, since it turns out `<stack>PopItems` had no
-    // unit test of its own.
+    // No user puts three results on one stack, so these test the mechanism
+    // directly, with a source that would. `<stack>PopItems` had no unit test of
+    // its own before them.
 
     @Test func `selecting records the pops that surface each result`() {
         let source: [any Item] = [VecIntItem([10, 20, 30]), instruction(.vecIntPushAll)]
