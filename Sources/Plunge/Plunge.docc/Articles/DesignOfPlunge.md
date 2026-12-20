@@ -95,10 +95,10 @@ item first, which the program can build, copy, measure, edit, or bind to a
 variable before deciding to run it. And a program reads the same way throughout:
 the body of a loop is written before the loop instruction, exactly as the
 operands of an addition are written before `.intAdd`. The `.exec` stack holds
-what is about to run, and is not also a place to keep arguments. The only
-instructions that reach ahead into the program are the few whose subject is
-`.exec` itself, the rearrangements such as `.execDup` and `.execSwap`. See
-<doc:CodeAndControl>.
+what is about to run, and is not also a place to keep arguments. No instruction
+takes an item from it. A program can ask how much of itself is left
+(`.execStackDepth`, `.execStackIsEmpty`) and can stop (`.execFlush`), and that
+is all it can do to what it has not yet run. See <doc:CodeAndControl>.
 
 ## Questions leave their arguments
 
@@ -175,9 +175,9 @@ An instruction's name starts with the stack it works on: `.intAdd`, `.codeDo`,
 verb follows the stack the item came from: `.intQuote` makes a code block from
 an `int`, and `.intRef` makes a binding from one. Suffixes carry the same
 meaning everywhere: `Peek` reads without taking, and `From` starts a lookup or a
-find at a given position. The instructions that every stack has (`Dup`, `Swap`,
-`Yank` and the rest) are named alike on each. Knowing one stack's instructions
-tells you most of another's.
+find at a given position. The instructions that every stack of values has
+(`Dup`, `Swap`, `Yank` and the rest) are named alike on each. Knowing one
+stack's instructions tells you most of another's.
 
 ## A large language, narrowed softly
 

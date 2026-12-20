@@ -218,9 +218,10 @@ struct BehaviorIODeclarationTests {
             // The 13 xChoose, one result each. functionWhen and functionWhenElse, a
             // function each. functionZip, a collection of whatever its function gives:
             // alternatives.
+            // The 12 rearrangements of `.exec` removed: 12 fewer rearrangements.
             "one result": 745, "fixed results": 91, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
-            "positions": 183, "continuation": 64, "printed": 13
+            "positions": 171, "continuation": 64, "printed": 13
         ])
     }
 

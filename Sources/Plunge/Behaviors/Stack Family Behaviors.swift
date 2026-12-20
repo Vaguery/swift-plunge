@@ -11,13 +11,18 @@
 //  implementations called this whole loop "combinators"; here the word belongs
 //  to the `stackCombinator` tag, which counts only the rearrangements.
 //
+//  `.exec` gets three of the fifteen: `.execFlush`, `.execStackDepth` and
+//  `.execStackIsEmpty`. A program can stop itself and can ask how much of it
+//  is left, and that is all (see `stackFamily(for:)`).
+//
 
 import DequeModule
 
 nonisolated extension Interpreter {
 
     /// The fourteen stacks that get generated families — the furniture here, and the
-    /// `…Eq` comparisons in `Comparison Behaviors.swift`.
+    /// `…Eq` comparisons in `Comparison Behaviors.swift`. `.exec` is among them
+    /// for its three (`stackFamily(for:)`), and has no `…Eq`.
     ///
     /// **The channels, `.error` and `.print`, are deliberately absent.** They get no
     /// generated family at all, because a program that could pop or reorder what it
@@ -98,9 +103,9 @@ nonisolated extension Interpreter {
     /// Copies the top `n` items of a stack back onto it, **one per pass**.
     ///
     /// It used to push them all at once. Now it takes a copy of the slice, boxes
-    /// it in a CodeItem, and walks that — which is to say `.execDupItems` is, in
-    /// essence, a first `.codeIterate`: the machinery for iterating a code block's
-    /// contents is exactly the machinery for handing back a stack's top few.
+    /// it in a CodeItem, and walks that: the machinery for iterating a code
+    /// block's contents is exactly the machinery for handing back a stack's top
+    /// few.
     ///
     /// The box holds the slice **bottom-to-top**, i.e. the order a program would
     /// have written those items in, so walking it front-to-back lands them in
@@ -137,7 +142,7 @@ nonisolated extension Interpreter {
             guard view.count > 0, number > 0 else { return .unchanged }
             let box = CodeItem(Array(view.top(number).reversed()))
             return .loop(Interpreter.iteratorLoop(
-                kind: .elements(into: stack.isHeterogeneous ? stack : nil),
+                kind: .elements(into: nil),
                 origin: box,
                 body: nil,
                 emits: true, originSource: name, recording: view.recording
@@ -183,7 +188,7 @@ nonisolated extension Interpreter {
             // A non-positive count is a clamp to zero copies.
             guard howMany > 0, let item = view.item(at: 0) else { return .unchanged }
             return .loop(Interpreter.iteratorLoop(
-                kind: .repeating(into: stack.isHeterogeneous ? stack : nil),
+                kind: .repeating(into: nil),
                 origin: item,
                 destination: IntItem(howMany),
                 body: nil,
@@ -416,22 +421,35 @@ nonisolated extension Interpreter {
         result[name] = inst
     }
 
+    /// The family for one stack: all fifteen, except on `.exec`.
+    ///
+    /// **`.exec` gets only `Flush`, `StackDepth` and `StackIsEmpty`.** It holds
+    /// what is about to run, not arguments, and until 2026-12-19 its twelve
+    /// rearrangements (`.execDup`, `.execSwap`, `.execPop` and the rest) were the
+    /// last instructions that took anything from it. They are gone: a code block
+    /// rests on `.code` intact, so `( x ) .codeDup`, `.codeSwap` and `.codePop`
+    /// followed by `.codeDo` do the same jobs on items that are arguments. With
+    /// them went the one way a function could get a hole on `.exec`.
+    /// `.execFlush` stays because it is how a program stops itself, and the two
+    /// measurements because they only read.
     static func stackFamily(for stack: PushStack) -> [PushInstruction: Behavior] {
         var result: [PushInstruction: Behavior] = [:]
+
+        stackIsEmptyFamily_Behavior(for: stack, into: &result)
+        flushFamily_Behavior(for: stack, into: &result)
+        stackDepthFamily_Behavior(for: stack, into: &result)
+        guard stack != .exec else { return result }
 
         deepDupFamily_Behavior(for: stack, into: &result)
         dupFamily_Behavior(for: stack, into: &result)
         dupItemsFamily_Behavior(for: stack, into: &result)
         dupTimesFamily_Behavior(for: stack, into: &result)
-        stackIsEmptyFamily_Behavior(for: stack, into: &result)
         // `…Eq` is generated per stack too, but it is a comparison, not part of the
         // family: `eqComparison_Behavior` in `Comparison Behaviors.swift`.
-        flushFamily_Behavior(for: stack, into: &result)
         popFamily_Behavior(for: stack, into: &result)
         popItemsFamily_Behavior(for: stack, into: &result)
         rotFamily_Behavior(for: stack, into: &result)
         shoveFamily_Behavior(for: stack, into: &result)
-        stackDepthFamily_Behavior(for: stack, into: &result)
         swapFamily_Behavior(for: stack, into: &result)
         yankFamily_Behavior(for: stack, into: &result)
         yankDupFamily_Behavior(for: stack, into: &result)

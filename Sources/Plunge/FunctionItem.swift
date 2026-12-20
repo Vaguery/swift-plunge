@@ -110,10 +110,12 @@ public nonisolated struct FunctionItem: Item, Equatable, Pretty {
 
     /// Whether a function instruction can apply this function: every hole takes
     /// its filler from a stack the program's values rest on, and so does the
-    /// output, if there is one. A function made by starving an instruction that
-    /// rearranges `.exec` (`.execDup`, `.execSwap`) has a hole on `.exec`, which no
-    /// filler can fill: the next item of the program is not an argument. The
-    /// function instructions' sieves pass over such a function.
+    /// output, if there is one. A hole on `.exec` is one no filler can fill: the
+    /// next item of the program is not an argument. No instruction takes from
+    /// `.exec` any more (its rearrangements, `.execDup`, `.execSwap` and the
+    /// rest, were removed 2026-12-19), so starving one cannot make such a
+    /// function, but one built by hand or decoded from an older archive can
+    /// still have the shape. The function instructions' sieves pass over it.
     var isApplicable: Bool {
         !holes.contains { $0.stack == .exec || $0.stack.isChannel }
             && !(output.map { $0 == .exec || $0.isChannel } ?? false)

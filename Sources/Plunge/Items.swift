@@ -71,9 +71,9 @@ public nonisolated protocol Pretty {
 //     operand that was derived rather than written: `.execQuote` quoted the next
 //     item, so an operand built by code (an item taken out of a block and emitted
 //     onto `.exec`) was replayed as the code that built it. `execEq`, then
-//     `execQuote` and `execPrint`, were removed for it. Only the rearrangements
-//     of `.exec`'s family still take from `.exec`, and they record nothing
-//     (law 1).
+//     `execQuote` and `execPrint`, were removed for it. The rearrangements of
+//     `.exec`'s family, the last instructions to take from `.exec`, went on
+//     2026-12-19. Nothing takes from `.exec` now.
 //
 //  4. A freshly minted instruction token records nothing. Its crux is itself.
 //

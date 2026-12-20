@@ -21,4 +21,4 @@ The `.exec` stack is the program still to run: the interpreter pops its top item
 
 ## The stack's own instructions
 
-Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.exec` they are `.execDeepDup`, `.execDeleteAtDepth`, `.execDup`, `.execDupItems`, `.execDupTimes`, `.execFlush`, `.execPop`, `.execPopItems`, `.execRot`, `.execShove`, `.execStackDepth`, `.execStackIsEmpty`, `.execSwap`, `.execYank`, `.execYankDup`.
+The other stacks share a family for copying, deleting, reordering and measuring their items; see <doc:StackInstructions>. `.exec` has only `.execFlush`, `.execStackDepth`, `.execStackIsEmpty`: a program can stop itself and ask how much of it is left, but nothing takes an item from `.exec` or rearranges it.

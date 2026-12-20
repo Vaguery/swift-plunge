@@ -154,9 +154,16 @@ struct InstructionReferenceTests {
                 let family = names.filter { isGeneratedFamily($0) && page(of: $0) == subject.page }
                 if !family.isEmpty {
                     text += "\n## The stack's own instructions\n\n"
-                    text += "Every stack has the same family for copying, deleting, reordering and measuring "
-                    text += "its items; see <doc:StackInstructions>. On `.\(stack)` they are "
-                    text += family.map { "`.\($0.rawValue)`" }.joined(separator: ", ") + ".\n"
+                    let members = family.map { "`.\($0.rawValue)`" }.joined(separator: ", ")
+                    if stack == PushStack.exec.rawValue {
+                        text += "The other stacks share a family for copying, deleting, reordering and measuring "
+                        text += "their items; see <doc:StackInstructions>. `.exec` has only \(members): a program "
+                        text += "can stop itself and ask how much of it is left, but nothing takes an item from "
+                        text += "`.exec` or rearranges it.\n"
+                    } else {
+                        text += "Every stack has the same family for copying, deleting, reordering and measuring "
+                        text += "its items; see <doc:StackInstructions>. On `.\(stack)` they are \(members).\n"
+                    }
                 }
             }
             pages["\(subject.page).md"] = text
@@ -175,12 +182,17 @@ struct InstructionReferenceTests {
     static func stackFamilyPage() -> String {
         let family = Interpreter.language.keys.filter { isGeneratedFamily($0) && $0.rawValue.hasPrefix("int") }
             .sorted { $0.rawValue < $1.rawValue }
-        let stacks = Interpreter.generatedFamilyStacks.map { "`.\($0.rawValue)`" }.joined(separator: ", ")
+        let stacks = Interpreter.generatedFamilyStacks.filter { $0 != .exec }
+            .map { "`.\($0.rawValue)`" }.joined(separator: ", ")
         var text = "# Stack instructions\n\n"
-        text += "Every stack but the channels, `.error` and `.print`, has the same family of instructions for "
+        text += "Every stack a value rests on has the same family of instructions for "
         text += "copying, deleting, "
         text += "reordering and measuring its items: \(stacks). They are listed here once, for `.int`; "
         text += "on another stack, replace `int` with that stack's name (`.codeDup`, `.vecStringYank`, …).\n\n"
+        text += "The channels, `.error` and `.print`, have none of them. `.exec` has three, `.execFlush`, "
+        text += "`.execStackDepth` and `.execStackIsEmpty`: it holds what is about to run, not arguments, so "
+        text += "nothing takes an item from it or rearranges it. To copy, drop or reorder code, do it on "
+        text += "`.code` and run the result with `.codeDo`.\n\n"
         text += "An index or a count comes from `.int`, and is clamped into the stack rather than refused. "
         text += "When the stack is `.int` itself, the index is popped first and the rest of the stack is "
         text += "counted after it.\n\n"
