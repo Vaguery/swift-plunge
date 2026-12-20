@@ -222,7 +222,8 @@ struct BehaviorIODeclarationTests {
             // 2026-12-20: the six tests of one number and intIsMultipleOf, one result each.
             // intDivMod and doubleDivMod, two results each on one stack.
             // The smaller and the larger with one scalar and pairwise, 8, one result each.
-            "one result": 760, "fixed results": 93, "alternatives": 35,
+            // The 6 xIfEmpty, one result each.
+            "one result": 766, "fixed results": 93, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 171, "continuation": 64, "printed": 13
         ])

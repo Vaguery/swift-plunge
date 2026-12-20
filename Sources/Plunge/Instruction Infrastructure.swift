@@ -421,6 +421,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case vecIntMinInt, vecIntMaxInt, vecDoubleMinDouble, vecDoubleMaxDouble,
          vecIntMinPairwise, vecIntMaxPairwise, vecDoubleMinPairwise, vecDoubleMaxPairwise
 
+    // A collection or its fallback (2026-12-20): `a b .xIfEmpty`, for the six collections
+    case stringIfEmpty, codeIfEmpty, vecBoolIfEmpty, vecIntIfEmpty, vecDoubleIfEmpty, vecStringIfEmpty
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
