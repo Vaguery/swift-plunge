@@ -76,8 +76,10 @@ struct TagsTests {
         #expect(Interpreter.instructions(role: .comparison)
                 == InstructionTagging.standard.instructions(tagged: .comparison))
         // functionEq the 55th; vecBoolLT/LTE/GT/GTE and boolLT/LTE/GT/GTE
-        // (2026-11-12, false before true) the 56th–63rd.
-        #expect(Interpreter.instructions(role: .comparison).count == 63)
+        // (2026-11-12, false before true) the 56th–63rd. intIsMultipleOf, which
+        // relates two ints, the 64th (2026-12-20); the six tests of one number
+        // are `.other`, as the tests of one char are.
+        #expect(Interpreter.instructions(role: .comparison).count == 64)
 
         // The elephant: the furniture is a large minority of everything that is
         // not a constant or an input — which is why it is a partition of its own.

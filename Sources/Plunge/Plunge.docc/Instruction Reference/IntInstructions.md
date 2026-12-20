@@ -21,6 +21,10 @@ The `.int` stack holds 64-bit signed integers. Arithmetic never wraps: a result 
 | `.intGT` | Compares, leaving both ints: `a b .intGT` gives a > b. | `int` (read), `int` (read) | `bool` |
 | `.intGTE` | Compares, leaving both ints: `a b .intGTE` gives a ≥ b. | `int` (read), `int` (read) | `bool` |
 | `.intInc` | Adds 1; refuses on overflow. | `int` | `int`; may refuse |
+| `.intIsMultipleOf` | Tests divisibility, leaving both ints: `a b .intIsMultipleOf` tells whether a is a whole multiple of b; only 0 is a multiple of 0. | `int` (read), `int` (read) | `bool` |
+| `.intIsNegative` | Tests whether the int is less than 0, leaving the int. | `int` (read) | `bool` |
+| `.intIsPositive` | Tests whether the int is greater than 0, leaving the int. | `int` (read) | `bool` |
+| `.intIsZero` | Tests whether the int is 0, leaving the int. | `int` (read) | `bool` |
 | `.intLT` | Compares, leaving both ints: `a b .intLT` gives a < b. | `int` (read), `int` (read) | `bool` |
 | `.intLTE` | Compares, leaving both ints: `a b .intLTE` gives a ≤ b. | `int` (read), `int` (read) | `bool` |
 | `.intMax` | Keeps the larger of two ints. | `int`, `int` | `int` |

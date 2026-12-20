@@ -173,6 +173,18 @@ each over the four vector types and strings. What fits depends on the job:
 .charIsDigit "ab3c4" .stringFindWhere     →  .char holds '3'
 ```
 
+A test of one value is a predicate as it stands. For chars these are the five
+classes (`.charIsDigit`), and for numbers `.intIsZero`, `.intIsNegative` and
+`.intIsPositive`, with the same three for doubles. Each gives what a comparison
+with 0 gives, and like a comparison leaves its number in place. For two ints,
+`a b .intIsMultipleOf` tells whether a is a whole multiple of b. It never
+refuses: only 0 is a multiple of 0. With the divisor in a block it is a
+predicate too:
+
+```
+( 3 .intIsMultipleOf ) .codePushAllFunctions [3, 4, 6, 9, 10] .vecIntFilter     →  [3, 6, 9]
+```
+
 ## Working with functions themselves
 
 - **`.functionApply`** runs the topmost function with an output on the program's

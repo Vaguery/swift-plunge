@@ -103,6 +103,20 @@ nonisolated extension Interpreter {
         Behavior.operation(.doubleLT, reads: DoubleItem.self, DoubleItem.self, gives: BoolItem.self) { y, x in y < x }
         .described("Compares, leaving both doubles: `a b .doubleLT` gives a < b.")
 
+    // Tests of one double (2026-12-20). Each gives what a comparison with 0.0
+    // gives: negative zero is zero, and a NaN is none of the three.
+    static let doubleIsZero_Behavior =
+        Behavior.operation(.doubleIsZero, reads: DoubleItem.self, gives: BoolItem.self) { x in x == 0 }
+        .described("Tests whether the double is 0, leaving the double.")
+
+    static let doubleIsNegative_Behavior =
+        Behavior.operation(.doubleIsNegative, reads: DoubleItem.self, gives: BoolItem.self) { x in x < 0 }
+        .described("Tests whether the double is less than 0, leaving the double.")
+
+    static let doubleIsPositive_Behavior =
+        Behavior.operation(.doubleIsPositive, reads: DoubleItem.self, gives: BoolItem.self) { x in x > 0 }
+        .described("Tests whether the double is greater than 0, leaving the double.")
+
     static let doubleCos_Behavior =
         Behavior.operation(.doubleCos, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
             let result = cos(x)
@@ -287,6 +301,9 @@ nonisolated extension Interpreter {
             .doubleAbs: doubleAbs_Behavior,
             .doubleNegate: doubleNegate_Behavior,
             .doubleSign: doubleSign_Behavior,
+            .doubleIsZero: doubleIsZero_Behavior,
+            .doubleIsNegative: doubleIsNegative_Behavior,
+            .doubleIsPositive: doubleIsPositive_Behavior,
             .doublePow: doublePow_Behavior,
             .doubleSqrt: doubleSqrt_Behavior,
             .doubleExp: doubleExp_Behavior,
