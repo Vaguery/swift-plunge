@@ -906,6 +906,16 @@ public nonisolated extension PushInstruction {
     static var vecDoubleUninterleave: PushInstruction { .named(.vecDoubleUninterleave) }
     static var vecStringUninterleave: PushInstruction { .named(.vecStringUninterleave) }
     static var stringUninterleave: PushInstruction { .named(.stringUninterleave) }
+    static var vecBoolTranspose: PushInstruction { .named(.vecBoolTranspose) }
+    static var vecIntTranspose: PushInstruction { .named(.vecIntTranspose) }
+    static var vecDoubleTranspose: PushInstruction { .named(.vecDoubleTranspose) }
+    static var vecStringTranspose: PushInstruction { .named(.vecStringTranspose) }
+    static var stringTranspose: PushInstruction { .named(.stringTranspose) }
+    static var vecBoolIndicesByColumn: PushInstruction { .named(.vecBoolIndicesByColumn) }
+    static var vecIntIndicesByColumn: PushInstruction { .named(.vecIntIndicesByColumn) }
+    static var vecDoubleIndicesByColumn: PushInstruction { .named(.vecDoubleIndicesByColumn) }
+    static var vecStringIndicesByColumn: PushInstruction { .named(.vecStringIndicesByColumn) }
+    static var stringIndicesByColumn: PushInstruction { .named(.stringIndicesByColumn) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

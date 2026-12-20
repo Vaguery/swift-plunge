@@ -305,6 +305,42 @@ walk with `.iteratorOverCodeRoot` or take apart with `.codeNthRoot`:
 Code blocks gain the root-level operations the vectors have: `.codeReverseRoot`,
 `.codeFirstRoot`, `.codeLastRoot`, `.codeTakeRoot` and `.codeDropRoot`.
 
+## Rows and columns
+
+There are no vectors of vectors, so a table is a flat vector plus a row width
+that the program knows. Three points, each an x and a y, are six numbers in
+three rows of width 2:
+
+```
+xa ya
+xb yb        [xa, ya, xb, yb, xc, yc] 2 .vecDoubleTranspose
+xc yc          →  [xa, xb, xc, ya, yb, yc]
+```
+
+`v w .vecIntTranspose` lays v out in rows of w elements and gives the elements
+back column by column. **The int is the width of a row**, not the number of
+rows: a program usually knows the width (a point has two coordinates), while
+the number of rows changes with the input.
+
+If the last row is short, it stays short, and a column skips the places that
+row does not have:
+
+```
+1 2
+3 4          [1, 2, 3, 4, 5] 2 .vecIntTranspose   →  [1, 3, 5, 2, 4]
+5
+```
+
+So the result is always a rearrangement of v. Nothing is padded or dropped, and
+a transpose never refuses. A width below 1 counts as 1.
+
+`v w .vecIntIndicesByColumn` gives the positions instead of the elements:
+`[0, 2, 4, 1, 3]` for the five elements above. It reads v and w and leaves both.
+Positions are worth having for two reasons. `Gather` at those positions
+transposes any other collection that runs in step with v. And `.vecIntGrade` of
+the positions is the reverse rearrangement, so gathering at the grade puts a
+transposed collection back the way it was.
+
 ## Size
 
 Every instruction that builds something large (`Range`, `Repeat`, `Replicate`,
