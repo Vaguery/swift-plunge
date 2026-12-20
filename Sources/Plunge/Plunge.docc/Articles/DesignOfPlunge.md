@@ -111,6 +111,73 @@ both a `vecInt` and an `int` index, and produces only the element at the
 indicated index, while `.vecIntPeekNth` produces the indexed element without
 consuming the `vecInt` item.
 
+Some arguments only say *which*: a mask, a vector of positions, a vector of
+counts. These are read and left too, even by an instruction that consumes the
+collection it works on. Keeping changes the collection, so it is used up; the
+mask is only consulted, and it is often the saved result of a computation that
+is wanted again for a second collection that runs in step with the first.
+
+## Arguments are written in the order they are said
+
+An instruction's arguments are written as a person would write them, first to
+last, and the last is on top of the stack: `a b .intSubtract` is a − b. The
+thing worked on comes first, and whatever chooses from it comes last. An index
+follows its collection (`v i .vecIntNth`), a mask follows what it masks
+(`v m .vecIntKeepWhere`), and the bool of a `Choose` follows the two values it
+chooses between (`x y b .intChoose`, where true picks the one written first).
+The same holds inside a function: fillers for several holes of one type go in
+written order.
+
+The reason is that a rule a person can state in a sentence is one a search can
+find its way around, and one that stays the same as instructions are added.
+
+## Arguments are found, not only taken
+
+Most arguments are the top items of their stacks, but not all. An instruction
+that needs a function takes the topmost one on `.function` that *fits* the job,
+passing over those that don't. An instruction that combines two vectors element
+by element takes the top one, and then the first one below it with the same
+length. A mask is the first vector of bools as long as the collection.
+
+In a randomly assembled program the item on top of a stack is often the wrong
+shape, and the right one is often a little way down. Taking the first that fits
+lets it be used. When nothing fits, the instruction misses: it refuses, with an
+error that says so.
+
+Lengths must match exactly. An instruction never truncates the longer vector or
+recycles the shorter one, because a length that doesn't match usually means the
+computation is wrong, and a lenient rule would turn that into a plausible
+number.
+
+## Collections are worked on whole
+
+Many scalar instructions have a form that works on every element of a vector or
+a string: on two collections, on a collection and one value, or on a collection
+alone. A form gives, for each element, exactly what the scalar gives, and
+refuses where the scalar would. Comparisons made this way give a vector of
+bools, a *mask*, and positions can be had as a vector of ints, so "which
+elements" is an ordinary value that a program can compute, keep and use more
+than once.
+
+These are redundant on purpose. Anything they do can be written as a loop or a
+map, and the library keeps a table of which instruction is which scalar applied
+across a collection, so that a search can rewrite one into the other. The short
+forms are there because a search finds one instruction far more easily than the
+several that must meet to make a loop.
+
+## A choice can be a value
+
+`.execIf` chooses between two code blocks and runs one. `x y b .intChoose`
+chooses between two values that are already made, and there is one for every
+type; `.vecIntSelect` makes the same choice for each element, by a mask; and
+`a b .stringIfEmpty` gives a unless it is empty, and then b. None of them
+involves a code block.
+
+The difference shows in what a result remembers. A conditional over code
+records nothing, so a value made in a branch looks as if no branch had been
+there. A choice between values is an ordinary operation: its result records
+both alternatives and what chose between them. See <doc:Provenance>.
+
 ## An index is clamped; only emptiness refuses
 
 An evolved program computes indices to collections using arithmetic that was
@@ -121,6 +188,10 @@ required range by saturating at the lowest or highest values of the context, so
 that any `int` read as an index can land on a real position. The exception for
 this is an empty collection, where no position exists: asking one for any
 element (indexed or not) is a refusal.
+
+Clamping is for positions a program supplies. A search that looks for a value
+and doesn't find it is a different case: it refuses, as described above, and
+never answers with a position that means "nowhere".
 
 ## Nothing is random (yet)
 
@@ -178,6 +249,17 @@ meaning everywhere: `Peek` reads without taking, and `From` starts a lookup or a
 find at a given position. The instructions that every stack of values has
 (`Dup`, `Swap`, `Yank` and the rest) are named alike on each. Knowing one
 stack's instructions tells you most of another's.
+
+The endings that say how an instruction treats a collection are fixed too:
+
+| Ending | Means | Example |
+|---|---|---|
+| a type's name | every element, with one value of that type | `.vecIntAddInt`, `.stringEqChar` |
+| `Each` | a test of every element, giving a vector of bools | `.vecIntGTEach`, `.stringIsDigitEach` |
+| `Pairwise` | the matching elements of two collections, where the bare name means the whole | `.vecIntMaxPairwise` |
+| `OfAll` | several values looked up or counted at once | `.vecIntIndexOfAll`, `.stringOccurrencesOfAll` |
+| `Where` | chosen by a mask, or by a predicate | `.vecIntKeepWhere`, `.vecIntIndexOfWhere` |
+| `Bag` | a set operation that counts repeats | `.stringDifferenceBag` |
 
 ## A large language, narrowed softly
 

@@ -102,16 +102,18 @@ RecorderSpec("steps", observing: .counter, keeping: .finalOnly)
 RecorderSpec("finished", observing: .isEmpty(.exec), keeping: .finalOnly)
 ```
 
-The default of 10,000 was raised from the 1,000 that other Push systems use.
-Measured on random programs, the share of runs cut short fell from 12.7% to
-7.8%. Functions spend from the same budget (below), and 1,000 steps left them
-too little.
+The default of 5,000 is above the 1,000 that other Push systems use. Functions
+spend from the same budget (below), and 1,000 steps left them too little. It
+was first raised to 10,000: measured on random programs, the share of runs cut
+short fell from 12.7% to 7.8%. It was then lowered to 5,000 as a tighter
+constraint, a figure that was not measured on its own.
 
 ## Sandboxes
 
 Some instructions run code apart from the program's own stacks, in a *sandbox*:
-map, filter, reduce and their relatives for each application of a function,
-`.vecFromIterator` for an iterator's body, and `.codePushAllFunctions` for the
+map, filter, reduce and every other instruction that applies a function, for
+each application; the iterators that apply a function, for each pass;
+`.vecFromIterator` for an iterator's body; and `.codePushAllFunctions` for the
 code block it converts. A sandbox is not a way around the limits:
 
 - every step a sandbox takes counts against the run's own step limit;

@@ -162,8 +162,26 @@ See <doc:InputsAndConstants>.
 Most instructions that *ask* something read their arguments and leave them in
 place: `.intGT` compares the top two ints and pushes a bool, leaving both ints
 where they were. Instructions that *transform* something consume it: `.intAdd`
-takes two ints and gives back one. The instruction reference marks which
-arguments an instruction only reads.
+takes two ints and gives back one.
+
+Some arguments only say *which*: a mask saying which elements to keep, a vector
+of positions to take, a vector of counts. An instruction reads one of these and
+leaves it, even when it consumes the collection it works on, so the same mask
+can be laid over several collections in turn. The instruction reference marks
+which arguments an instruction only reads.
+
+## Arguments are written in order
+
+An instruction's arguments are written in the order a person would say them,
+and the last one written is on top of the stack. The thing worked on comes
+first and whatever chooses from it comes last: `v i .vecIntNth` is element i of
+v, `v m .vecIntKeepWhere` keeps the elements of v that the mask m marks, and
+`x y b .intChoose` is x when b is true and y otherwise.
+
+An argument is not always the top item of its stack. Some are *found*: map
+takes the topmost function that fits the job, and `a b .vecIntAdd` takes for
+`a` the first vector below `b` with the same length. An instruction that finds
+nothing that fits misses.
 
 ## Differences from other Push interpreters
 
@@ -173,11 +191,28 @@ most likely to surprise you. <doc:DesignOfPlunge> gives the reasons for each.
 - **Code blocks rest on `.code`.** Earlier interpreters unpacked a code block
   met on `.exec` and ran it. Here, code is data until an instruction runs it,
   and every control instruction takes its body from `.code`.
+- **Nothing takes an argument from `.exec`.** There is no `exec_dup` or
+  `exec_swap`. A program can stop itself and ask how much of it is left, and
+  that is all it can do to what has not run yet.
 - **Queries don't consume.** Comparisons and other questions leave their
-  arguments on the stack.
+  arguments on the stack, and so do masks and other arguments that only say
+  which elements are meant.
 - **Failures are recorded.** Where other interpreters quietly do nothing, this
   one leaves an ``ErrorItem`` that says what went wrong, and a starved
   instruction becomes a function.
+- **An index is clamped, and a search that finds nothing refuses.** An index
+  out of range lands on the nearest position, with no wrapping. A lookup with
+  no match leaves an error and no answer: there is no −1.
+- **Arguments can be found, not only taken.** An instruction that needs a
+  function, or a second vector of the same length, takes the first one down the
+  stack that fits.
+- **Collections are worked on whole.** Many scalar instructions have a form for
+  every element of a vector or a string, and masks and vectors of positions are
+  ordinary values, so much of what other dialects write as a loop is one
+  instruction here. See <doc:Collections>.
+- **A choice can be a value.** `x y b .intChoose` chooses between two values
+  with no code blocks, and there is one for every type. See
+  <doc:CodeAndControl>.
 - **Printing makes items, not text.** A print instruction moves its item onto
   `.print`, a channel no instruction can read, in place of appending text to
   an output string. There is no newline instruction. Whether and how the items

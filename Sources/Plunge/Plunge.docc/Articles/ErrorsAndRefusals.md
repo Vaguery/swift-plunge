@@ -80,7 +80,10 @@ instructions that search:
 - an instruction that wants the topmost function that fits, when none does
   (<doc:Functions>);
 - an element-by-element instruction that wants a second vector of the same
-  length, when there isn't one (<doc:Collections>).
+  length, when there isn't one (<doc:Collections>);
+- an instruction that wants a mask or a vector of counts as long as its
+  collection, when there isn't one;
+- a call to an empty stored-code slot (<doc:CodeAndControl>).
 
 Like any refusal, a miss uses up the arguments the instruction takes and
 leaves the ones it only reads. Its error is of kind ``ErrorKind/notFound``:

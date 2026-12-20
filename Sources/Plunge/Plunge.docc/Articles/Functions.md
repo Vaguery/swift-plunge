@@ -224,7 +224,6 @@ predicate too:
   need not be a value a vector holds.
 - **`.functionRef`**, `.functionWith` and `.functionRefAs` bind functions to
   keys, as the other types' binders do (<doc:Variables>).
-
 - **`.functionWhen`**, written `p f .functionWhen`, makes the function that is
   f(x) where the predicate p holds for x, and x itself where it does not. f is
   the topmost function on `.function` from a type to itself, and p the next
@@ -236,9 +235,9 @@ predicate too:
   predicate on that argument. Halving where even and tripling and adding one
   where odd is the Collatz step, and `.functionIterateUntil` gives its orbit.
 
-Each of the three takes one argument; a function with more is given the others
-first, with `.functionFill`. **Only the chosen function runs.** The function
-made holds the three and applies the predicate, picks one of the other two with
+The predicate and the functions each take one argument; one with more is given
+the others first, with `.functionFill`. **Only the chosen function runs.** The
+function made holds all of them and applies the predicate, picks one of the other two with
 `.functionChoose`, and applies it. So a function that would refuse where the
 test fails (dividing, guarded by a test for zero) never runs there. Where the
 chosen function does refuse, there is no result, as when it is applied alone.

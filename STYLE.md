@@ -73,6 +73,12 @@ code block is `( )`.
   `.vecIntMaxPairwise` keeps the larger of each pair, and `.vecIntMax` is the
   one greatest element. Where the bare name is free it is the pairwise
   operation, as `.vecIntAdd` is.
+  `OfAll` ends a lookup or a count made for several values at once
+  (`.vecIntIndexOfAll`), and `Bag` ends a set operation that counts repeats
+  (`.stringDifferenceBag`).
+- When argument order matters, the thing worked on is written first and
+  whatever chooses from it last: `v i .vecIntNth`, `v m .vecIntKeepWhere`,
+  `x y b .intChoose`.
 - Another interpreter's instruction keeps its own spelling and gets no dot, and
   names its source: `exec_if` (in Clojush and Propeller).
 

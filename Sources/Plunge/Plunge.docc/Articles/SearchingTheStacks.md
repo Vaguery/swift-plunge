@@ -34,9 +34,6 @@ The probe is `"apple"`. The first string below it that begins with `"apple"` is
 `"apple pie"`, one place down. A copy of it is now on top, and the original is
 at depth 2.
 
-```
-```
-
 On `.int` itself the position goes on top of the copy, so whatever takes it, a
 yank or a `…From` lookup, finds the copy on top and the match at that depth.
 
@@ -58,7 +55,7 @@ A lookup's kind is part of its name:
 | `Equal` | equals the probe | every value stack but `.bool` |
 | `Prefix` | begins with the probe's contents | strings, code blocks, vectors |
 | `Containing` | contains the probe | strings, code blocks, vectors |
-| `Shape` | has the probe's shape, with any values at its leaves | code blocks |
+| `Shape` | has the probe's shape: the same nesting and instructions, and literals of the same types | code blocks |
 | `Nearest` | is closest to the probe; ties go to the topmost | ints, doubles, chars |
 
 They run from exact to forgiving. `Nearest` misses only when there is nothing
@@ -72,7 +69,7 @@ looks up the one whose key is `"a"`, then takes out its value:
 
 ```
 ( "a" 1 ) ( "b" 2 ) "a" .stringQuote .codeLookupPrefix 1 .codeEmitNthRoot
-    →  .int holds 1 (and the lookup's position below it)
+    →  .int holds 1 1 3: the value, the index it was asked for, and the lookup's position
 ```
 
 For variables a program sets and changes, the `.binding` stack is the dedicated
@@ -90,9 +87,10 @@ matching element and its index: the index first, the element on top of it.
 The finds are `.vecIntFindNearest`, `.vecDoubleFindNearest`,
 `.stringFindNearest` (a char probe), `.vecStringFindPrefix`,
 `.vecStringFindContaining` and `.codeFindPrefix` (a record inside one code block
-of records), each with a `…From` form that takes a starting index. The `IndexOf`
-instructions have `…From` forms too, so every search inside a collection can
-resume where the last one stopped.
+of records), each with a `…From` form that takes a starting index. `IndexOf` has
+a `…From` form for the vectors and strings too (`.vecIntIndexOfFrom`), so these
+searches can resume where the last one stopped. The searches by a predicate
+(`.vecIntFindWhere`, `.vecIntIndexOfWhere`; see <doc:Functions>) have none.
 
 ## See Also
 

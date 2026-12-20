@@ -224,8 +224,10 @@ let refitted = abstract.program(filling: [DoubleItem(3), DoubleItem(2)])
   deep. A loop the interpreter folded itself (over the history budget), and a
   code block nested inside a body, keep their constants as they are.
 - **Repeats that differ by an index.** A loop over a vector's elements, or a
-  map written out element by element, isn't rolled yet: its passes differ by
-  the index.
+  map written out element by element, has passes that differ by the index.
+  ``CruxCompression/rolledByIndex(_:)`` rolls those in a crux
+  (<doc:Provenance>), but the forms on this page roll only passes that are
+  identical.
 - **Shared literals.** Constant slots can share a hole; equal literals don't.
 
 ## See Also

@@ -49,9 +49,11 @@ Copying a whole stack after every step is costly, so use `.stack` with
 `.pushes` sees what `.stack` can't: the intermediate results a run makes and
 then consumes, such as each partial result of a loop. An item counts once per
 history node (dup and yank copies share one), and a literal once per value. It
-is read once, at the end, whatever the policy. It can't see inside a map, a
-function application or an iterator, whose passes run in sandboxes, so only
-their collected results appear.
+is read once, at the end, whatever the policy. It can't see inside a sandbox:
+a map, any other application of a function, or an iterator drained by a
+collector such as `.vecFromIterator`. Only their collected results appear. An
+iterator that is played or stepped runs its passes on the program's own stacks,
+where they are seen.
 
 `.decisions` keeps what a crux leaves out. A crux follows data, not control:
 `.execIf`, `.execWhen` and `.codeDoIf` record nothing in any item's history, so
@@ -101,8 +103,8 @@ The **policy** (``RecordingPolicy``) says how much to keep:
 - `.finalOnly` keeps only the reading after the last step: the state the run
   ended in. Use it for scoring.
 
-The difference matters at scale. An every-step recorder on a 10,000-step run
-holds 10,000 readings, and with provenance recording on, each item among them
+The difference matters at scale. An every-step recorder on a 5,000-step run
+holds 5,000 readings, and with provenance recording on, each item among them
 holds its own history. Kept for every run of a whole population, those traces
 are the dominant cost of an evaluation. Record every step only for the runs you
 mean to look at.
@@ -110,8 +112,9 @@ mean to look at.
 ## Reading a trace
 
 Each ``CaseResult`` has a dictionary of traces, keyed by recorder name. A
-``RecordedTrace`` is an enumeration with one case for each kind of reading, and
-each case holds an array of optional readings, one for each step kept:
+``RecordedTrace`` is an enumeration with one case for each kind of reading. Most
+cases hold an array of optional readings, one for each step kept; the decision
+log holds the run's decisions in order:
 
 ```swift
 let result = await runner.evaluate(pairings: [pairing])[0]
@@ -150,7 +153,8 @@ Two details are worth knowing:
 - **The answer.** Usually the top of one stack at the end. A problem with
   several outputs can use `.top` on several stacks, or `.nth` for several
   outputs on one stack.
-- **Printed output.** Printing moves an item onto the `.print` stack, so what
+- **Printed output.** Printing moves an item onto the `.print` stack (an
+  iterator is copied there, and stays where it was), so what
   a program printed is a sequence of items, not text. `.stack(.print)` records
   all of them, top first, which is the latest first; reverse the list for the
   order they were printed. `.top(.print)` is the last item printed and
@@ -160,7 +164,7 @@ Two details are worth knowing:
 - **Errors.** `.count(.error)` for how many, `.top(.error)` for the last one.
   See <doc:ErrorsAndRefusals>.
 - **Whether the run finished.** A run stopped by the step limit leaves items
-  on `.exec`, so `.isEmpty(.exec)` is false, and `.counter` equals the limit.
+  on `.exec`, so `.isEmpty(.exec)` is false, and `.counter` has reached the limit.
   See <doc:LimitsAndGuards>.
 
 ## The rest of a result

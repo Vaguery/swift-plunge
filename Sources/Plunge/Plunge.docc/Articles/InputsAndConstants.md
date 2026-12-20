@@ -51,6 +51,9 @@ under its slot number: input 0 under key 0, input 1 under key 1. A program can
 then reach an input through the binding instructions, and can compute which
 input to read. See <doc:Variables>.
 
+`k .inputNth` reads input k directly, with k taken from `.int` and clamped to
+the inputs the run binds, and `k .constantNth` does the same for the constants.
+
 ## Declaring a problem's inputs
 
 A ``RunnerConfiguration`` can declare a problem's inputs, in slot order, as
@@ -68,7 +71,7 @@ let configuration = RunnerConfiguration(inputSlots: [
 training case that binds an undeclared input, or a value that doesn't rest on
 the declared stack, and returns an ``InputMismatch`` for each such input. A run
 leaves a refused input unbound, so `.inputN` reports it missing. Under this
-configuration, `configuration.signature(of: .input0)` says that `.input0` gives
+configuration, `configuration.signature(of: .input(0))` says that `.input0` gives
 an int, where the language alone can't say. Declaring nothing, the default,
 allows any input of any type.
 

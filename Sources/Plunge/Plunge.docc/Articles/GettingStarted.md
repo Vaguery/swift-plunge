@@ -41,13 +41,13 @@ This program squares its input: it pushes the input twice and multiplies.
 import Plunge
 
 let square = Individual(id: "square", program: program {
-    PushInstruction.input0
-    PushInstruction.input0
+    PushInstruction.input(0)
+    PushInstruction.input(0)
     PushInstruction.intMultiply
 })
 let cases = [
-    TrainingCase(id: "three", inputs: [.input0: IntItem(3)]),
-    TrainingCase(id: "minus five", inputs: [.input0: IntItem(-5)]),
+    TrainingCase(id: "three", inputs: [.input(0): IntItem(3)]),
+    TrainingCase(id: "minus five", inputs: [.input(0): IntItem(-5)]),
 ]
 
 let runner = Runner(configuration: RunnerConfiguration(recorders: [
@@ -98,12 +98,13 @@ Change the program to multiply before it has pushed anything:
 ```swift
 program {
     PushInstruction.intMultiply
-    PushInstruction.input0
+    PushInstruction.input(0)
 }
 ```
 
 Nothing crashes and nothing throws. `.intMultiply` finds no ints, leaves an
-error on the `.error` stack, and the run goes on to push the input. The answer
+error on the `.error` stack, is set aside on `.function` as a function waiting
+for its arguments, and the run goes on to push the input. The answer
 recorded is the input itself. This is the central idea of Push: every program
 runs. To see what went wrong, add a recorder for the errors:
 

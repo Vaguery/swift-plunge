@@ -118,6 +118,38 @@ reaches its step limit. `.execK` and `.execS` are the K and S combinators of
 combinatory logic, over code blocks: `( a ) ( b ) .execK` runs a and drops b,
 and `( a ) ( b ) ( c ) .execS` runs a, c, b, then c again.
 
+## The rest of the program
+
+`.exec` holds what is about to run, and is not a place to keep arguments. No
+instruction takes an item from it or rearranges it. A program can ask how much
+of itself is left, with `.execStackDepth` and `.execStackIsEmpty`, and it can
+stop, with `.execFlush`, which empties `.exec`. To copy, drop or reorder code
+that has not run yet, a program does it to a code block on `.code`, and then
+runs that.
+
+## Stored code
+
+A run has ten numbered slots, apart from every stack, for code it wants to keep
+and call. They are called ADFs, after the *automatically defined functions* of
+genetic programming. Each holds one item, and all ten are empty when a run
+starts.
+
+- **Storing.** `x k .codeStore` puts the top code block in slot k, replacing
+  what was there. `.functionStore`, `.bindingStore` and `.iteratorStore` store
+  the top item of their own stacks. A slot number out of range is clamped.
+- **Calling.** `.adf0` to `.adf9` each run one slot by name, and `k .codeCall`
+  runs slot k. What that means depends on what the slot holds: a code block's
+  contents run; a function is applied, taking its arguments from the stacks; a
+  binding's value runs, and its key goes onto `.int`; an iterator runs one pass
+  and stays in the slot, advanced, so a stored iterator is a generator; any
+  other value is pushed. The slot keeps what it holds, so it can be called
+  again, and a call can call itself until the step limit ends it.
+- **Reading.** `k .codeLoad` pushes a copy of what slot k holds onto `.code`, as
+  data.
+
+Calling or reading an empty slot is a miss. A function applied in a sandbox
+sees every slot empty.
+
 ## Code blocks as functions
 
 `.codePushAllFunctions` turns a code block into the functions its pushes

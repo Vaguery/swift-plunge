@@ -97,8 +97,8 @@ A run ends in one of three ways:
 
 Along the way, every result is checked against the size limits before it is
 pushed, and one that is too large is replaced by a ``ErrorKind/sizeRefusal``
-error. Some instructions (map, filter and reduce, `.vecFromIterator`,
-`.codePushAllFunctions`) run code in a *sandbox*, a separate interpreter of
+error. Some instructions (those that apply a function, such as map, filter and
+reduce; `.vecFromIterator`; `.codePushAllFunctions`) run code in a *sandbox*, a separate interpreter of
 their own, and every step a sandbox takes counts against the run's own step
 limit. <doc:LimitsAndGuards> describes each limit, its default, and where the
 number came from.

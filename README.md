@@ -30,6 +30,11 @@ somewhat, and to permit some useful new features.
   collects errors, and `.print` collects whatever the program prints.
 - **Every program runs.** Missing arguments, bad values and size limits produce
   error items, never runtime crashes. Integer arithmetic refuses rather than overflowing.
+- **Collections worked on whole.** Arithmetic, comparisons and conversions each
+  have forms for every element of a vector or string, and masks and vectors of
+  positions are ordinary values, so much that would be a loop is one instruction.
+- **Functions for free.** An instruction short of arguments becomes a function,
+  which map, filter, fold and the other function instructions can apply later.
 - **Bounded.** Steps, stack depths, collection sizes, code size and total memory
   are all limited, so every run ends.
 - **Results explain themselves.** With provenance recording on, every item carries
@@ -47,11 +52,11 @@ somewhat, and to permit some useful new features.
 import Plunge
 
 let square = Individual(id: "square", program: program {
-    PushInstruction.input0
-    PushInstruction.input0
+    PushInstruction.input(0)
+    PushInstruction.input(0)
     PushInstruction.intMultiply
 })
-let cases = [TrainingCase(id: "three", inputs: [.input0: IntItem(3)])]
+let cases = [TrainingCase(id: "three", inputs: [.input(0): IntItem(3)])]
 
 let runner = Runner(configuration: RunnerConfiguration(recorders: [
     RecorderSpec("answer", observing: .top(.int), keeping: .finalOnly)

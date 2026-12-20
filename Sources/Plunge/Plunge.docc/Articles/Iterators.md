@@ -16,8 +16,8 @@ over the elements of a vector, a string or a code block one at a time.
 
 An item on `.iterator` describes a loop:
 
-- a **source**: a range of ints, a string, a vector, a code block, or an item to
-  repeat;
+- a **source**: a range of ints, a string, a vector, a code block, an item to
+  repeat, or a function to apply (below);
 - a **cursor**: how many passes it has taken;
 - a **body**: an optional code block to run on each pass;
 - whether it **emits**: pushes each element (a number of the range, an element
@@ -67,14 +67,33 @@ type.
 sandbox, so the body sees only its own element. <doc:Functions> compares this
 way of mapping with the function instructions.
 
+## Iterators that apply a function
+
+Three kinds of iterator make their values, where the others only hand over
+what a collection holds. Each takes the topmost function on `.function` that
+fits (<doc:Functions>), and each pass applies it once, in a sandbox:
+
+- `x .iteratorUnfolding` emits x, f(x), f(f(x)), … with no end of its own: a
+  generator. Give it an end, or step it by hand.
+- `v .iteratorMapping` emits f(v[0]), f(v[1]), … for a vector or string v.
+- `v .iteratorReducing` emits the running fold: v[0], f(v[0], v[1]), and so on.
+
+A fourth needs no function: `v .vecIntPairs`, with one for each vector type,
+emits every pair of v's elements, each as a vector of two.
+
+They are built unplayed, so nothing is computed until something plays, steps
+or collects them. `.functionOrbit` and `.functionIterate` do the work of an
+unfolding iterator in one instruction, where the whole orbit or only its last
+value is wanted at once.
+
 ## Controlling a loop
 
 Because a loop is an item, a program can work on it between passes:
 
 - `.iteratorStep` takes a single pass;
 - `.iteratorPopState` skips a pass;
-- the `.iteratorPeek…` instructions read its start, end, stride, body and laps
-  without disturbing it;
+- the `.iteratorPeek…` instructions read its start, end, stride, body, laps
+  and step function without disturbing it;
 - the `.iteratorSet…` instructions change its start, end, cursor, depth and
   laps;
 - `.iteratorRestart` rewinds it.
