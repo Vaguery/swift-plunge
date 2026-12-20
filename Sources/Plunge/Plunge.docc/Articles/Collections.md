@@ -30,7 +30,12 @@ number's. Every instruction that gives one int or one double another has such a 
 `.vecIntNegate` and `.vecIntSign`, and for doubles `Negate`, `Sign`, `Sqrt`,
 `Exp`, `Log`, `Floor`, `Ceil` and `Round` (`.vecDoubleCeil`). Each is a map with
 its function already chosen: `.doubleCeil` followed by `v .vecDoubleMap` gives
-the same vector. To compare every element with one
+the same vector. `v k .vecIntMaxInt` keeps the larger of every element and one
+int, and `.vecIntMinInt` the smaller, so `v 0 .vecIntMaxInt` raises every
+negative element to zero; doubles have `.vecDoubleMaxDouble` and
+`.vecDoubleMinDouble`. For the matching elements of two vectors the names end
+in `Pairwise` (`.vecIntMaxPairwise`), since `.vecIntMax` is the one greatest
+element. To compare every element with one
 value, `v k .vecIntGTInt` gives whether each element is greater than k, with
 `.vecIntLTInt` and `.vecIntEqInt`, and the same three for doubles
 (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`). `s c .stringEqChar`

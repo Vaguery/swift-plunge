@@ -7,7 +7,8 @@
 
 /// **A scalar instruction and one instruction that applies it across a
 /// collection**: `.stringFromInt` and `.vecStringFromVecInt`, `.intAdd` and
-/// `.vecIntAdd`, `.charIsDigit` and `.stringIsDigitEach`.
+/// `.vecIntAdd`, `.charIsDigit` and `.stringIsDigitEach`, `.intMax` and
+/// `.vecIntMaxPairwise`.
 ///
 /// The lifted instruction gives, for each element, exactly what the scalar
 /// gives for that element. That makes a lift a rewrite a search can trust: a map
@@ -112,6 +113,8 @@ nonisolated extension Interpreter {
     private static let withScalarLifts: [(PushInstruction, PushInstruction)] = [
         (.intAdd, .vecIntAddInt), (.intSubtract, .vecIntSubtractInt), (.intMultiply, .vecIntMultiplyInt),
         (.intQuot, .vecIntQuotInt), (.intMod, .vecIntModInt),
+        (.intMin, .vecIntMinInt), (.intMax, .vecIntMaxInt),
+        (.doubleMin, .vecDoubleMinDouble), (.doubleMax, .vecDoubleMaxDouble),
         (.doubleAdd, .vecDoubleAddDouble), (.doubleSubtract, .vecDoubleSubtractDouble),
         (.doubleMultiply, .vecDoubleMultiplyDouble), (.doubleDivide, .vecDoubleDivideDouble),
         (.doubleMod, .vecDoubleModDouble),
@@ -125,6 +128,8 @@ nonisolated extension Interpreter {
     private static let pairwiseLifts: [(PushInstruction, PushInstruction)] = [
         (.intAdd, .vecIntAdd), (.intSubtract, .vecIntSubtract), (.intMultiply, .vecIntMultiply),
         (.intQuot, .vecIntQuot), (.intMod, .vecIntMod),
+        (.intMin, .vecIntMinPairwise), (.intMax, .vecIntMaxPairwise),
+        (.doubleMin, .vecDoubleMinPairwise), (.doubleMax, .vecDoubleMaxPairwise),
         (.doubleAdd, .vecDoubleAdd), (.doubleSubtract, .vecDoubleSubtract),
         (.doubleMultiply, .vecDoubleMultiply), (.doubleDivide, .vecDoubleDivide), (.doubleMod, .vecDoubleMod),
         (.boolAnd, .vecBoolAnd), (.boolOr, .vecBoolOr), (.boolXor, .vecBoolXor),

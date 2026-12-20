@@ -417,6 +417,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // A quotient and its remainder from one division (2026-12-20)
     case intDivMod, doubleDivMod
 
+    // The smaller or the larger of every element and one scalar, or of two vectors' elements (2026-12-20)
+    case vecIntMinInt, vecIntMaxInt, vecDoubleMinDouble, vecDoubleMaxDouble,
+         vecIntMinPairwise, vecIntMaxPairwise, vecDoubleMinPairwise, vecDoubleMaxPairwise
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
