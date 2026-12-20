@@ -440,6 +440,11 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolIsSubsetBag, vecIntIsSubsetBag, vecDoubleIsSubsetBag, vecStringIsSubsetBag,
          stringIsSubsetBag, codeIsSubsetBag
 
+    // Tests of a whole collection (2026-12-20): every element the first, no value twice, in ascending order
+    case vecBoolAllEqual, vecIntAllEqual, vecDoubleAllEqual, vecStringAllEqual, stringAllEqual,
+         vecBoolIsDistinct, vecIntIsDistinct, vecDoubleIsDistinct, vecStringIsDistinct, stringIsDistinct,
+         vecBoolIsSorted, vecIntIsSorted, vecDoubleIsSorted, vecStringIsSorted, stringIsSorted
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

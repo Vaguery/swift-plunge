@@ -11,6 +11,7 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 | `.vecDoubleAbs` | Takes the absolute value of every element of a vector of doubles; refuses a non-finite element, naming the index. | `vecDouble` | `vecDouble`; may refuse |
 | `.vecDoubleAdd` | Adds element by element: `a b .vecDoubleAdd` gives a[i] and b[i] combined, where b is the top vector of doubles and a the first one below it of the same length (a miss if there is none); refuses a result that is not finite, naming the index. | `vecDouble`, the topmost fitting `vecDouble` | `vecDouble`; may refuse |
 | `.vecDoubleAddDouble` | Adds every element and one double: `v k .vecDoubleAddDouble` gives v[i] + k for each element, where v is the top vector of doubles and k the top double; refuses a result that is not finite, naming the index. | `vecDouble`, `double` | `vecDouble`; may refuse |
+| `.vecDoubleAllEqual` | Tells whether every element of a vector of doubles equals the first, leaving the vector of doubles; true for an empty one and for one element. | `vecDouble` (read) | `bool` |
 | `.vecDoubleAllWhere` | Tells whether every element of a vector of doubles (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of doubles; refuses when none fits, filler runs short or steps run out. | `vecDouble` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecDoubleButLast` | Drops the last element; an empty vector stays empty. | `vecDouble` | `vecDouble` |
 | `.vecDoubleCeil` | Rounds up every element of a vector of doubles; refuses a non-finite element, naming the index. | `vecDouble` | `vecDouble`; may refuse |
@@ -68,6 +69,8 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 | `.vecDoubleInterleave` | Interleaves: `a b .vecDoubleInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecDouble`, `vecDouble` | `vecDouble` |
 | `.vecDoubleIntersect` | Filters: `a b .vecDoubleIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecDouble`, `vecDouble` | `vecDouble` |
 | `.vecDoubleIntersectBag` | Keeps one for one: `a b .vecDoubleIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecDouble`, `vecDouble` | `vecDouble` |
+| `.vecDoubleIsDistinct` | Tells whether no value occurs twice in a vector of doubles, leaving the vector of doubles; true for an empty one and for one element. | `vecDouble` (read) | `bool` |
+| `.vecDoubleIsSorted` | Tells whether a vector of doubles is in ascending order (NaN after every number), equal neighbors allowed, leaving the vector of doubles; true for an empty one and for one element. | `vecDouble` (read) | `bool` |
 | `.vecDoubleIsSubset` | Tells whether every element of a occurs in b: `a b .vecDoubleIsSubset`, leaving both. | `vecDouble` (read), `vecDouble` (read) | `bool` |
 | `.vecDoubleIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecDoubleIsSubsetBag`, leaving both. | `vecDouble` (read), `vecDouble` (read) | `bool` |
 | `.vecDoubleItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecDouble` (read) | `bool` |

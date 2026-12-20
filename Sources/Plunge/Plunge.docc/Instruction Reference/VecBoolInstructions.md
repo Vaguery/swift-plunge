@@ -8,6 +8,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecBoolAllEqual` | Tells whether every element of a vector of bools equals the first, leaving the vector of bools; true for an empty one and for one element. | `vecBool` (read) | `bool` |
 | `.vecBoolAllWhere` | Tells whether every element of a vector of bools (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of bools; refuses when none fits, filler runs short or steps run out. | `vecBool` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecBoolAnd` | Ands element by element: `a b .vecBoolAnd` gives a[i] ∧ b[i], where b is the top vector and a the first one below it of the same length (a miss if there is none). | `vecBool`, the topmost fitting `vecBool` | `vecBool` |
 | `.vecBoolAndBool` | Ands every element with one bool: `v k .vecBoolAndBool` gives v[i] ∧ k for each element, where v is the top vector of bools and k the top bool. | `vecBool`, `bool` | `vecBool` |
@@ -53,6 +54,8 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolInterleave` | Interleaves: `a b .vecBoolInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolIntersect` | Filters: `a b .vecBoolIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolIntersectBag` | Keeps one for one: `a b .vecBoolIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecBool`, `vecBool` | `vecBool` |
+| `.vecBoolIsDistinct` | Tells whether no value occurs twice in a vector of bools, leaving the vector of bools; true for an empty one and for one element. | `vecBool` (read) | `bool` |
+| `.vecBoolIsSorted` | Tells whether a vector of bools is in ascending order (false before true), equal neighbors allowed, leaving the vector of bools; true for an empty one and for one element. | `vecBool` (read) | `bool` |
 | `.vecBoolIsSubset` | Tells whether every element of a occurs in b: `a b .vecBoolIsSubset`, leaving both. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecBoolIsSubsetBag`, leaving both. | `vecBool` (read), `vecBool` (read) | `bool` |
 | `.vecBoolItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecBool` (read) | `bool` |
