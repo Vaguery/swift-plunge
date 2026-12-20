@@ -847,6 +847,12 @@ public nonisolated extension PushInstruction {
     static var vecDoubleReplicateInt: PushInstruction { .named(.vecDoubleReplicateInt) }
     static var vecStringReplicateInt: PushInstruction { .named(.vecStringReplicateInt) }
     static var stringReplicateInt: PushInstruction { .named(.stringReplicateInt) }
+    static var vecBoolOccurrencesOfAll: PushInstruction { .named(.vecBoolOccurrencesOfAll) }
+    static var vecIntOccurrencesOfAll: PushInstruction { .named(.vecIntOccurrencesOfAll) }
+    static var vecDoubleOccurrencesOfAll: PushInstruction { .named(.vecDoubleOccurrencesOfAll) }
+    static var vecStringOccurrencesOfAll: PushInstruction { .named(.vecStringOccurrencesOfAll) }
+    static var stringOccurrencesOfAll: PushInstruction { .named(.stringOccurrencesOfAll) }
+    static var vecIntTally: PushInstruction { .named(.vecIntTally) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

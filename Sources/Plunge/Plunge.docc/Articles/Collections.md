@@ -104,6 +104,15 @@ as `.vecStringIndexOf` refuses one. `t p .vecStringContainsEach` gives whether
 each element of p occurs in t, a mask over p, so `.vecStringKeepWhere` can drop
 the absent ones first. Both leave the table and the probes in place.
 
+`v keys .stringOccurrencesOfAll` counts several values at once: for each element
+of keys, how many times it occurs in v. `"banana"` counted for `"nab"` is
+`[2, 3, 1]`. A key that is absent counts 0, so it never refuses, and the answer
+is as long as the keys whatever v holds. Two counts over the same keys therefore
+line up: the letters two words share, with repeats, are the sum of
+`.vecIntMinPairwise` of their counts over one alphabet. `v .vecIntTally` is the
+count of every number from 0 up to the largest element, with no keys to supply:
+`[2, 0, 2, 2]` tallies to `[1, 0, 3]`. A negative element is not counted.
+
 **The second vector is found, not just taken.** Written `a b .vecIntAdd`, `b`
 is the top vector and `a` is the **first vector below it with the same length**.
 A vector of another length in between is passed over and left where it is:
