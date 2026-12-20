@@ -16,6 +16,11 @@ needs. Its holes are typed, so an instruction looking for something to apply can
 tell which functions on the stack would do the job, and take the first that
 fits.
 
+**Where does the function go?** Functions have a stack of their own, so a
+function can be written anywhere before the instruction that uses it, and the
+other arguments keep their usual order among themselves. The examples here
+write the function first: `.intAdd 10 [1, 2, 3] .vecIntMap`.
+
 A function prints as a signature and a body: `«fn (int) -> int: $0 2 .intAdd»`
 takes one `int` and gives one. The signature lists the holes' stacks, then the
 stack the result lands on, each by its short tag (`str` for `.string`, `dbl` for

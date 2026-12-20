@@ -45,12 +45,17 @@ item of `.exec` and acts on it:
 After each step the recorders in ``RunnerConfiguration/recorders`` take their
 readings (<doc:ObservingARun>), and the interpreter checks its guards.
 
-Because `.exec` is a stack like the others, an instruction can change what the
-program will do next simply by pushing onto it. That is all a control
-instruction is: `.codeDo` pushes a code block's contents onto `.exec`, and a
-loop pushes its body and then whatever will start the next pass.
+The rest of the program is itself on a stack, `.exec`, so an instruction can
+change what the program will do next simply by pushing onto it. That is all a
+control instruction is: `.codeDo` pushes a code block's contents onto `.exec`,
+and a loop pushes its body and then whatever will start the next pass. Pushing
+is the only thing an instruction may do to `.exec`. None takes an item from it
+or rearranges it.
 
 ## How an instruction runs
+
+<doc:ThePushLanguage> shows each of the outcomes below with a small program.
+This section is the same story told from the interpreter's side.
 
 Every instruction declares what it needs, in order:
 
@@ -97,10 +102,10 @@ A run ends in one of three ways:
 
 Along the way, every result is checked against the size limits before it is
 pushed, and one that is too large is replaced by a ``ErrorKind/sizeRefusal``
-error. Some instructions (those that apply a function, such as map, filter and
-reduce; `.vecFromIterator`; `.codePushAllFunctions`) run code in a *sandbox*, a separate interpreter of
-their own, and every step a sandbox takes counts against the run's own step
-limit. <doc:LimitsAndGuards> describes each limit, its default, and where the
+error. Some instructions run code in a *sandbox*, a separate interpreter of
+their own: those that apply a function, such as map, filter and reduce;
+`.vecFromIterator`; and `.codePushAllFunctions`. Every step a sandbox takes
+counts against the run's own step limit. <doc:LimitsAndGuards> describes each limit, its default, and where the
 number came from.
 
 ## Recording provenance

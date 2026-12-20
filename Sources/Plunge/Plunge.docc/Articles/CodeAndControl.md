@@ -45,8 +45,14 @@ A condition is a bool on `.bool`, and the branches are code blocks on `.code`,
 written before the instruction:
 
 ```
-true ( 10 ) ( 20 ) .execIf     →  .int holds 10; the other code block is discarded
+true ( 10 ) ( 20 ) .execIf      →  .int holds 10; the other code block is discarded
+false ( 10 ) ( 20 ) .execIf     →  .int holds 20
 ```
+
+The order to remember: the code block for *true* is written first and the one
+for *false* second, as "then" comes before "else", and the instruction comes
+after both. The bool lives on a different stack, so it can be written anywhere
+before the instruction.
 
 - `.execIf` chooses between two code blocks, and discards the one it doesn't
   run.

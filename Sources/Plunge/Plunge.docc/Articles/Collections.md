@@ -17,6 +17,21 @@ A name written here with an X, as in `.vecXSort`, stands for one instruction for
 each vector type (`.vecIntSort`, `.vecStringSort` and so on). A bare ending such
 as `Rotate` stands for every instruction that ends that way.
 
+**On the order of arguments.** Two rules cover everything on this page, and
+they are the same two as everywhere else in the language:
+
+- When two collections are combined, write them in the order of the operation:
+  `a b .vecIntSubtract` is a − b, element by element. The last one written is
+  on top of the stack.
+- When something chooses from a collection, write the collection first and the
+  chooser last: an index (`v i .vecIntNth`), a mask (`v m .vecIntKeepWhere`), a
+  vector of positions (`v p .vecIntGather`), a vector of counts
+  (`v c .vecIntReplicate`).
+
+A chooser that is a vector (a mask, positions, counts) is only read: the
+instruction takes the collection and leaves the chooser on its stack, ready to
+be used on another collection.
+
 ## Element by element
 
 Many scalar instructions have a form that works on a whole collection. There
