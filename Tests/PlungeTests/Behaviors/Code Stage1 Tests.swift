@@ -4,7 +4,8 @@
 //
 //  Created by Bill Tozier on 7/18/26.
 //
-//  codePair (wrap two) and codeIf (which codeIf duplicated until 2026-11-10).
+//  codePair (wrap two) and codeIf, named execIf until 2026-12-21 (an earlier codeIf
+//  duplicated it until 2026-11-10).
 //
 
 @testable import Plunge
