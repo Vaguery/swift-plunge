@@ -76,9 +76,29 @@ code block is `( )`.
   `OfAll` ends a lookup or a count made for several values at once
   (`.vecIntIndexOfAll`), and `Bag` ends a set operation that counts repeats
   (`.stringDifferenceBag`).
+  `Adjacent` ends the name of an operation on each element and the next one
+  (`.vecIntZipAdjacent`), whose result is one shorter than the collection.
+  `Where` ends the name of an instruction steered by a test: a function's for a
+  search or a cut (`.vecIntFindWhere`, `.vecIntSplitWhere`), a mask's for
+  `KeepWhere` and `SetWhere`.
+  `Start` and `End` say which end of a collection an instruction works at
+  (`.stringPadStart`, `.stringPadEnd`). Left and right are not used: a
+  collection has a first element and a last one.
+  `Is` begins a yes-or-no question (`.vecIntIsSorted`, `.intIsZero`), except
+  where the name already reads as one (`.vecIntAllEqual`, `.vecIntContains`).
+  `Indices` begins the name of an instruction that gives positions as a vector
+  of ints, and what follows says which: `.vecIntIndicesOf` where a value
+  occurs, `.vecIntIndicesByColumn` the order a transpose reads in.
 - When argument order matters, the thing worked on is written first and
   whatever chooses from it last: `v i .vecIntNth`, `v m .vecIntKeepWhere`,
-  `x y b .intChoose`.
+  `x y b .intChoose`. A value to put in is written before the number that says
+  where or how much: `v x m .vecIntSetWhere`, `v x n .vecIntShift`,
+  `v x n .vecIntPadEnd`. A function is written last and found on `.function`:
+  `a b f .vecIntZip`, `v n f .vecIntReduceChunks`.
+- A number that measures a run of elements is the run's length, never how many
+  runs there are: `v n .vecIntChunks`, `v n .vecIntWindows`,
+  `v w .vecIntTranspose` (rows of w elements). A run length below 1 counts
+  as 1.
 - Another interpreter's instruction keeps its own spelling and gets no dot, and
   names its source: `exec_if` (in Clojush and Propeller).
 
