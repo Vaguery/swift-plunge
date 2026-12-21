@@ -72,6 +72,12 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 |---|---|---|---|
 | `.doublePrint` | Moves the top double to `.print`. | `double` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.doubleStore` | Stores the top double in ADF k, replacing what it held: `x k .doubleStore`, k clamped to the slots. | `double`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.double` they are `.doubleDeepDup`, `.doubleDeleteAtDepth`, `.doubleDup`, `.doubleDupItems`, `.doubleDupTimes`, `.doubleFlush`, `.doublePop`, `.doublePopItems`, `.doubleRot`, `.doubleShove`, `.doubleStackDepth`, `.doubleStackIsEmpty`, `.doubleSwap`, `.doubleYank`, `.doubleYankDup`.

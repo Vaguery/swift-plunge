@@ -141,8 +141,16 @@ genetic programming. Each holds one item, and all ten are empty when a run
 starts.
 
 - **Storing.** `x k .codeStore` puts the top code block in slot k, replacing
-  what was there. `.functionStore`, `.bindingStore` and `.iteratorStore` store
-  the top item of their own stacks. A slot number out of range is clamped.
+  what was there. Every other stack that holds something has a store of its
+  own, which takes the top item of that stack: `.functionStore`,
+  `.bindingStore`, `.iteratorStore`, and one for each kind of value
+  (`.intStore`, `.stringStore`, `.vecIntStore` and the rest). A slot number out
+  of range is clamped. The value is written first and the slot number last, so
+  in `x k .intStore`, where both are ints, k is the top int and x is the one
+  below it.
+- **Storing and running at once.** `( X ) k .codeStoreDo` stores a code block
+  in slot k and then runs it. A program can define a fragment at the place it
+  is first used, and call it as `.adfK` from then on.
 - **Calling.** `.adf0` to `.adf9` each run one slot by name, and `k .codeCall`
   runs slot k. What that means depends on what the slot holds: a code block's
   contents run; a function is applied, taking its arguments from the stacks; a
@@ -155,6 +163,10 @@ starts.
 
 Calling or reading an empty slot is a miss. A function applied in a sandbox
 sees every slot empty.
+
+A code block can also be reused without a slot. `.codePeekDo` runs the top code
+block and **leaves it on `.code`**, where `.codeDo` takes it. So the same code
+block can be run again, or handed to something else, without copying it first.
 
 ## Code blocks as functions
 

@@ -149,4 +149,101 @@ struct ADFTests {
             #expect(replay.stacks[.int]!.first?.isEqual(to: item) == true, "\(CodeItem(item.crux()).pretty())")
         }
     }
+
+    // MARK: - A store for every value, a store that runs, a run that keeps (2026-12-21)
+
+    @Test func `a stored value is pushed at each call`() {
+        let text = run([StringItem("hi"), IntItem(3), InstructionItem(.stringStore), InstructionItem(.adf3),
+                        InstructionItem(.adf3)])
+        #expect(text.stacks[.string]!.compactMap { ($0 as? StringItem)?.value } == ["hi", "hi"])
+        #expect(text.adfs[3] is StringItem, "the slot keeps what it held")
+        #expect(errors(text).isEmpty)
+        let vector = run([VecIntItem([1, 2]), IntItem(0), InstructionItem(.vecIntStore), InstructionItem(.adf0)])
+        #expect((vector.stacks[.vecInt]!.first as? VecIntItem)?.value == [1, 2])
+    }
+
+    @Test func `every stack that holds values has a store`() {
+        let values: [(any Item, PushInstruction, PushStack)] = [
+            (BoolItem(true), .boolStore, .bool), (IntItem(7), .intStore, .int),
+            (DoubleItem(1.5), .doubleStore, .double), (CharItem("c"), .charStore, .char),
+            (StringItem("s"), .stringStore, .string), (VecBoolItem([true]), .vecBoolStore, .vecBool),
+            (VecIntItem([1]), .vecIntStore, .vecInt), (VecDoubleItem([1.5]), .vecDoubleStore, .vecDouble),
+            (VecStringItem(["s"]), .vecStringStore, .vecString)
+        ]
+        for (item, store, stack) in values {
+            let inty = run([item, IntItem(2), InstructionItem(store)])
+            #expect(inty.adfs[2]?.pretty() == item.pretty(), "\(store)")
+            #expect(inty.stacks[stack]!.isEmpty, "\(store) takes the value")
+            #expect(inty.stacks[.int]!.isEmpty, "\(store) takes the slot's number")
+            #expect(inty.stacks[.error]!.isEmpty, "\(store)")
+        }
+    }
+
+    /// Written `x k`: the slot's number is the top int, and the value the one below it.
+    @Test func `in an int store the slot is the top int and the value the one below it`() {
+        let inty = run([IntItem(99), IntItem(4), InstructionItem(.intStore), InstructionItem(.adf4)])
+        #expect((inty.adfs[4] as? IntItem)?.value == 99)
+        #expect(ints(inty) == [99], "the 99 came back from slot 4")
+        #expect(inty.adfs[9] == nil, "99 was not taken for the slot")
+    }
+
+    @Test func `a stored value is loaded quoted, as data`() {
+        let inty = run([IntItem(7), IntItem(1), InstructionItem(.intStore), IntItem(1), InstructionItem(.codeLoad)])
+        #expect(inty.stacks[.code]!.first?.pretty() == "( 7 )")
+    }
+
+    @Test func `store do stores the code block and runs it`() {
+        let inty = run([adding, IntItem(5), InstructionItem(.codeStoreDo), InstructionItem(.adf5)])
+        #expect(ints(inty) == [7, 7], "run where it was defined, and again by its slot")
+        #expect(inty.adfs[5] is CodeItem)
+        #expect(inty.stacks[.code]!.isEmpty, "the code block is taken")
+        #expect(errors(inty).isEmpty)
+    }
+
+    @Test func `store do is a dup, a store and a do`() {
+        let one = run([adding, IntItem(5), InstructionItem(.codeStoreDo)])
+        let three = run([adding, InstructionItem(.codeDup), IntItem(5), InstructionItem(.codeStore),
+                         InstructionItem(.codeDo)])
+        #expect(ints(one) == ints(three))
+        #expect(one.adfs[5]?.pretty() == three.adfs[5]?.pretty())
+        #expect(one.stacks[.code]!.count == three.stacks[.code]!.count)
+    }
+
+    @Test func `store do replaces what the slot held, and clamps its number`() {
+        let inty = run([CodeItem([IntItem(1)]), IntItem(0), InstructionItem(.codeStore),
+                        CodeItem([IntItem(2)]), IntItem(-6), InstructionItem(.codeStoreDo), InstructionItem(.adf0)])
+        #expect(ints(inty) == [2, 2], "the first code block never ran, and slot 0 holds the second")
+    }
+
+    @Test func `peek do runs the top code block and leaves it`() {
+        let inty = run([adding, InstructionItem(.codePeekDo), InstructionItem(.codePeekDo)])
+        #expect(ints(inty) == [7, 7])
+        #expect(inty.stacks[.code]!.first?.pretty() == adding.pretty(), "still there, to run again")
+        #expect(inty.stacks[.code]!.count == 1)
+        #expect(errors(inty).isEmpty)
+    }
+
+    @Test func `peek do is a dup and a do`() {
+        let one = run([adding, InstructionItem(.codePeekDo)])
+        let two = run([adding, InstructionItem(.codeDup), InstructionItem(.codeDo)])
+        #expect(ints(one) == ints(two))
+        #expect(one.stacks[.code]!.map { $0.pretty() } == two.stacks[.code]!.map { $0.pretty() })
+    }
+
+    /// A code block that peeks itself runs again each time, as `.execY` loops.
+    @Test func `a code block that runs itself by peeking goes on until the steps run out`() {
+        let looping = CodeItem([IntItem(1), InstructionItem(.codePeekDo)])
+        let inty = run([looping, InstructionItem(.codePeekDo)], stepLimit: 60)
+        #expect(ints(inty).count > 5 && ints(inty).allSatisfy { $0 == 1 })
+        #expect(inty.stacks[.code]!.count == 1)
+    }
+
+    @Test func `with nothing to run, the two wait as bare functions`() {
+        let peek = run([InstructionItem(.codePeekDo)])
+        #expect(peek.stacks[.function]!.count == 1)
+        let store = run([adding, InstructionItem(.codeStoreDo)])
+        #expect(store.stacks[.function]!.count == 1, "no number for the slot")
+        #expect(store.stacks[.code]!.count == 1, "nothing is taken")
+        #expect(ints(store).isEmpty, "and nothing ran")
+    }
 }

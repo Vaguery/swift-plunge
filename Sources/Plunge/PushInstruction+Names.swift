@@ -720,6 +720,17 @@ public nonisolated extension PushInstruction {
     static var functionStore: PushInstruction { .named(.functionStore) }
     static var bindingStore: PushInstruction { .named(.bindingStore) }
     static var iteratorStore: PushInstruction { .named(.iteratorStore) }
+    static var boolStore: PushInstruction { .named(.boolStore) }
+    static var intStore: PushInstruction { .named(.intStore) }
+    static var doubleStore: PushInstruction { .named(.doubleStore) }
+    static var charStore: PushInstruction { .named(.charStore) }
+    static var stringStore: PushInstruction { .named(.stringStore) }
+    static var vecBoolStore: PushInstruction { .named(.vecBoolStore) }
+    static var vecIntStore: PushInstruction { .named(.vecIntStore) }
+    static var vecDoubleStore: PushInstruction { .named(.vecDoubleStore) }
+    static var vecStringStore: PushInstruction { .named(.vecStringStore) }
+    static var codeStoreDo: PushInstruction { .named(.codeStoreDo) }
+    static var codePeekDo: PushInstruction { .named(.codePeekDo) }
     static var bindingRekey: PushInstruction { .named(.bindingRekey) }
     static var bindingScope: PushInstruction { .named(.bindingScope) }
     static var bindingQuote: PushInstruction { .named(.bindingQuote) }

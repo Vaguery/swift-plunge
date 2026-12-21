@@ -111,6 +111,8 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | `.codeIterateDo` | Loops: `x b .codeIterateDo` runs code block b once per point of code block x, root first, also running each point; b ends on `.code`. | `code`, `code` | the rest of the program |
 | `.codeIterateEmit` | Loops: `x b .codeIterateEmit` runs code block b once per point of code block x, root first, pushing each point as it is (an instruction runs); b ends on `.code`. | `code`, `code` | the rest of the program |
 | `.codeIterateRoot` | Loops: `x b .codeIterateRoot` runs code block b once per root item of code block x, pushing each item to its stack (an instruction runs); b ends on `.code`. | `code`, `code` | the rest of the program |
+| `.codePeekDo` | Runs the top code block and leaves it on `.code`: `.codeDo` without taking its argument. | `code` (read) | the rest of the program |
+| `.codeStoreDo` | Stores a code block in ADF k and runs it: `( X ) k .codeStoreDo`, k clamped to the slots, replaces what the slot held and then runs the code block as `.codeDo` would. | `code`, `int` | the rest of the program |
 | `.codeWith` | Binds a copy of the code block under the body to a fresh key, runs a body code block from `.code` with the key on `.int`, then removes the binding. | `code`, `code` (read) | the rest of the program |
 
 ## Output

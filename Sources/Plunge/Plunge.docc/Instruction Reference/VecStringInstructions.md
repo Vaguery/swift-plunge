@@ -159,6 +159,12 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 |---|---|---|---|
 | `.vecStringPrint` | Moves the top vector of strings to `.print`. | `vecString` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.vecStringStore` | Stores the top vector of strings in ADF k, replacing what it held: `x k .vecStringStore`, k clamped to the slots. | `vecString`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.vecString` they are `.vecStringDeepDup`, `.vecStringDeleteAtDepth`, `.vecStringDup`, `.vecStringDupItems`, `.vecStringDupTimes`, `.vecStringFlush`, `.vecStringPop`, `.vecStringPopItems`, `.vecStringRot`, `.vecStringShove`, `.vecStringStackDepth`, `.vecStringStackIsEmpty`, `.vecStringSwap`, `.vecStringYank`, `.vecStringYankDup`.

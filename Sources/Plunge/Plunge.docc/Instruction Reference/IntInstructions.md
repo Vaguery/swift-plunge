@@ -64,6 +64,12 @@ The `.int` stack holds 64-bit signed integers. Arithmetic never wraps: a result 
 |---|---|---|---|
 | `.intPrint` | Moves the top int to `.print`. | `int` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.intStore` | Stores the top int in ADF k, replacing what it held: `x k .intStore`, k clamped to the slots; k is the top int and x the one below it. | `int`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.int` they are `.intDeepDup`, `.intDeleteAtDepth`, `.intDup`, `.intDupItems`, `.intDupTimes`, `.intFlush`, `.intPop`, `.intPopItems`, `.intRot`, `.intShove`, `.intStackDepth`, `.intStackIsEmpty`, `.intSwap`, `.intYank`, `.intYankDup`.

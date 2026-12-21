@@ -116,12 +116,14 @@ struct BehaviorClassTests {
                                 // 50 lookups, 10 xRef, bindingFreshKey, 4 derefs, bindingDo, 5 key/depth finders,
                                 // bindingContainsKey, bindingOccurrencesOfKey, functionRef; iteratorRef (the 11th xRef)
                                 // and bindingRun (2026-12-15); inputNth, constantNth and codeLoad (2026-12-15)
-            .control: 58,       // incl. 12 xWith (iteratorWith 2026-12-15) and bindingScope; the 6 function loops;
-                                // the 10 adfK and codeCall (2026-12-15)
+            .control: 60,       // incl. 12 xWith (iteratorWith 2026-12-15) and bindingScope; the 6 function loops;
+                                // the 10 adfK and codeCall (2026-12-15); codeStoreDo and codePeekDo
+                                // (2026-12-21)
             .channel: 13,       // one print for every stack but the channels and `.exec` (2026-11-13:
                                 // printNewline gone, bindingPrint and functionPrint added, execPrint gone)
                                 // (2026-11-13: execQuote, an operation, gone)
-            .storage: 4         // codeStore, functionStore, bindingStore, iteratorStore (2026-12-15)
+            .storage: 13        // codeStore, functionStore, bindingStore, iteratorStore (2026-12-15);
+                                // the 9 stores of the stacks that hold values (2026-12-21)
         ], "\(counts)")
     }
 

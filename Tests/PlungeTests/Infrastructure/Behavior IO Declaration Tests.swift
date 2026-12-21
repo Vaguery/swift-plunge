@@ -238,8 +238,10 @@ struct BehaviorIODeclarationTests {
             // The 13 on a code block's root items (map, 10 conversions, gather, keep), one result each.
             // The 4 rearranging root forms and the 11 codeIsXEach, one result each.
             "one result": 888, "fixed results": 98, "alternatives": 51,
-            "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
-            "positions": 171, "continuation": 64, "printed": 13
+            // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
+            // codeStoreDo and codePeekDo are continuations.
+            "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 13,
+            "positions": 171, "continuation": 66, "printed": 13
         ])
     }
 
