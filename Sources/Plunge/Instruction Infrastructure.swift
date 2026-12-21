@@ -445,6 +445,12 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolIsDistinct, vecIntIsDistinct, vecDoubleIsDistinct, vecStringIsDistinct, stringIsDistinct,
          vecBoolIsSorted, vecIntIsSorted, vecDoubleIsSorted, vecStringIsSorted, stringIsSorted
 
+    // Shift, pad and uninterleave (2026-12-20): `v x n .xShift`, `.xPadStart` and `.xPadEnd`, `v .xUninterleave`
+    case vecBoolShift, vecIntShift, vecDoubleShift, vecStringShift, stringShift,
+         vecBoolPadStart, vecIntPadStart, vecDoublePadStart, vecStringPadStart, stringPadStart,
+         vecBoolPadEnd, vecIntPadEnd, vecDoublePadEnd, vecStringPadEnd, stringPadEnd,
+         vecBoolUninterleave, vecIntUninterleave, vecDoubleUninterleave, vecStringUninterleave, stringUninterleave
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
