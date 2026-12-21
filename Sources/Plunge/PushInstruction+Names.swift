@@ -871,6 +871,21 @@ public nonisolated extension PushInstruction {
     static var vecStringIsSubsetBag: PushInstruction { .named(.vecStringIsSubsetBag) }
     static var stringIsSubsetBag: PushInstruction { .named(.stringIsSubsetBag) }
     static var codeIsSubsetBag: PushInstruction { .named(.codeIsSubsetBag) }
+    static var vecBoolAllEqual: PushInstruction { .named(.vecBoolAllEqual) }
+    static var vecIntAllEqual: PushInstruction { .named(.vecIntAllEqual) }
+    static var vecDoubleAllEqual: PushInstruction { .named(.vecDoubleAllEqual) }
+    static var vecStringAllEqual: PushInstruction { .named(.vecStringAllEqual) }
+    static var stringAllEqual: PushInstruction { .named(.stringAllEqual) }
+    static var vecBoolIsDistinct: PushInstruction { .named(.vecBoolIsDistinct) }
+    static var vecIntIsDistinct: PushInstruction { .named(.vecIntIsDistinct) }
+    static var vecDoubleIsDistinct: PushInstruction { .named(.vecDoubleIsDistinct) }
+    static var vecStringIsDistinct: PushInstruction { .named(.vecStringIsDistinct) }
+    static var stringIsDistinct: PushInstruction { .named(.stringIsDistinct) }
+    static var vecBoolIsSorted: PushInstruction { .named(.vecBoolIsSorted) }
+    static var vecIntIsSorted: PushInstruction { .named(.vecIntIsSorted) }
+    static var vecDoubleIsSorted: PushInstruction { .named(.vecDoubleIsSorted) }
+    static var vecStringIsSorted: PushInstruction { .named(.vecStringIsSorted) }
+    static var stringIsSorted: PushInstruction { .named(.stringIsSorted) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

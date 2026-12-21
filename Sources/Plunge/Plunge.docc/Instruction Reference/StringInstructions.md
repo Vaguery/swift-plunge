@@ -8,6 +8,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.stringAllEqual` | Tells whether every char of a string equals the first, leaving the string; true for an empty one and for one char. | `string` (read) | `bool` |
 | `.stringAllWhere` | Tells whether every element of a string (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the string; refuses when none fits, filler runs short or steps run out. | `string` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.stringAppendComma` | Appends a comma to the end of a string. | `string` | `string` |
 | `.stringAppendNewline` | Appends a newline to the end of a string. | `string` | `string` |
@@ -64,8 +65,10 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringIntersect` | Filters: `a b .stringIntersect` keeps the chars of a that also occur in b, in a's order, repeats included. | `string`, `string` | `string` |
 | `.stringIntersectBag` | Keeps one for one: `a b .stringIntersectBag` keeps a char of a once for each time it occurs in b, the first occurrences kept, in a's order. | `string`, `string` | `string` |
 | `.stringIsDigitEach` | Pushes whether each char of a string stands for a whole number, in any script, as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
+| `.stringIsDistinct` | Tells whether no char occurs twice in a string, leaving the string; true for an empty one and for one char. | `string` (read) | `bool` |
 | `.stringIsLetterEach` | Pushes whether each char of a string is a letter, in any script, as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
 | `.stringIsLowerEach` | Pushes whether each char of a string is lowercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |
+| `.stringIsSorted` | Tells whether a string's chars are in ascending Unicode order, equal neighbors allowed, leaving the string; true for an empty one and for one char. | `string` (read) | `bool` |
 | `.stringIsSubset` | Tells whether every char of a occurs in b: `a b .stringIsSubset`, leaving both. | `string` (read), `string` (read) | `bool` |
 | `.stringIsSubsetBag` | Tells whether no char occurs more often in a than in b: `a b .stringIsSubsetBag`, leaving both. | `string` (read), `string` (read) | `bool` |
 | `.stringIsUpperEach` | Pushes whether each char of a string is uppercase (a char with no case is not), as a vector of bools, leaving the string. | `string` (read) | `vecBool` |

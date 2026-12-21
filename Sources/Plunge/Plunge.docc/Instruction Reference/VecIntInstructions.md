@@ -11,6 +11,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntAbs` | Takes the absolute value of every element of a vector of ints; refuses when one is the most negative int, whose absolute value overflows, naming the index. | `vecInt` | `vecInt`; may refuse |
 | `.vecIntAdd` | Adds element by element: `a b .vecIntAdd` gives a[i] and b[i] combined, where b is the top vector of ints and a the first one below it of the same length (a miss if there is none); refuses on overflow, naming the index. | `vecInt`, the topmost fitting `vecInt` | `vecInt`; may refuse |
 | `.vecIntAddInt` | Adds every element and one int: `v k .vecIntAddInt` gives v[i] + k for each element, where v is the top vector of ints and k the top int; refuses on overflow, naming the index. | `vecInt`, `int` | `vecInt`; may refuse |
+| `.vecIntAllEqual` | Tells whether every element of a vector of ints equals the first, leaving the vector of ints; true for an empty one and for one element. | `vecInt` (read) | `bool` |
 | `.vecIntAllWhere` | Tells whether every element of a vector of ints (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of ints; refuses when none fits, filler runs short or steps run out. | `vecInt` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecIntButLast` | Drops the last element; an empty vector stays empty. | `vecInt` | `vecInt` |
 | `.vecIntChoose` | Chooses between two vectors of ints by a bool: `x y b .vecIntChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecInt`, `vecInt` | `vecInt` |
@@ -64,6 +65,8 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntInterleave` | Interleaves: `a b .vecIntInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIntersect` | Filters: `a b .vecIntIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntIntersectBag` | Keeps one for one: `a b .vecIntIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecInt`, `vecInt` | `vecInt` |
+| `.vecIntIsDistinct` | Tells whether no value occurs twice in a vector of ints, leaving the vector of ints; true for an empty one and for one element. | `vecInt` (read) | `bool` |
+| `.vecIntIsSorted` | Tells whether a vector of ints is in ascending order, equal neighbors allowed, leaving the vector of ints; true for an empty one and for one element. | `vecInt` (read) | `bool` |
 | `.vecIntIsSubset` | Tells whether every element of a occurs in b: `a b .vecIntIsSubset`, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecIntIsSubsetBag`, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecInt` (read) | `bool` |

@@ -8,6 +8,7 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecStringAllEqual` | Tells whether every element of a vector of strings equals the first, leaving the vector of strings; true for an empty one and for one element. | `vecString` (read) | `bool` |
 | `.vecStringAllWhere` | Tells whether every element of a vector of strings (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of strings; refuses when none fits, filler runs short or steps run out. | `vecString` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecStringButLast` | Drops the last element; an empty vector stays empty. | `vecString` | `vecString` |
 | `.vecStringChoose` | Chooses between two vectors of strings by a bool: `x y b .vecStringChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecString`, `vecString` | `vecString` |
@@ -61,6 +62,8 @@ The `.vecString` stack holds vectors of strings: words, lines and lists of names
 | `.vecStringInterleave` | Interleaves: `a b .vecStringInterleave` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `vecString`, `vecString` | `vecString` |
 | `.vecStringIntersect` | Filters: `a b .vecStringIntersect` keeps the elements of a that also occur in b, in a's order, repeats included. | `vecString`, `vecString` | `vecString` |
 | `.vecStringIntersectBag` | Keeps one for one: `a b .vecStringIntersectBag` keeps an element of a once for each time it occurs in b, the first occurrences kept, in a's order. | `vecString`, `vecString` | `vecString` |
+| `.vecStringIsDistinct` | Tells whether no value occurs twice in a vector of strings, leaving the vector of strings; true for an empty one and for one element. | `vecString` (read) | `bool` |
+| `.vecStringIsSorted` | Tells whether a vector of strings is in ascending order (Unicode order), equal neighbors allowed, leaving the vector of strings; true for an empty one and for one element. | `vecString` (read) | `bool` |
 | `.vecStringIsSubset` | Tells whether every element of a occurs in b: `a b .vecStringIsSubset`, leaving both. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringIsSubsetBag` | Tells whether no element occurs more often in a than in b: `a b .vecStringIsSubsetBag`, leaving both. | `vecString` (read), `vecString` (read) | `bool` |
 | `.vecStringItemIsEmpty` | Tells whether the vector has no elements, leaving it. | `vecString` (read) | `bool` |

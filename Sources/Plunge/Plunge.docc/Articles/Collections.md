@@ -230,6 +230,21 @@ vector replays as the element that went in.
   `a b .stringIsSubsetBag` tells whether no char occurs more often in a than in
   b: whether b has the letters to spell a.
 
+## Questions about a whole collection
+
+Three instructions ask a yes-or-no question about a collection and leave it
+where it was. Each has a form for the four vectors and for strings.
+
+- `.vecIntAllEqual`: is every element the same as the first?
+- `.vecIntIsDistinct`: does no value occur twice? This is true exactly when
+  `.vecIntDistinct` would remove nothing.
+- `.vecIntIsSorted`: is it in ascending order? Equal neighbors are allowed, so
+  `[1, 2, 2, 3]` is sorted. This is true exactly when `.vecIntSort` would change
+  nothing. For strictly ascending, ask `IsSorted` and `IsDistinct` both.
+
+An empty collection passes all three, and so does one with a single element:
+there is no pair of elements to fail on.
+
 ## Ranges, digits and conversions
 
 - `a b .vecIntRange` counts from a toward b, leaving b out: `2 5` gives
