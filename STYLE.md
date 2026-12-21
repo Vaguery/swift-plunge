@@ -76,11 +76,13 @@ code block is `( )`.
   `OfAll` ends a lookup or a count made for several values at once
   (`.vecIntIndexOfAll`), and `Bag` ends a set operation that counts repeats
   (`.stringDifferenceBag`).
-  `Adjacent` ends the name of an operation on each element and the next one
-  (`.vecIntZipAdjacent`), whose result is one shorter than the collection.
+  `Adjacent` marks an operation on each element and the next one
+  (`.vecIntZipAdjacent`, `.vecIntAdjacentDifferences`), whose result is one
+  shorter than the collection.
   `Where` ends the name of an instruction steered by a test: a function's for a
   search or a cut (`.vecIntFindWhere`, `.vecIntSplitWhere`), a mask's for
-  `KeepWhere` and `SetWhere`.
+  `KeepWhere` and `SetWhere`. The split by a mask is `.vecIntSplitAt`, since
+  `SplitWhere` is the split by a function.
   `Start` and `End` say which end of a collection an instruction works at
   (`.stringPadStart`, `.stringPadEnd`). Left and right are not used: a
   collection has a first element and a last one.

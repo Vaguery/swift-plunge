@@ -31,6 +31,10 @@
 //  the result is an empty collection of the function's output type. A result
 //  over the size limit is refused before the function is applied at all.
 //
+//  Two more follow from those (2026-12-20), each described where it is built:
+//  `seed v n .vecIntFoldChunks`, the fold of each run from a seed, and
+//  `.functionOuter`, every pair from two collections of any two types.
+//
 //  An application with no result keeps the running value in `ReduceChunks`, as
 //  reduce's does, and passes a[i] through in `Outer`, as zip's does.
 //
@@ -104,13 +108,18 @@ nonisolated extension Interpreter {
     /// `Outer`'s body: `a` is the top collection (written second), the one below
     /// it (written first) and the function.
     static func outer(_ instruction: PushInstruction, _ a: [any Item], _ context: ReadContext) -> [Router] {
-        let app: Application
         switch application(.zip, a, context) {
         case .failure(let why): return refusal(instruction, why, context)
-        case .success(let ready): app = ready
+        case .success(let app): return everyPair(instruction, app, rows: a[1], columns: a[0], context)
         }
-        let (rows, columns) = (elements(of: a[1], context.recording).items,
-                               elements(of: a[0], context.recording).items)
+    }
+
+    /// `app` of every element of `rows` with every element of `columns`, row by
+    /// row, collected as map's results are.
+    static func everyPair(_ instruction: PushInstruction, _ app: Application, rows first: any Item,
+                          columns second: any Item, _ context: ReadContext) -> [Router] {
+        let (rows, columns) = (elements(of: first, context.recording).items,
+                               elements(of: second, context.recording).items)
         let (count, overflowed) = rows.count.multipliedReportingOverflow(by: columns.count)
         guard !overflowed, count <= IteratorItem.collectionLimit else {
             return refusal(instruction, Refusal(
@@ -118,7 +127,7 @@ nonisolated extension Interpreter {
                 kind: .sizeRefusal), context)
         }
         let call = { (stack: PushStack) in
-            context.recording(app.recorded(instruction, collections: [a[1], a[0]], producing: stack))
+            context.recording(app.recorded(instruction, collections: [first, second], producing: stack))
         }
         // No pairs: empty, of the type a full result would be.
         if count == 0, let made = app.function.output, let stack = collectionStack[made],
@@ -144,6 +153,126 @@ nonisolated extension Interpreter {
         return [Router(stack, output)]
     }
 
+    // MARK: - Every pair, of two types
+    //
+    // `.functionOuter` (2026-12-20) is to `Outer` what `.functionZip` is to
+    // `Zip`: the function's first two holes of an element type name the two
+    // collections' stacks, so the two may be of different types. The first
+    // hole's collection gives the rows. Each is the top of its own stack, since
+    // nothing is matched by length. Of one type it is that type's `Outer`:
+    // written `a b f`, b the top and a the next one below it, a in the first hole.
+
+    static let functionOuter_Behavior: Behavior = {
+        let pairing: Requirement = .takesFirst(.function) { candidate, _ in zipHoles(of: candidate) != nil }
+        let first: Requirement = .takesFirstChosen(
+            among: zipCollections,
+            choosing: { resolved in zipHoles(of: resolved[0]).flatMap { collectionStack[$0.first] } },
+            matching: { _, _ in true })
+        let second: Requirement = .takesFirstChosen(
+            among: zipCollections,
+            choosing: { resolved in zipHoles(of: resolved[0]).flatMap { collectionStack[$0.second] } },
+            matching: { _, _ in true })
+        return Behavior(.functionOuter, requires: [pairing, first, second], tags: [.fallible],
+                        behaviorClass: .operation, body: .applying { a, context in
+            let function = asFunction(a[0])
+            let holes = zipHoles(function)!
+            // Of one type the top is written second, as `.vecXOuter` has it.
+            let oneType = holes.first == holes.second
+            let (rows, columns) = oneType ? (a[2], a[1]) : (a[1], a[2])
+            let binding: [PushStack: Int] = oneType ? [holes.first: 2] : [holes.first: 1, holes.second: 1]
+            switch prepare(function, binding: binding, context) {
+            case .failure(let why): return refusal(.functionOuter, why, context)
+            case .success(let app): return everyPair(.functionOuter, app, rows: rows, columns: columns, context)
+            }
+        }, produces: mapResults, observes: fillerStacks)
+        .described("Applies a function to every pair from two collections, with the topmost function on "
+                   + "`.function` that fits, its first two holes of an element type (bool, int, double, string, "
+                   + "char) naming the collections' stacks. Each collection is the top of its own stack; of one "
+                   + "type, `a b f .functionOuter` is as `a b f .vecXOuter`. Gives f of every element of the "
+                   + "first hole's collection with every element of the second's, row by row, collected; either "
+                   + "one empty gives an empty collection of the function's output type; refuses a result over "
+                   + "the size limit, or when no function fits, filler runs short, results are mixed or steps "
+                   + "run out.")
+    }()
+
+    // MARK: - A seeded fold of each run
+    //
+    // `seed v n .vecIntFoldChunks` (2026-12-20) is to `ReduceChunks` what `Fold`
+    // is to `Reduce`: every run of n elements is folded from the seed, so the
+    // values may be of another type than the elements. **One seed serves every
+    // run** (the maintainer's ruling, 2026-12-20). The function is found as
+    // `Fold` finds its own, with one more condition: its output must be a value
+    // a collection holds, since there is one for each run. The seed is taken
+    // from the stack of that output. With `.int` for both, n is the top int and
+    // the seed the one below it.
+
+    static func foldChunksBehavior(_ instruction: PushInstruction, over collection: PushStack) -> Behavior {
+        let element = elementStack[collection]!
+        let folding: Requirement = .takesFirst(.function) { candidate, _ in
+            maybeFunction(candidate).map {
+                fitsFold($0, over: element) && collectableStacks.contains($0.output!)
+            } == true
+        }
+        // Resolved after the collection, the run length and the function.
+        let seed: [Requirement] = holeSourceStacks.map { stack in
+            .takesMany(stack) { maybeFunction($0[2])?.output == stack ? 1 : 0 }
+        }
+        return Behavior(instruction, requires: [.takes(collection), .takes(.int), folding] + seed,
+                        tags: [.fallible], behaviorClass: .operation,
+                        body: .applying { a, context in foldChunks(instruction, a, context) },
+                        produces: mapResults, observes: fillerStacks)
+        .described("Folds each run from a seed: `seed v n .\(instruction)` takes the topmost function on "
+                   + "`.function` that fits (a hole of its own output's type for the running value, the first "
+                   + "such, a \(element) hole for the element, and an output a collection holds) and a seed from "
+                   + "its output's stack, and folds it over each run of n consecutive elements of v from that "
+                   + "seed, one value for each run; n below 1 counts as 1, and an empty one gives an empty "
+                   + "collection of the function's output type; refuses when none fits, filler runs short or "
+                   + "steps run out.")
+    }
+
+    /// `FoldChunks`' body: `a` is the collection, the run length, the function
+    /// and the seed.
+    static func foldChunks(_ instruction: PushInstruction, _ a: [any Item], _ context: ReadContext) -> [Router] {
+        let (collection, function, seed) = (a[0], asFunction(a[2]), a[3])
+        let element = elementStack[PushStack.defaultStack(for: collection)!]!
+        let running = function.output!
+        let app: Application
+        switch prepare(function, binding: running == element ? [element: 2] : [running: 1, element: 1], context) {
+        case .failure(let why): return refusal(instruction, why, context)
+        case .success(let ready): app = ready
+        }
+        // As `fold`: of one type the running value's hole is the first; of two,
+        // whichever the function has first.
+        let elementFirst = running != element
+            && function.holes.first { $0.stack == running || $0.stack == element }?.stack == element
+        let items = elements(of: collection, context.recording).items
+        let size = a[1].exactly(IntItem.self)?.value ?? 1
+        var results: [any Item] = []
+        for run in pieces(items.count, size: size, sliding: false) {
+            var accumulator = seed
+            for item in items[run.start ..< run.start + run.length] {
+                do throws(ApplicationFailure) {
+                    accumulator = try Self.call(app, elementFirst ? [item, accumulator] : [accumulator, item],
+                                                context) ?? accumulator
+                } catch {
+                    return refusal(instruction, error.refusal, context)
+                }
+            }
+            results.append(accumulator)
+        }
+        guard let stack = collectionStack[running] else {
+            return refusal(instruction, Refusal("no collection holds a \(running)", kind: .mixedTypes), context)
+        }
+        let call = context.recording(app.recorded(instruction, collections: [seed, collection, a[1]],
+                                                  producing: stack))
+        guard let output = results.isEmpty ? emptyCollection(holding: running, call: call)
+                                           : collected(results, call: call) else {
+            return refusal(instruction, Refusal("results are not all one collectable type", kind: .mixedTypes),
+                           context)
+        }
+        return [Router(stack, output)]
+    }
+
     // MARK: - The family
 
     static let functionGridBehaviors: [PushInstruction: Behavior] = {
@@ -153,7 +282,10 @@ nonisolated extension Interpreter {
             let pairs = PushInstruction(rawValue: collection.rawValue + "Outer")!
             family[fold] = reduceChunksBehavior(fold, over: collection)
             family[pairs] = outerBehavior(pairs, over: collection)
+            let seeded = PushInstruction(rawValue: collection.rawValue + "FoldChunks")!
+            family[seeded] = foldChunksBehavior(seeded, over: collection)
         }
+        family[.functionOuter] = functionOuter_Behavior
         return family
     }()
 }
