@@ -77,13 +77,28 @@ struct RandomCodeTests {
     }
 
     /// The control, and the reason the others exist: drawing from the language as
-    /// it is over-weights whatever the language happens to hold most of —
-    /// combinators are a large minority, inputs a sliver — a shape nobody chose.
+    /// it is over-weights whatever role the language happens to hold most of and
+    /// starves the smallest, a shape nobody chose. The fuzz and stress tests draw
+    /// by role instead (`equalShares`, pinned above), so what a random program is
+    /// made of does not move as the language grows.
     ///
-    /// Compared against the *actual* tag fractions rather than frozen numbers, so
+    /// Compared against the *actual* role fractions rather than frozen numbers, so
     /// it stays true as `.other` grows with each new instruction. What it pins is
-    /// that `uniformOverLanguage` really is proportional to tag size, and that the
-    /// language is furniture-heavy and input-starved.
+    /// that `uniformOverLanguage` really is proportional to role size, and that
+    /// those sizes are far from equal: one role holds more than twice an equal
+    /// share and one less than half of one.
+    ///
+    /// Until 2026-12-21 the last line was a floor on the stack family's share of
+    /// the language ("furniture is a large minority"), lowered from 0.25 to 0.20,
+    /// 0.15 and 0.10 as instructions were added, every one of them `.other`. It
+    /// said which role was over-weighted, and that stopped being the stack family:
+    /// `.other` is the large one now. The two lines that replace it say only that
+    /// the shares are unequal, which more instructions can only make truer.
+    ///
+    /// The floor also came from when starvation was only a bad thing, so that a
+    /// language short of furniture and values looked like one that could not run.
+    /// A starved instruction is now shelved on `.function` as a bare function,
+    /// "the prime source of function items" (the maintainer, 2026-12-21).
     @Test func `the language's own shape is not neutral`() {
         let realized = composition(of: .uniformOverLanguage)
         let total = Double(Interpreter.language.count)
@@ -92,14 +107,12 @@ struct RandomCodeTests {
         }
         #expect(abs((realized[.stackFamily] ?? 0) - fraction(.stackFamily)) < 0.02)
         #expect(abs((realized[.constant] ?? 0) - fraction(.constant)) < 0.02)
+        #expect(abs((realized[.other] ?? 0) - fraction(.other)) < 0.02)
         #expect((realized[.input] ?? 0) < 0.03, "inputs are a sliver of the language")
-        // 0.20, not 0.25, since 2026-11-09: that day's additions are all `.other`;
-        // 0.15 since 2026-11-12, when 169 collection and function instructions
-        // (all `.other`) brought it to 20.0%; 0.10 since 2026-12-20, when the 198
-        // furniture instructions became 14.97% of 1,323 (15.08% of the 1,313 before
-        // `Transpose` and `IndicesByColumn`, all `.other`, as every addition since
-        // 2026-11-12 has been).
-        #expect(fraction(.stackFamily) > 0.10, "furniture is a large minority")
+        let shares = InstructionRole.allCases.map(fraction)
+        let equal = 1 / roleCount
+        #expect((shares.max() ?? 0) > 2 * equal, "one role holds more than twice an equal share")
+        #expect((shares.min() ?? 1) < equal / 2, "and one less than half of one")
     }
 
     /// A weight of zero means never.

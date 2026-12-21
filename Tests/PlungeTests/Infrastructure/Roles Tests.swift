@@ -82,22 +82,18 @@ struct TagsTests {
         // tests, each of two of a stack as `IsSubset` is, the 65th–70th.
         #expect(Interpreter.instructions(role: .comparison).count == 70)
 
-        // The elephant: the furniture is a large minority of everything that is
-        // not a constant or an input — which is why it is a partition of its own.
-        // (The exact fraction drifts as `.other` grows with each new instruction;
-        // the load-bearing facts are the three fixed counts above.)
-        let notEnvironment = Interpreter.language.count
-            - Interpreter.instructions(role: .constant).count
-            - Interpreter.instructions(role: .input).count
-        let furniture = Double(Interpreter.instructions(role: .stackFamily).count)
-            / Double(notEnvironment)
-        // Lowered from 0.30 on 2026-11-09: that day's additions are all `.other`
-        // (0.29 after the set operations, ~0.24 once all of them were built).
-        // Lowered from 0.20 on 2026-12-18: the lifted conversions and the
-        // comparisons with a scalar and between strings are all `.other` too, 28
-        // of them, and the third string comparison took it to 210 of 1,052, just
-        // under a fifth.
-        #expect(furniture > 0.15 && furniture < 0.42)
+        // Until 2026-12-21 this ended with a range on the stack family's share of
+        // everything that is not a constant or an input ("the furniture is a
+        // large minority"), with a floor lowered from 0.30 to 0.20 and 0.15 as
+        // instructions were added, every one of them `.other`. It stood at 198 of
+        // 1,266, 15.6%. The share is not something anyone chooses, and the fuzz
+        // and stress tests draw by role, so it decides nothing about a random
+        // program. The counts above are the facts; the share follows from them.
+        //
+        // The floor also dates from when an instruction that starved was only a
+        // wasted step, and furniture and values were what kept programs fed. A
+        // starved instruction is now shelved on `.function` as a bare function,
+        // "the prime source of function items" (the maintainer, 2026-12-21).
     }
 
     @Test func `the tags hold what their names claim`() {

@@ -12,6 +12,16 @@
 //  nothing happens — is one of Push's real design flaws,
 //  and much of the iterator work is aimed at it. This measures it.
 //
+//  **Read the rates with that history in mind (2026-12-21).** When this was
+//  written a starved instruction was a wasted step and nothing more. Since then
+//  a starved instruction is shelved on `.function` as a bare function, and
+//  starvation is "the prime source of function items" (the maintainer). So a
+//  rate here is no longer simply a count of failures: map, zip, fold and the
+//  rest are fed by it. On 2026-12-21, under `equalShares`, about 64% of
+//  instructions were short at their first firing in a program (62% on the
+//  language of 2026-12-18, 242 instructions smaller), over 1,000 programs of
+//  120 tokens and one seed.
+//
 //  It does not read the `.error` stack. An error only says "`intAdd` missing
 //  args"; it does not say *which* of the stacks was short, and it says nothing
 //  about the attempts that succeeded — so a raw error count tells you which
