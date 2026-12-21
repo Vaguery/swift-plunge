@@ -130,6 +130,8 @@ each over the four vector types and strings. What fits depends on the job:
 | zip | `Zip` | two holes of the element's type; a value a collection can hold |
 | neighbors | `ZipAdjacent` | two holes of the element's type; a value a collection can hold |
 | neighbor test | `SplitWhere` | two holes of the element's type; a bool |
+| fold of each run | `ReduceChunks` | two holes of the element's type; a value of that type |
+| every pair | `Outer` | two holes of the element's type; a value a collection can hold |
 | key | `SortBy`, `MinBy`, `MaxBy` | a hole of the element's type; a bool, int, double, string or char |
 
 - **Zip** applies the function to matching elements of two collections of the
@@ -185,6 +187,30 @@ each over the four vector types and strings. What fits depends on the job:
   gives one.
 - **Scan** folds as reduce does, keeping every running value:
   `.intAdd` scanned over `[1, 2, 3, 4]` gives `[1, 3, 6, 10]`.
+- **ReduceChunks** folds each run of n elements to one value, as reduce folds a
+  whole collection: `v n f .vecIntReduceChunks`. If you read v as rows of n, it
+  gives the fold of every row.
+
+  ```
+  .intAdd [1, 2, 3, 4, 5, 6] 2 .vecIntReduceChunks     →  .vecInt holds [3, 7, 11]
+  ```
+
+  A last run that is short is folded as it is, and n below 1 counts as 1, as
+  for `Chunks`.
+- **Outer** applies the function to every pair: each element of one collection
+  with each element of another. `a b f .vecIntOuter` puts a's element in the
+  first hole and b's in the second, where b is the top vector and a the next
+  one below it. Unlike zip, the two need not be the same length.
+
+  ```
+  .intMultiply [1, 2, 3] [1, 10] .vecIntOuter     →  .vecInt holds [1, 10, 2, 20, 3, 30]
+  ```
+
+  The result is flat, and goes **row by row**: all of a[0]'s pairs, then all of
+  a[1]'s. So it is a table whose rows are as wide as b, and that width is what
+  `Chunks`, `ReduceChunks` and `Transpose` (<doc:Collections>) each ask for.
+  The table has a's length times b's length elements, and one over the size
+  limit is refused before the function is applied at all.
 - **Fold** is a fold from a seed, written `seed v .vecIntFold`, and its running
   value may be of another type than the elements. Reduce starts from the first
   element, so it can only give a value of the elements' type; a fold can count
