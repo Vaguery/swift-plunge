@@ -158,8 +158,10 @@ nonisolated struct InstructionMix: Sendable {
 
     /// Draw in proportion to how many instructions each tag holds — i.e. exactly
     /// what `language.keys.randomElement()` does. **This is not neutral**: it is
-    /// about 23% stack family and 9% constants because that is the shape of the
-    /// language, which nobody chose.
+    /// mostly `.other` and under 1% inputs (about 74% other, 15% stack family, 6%
+    /// constants and 5% comparisons on 2026-12-21, at 1,356 instructions), because
+    /// that is the shape of the language, which nobody chose. The shares move
+    /// with every instruction added.
     static let uniformOverLanguage = InstructionMix(
         Dictionary(uniqueKeysWithValues: InstructionRole.allCases.map {
             ($0, Double(Interpreter.instructions(role: $0).count))
@@ -239,8 +241,9 @@ public nonisolated enum RandomCode {
     static let allInstructions: [PushInstruction] =
         Interpreter.language.keys.sorted { $0.rawValue < $1.rawValue }
 
-    /// Uniform over the *whole* language — which means 34% combinators and 15%
-    /// constants, because that is the language's shape rather than a decision.
+    /// Uniform over the *whole* language, which means whatever shares its roles
+    /// happen to have (see `InstructionMix.uniformOverLanguage`), because that is
+    /// the language's shape rather than a decision.
     /// Prefer `randomInstruction(from:)`, which draws by tag.
     static func randomInstruction() -> PushInstruction {
         allInstructions.randomElement(using: &fuzzRNG)!
