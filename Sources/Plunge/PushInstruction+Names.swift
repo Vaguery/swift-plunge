@@ -962,6 +962,21 @@ public nonisolated extension PushInstruction {
     static var codeFromString: PushInstruction { .named(.codeFromString) }
     static var codeGatherRoot: PushInstruction { .named(.codeGatherRoot) }
     static var codeKeepWhereRoot: PushInstruction { .named(.codeKeepWhereRoot) }
+    static var codeRotateRoot: PushInstruction { .named(.codeRotateRoot) }
+    static var codeInterleaveRoot: PushInstruction { .named(.codeInterleaveRoot) }
+    static var codeChunksRoot: PushInstruction { .named(.codeChunksRoot) }
+    static var codeWindowsRoot: PushInstruction { .named(.codeWindowsRoot) }
+    static var codeIsBoolEach: PushInstruction { .named(.codeIsBoolEach) }
+    static var codeIsIntEach: PushInstruction { .named(.codeIsIntEach) }
+    static var codeIsDoubleEach: PushInstruction { .named(.codeIsDoubleEach) }
+    static var codeIsCharEach: PushInstruction { .named(.codeIsCharEach) }
+    static var codeIsStringEach: PushInstruction { .named(.codeIsStringEach) }
+    static var codeIsVecBoolEach: PushInstruction { .named(.codeIsVecBoolEach) }
+    static var codeIsVecIntEach: PushInstruction { .named(.codeIsVecIntEach) }
+    static var codeIsVecDoubleEach: PushInstruction { .named(.codeIsVecDoubleEach) }
+    static var codeIsVecStringEach: PushInstruction { .named(.codeIsVecStringEach) }
+    static var codeIsCodeEach: PushInstruction { .named(.codeIsCodeEach) }
+    static var codeIsInstructionEach: PushInstruction { .named(.codeIsInstructionEach) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

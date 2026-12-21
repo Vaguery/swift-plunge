@@ -46,6 +46,20 @@
 //  and gathering from an empty code block refuses unless no position is asked
 //  for.
 //
+//  **The rearranging forms a vector has** (2026-12-21), each as its vector
+//  twin: `c n .codeRotateRoot` (left by n, any sign, modulo the count),
+//  `a b .codeInterleaveRoot` (a[0] b[0] a[1] b[1] …, then the rest of the
+//  longer), `c n .codeChunksRoot` and `c n .codeWindowsRoot`. The pieces of a
+//  code block are code blocks, so chunks and windows give one code block of
+//  them: `( 1 2 3 ) 2 .codeChunksRoot` is `( ( 1 2 ) ( 3 ) )`.
+//
+//  **Which root items are of one type, as a mask**: `.codeIsIntEach` and its
+//  ten siblings read a code block, leave it, and give a vector of bools as long
+//  as it has root items. There is one for each kind of value a code block
+//  holds as a literal (bool, int, double, char, string, the four vectors, a
+//  nested code block) and one for instructions. With `.codeKeepWhereRoot` a
+//  mask keeps the items of that type and their order; negated, it removes them.
+//
 //  Provenance: a result records its arguments and the instruction. An item
 //  moved from one code block to another is the item itself, with whatever
 //  history it had. An element that leaves a vector for a code block, or a root
@@ -171,7 +185,91 @@ nonisolated extension Interpreter {
                    + "top code block and m the first vector of bools, from the top of `.vecBool` down, with as "
                    + "many elements as c has root items (a miss if there is none); takes c and leaves m.")
 
+    // MARK: - Rearranging the root items
+
+    static let codeRotateRoot_Behavior =
+        Behavior.operation(.codeRotateRoot, takes: CodeItem.self, IntItem.self, gives: CodeItem.self) { c, n in
+            let k = rotation(n, c.count)
+            return Array(c[k...] + c[..<k])
+        }
+        .described("Rotates left: `c n .codeRotateRoot` moves the first n root items to the end (n of any sign, "
+                   + "taken modulo their count).")
+
+    static let codeInterleaveRoot_Behavior =
+        Behavior.operation(.codeInterleaveRoot, takes: CodeItem.self, CodeItem.self, gives: CodeItem.self) { a, b in
+            var items: [any Item] = []
+            for index in 0..<max(a.count, b.count) {
+                if index < a.count { items.append(a[index]) }
+                if index < b.count { items.append(b[index]) }
+            }
+            return items
+        }
+        .described("Interleaves root items: `a b .codeInterleaveRoot` gives a[0] b[0] a[1] b[1] …, then the rest "
+                   + "of the longer.")
+
+    /// `c n .label`: the pieces of a code block's root items, each a code block.
+    static func codePiecesBehavior(_ label: PushInstruction, sliding: Bool) -> Behavior {
+        Behavior.operation(label, takes: CodeItem.self, IntItem.self, gives: CodeItem.self) { c, n throws(Refusal) in
+            let parts = pieces(c.count, size: n, sliding: sliding)
+            try checkSize(parts.reduce(0) { $0 + $1.length }, label)
+            return parts.map { CodeItem(Array(c[$0.start ..< $0.start + $0.length])) }
+        }
+        .described(sliding
+                   ? "Every window: `c n .\(label)` gives a code block of the code blocks of n consecutive root "
+                     + "items, sliding by one (none when n exceeds their count; n below 1 counts as 1); refuses a "
+                     + "result over the size limit."
+                   : "Chunks: `c n .\(label)` gives a code block of the code blocks of n consecutive root items, "
+                     + "the last possibly shorter (n below 1 counts as 1).")
+    }
+
+    // MARK: - Which root items are of one type
+
+    /// A kind of root item with a mask: the name's middle, the stack such an
+    /// item rests on, and how the summary names it.
+    struct CodeItemKind {
+        let name: String
+        let stack: PushStack
+        let noun: String
+    }
+
+    /// One for each literal a code block holds, and for instructions, which rest on `.exec`.
+    static let codeItemKinds: [CodeItemKind] = [
+        CodeItemKind(name: "Bool", stack: .bool, noun: "a bool"),
+        CodeItemKind(name: "Int", stack: .int, noun: "an int"),
+        CodeItemKind(name: "Double", stack: .double, noun: "a double"),
+        CodeItemKind(name: "Char", stack: .char, noun: "a char"),
+        CodeItemKind(name: "String", stack: .string, noun: "a string"),
+        CodeItemKind(name: "VecBool", stack: .vecBool, noun: "a vector of bools"),
+        CodeItemKind(name: "VecInt", stack: .vecInt, noun: "a vector of ints"),
+        CodeItemKind(name: "VecDouble", stack: .vecDouble, noun: "a vector of doubles"),
+        CodeItemKind(name: "VecString", stack: .vecString, noun: "a vector of strings"),
+        CodeItemKind(name: "Code", stack: .code, noun: "a nested code block"),
+        CodeItemKind(name: "Instruction", stack: .exec, noun: "an instruction")
+    ]
+
+    static func codeIsEachBehavior(_ label: PushInstruction, _ stack: PushStack, _ noun: String) -> Behavior {
+        Behavior.operation(label, reads: CodeItem.self, gives: VecBoolItem.self) { c in
+            c.map { stack == .exec ? $0 is InstructionItem : PushStack.defaultStack(for: $0) == stack }
+        }
+        .described("Pushes whether each root item of a code block is \(noun), as a vector of bools, leaving the "
+                   + "code block; an empty one gives an empty vector.")
+    }
+
     // MARK: - The family
+
+    static let codeRootFormBehaviors: [PushInstruction: Behavior] = {
+        var family: [PushInstruction: Behavior] = [
+            .codeRotateRoot: codeRotateRoot_Behavior,
+            .codeInterleaveRoot: codeInterleaveRoot_Behavior,
+            .codeChunksRoot: codePiecesBehavior(.codeChunksRoot, sliding: false),
+            .codeWindowsRoot: codePiecesBehavior(.codeWindowsRoot, sliding: true)
+        ]
+        for kind in codeItemKinds {
+            let label = PushInstruction(rawValue: "codeIs\(kind.name)Each")!
+            family[label] = codeIsEachBehavior(label, kind.stack, kind.noun)
+        }
+        return family
+    }()
 
     static let codeCollectionBehaviors: [PushInstruction: Behavior] = [
         .codeMapRoot: codeMapRoot_Behavior,
