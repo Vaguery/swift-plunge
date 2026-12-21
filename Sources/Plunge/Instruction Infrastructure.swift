@@ -374,6 +374,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     /// by an index, stored from their stacks, loaded as data.
     case adf0, adf1, adf2, adf3, adf4, adf5, adf6, adf7, adf8, adf9
     case codeCall, codeLoad, codeStore, functionStore, bindingStore, iteratorStore
+    // A store for every stack that holds values, a store that also runs, and a run that keeps (2026-12-21)
+    case boolStore, intStore, doubleStore, charStore, stringStore,
+         vecBoolStore, vecIntStore, vecDoubleStore, vecStringStore,
+         codeStoreDo, codePeekDo
     case bindingRekey, bindingScope, bindingQuote, bindingFromCode, bindingFreshKey, bindingUnpack
     // and the lookups.
     case bindingDeref, bindingDerefFrom, bindingDerefToCode, bindingDerefToCodeFrom, bindingDo, bindingNearestKey,

@@ -48,6 +48,12 @@ The `.char` stack holds single characters (Swift `Character`s, so one may be sev
 |---|---|---|---|
 | `.charPrint` | Moves the top char to `.print`. | `char` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.charStore` | Stores the top char in ADF k, replacing what it held: `x k .charStore`, k clamped to the slots. | `char`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.char` they are `.charDeepDup`, `.charDeleteAtDepth`, `.charDup`, `.charDupItems`, `.charDupTimes`, `.charFlush`, `.charPop`, `.charPopItems`, `.charRot`, `.charShove`, `.charStackDepth`, `.charStackIsEmpty`, `.charSwap`, `.charYank`, `.charYankDup`.

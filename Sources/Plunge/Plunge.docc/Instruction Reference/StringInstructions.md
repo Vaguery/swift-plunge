@@ -173,6 +173,12 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 |---|---|---|---|
 | `.stringPrint` | Moves the top string to `.print`. | `string` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.stringStore` | Stores the top string in ADF k, replacing what it held: `x k .stringStore`, k clamped to the slots. | `string`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.string` they are `.stringDeepDup`, `.stringDeleteAtDepth`, `.stringDup`, `.stringDupItems`, `.stringDupTimes`, `.stringFlush`, `.stringPop`, `.stringPopItems`, `.stringRot`, `.stringShove`, `.stringStackDepth`, `.stringStackIsEmpty`, `.stringSwap`, `.stringYank`, `.stringYankDup`.

@@ -153,6 +153,12 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 |---|---|---|---|
 | `.vecBoolPrint` | Moves the top vector of bools to `.print`. | `vecBool` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.vecBoolStore` | Stores the top vector of bools in ADF k, replacing what it held: `x k .vecBoolStore`, k clamped to the slots. | `vecBool`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.vecBool` they are `.vecBoolDeepDup`, `.vecBoolDeleteAtDepth`, `.vecBoolDup`, `.vecBoolDupItems`, `.vecBoolDupTimes`, `.vecBoolFlush`, `.vecBoolPop`, `.vecBoolPopItems`, `.vecBoolRot`, `.vecBoolShove`, `.vecBoolStackDepth`, `.vecBoolStackIsEmpty`, `.vecBoolSwap`, `.vecBoolYank`, `.vecBoolYankDup`.

@@ -185,6 +185,12 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 |---|---|---|---|
 | `.vecDoublePrint` | Moves the top vector of doubles to `.print`. | `vecDouble` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.vecDoubleStore` | Stores the top vector of doubles in ADF k, replacing what it held: `x k .vecDoubleStore`, k clamped to the slots. | `vecDouble`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.vecDouble` they are `.vecDoubleDeepDup`, `.vecDoubleDeleteAtDepth`, `.vecDoubleDup`, `.vecDoubleDupItems`, `.vecDoubleDupTimes`, `.vecDoubleFlush`, `.vecDoublePop`, `.vecDoublePopItems`, `.vecDoubleRot`, `.vecDoubleShove`, `.vecDoubleStackDepth`, `.vecDoubleStackIsEmpty`, `.vecDoubleSwap`, `.vecDoubleYank`, `.vecDoubleYankDup`.

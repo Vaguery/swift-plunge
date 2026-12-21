@@ -183,6 +183,12 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 |---|---|---|---|
 | `.vecIntPrint` | Moves the top vector of ints to `.print`. | `vecInt` | `print` |
 
+## Storing in an ADF
+
+| Instruction | What it does | Takes | Gives |
+|---|---|---|---|
+| `.vecIntStore` | Stores the top vector of ints in ADF k, replacing what it held: `x k .vecIntStore`, k clamped to the slots. | `vecInt`, `int` | — |
+
 ## The stack's own instructions
 
 Every stack has the same family for copying, deleting, reordering and measuring its items; see <doc:StackInstructions>. On `.vecInt` they are `.vecIntDeepDup`, `.vecIntDeleteAtDepth`, `.vecIntDup`, `.vecIntDupItems`, `.vecIntDupTimes`, `.vecIntFlush`, `.vecIntPop`, `.vecIntPopItems`, `.vecIntRot`, `.vecIntShove`, `.vecIntStackDepth`, `.vecIntStackIsEmpty`, `.vecIntSwap`, `.vecIntYank`, `.vecIntYankDup`.
