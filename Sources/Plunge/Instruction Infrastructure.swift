@@ -451,6 +451,11 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolPadEnd, vecIntPadEnd, vecDoublePadEnd, vecStringPadEnd, stringPadEnd,
          vecBoolUninterleave, vecIntUninterleave, vecDoubleUninterleave, vecStringUninterleave, stringUninterleave
 
+    // Rows read as columns (2026-12-20, #79): `v w .xTranspose`, and its positions, `v w .xIndicesByColumn`
+    case vecBoolTranspose, vecIntTranspose, vecDoubleTranspose, vecStringTranspose, stringTranspose,
+         vecBoolIndicesByColumn, vecIntIndicesByColumn, vecDoubleIndicesByColumn, vecStringIndicesByColumn,
+         stringIndicesByColumn
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

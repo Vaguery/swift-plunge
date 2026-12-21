@@ -229,7 +229,8 @@ struct BehaviorIODeclarationTests {
             // The 15 tests of a whole collection (AllEqual, IsDistinct, IsSorted, five stacks), one result each.
             // The 5 xShift, 5 xPadStart and 5 xPadEnd, one result each.
             // The 5 xUninterleave, two results each on one stack.
-            "one result": 830, "fixed results": 98, "alternatives": 35,
+            // The 5 xTranspose and the 5 xIndicesByColumn, one result each.
+            "one result": 840, "fixed results": 98, "alternatives": 35,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 171, "continuation": 64, "printed": 13
         ])

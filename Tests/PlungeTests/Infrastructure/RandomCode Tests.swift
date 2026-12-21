@@ -95,8 +95,11 @@ struct RandomCodeTests {
         #expect((realized[.input] ?? 0) < 0.03, "inputs are a sliver of the language")
         // 0.20, not 0.25, since 2026-11-09: that day's additions are all `.other`;
         // 0.15 since 2026-11-12, when 169 collection and function instructions
-        // (all `.other`) brought it to 20.0%.
-        #expect(fraction(.stackFamily) > 0.15, "furniture is a large minority")
+        // (all `.other`) brought it to 20.0%; 0.10 since 2026-12-20, when the 198
+        // furniture instructions became 14.97% of 1,323 (15.08% of the 1,313 before
+        // `Transpose` and `IndicesByColumn`, all `.other`, as every addition since
+        // 2026-11-12 has been).
+        #expect(fraction(.stackFamily) > 0.10, "furniture is a large minority")
     }
 
     /// A weight of zero means never.

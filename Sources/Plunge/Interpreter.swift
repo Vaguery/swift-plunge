@@ -320,6 +320,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: bagBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: collectionTestBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: reshapingBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: transposeBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionConditionalBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionZipBehaviors, intoLanguage: &starter)
         return starter
