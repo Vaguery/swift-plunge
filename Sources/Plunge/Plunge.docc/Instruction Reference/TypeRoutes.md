@@ -21,25 +21,25 @@ The number of instructions that are a direct route from the stack at the left to
 | `.bool` | 22 | 7 | 2 | 2 | 1 | 2 | 14 | 2 | 1 | 1 | 14 | 3 | — |
 | `.int` | 14 | 68 | 6 | 30 | 6 | 25 | 21 | 40 | 18 | 20 | 15 | 13 | — |
 | `.double` | 10 | 12 | 33 | 1 | 1 | 1 | 3 | 1 | 17 | — | — | 2 | — |
-| `.code` | 5 | 18 | — | 41 | — | — | — | — | — | — | 21 | 3 | — |
+| `.code` | 5 | 18 | — | 43 | — | 1 | 1 | 1 | 1 | 1 | 21 | 3 | — |
 | `.char` | 11 | 12 | 1 | 1 | 9 | 10 | 3 | 1 | — | — | — | 2 | — |
-| `.string` | 16 | 26 | 1 | 1 | 9 | 61 | 15 | 10 | 1 | 15 | 4 | 2 | — |
-| `.vecBool` | 20 | 14 | — | 7 | — | 3 | 56 | 13 | 4 | 5 | 3 | 2 | — |
-| `.vecInt` | 13 | 29 | 1 | 4 | — | 3 | 10 | 74 | 3 | 3 | 3 | 2 | — |
-| `.vecDouble` | 13 | 18 | 13 | 4 | — | 1 | 8 | 9 | 72 | 1 | 3 | 2 | — |
-| `.vecString` | 13 | 20 | — | 4 | — | 12 | 7 | 9 | 1 | 47 | 3 | 2 | — |
+| `.string` | 16 | 26 | 1 | 2 | 9 | 61 | 15 | 10 | 1 | 15 | 4 | 2 | — |
+| `.vecBool` | 20 | 14 | — | 9 | — | 3 | 56 | 13 | 4 | 5 | 3 | 2 | — |
+| `.vecInt` | 13 | 29 | 1 | 6 | — | 3 | 10 | 74 | 3 | 3 | 3 | 2 | — |
+| `.vecDouble` | 13 | 18 | 13 | 5 | — | 1 | 8 | 9 | 72 | 1 | 3 | 2 | — |
+| `.vecString` | 13 | 20 | — | 5 | — | 12 | 7 | 9 | 1 | 47 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 2 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 2 | — |
-| `.function` | 15 | 21 | 4 | 6 | 4 | 11 | 7 | 7 | 7 | 8 | 3 | 2 | 8 |
+| `.function` | 15 | 21 | 4 | 7 | 4 | 11 | 7 | 7 | 7 | 8 | 3 | 2 | 8 |
 
 ## Pairs with no direct route
 
-45 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
+40 of the 156 ordered pairs of different stacks have no direct route. Each is listed with the fewest direct routes that do lead there.
 
 - From `.bool`: `.function` (no chain).
 - From `.int`: `.function` (no chain).
 - From `.double`: `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
-- From `.code`: `.double` (2 steps), `.char` (2 steps), `.string` (2 steps), `.vecBool` (2 steps), `.vecInt` (2 steps), `.vecDouble` (2 steps), `.vecString` (2 steps), `.function` (no chain).
+- From `.code`: `.double` (2 steps), `.char` (2 steps), `.function` (no chain).
 - From `.char`: `.vecDouble` (2 steps), `.vecString` (2 steps), `.iterator` (2 steps), `.function` (no chain).
 - From `.string`: `.function` (no chain).
 - From `.vecBool`: `.double` (2 steps), `.char` (2 steps), `.function` (no chain).

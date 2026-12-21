@@ -43,6 +43,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringFrequencies` | Counts each distinct char: gives the distinct chars in Unicode order as a string, then a vector of ints with how many times each occurs. | `string` | `string`, `vecInt` |
 | `.stringFromBool` | Converts a bool to the string `true` or `false`. | `bool` | `string` |
 | `.stringFromChar` | Converts a char to a one-character string. | `char` | `string` |
+| `.stringFromCodeItems` | Collects a code block's root items of one type: gives the chars among them, in order, as a string, skipping every other item (a nested code block included); a code block with none gives an empty one. | `code` | `string` |
 | `.stringFromDouble` | Converts a double to text, such as `2.5`, `1e-05`, `inf` or `nan`. | `double` | `string` |
 | `.stringFromInt` | Converts an int to its decimal text. | `int` | `string` |
 | `.stringFromVecDouble` | Truncates every double toward zero and converts it to the char with that Unicode scalar value, giving a string; refuses a non-finite or invalid value, naming the index. | `vecDouble` | `string`; may refuse |

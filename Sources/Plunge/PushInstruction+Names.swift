@@ -949,6 +949,19 @@ public nonisolated extension PushInstruction {
     static var vecStringFoldChunks: PushInstruction { .named(.vecStringFoldChunks) }
     static var stringFoldChunks: PushInstruction { .named(.stringFoldChunks) }
     static var functionOuter: PushInstruction { .named(.functionOuter) }
+    static var codeMapRoot: PushInstruction { .named(.codeMapRoot) }
+    static var vecBoolFromCodeItems: PushInstruction { .named(.vecBoolFromCodeItems) }
+    static var vecIntFromCodeItems: PushInstruction { .named(.vecIntFromCodeItems) }
+    static var vecDoubleFromCodeItems: PushInstruction { .named(.vecDoubleFromCodeItems) }
+    static var vecStringFromCodeItems: PushInstruction { .named(.vecStringFromCodeItems) }
+    static var stringFromCodeItems: PushInstruction { .named(.stringFromCodeItems) }
+    static var codeFromVecBool: PushInstruction { .named(.codeFromVecBool) }
+    static var codeFromVecInt: PushInstruction { .named(.codeFromVecInt) }
+    static var codeFromVecDouble: PushInstruction { .named(.codeFromVecDouble) }
+    static var codeFromVecString: PushInstruction { .named(.codeFromVecString) }
+    static var codeFromString: PushInstruction { .named(.codeFromString) }
+    static var codeGatherRoot: PushInstruction { .named(.codeGatherRoot) }
+    static var codeKeepWhereRoot: PushInstruction { .named(.codeKeepWhereRoot) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }
