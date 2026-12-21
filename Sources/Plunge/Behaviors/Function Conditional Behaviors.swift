@@ -38,6 +38,28 @@
 //  Provenance: `p f g .functionWhenElse`, in written order, which re-runs to the
 //  same function.
 //
+//  **Predicates from predicates** (2026-12-21): `.functionNot`,
+//  `.functionBoth` and `.functionEither`.
+//
+//  - **`p .functionNot`** gives the function that is not p: p's own program
+//    with `.boolNot` after it, so it has p's holes, however many. A test of two
+//    values is negated as readily as a test of one: `.charEq` negated is "these
+//    two chars differ".
+//  - **`p q .functionBoth`** gives a function of x that is p(x) and q(x), and
+//    **`p q .functionEither`** one that is p(x) or q(x). Each of the two takes
+//    one argument, as a branch does.
+//
+//  **`Both` and `Either` ask p first and q only where they must**, as `&&` and
+//  `||` do in most languages. They are `.functionWhenElse` with a constant for
+//  one branch: `Both` is "q where p holds, and false elsewhere", and `Either` is
+//  "true where p holds, and q elsewhere". So only what is needed runs, and what
+//  a refusal does is already settled above: where p gives no bool there is no
+//  result, and where q is asked and gives none there is no result. Written
+//  `p q`, q is the topmost predicate of one argument and p the next one on that
+//  argument's type.
+//
+//  A predicate that leaves no bool gives a `Not` that leaves none either.
+//
 
 nonisolated extension Interpreter {
 
@@ -108,8 +130,70 @@ nonisolated extension Interpreter {
                    + "where p holds; a miss when either is not found.")
     }()
 
+    // MARK: - Predicates from predicates
+
+    static let functionNot_Behavior: Behavior = {
+        let predicate: Requirement = .takesFirst(.function) { candidate, _ in
+            applicable(candidate)?.output == .bool
+        }
+        return Behavior(.functionNot, requires: [predicate], tags: [.fallible], behaviorClass: .operation,
+                        body: .values { a, recording in
+            let test = asFunction(a[0])
+            let not = FunctionItem(bare: InstructionItem(.boolNot))
+            guard let made = not.composed(after: test, call: recording([test, InstructionItem(.functionNot)]))
+            else { return [] }
+            return [Router(.function, made)]
+        }, produces: .results([.function]))
+        .described("Negates a test: `p .functionNot`, p the topmost function on `.function` that gives a bool, "
+                   + "gives the function that is not p, of the same arguments; a miss when there is none.")
+    }()
+
+    /// A function of one x on `stack` that gives `answer` whatever x is.
+    static func constantTest(_ answer: Bool, on stack: PushStack) -> FunctionItem {
+        FunctionItem(body: [BoolItem(answer)], holes: [FunctionItem.Hole(stack: stack, positions: [0])],
+                     output: .bool)
+    }
+
+    /// `p q .label`: q the topmost predicate of one argument, p the next on that
+    /// argument's type. `joined` builds the function from p, q and its `call`.
+    static func joiningTests(
+        _ label: PushInstruction, summary: String,
+        _ joined: @escaping @Sendable (FunctionItem, FunctionItem, [any Item]) -> FunctionItem
+    ) -> Behavior {
+        let second: Requirement = .takesFirst(.function) { candidate, _ in
+            oneArgument(candidate)?.output == .bool
+        }
+        return Behavior(label, requires: [second, predicateOnBranch], tags: [.fallible],
+                        behaviorClass: .operation, body: .values { a, recording in
+            let (q, p) = (asFunction(a[0]), asFunction(a[1]))
+            return [Router(.function, joined(p, q, recording([p, q, InstructionItem(label)])))]
+        }, produces: .results([.function]))
+        .described(summary)
+    }
+
+    static let functionBoth_Behavior = joiningTests(
+        .functionBoth,
+        summary: "Joins two tests with and: `p q .functionBoth`, q the topmost predicate of one argument on "
+        + "`.function` and p the next predicate on that argument's type, gives the function that is p(x) and "
+        + "q(x); q runs only where p holds; a miss when either is not found."
+    ) { p, q, call in
+        choosing(p, q, constantTest(false, on: q.holes[0].stack), call: call)
+    }
+
+    static let functionEither_Behavior = joiningTests(
+        .functionEither,
+        summary: "Joins two tests with or: `p q .functionEither`, q the topmost predicate of one argument on "
+        + "`.function` and p the next predicate on that argument's type, gives the function that is p(x) or "
+        + "q(x); q runs only where p does not hold; a miss when either is not found."
+    ) { p, q, call in
+        choosing(p, constantTest(true, on: q.holes[0].stack), q, call: call)
+    }
+
     static let functionConditionalBehaviors: [PushInstruction: Behavior] = [
         .functionWhen: functionWhen_Behavior,
-        .functionWhenElse: functionWhenElse_Behavior
+        .functionWhenElse: functionWhenElse_Behavior,
+        .functionNot: functionNot_Behavior,
+        .functionBoth: functionBoth_Behavior,
+        .functionEither: functionEither_Behavior
     ]
 }

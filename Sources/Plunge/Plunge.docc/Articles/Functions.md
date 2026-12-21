@@ -330,6 +330,33 @@ test fails (dividing, guarded by a test for zero) never runs there. Where the
 chosen function does refuse, there is no result, as when it is applied alone.
 Where the predicate gives no bool, nothing is chosen, and there is no result.
 
+Three more instructions make a test out of tests:
+
+- **`.functionNot`**, written `p .functionNot`, makes the function that is not
+  p. It takes the topmost function that gives a bool, with however many
+  arguments, and the function it makes has the same ones. A bare `.charEq` asks
+  whether two chars are equal; negated, it asks whether they differ:
+
+  ```
+  .charEq .functionNot "aaabbc" .stringSplitWhere     →  .vecString holds ["aaa", "bb", "c"]
+  ```
+- **`.functionBoth`**, written `p q .functionBoth`, makes the function that is
+  p(x) and q(x).
+- **`.functionEither`**, written `p q .functionEither`, makes the function that
+  is p(x) or q(x).
+
+For `Both` and `Either`, q is the topmost predicate of one argument on
+`.function`, and p is the next predicate on the same type of argument. **p is
+asked first, and q only where the answer is still open**, as `&&` and `||` work
+in most programming languages. In a `Both`, q runs only where p holds; in an
+`Either`, only where p does not. So p can guard q: "x is not zero" and then "100
+divided by x is 5" never divides by zero. Where p gives no bool there is no
+result, and the same where q is asked and gives none.
+
+A starved instruction waits on `.function` as a bare function, so these three
+are a way to make new tests out of the ones a program already happens to have
+there.
+
 The four loops are one table: a count or a test stops the loop, and it gives the last
 value or the whole orbit.
 

@@ -30,7 +30,7 @@ The number of instructions that are a direct route from the stack at the left to
 | `.vecString` | 13 | 20 | — | 4 | — | 12 | 7 | 9 | 1 | 47 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 2 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 2 | — |
-| `.function` | 15 | 21 | 4 | 6 | 4 | 11 | 7 | 7 | 7 | 8 | 3 | 2 | 5 |
+| `.function` | 15 | 21 | 4 | 6 | 4 | 11 | 7 | 7 | 7 | 8 | 3 | 2 | 8 |
 
 ## Pairs with no direct route
 
