@@ -76,7 +76,10 @@ The language's conventions:
 
 - **Name an instruction for the stack it works on**: `.intAdd`, `.codeDo`,
   `.bindingDeref`. A verb follows its source stack when it makes something from
-  it (`.intQuote`, `.intRef`).
+  it (`.intQuote`, `.intRef`). A branch, loop or combinator is named for `.code`,
+  where its code blocks are (`.codeIf`, `.codeDoTimes`), not for `.exec`, where
+  it puts what runs next. Only an instruction that stops or measures the rest of
+  the program is named for `.exec`.
 - **Write arguments in written order**: the order a program pushes them. The
   thing worked on comes first and whatever chooses from it comes last: the
   container and then what is sought (`v x .vecIntIndexOf`), the collection and

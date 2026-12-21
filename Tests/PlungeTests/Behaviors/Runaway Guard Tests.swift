@@ -31,17 +31,17 @@ struct RunawayGuardTests {
     @Test func `the iterators set names the looping instructions, not others`() {
         #expect(Interpreter.reEntrantInstructions.contains(.iteratorPlay))
         #expect(Interpreter.reEntrantInstructions.contains(.iteratorPlayDelayed))
-        #expect(Interpreter.reEntrantInstructions.contains(.execY))
+        #expect(Interpreter.reEntrantInstructions.contains(.codeY))
         #expect(Interpreter.reEntrantInstructions.contains(.vecIntIterate))
         #expect(!Interpreter.reEntrantInstructions.contains(.intAdd))
 
-        // `.execDoRange` and its siblings are deliberately absent now: they fire
+        // `.codeDoRange` and its siblings are deliberately absent now: they fire
         // once, build an iterator and hand it to `.iteratorPlay`, so they never
         // sit on `.exec` waiting for a next pass. `.iteratorPlay` is what does,
         // and it is the signal in their place.
-        #expect(!Interpreter.reEntrantInstructions.contains(.execDoRange))
-        #expect(!Interpreter.reEntrantInstructions.contains(.execDoCount))
-        #expect(!Interpreter.reEntrantInstructions.contains(.execDoTimes))
+        #expect(!Interpreter.reEntrantInstructions.contains(.codeDoRange))
+        #expect(!Interpreter.reEntrantInstructions.contains(.codeDoCount))
+        #expect(!Interpreter.reEntrantInstructions.contains(.codeDoTimes))
     }
 
     @Test func `a piling stack with a live looper is stopped`() {

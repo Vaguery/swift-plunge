@@ -44,7 +44,7 @@ than "two `int` items" and means the same.
 The parenthesized, nested thing on the `.code` stack is a *code block*, a
 `code` item, or a `CodeItem`. Never write *block* alone: the word means too
 many other things in other languages. A loop's body is a code block, and so is
-a branch of `.execIf`.
+a branch of `.codeIf`.
 
 Its parentheses are separated from what they hold by spaces, as `pretty()`
 prints them: `( 1 .intAdd )` and `( ( 1 2 ) 3 )`, never `(1 .intAdd)`. An empty
@@ -60,7 +60,9 @@ code block is `( )`.
   instruction name, so it has no dot.
 - An instruction's name starts with the stack it works on, and a verb that makes
   something from another stack's item follows that stack (`.intQuote`,
-  `.intRef`). See CONTRIBUTING for naming new instructions.
+  `.intRef`). An instruction that runs code works on `.code`, where its code
+  blocks are, though what it writes goes to `.exec`: `.codeDo`, `.codeIf`,
+  `.codeDoTimes`. See CONTRIBUTING for naming new instructions.
 - When an instruction combines every element of a collection with one value
   from another stack, that value's type ends the name: `.vecIntAddInt` adds one
   int to every element, and `.vecIntGTInt` compares every element with one int.

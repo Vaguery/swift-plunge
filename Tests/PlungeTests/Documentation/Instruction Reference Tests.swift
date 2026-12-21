@@ -65,7 +65,7 @@ struct InstructionReferenceTests {
 
     static let subjects: [Subject] = [
         Subject(page: "BoolInstructions", title: "Bool instructions",
-                intro: "The `.bool` stack holds `true` and `false`. Comparisons on other stacks put their answers here, and the conditional instructions on `.code` and `.exec` take their condition from it."),
+                intro: "The `.bool` stack holds `true` and `false`. Comparisons on other stacks put their answers here, and the conditional instructions on `.code` and `.function` take their condition from it."),
         Subject(page: "IntInstructions", title: "Int instructions",
                 intro: "The `.int` stack holds 64-bit signed integers. Arithmetic never wraps: a result that would overflow is refused, and the refusal goes to `.error`. Ints also serve the rest of the language as counts, indices, depths and binding keys."),
         Subject(page: "DoubleInstructions", title: "Double instructions",
@@ -75,9 +75,9 @@ struct InstructionReferenceTests {
         Subject(page: "StringInstructions", title: "String instructions",
                 intro: "The `.string` stack holds text. Indices count characters, not bytes, and an index outside a string is clamped into it rather than refused."),
         Subject(page: "CodeInstructions", title: "Code instructions",
-                intro: "The `.code` stack holds code blocks: lists of any items, nested to any depth. A code block met on `.exec` comes to rest here as data; `.codeDo` and the other control instructions are what run one. Code blocks are also the language's general-purpose container."),
+                intro: "The `.code` stack holds code blocks: lists of any items, nested to any depth. A code block met on `.exec` comes to rest here as data; `.codeDo` and the other control instructions are what run one, and the branches, loops and combinators (`.codeIf`, `.codeDoTimes`, `.codeY` and the rest) are among them. Code blocks are also the language's general-purpose container."),
         Subject(page: "ExecInstructions", title: "Exec instructions",
-                intro: "The `.exec` stack is the program still to run: the interpreter pops its top item each step and executes it. These instructions loop, branch and rearrange what is pending. Their bodies come from `.code`."),
+                intro: "The `.exec` stack is the program still to run: the interpreter pops its top item each step and executes it. No instruction takes an item from it, so few are named for it: the branches, loops and combinators take their code blocks from `.code` and are listed with the code instructions (<doc:CodeInstructions>). Until version 0.10.0 they were named for `.exec`, as in Push: `.execIf`, `.execDoTimes` and the rest."),
         Subject(page: "IteratorInstructions", title: "Iterator instructions",
                 intro: "The `.iterator` stack holds first-class loops: a source (a range, a collection or a code block), a cursor, and optionally a body to run each pass. Iterators are how the language counts, walks collections and collects results."),
         Subject(page: "BindingInstructions", title: "Binding instructions",
@@ -189,8 +189,8 @@ struct InstructionReferenceTests {
         text += "copying, deleting, "
         text += "reordering and measuring its items: \(stacks). They are listed here once, for `.int`; "
         text += "on another stack, replace `int` with that stack's name (`.codeDup`, `.vecStringYank`, …).\n\n"
-        text += "The channels, `.error` and `.print`, have none of them. `.exec` has three, `.execFlush`, "
-        text += "`.execStackDepth` and `.execStackIsEmpty`: it holds what is about to run, not arguments, so "
+        text += "The channels, `.error` and `.print`, have none of them. `.exec` has two, `.execFlush` "
+        text += "and `.execStackDepth`: it holds what is about to run, not arguments, so "
         text += "nothing takes an item from it or rearranges it. To copy, drop or reorder code, do it on "
         text += "`.code` and run the result with `.codeDo`.\n\n"
         text += "An index or a count comes from `.int`, and is clamped into the stack rather than refused. "

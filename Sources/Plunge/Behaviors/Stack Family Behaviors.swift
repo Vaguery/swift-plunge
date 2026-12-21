@@ -11,9 +11,9 @@
 //  implementations called this whole loop "combinators"; here the word belongs
 //  to the `stackCombinator` tag, which counts only the rearrangements.
 //
-//  `.exec` gets three of the fifteen: `.execFlush`, `.execStackDepth` and
-//  `.execStackIsEmpty`. A program can stop itself and can ask how much of it
-//  is left, and that is all (see `stackFamily(for:)`).
+//  `.exec` gets two of the fifteen: `.execFlush` and `.execStackDepth`. A
+//  program can stop itself and can ask how much of it is left, and that is all
+//  (see `stackFamily(for:)`).
 //
 
 import DequeModule
@@ -423,22 +423,25 @@ nonisolated extension Interpreter {
 
     /// The family for one stack: all fifteen, except on `.exec`.
     ///
-    /// **`.exec` gets only `Flush`, `StackDepth` and `StackIsEmpty`.** It holds
+    /// **`.exec` gets only `Flush` and `StackDepth`.** It holds
     /// what is about to run, not arguments, and until 2026-12-19 its twelve
     /// rearrangements (`.execDup`, `.execSwap`, `.execPop` and the rest) were the
     /// last instructions that took anything from it. They are gone: a code block
     /// rests on `.code` intact, so `( x ) .codeDup`, `.codeSwap` and `.codePop`
     /// followed by `.codeDo` do the same jobs on items that are arguments. With
     /// them went the one way a function could get a hole on `.exec`.
-    /// `.execFlush` stays because it is how a program stops itself, and the two
-    /// measurements because they only read.
+    /// `.execFlush` stays because it is how a program stops itself, and
+    /// `.execStackDepth` because it only reads. `.execStackIsEmpty` went
+    /// 2026-12-21: it was true only as the last thing to run, and the depth says
+    /// as much.
     static func stackFamily(for stack: PushStack) -> [PushInstruction: Behavior] {
         var result: [PushInstruction: Behavior] = [:]
 
-        stackIsEmptyFamily_Behavior(for: stack, into: &result)
         flushFamily_Behavior(for: stack, into: &result)
         stackDepthFamily_Behavior(for: stack, into: &result)
         guard stack != .exec else { return result }
+
+        stackIsEmptyFamily_Behavior(for: stack, into: &result)
 
         deepDupFamily_Behavior(for: stack, into: &result)
         dupFamily_Behavior(for: stack, into: &result)

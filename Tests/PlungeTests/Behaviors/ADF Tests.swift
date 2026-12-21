@@ -230,7 +230,7 @@ struct ADFTests {
         #expect(one.stacks[.code]!.map { $0.pretty() } == two.stacks[.code]!.map { $0.pretty() })
     }
 
-    /// A code block that peeks itself runs again each time, as `.execY` loops.
+    /// A code block that peeks itself runs again each time, as `.codeY` loops.
     @Test func `a code block that runs itself by peeking goes on until the steps run out`() {
         let looping = CodeItem([IntItem(1), InstructionItem(.codePeekDo)])
         let inty = run([looping, InstructionItem(.codePeekDo)], stepLimit: 60)

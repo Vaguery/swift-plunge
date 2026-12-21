@@ -284,7 +284,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: codeBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: collectionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: constantBehaviors, intoLanguage: &starter)
-        integrateBehaviors(fromThese: execBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: codeControlBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: functionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: doubleBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: inputBehaviors, intoLanguage: &starter)

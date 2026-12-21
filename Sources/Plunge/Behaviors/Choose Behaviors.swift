@@ -7,7 +7,7 @@
 //
 //  **It is a function of three values, and records all three** (the user's
 //  ruling: "an arity-3 one-output function over `(X X bool) -> X`"). The other
-//  conditionals choose code (`.execIf`, `.execWhen`, `.codeDoIf`) and record
+//  conditionals choose code (`.codeIf`, `.codeWhen`, `.codeDoIf`) and record
 //  nothing, so the bool that chose is in no result's crux, and the branch not
 //  taken has no history at all. Here both values exist before the choice, so
 //  the result's history is `x y b .xChoose`: its crux carries the test and both
@@ -20,11 +20,11 @@
 //  one chooses.
 //
 //  **It consumes all three**, the bool too (the user's ruling: "like
-//  `.execIf`"), where a mask is read and left.
+//  `.codeIf`"), where a mask is read and left.
 //
 //  It is named as the stack family is, one for each stack, but it is not one of
 //  that family: those move items and record nothing, and this makes a value.
-//  `.exec` has none, since `.execIf` is that choice.
+//  `.exec` has none, since `.codeIf` is that choice.
 //
 
 nonisolated extension Interpreter {

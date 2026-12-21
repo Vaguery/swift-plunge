@@ -16,7 +16,7 @@
 //    collection.
 //  - **`a b m .vecIntSelect`** chooses element by element between two
 //    collections: a[i] where m is true, b[i] elsewhere. The vector form of
-//    `.execIf`, and it reads the same way: the one written first is the one
+//    `.codeIf`, and it reads the same way: the one written first is the one
 //    taken on true.
 //  - **`v x m .vecIntSetWhere`** puts one value, x, wherever m is true.
 //

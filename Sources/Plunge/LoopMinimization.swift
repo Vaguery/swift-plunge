@@ -13,7 +13,7 @@
 ///
 /// ``Item/minimizingLoops(on:settings:stack:)`` first folds every run of
 /// identical passes in the history into a counted loop, `seed ( body ) K
-/// .execDoTimes`, as the interpreter folds an over-budget history
+/// .codeDoTimes`, as the interpreter folds an over-budget history
 /// (`CruxCompression`), and then looks for a smaller count for each loop. A
 /// pass may be several levels of history: `1 .intAdd 7 .intMin` is two.
 ///
@@ -178,7 +178,7 @@ nonisolated enum HistoryRewrite {
     }
 
     /// `node` as the top of a run of identical passes folded into a counted loop,
-    /// `seed ( body ) K .execDoTimes .codePop`, or nil if it is not the top of at
+    /// `seed ( body ) K .codeDoTimes .codePop`, or nil if it is not the top of at
     /// least `minimumPasses` passes. A pass is `period` levels down the first
     /// argument, each with the same other arguments (compared by structure) as
     /// the pass above. A run that ends on a loop folded before, with the same
@@ -224,7 +224,7 @@ nonisolated enum HistoryRewrite {
             guard let loop = Self.loop(over: pass, passes: passes, seed: seed,
                                        minimumPasses: minimumPasses, twoPassBody: twoPassBody) else { continue }
             let fold = holder.recalled([loop.seed, CodeItem(loop.body), IntItem(loop.count),
-                                        InstructionItem(.execDoTimes), InstructionItem(.codePop)])
+                                        InstructionItem(.codeDoTimes), InstructionItem(.codePop)])
             return (fold, pass)
         }
         return nil

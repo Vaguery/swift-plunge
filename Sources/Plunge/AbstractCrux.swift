@@ -35,10 +35,10 @@
 /// modify the crux's structure; they don't have to replay its value. So they are
 /// built on its **rolled** form: a run of identical passes, written out once per
 /// pass in the history, is rolled back into a counted loop,
-/// `seed ( body ) count .execDoTimes .codePop`, keeping its count. A constant in
+/// `seed ( body ) count .codeDoTimes .codePop`, keeping its count. A constant in
 /// the body is then one hole shared by every pass, and the loop's seed and count
-/// are holes of their own. `0 ( .input0 .intAdd 12 .intMin ) 50 .execDoTimes`
-/// abstracts to `$0 ( .input0 .intAdd $1 .intMin ) $2 .execDoTimes .codePop`:
+/// are holes of their own. `0 ( .input0 .intAdd 12 .intMin ) 50 .codeDoTimes`
+/// abstracts to `$0 ( .input0 .intAdd $1 .intMin ) $2 .codeDoTimes .codePop`:
 /// three holes, not one per pass. Repeats are rolled wherever they are, written
 /// as a loop or not.
 ///

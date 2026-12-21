@@ -34,7 +34,7 @@ struct PushesRecorderTests {
     /// `input0`, then three passes of `2 .intMultiply`.
     static let doubling: [any Item] = [instruction(.input(0)), IntItem(3),
                                        CodeItem([IntItem(2), instruction(.intMultiply)]),
-                                       instruction(.execDoTimes)]
+                                       instruction(.codeDoTimes)]
 
     @Test func `a loop's every partial result is collected, in the order made`() {
         let items = Self.pushed(Self.run(Self.doubling))

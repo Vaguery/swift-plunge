@@ -91,7 +91,7 @@ struct StackFamilyBehaviorTests {
     /// `7 8 2 .intDupItems`, stopped when its loop is built and not yet played,
     /// with `.iteratorPeekStart` then run in place of the rest: the code block
     /// the loop walks, handed back. Until 2026-12-19 a program stranded the loop
-    /// itself, with `2 .execDupItems .execK`, whose first copy dropped the
+    /// itself, with `2 .execDupItems .codeK`, whose first copy dropped the
     /// `.iteratorPlay` that would have gone on with it. No instruction reaches
     /// into `.exec` now, so the test cuts the loop short from outside, as a step
     /// limit would.

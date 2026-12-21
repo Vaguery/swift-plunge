@@ -8,7 +8,7 @@
 //
 
 /// One choice a program made during a run, at one step: a **conditional**
-/// (`.execIf`, `.execWhen` or `.codeDoIf`) choosing code by a Boolean, or a
+/// (`.codeIf`, `.codeWhen` or `.codeDoIf`) choosing code by a Boolean, or a
 /// **selection** (``Decision/selections``) choosing by an int: an item by a
 /// computed stack depth (`.intYank`, `.codeShove` and every other stack
 /// instruction that takes a depth or a count), a binding by a computed key
@@ -40,8 +40,8 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
     /// A conditional's code block run when the condition is true; `nil` for a
     /// selection.
     public let whenTrue: AnyItem?
-    /// A conditional's code block run when it is false: `.execIf`'s else block.
-    /// `nil` for `.execWhen` (discarded) and `.codeDoIf` (left on `.code`), which
+    /// A conditional's code block run when it is false: `.codeIf`'s else block.
+    /// `nil` for `.codeWhen` (discarded) and `.codeDoIf` (left on `.code`), which
     /// run nothing when false, and for a selection.
     public let whenFalse: AnyItem?
     /// A selection's options, the values of its deciding int that name them.
@@ -57,7 +57,7 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
     /// lookup whose key was unbound (it refused), `options.count`. `nil` for a
     /// conditional.
     public internal(set) var chosen: Int?
-    /// For a counted loop over a range (`.execDoRange`), the int it started from,
+    /// For a counted loop over a range (`.codeDoRange`), the int it started from,
     /// with its history (``condition`` is its end); `nil` otherwise. Either
     /// bound may be the one the data sets.
     public let rangeStart: AnyItem?
@@ -124,7 +124,7 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
     }
 
     /// A counted loop's count: `count` the deciding int (a range's end, for
-    /// `.execDoRange`, which started from `rangeStart`), and `passes` how many
+    /// `.codeDoRange`, which started from `rangeStart`), and `passes` how many
     /// it made.
     public init(step: Int, instruction: PushInstruction, count: any Item, passes: Int,
                 rangeStart: (any Item)? = nil, forced: Bool = false) {
@@ -164,7 +164,7 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
 nonisolated extension Decision {
     /// The conditionals the log watches. A program none of whose instructions is
     /// one of these never logs a decision.
-    public static let conditionals: Set<PushInstruction> = [.execIf, .execWhen, .codeDoIf]
+    public static let conditionals: Set<PushInstruction> = [.codeIf, .codeWhen, .codeDoIf]
 
     /// The selections the log watches: every stack instruction that takes a
     /// depth or a count from `.int` and moves, copies or removes items by it
@@ -175,9 +175,9 @@ nonisolated extension Decision {
         .union(countedLoops)
 
     /// The counted loops, whose count is logged as a decision named
-    /// ``Naming/count``: `.execDoCount`, `.execDoTimes` and `.execDoRange` (and the
+    /// ``Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange` (and the
     /// function forms, which run as these).
-    public static let countedLoops: Set<PushInstruction> = [.execDoCount, .execDoTimes, .execDoRange]
+    public static let countedLoops: Set<PushInstruction> = [.codeDoCount, .codeDoTimes, .codeDoRange]
 
     /// The stack instructions that pick by a depth or count they take.
     static let depthSelections: Set<PushInstruction> = Set(Interpreter.language.compactMap { entry in
@@ -229,11 +229,11 @@ nonisolated extension Decision {
         guard let condition = stacks.item(at: 0, on: .bool), let top = stacks.item(at: 0, on: .code) else {
             return nil
         }
-        guard instruction == .execIf else {
+        guard instruction == .codeIf else {
             return Decision(step: step, instruction: instruction, condition: condition, whenTrue: top,
                             whenFalse: nil)
         }
-        // `( then ) ( else ) .execIf`: else is on top, then below it.
+        // `( then ) ( else ) .codeIf`: else is on top, then below it.
         guard let below = stacks.item(at: 1, on: .code) else { return nil }
         return Decision(step: step, instruction: instruction, condition: condition, whenTrue: below,
                         whenFalse: top)

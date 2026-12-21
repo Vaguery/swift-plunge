@@ -124,9 +124,15 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case doubleDeepDup, doubleDup, doubleDupItems, doubleDupTimes, doubleStackIsEmpty, doubleFlush, doublePop, doublePopItems, doubleRot, doubleShove, doubleStackDepth, doubleSwap, doubleYank, doubleYankDup
 
 
+    // code control: branching, loops and combinators. Each takes its code blocks
+    // from `.code`; they were named `exec…` (`execIf`, `execDoTimes` and the rest)
+    // through 0.9.0, after Push, and renamed 2026-12-21 (#129). The order of the
+    // cases is the one they had then.
+    //
+    case codeDoCount, codeDoRange, codeDoTimes, codeDoWhile, codeIf, codeK, codeS, codeWhen, codeWhile, codeY
+
     // EXEC instructions
     //
-    case execDoCount, execDoRange, execDoTimes, execDoWhile, execIf, execK, execS, execWhen, execWhile, execY
 
     // No instruction takes an argument from `.exec`. It holds what is about to
     // run, not arguments: it is special in the way the channels are. `execEq`
@@ -138,8 +144,11 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // `execSwap`, `execPop` and the rest) were the last, removed 2026-12-19:
     // `.code`'s family does the same on blocks that are arguments.
 
-    // What is left of the stack family on .exec: stopping, and two measurements
-    case execStackIsEmpty, execFlush, execStackDepth
+    // What is left of the stack family on .exec: stopping, and its depth.
+    // `execStackIsEmpty` was removed 2026-12-21: it was true only as the last
+    // thing to run (in a function's body as in a program), and `.execStackDepth`
+    // says as much.
+    case execFlush, execStackDepth
 
 
 

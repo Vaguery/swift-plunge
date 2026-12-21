@@ -125,7 +125,7 @@ nonisolated extension IteratorKind {
 
 /// One loop's state, entire.
 ///
-/// Before this type was first-class, `.execDoRange` kept its bounds as loose ints
+/// Before this type was first-class, `.codeDoRange` kept its bounds as loose ints
 /// on `.int` and rebuilt its own recursion as Push source every pass — the
 /// counting was done *in Push*. Now the bounds, the stride and the cursor live
 /// in here for the loop's duration, the counting is done in Swift, and the only
@@ -270,8 +270,8 @@ public nonisolated struct IteratorItem: Item, Pretty {
                 step?.nestingDepth ?? 0)
     }
 
-    /// Whether a pass pushes its projection at all. `.execDoRange` leaves its
-    /// index on `.int` for the body to read; `.execDoTimes` deliberately does not.
+    /// Whether a pass pushes its projection at all. `.codeDoRange` leaves its
+    /// index on `.int` for the body to read; `.codeDoTimes` deliberately does not.
     public var emits: Bool
 
     /// How many times the cursor goes round the source — **always ≥ 1**, and 1
@@ -611,9 +611,9 @@ nonisolated extension IteratorItem {
     /// The counting engine is **exclusive** of its destination: an iterator from 7
     /// toward 4 emits 7, 6, 5 and stops, the rule `|dest − current| > |stride|`,
     /// which extends sensibly to wider strides (0→10 by 3 emits 0, 3, 6, 9).
-    /// `.execDoCount`, `.execDoTimes`, `.execDoRange` and `.iteratorFromIntRange` all
+    /// `.codeDoCount`, `.codeDoTimes`, `.codeDoRange` and `.iteratorFromIntRange` all
     /// use it as is, so every counted loop in the language stops short of its end
-    /// (`.execDoRange` was inclusive, as in Push3, until 2026-11-09).
+    /// (`.codeDoRange` was inclusive, as in Push3, until 2026-11-09).
     ///
     /// The subtraction can overflow — `Int.min` to `Int.max` — and an overflowing
     /// difference means the two are as far apart as it is possible to be, so it

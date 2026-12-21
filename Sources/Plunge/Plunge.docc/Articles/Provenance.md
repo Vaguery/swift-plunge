@@ -93,7 +93,7 @@ whose answer ignores its inputs is a cheap thing to detect and discard.
 - **Two results from one instruction** (a `Cut`, a `Partition`, `.intDivMod`)
   each record the instruction and then the clean-up that leaves that one, so
   either can be rebuilt alone.
-- **A branch leaves no mark.** `.execIf` and the other conditionals over code
+- **A branch leaves no mark.** `.codeIf` and the other conditionals over code
   record nothing: a value made in a branch has the history it would have had
   with no branch there, and the branch not taken never ran. A choice made
   between values is different. `Choose`, `Select` and `IfEmpty` are ordinary

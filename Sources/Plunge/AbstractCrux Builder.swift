@@ -231,7 +231,7 @@ nonisolated extension AbstractCrux {
             return steps
         }
 
-        /// A rolled loop, `seed ( body ) count .execDoTimes .codePop`, as steps:
+        /// A rolled loop, `seed ( body ) count .codeDoTimes .codePop`, as steps:
         /// the seed and the count as arguments, and the body written from one
         /// pass's levels, bottom first, so the data in it gets holes too.
         static func loopSteps(_ call: [any Item], pass: [any Item]) -> [BuildStep] {

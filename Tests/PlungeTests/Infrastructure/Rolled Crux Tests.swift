@@ -15,11 +15,11 @@ struct RolledCruxTests {
 
     typealias Distilled = DistilledCruxTests
 
-    /// `0 ( .input0 .intAdd 12 .intMin ) 50 .execDoTimes`: adds the input (5)
+    /// `0 ( .input0 .intAdd 12 .intMin ) 50 .codeDoTimes`: adds the input (5)
     /// fifty times, never past 12.
     static let loop: [any Item] = [IntItem(0),
                                    CodeItem(instructions(.input(0), .intAdd) + [IntItem(12)] + instructions(.intMin)),
-                                   IntItem(50), instruction(.execDoTimes)]
+                                   IntItem(50), instruction(.codeDoTimes)]
 
     static func distilled(_ program: [any Item]) -> DistilledCrux {
         Distilled.top(program, on: .int).distilledCrux()
@@ -28,7 +28,7 @@ struct RolledCruxTests {
     @Test func `a loop's body constant is one hole for every pass`() {
         let abstract = Self.distilled(Self.loop).abstracted()!
         #expect(abstract.key
-                == "«fn (int, int, int) -> int: $0 ( .input0 .intAdd $1 .intMin ) $2 .execDoTimes .codePop»")
+                == "«fn (int, int, int) -> int: $0 ( .input0 .intAdd $1 .intMin ) $2 .codeDoTimes .codePop»")
         let roles = abstract.roles.map { role -> String in
             if case .literal(let value) = role { return value.pretty() }
             return "?"
@@ -43,21 +43,21 @@ struct RolledCruxTests {
     @Test func `the tunable crux decorates the loop's input once, for every pass`() {
         let tunable = Self.distilled(Self.loop).tunable()!
         #expect(tunable.key == "«fn (int, int, int, int, int) -> int: "
-                + "$0 ( .input0 $1 .intMultiply $2 .intAdd .intAdd $3 .intMin ) $4 .execDoTimes .codePop»")
+                + "$0 ( .input0 $1 .intMultiply $2 .intAdd .intAdd $3 .intMin ) $4 .codeDoTimes .codePop»")
         #expect(Distilled.replay(tunable.program(filling: tunable.originalFillers!), on: .int)?.pretty() == "12")
     }
 
     @Test func `the skeleton makes the loop's input a hole too`() {
         let skeleton = Self.distilled(Self.loop).skeleton()!
         #expect(skeleton.key
-                == "«fn (int, int, int, int) -> int: $0 ( $1 .intAdd $2 .intMin ) $3 .execDoTimes .codePop»")
+                == "«fn (int, int, int, int) -> int: $0 ( $1 .intAdd $2 .intMin ) $3 .codeDoTimes .codePop»")
     }
 
     @Test func `a structure with holes in a loop's body is a function the language can run`() {
         let abstract = Self.distilled(Self.loop).abstracted()!
         let function = abstract.function!
         #expect(function.pretty() == "«fn (int, int, int) -> int: $0 ( .input0 .intAdd ) $1 .intQuote .codeConcat "
-                + "( .intMin ) .codeConcat $2 .execDoTimes .codePop»")
+                + "( .intMin ) .codeConcat $2 .codeDoTimes .codePop»")
         let program = function.filled(with: [IntItem(0), IntItem(12), IntItem(50)])
         #expect(Distilled.replay(program, on: .int)?.pretty() == "12")
     }
@@ -66,7 +66,7 @@ struct RolledCruxTests {
         let program: [any Item] = instructions(.input(0)) + [IntItem(1), instruction(.intAdd), IntItem(1),
                                                        instruction(.intAdd), IntItem(1), instruction(.intAdd)]
         let abstract = Self.distilled(program).abstracted()!
-        #expect(abstract.key == "«fn (int, int) -> int: .input0 ( $0 .intAdd ) $1 .execDoTimes .codePop»")
+        #expect(abstract.key == "«fn (int, int) -> int: .input0 ( $0 .intAdd ) $1 .codeDoTimes .codePop»")
     }
 
     @Test func `two passes roll when the body is long enough`() {
@@ -76,6 +76,6 @@ struct RolledCruxTests {
         let pass: [any Item] = [IntItem(2), instruction(.intMultiply), IntItem(1), instruction(.intAdd)]
         let long = Self.distilled(instructions(.input(0)) + pass + pass).abstracted()!
         #expect(long.key
-                == "«fn (int, int, int) -> int: .input0 ( $0 .intMultiply $1 .intAdd ) $2 .execDoTimes .codePop»")
+                == "«fn (int, int, int) -> int: .input0 ( $0 .intMultiply $1 .intAdd ) $2 .codeDoTimes .codePop»")
     }
 }

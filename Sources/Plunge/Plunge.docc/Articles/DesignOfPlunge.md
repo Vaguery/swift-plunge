@@ -87,8 +87,12 @@ unpacked and run, and instructions such as `exec_if` (in Clojush and Propeller)
 take their branches from the unfiltered code that remains below them on the
 `.exec` stack. In Plunge, a code block met on `.exec` is immediately moved to
 the `.code` stack, untouched, and every instruction that consumes a code block
-as an argument takes it from `.code`. Plunge's `.execIf` takes both its branches
-from `.code`.
+as an argument takes it from `.code`. Plunge's `.codeIf` takes both its branches
+from `.code`, and it is named for `.code`, as every instruction is named for the
+stack it works on. So are the other branches, loops and combinators: Push's
+`exec_while` and `exec_y` are `.codeWhile` and `.codeY` here. Until version
+0.10.0 Plunge kept the Push names, `.execIf` and the rest, though none of them
+took anything from `.exec`.
 
 Two things follow from this. A code block that is about to be run is an ordinary
 item first, which the program can build, copy, measure, edit, or bind to a
@@ -97,8 +101,8 @@ the body of a loop is written before the loop instruction, exactly as the
 operands of an addition are written before `.intAdd`. The `.exec` stack holds
 what is about to run, and is not also a place to keep arguments. No instruction
 takes an item from it. A program can ask how much of itself is left
-(`.execStackDepth`, `.execStackIsEmpty`) and can stop (`.execFlush`), and that
-is all it can do to what it has not yet run. See <doc:CodeAndControl>.
+(`.execStackDepth`) and can stop (`.execFlush`), and that is all it can do to
+what it has not yet run. See <doc:CodeAndControl>.
 
 ## Questions leave their arguments
 
@@ -167,7 +171,7 @@ several that must meet to make a loop.
 
 ## A choice can be a value
 
-`.execIf` chooses between two code blocks and runs one. `x y b .intChoose`
+`.codeIf` chooses between two code blocks and runs one. `x y b .intChoose`
 chooses between two values that are already made, and there is one for every
 type; `.vecIntSelect` makes the same choice for each element, by a mask; and
 `a b .stringIfEmpty` gives a unless it is empty, and then b. None of them

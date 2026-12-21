@@ -66,7 +66,7 @@ Four things are worth knowing about a derivation:
   *bare* `.intDivMod`, shelved by starvation, is one function, and its output
   is the last result: the remainder.
 - **It runs the code block once**, so it follows only the branch its
-  placeholders take. A code block that chooses with `.execIf` yields the branch
+  placeholders take. A code block that chooses with `.codeIf` yields the branch
   it ran, not the choice.
 - **It is paid for.** A code block whose derivation runs too long yields nothing
   and leaves one error, and errors the code block raises inside the sandbox stay
@@ -378,7 +378,7 @@ so each hole is simply an argument its instructions take from the stacks as they
 run. The loops do that for you: `.functionDo`, `.functionDoTimes`,
 `.functionDoCount`, `.functionDoRange`, `.functionWhile` and `.functionIf` each
 rewrite themselves into the code loop of the same name, over the top function's
-body (`n f .functionDoTimes` is `n f .codeFromFunction .execDoTimes`). A bare
+body (`n f .functionDoTimes` is `n f .codeFromFunction .codeDoTimes`). A bare
 `.intAdd` repeated three times over `1 2 3 4` leaves 10. As every loop's body
 does, the body returns to `.code` as a code block when the loop ends.
 

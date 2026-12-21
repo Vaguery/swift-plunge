@@ -383,7 +383,7 @@ extension DocumentationUsageExamplesTests {
 
         var short = InterpreterSettings()
         short.stepLimit = 100
-        let cut = await Self.result(of: [CodeItem([IntItem(1)]), instruction(.execY)], settings: short, recorders: [
+        let cut = await Self.result(of: [CodeItem([IntItem(1)]), instruction(.codeY)], settings: short, recorders: [
             RecorderSpec("steps", observing: .counter, keeping: .finalOnly),
             RecorderSpec("finished", observing: .isEmpty(.exec), keeping: .finalOnly),
             RecorderSpec("errors", observing: .count(.error), keeping: .finalOnly),

@@ -144,8 +144,8 @@ struct PrintedFormTests {
                 == "«fn (int) -> int: $0 .intDup .intMultiply»")
         #expect(StandInItem(standingInFor: IntItem(4), source: .intStackDepth, reason: .observed).pretty()
                 == "«observed .intStackDepth: 4»")
-        #expect(StandInItem(standingInFor: IntItem(0), source: .execDoTimes, reason: .minted).pretty()
-                == "«minted .execDoTimes: 0»")
+        #expect(StandInItem(standingInFor: IntItem(0), source: .codeDoTimes, reason: .minted).pretty()
+                == "«minted .codeDoTimes: 0»")
         #expect(StandInItem(standingInFor: IntItem(4537), source: .intAdd, reason: .elided).pretty()
                 == "«elided .intAdd: 4537»")
     }

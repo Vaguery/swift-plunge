@@ -22,7 +22,9 @@ of things still to run:
 Every instruction that runs a code block takes it from `.code`, so a code block
 is always written before the instruction that uses it. That keeps the code block
 an ordinary item until the moment it runs: a program can copy it, edit it or
-bind it to a variable first. <doc:DesignOfPlunge> says more about this choice.
+bind it to a variable first. The branches, loops and combinators are named for
+`.code` too: `.codeIf`, `.codeDoTimes`, `.codeY`. <doc:DesignOfPlunge> says more
+about this choice.
 
 ## Inside a code block
 
@@ -45,8 +47,8 @@ A condition is a bool on `.bool`, and the branches are code blocks on `.code`,
 written before the instruction:
 
 ```
-true ( 10 ) ( 20 ) .execIf      →  .int holds 10; the other code block is discarded
-false ( 10 ) ( 20 ) .execIf     →  .int holds 20
+true ( 10 ) ( 20 ) .codeIf      →  .int holds 10; the other code block is discarded
+false ( 10 ) ( 20 ) .codeIf     →  .int holds 20
 ```
 
 The order to remember: the code block for *true* is written first and the one
@@ -54,9 +56,9 @@ for *false* second, as "then" comes before "else", and the instruction comes
 after both. The bool lives on a different stack, so it can be written anywhere
 before the instruction.
 
-- `.execIf` chooses between two code blocks, and discards the one it doesn't
+- `.codeIf` chooses between two code blocks, and discards the one it doesn't
   run.
-- `.execWhen` runs one code block when the bool is true, and discards it
+- `.codeWhen` runs one code block when the bool is true, and discards it
   otherwise.
 - `.codeDoIf` runs one code block when the bool is true, and otherwise leaves it
   on `.code` untouched.
@@ -74,7 +76,7 @@ There is one for every stack but `.exec`: `.intChoose`, `.stringChoose`,
 `.vecIntChoose`, `.codeChoose`, `.functionChoose` and the rest. Each takes all
 three arguments. On `.bool` all three are bools, and the top one chooses.
 
-The difference from `.execIf` is in what a result remembers
+The difference from `.codeIf` is in what a result remembers
 (<doc:Provenance>). A conditional over code records nothing: a value made in a
 branch looks as if no branch had been there, and the branch not taken never
 ran, so it has no history at all. `Choose` is an ordinary operation of three
@@ -103,35 +105,34 @@ still refuses.
 The loop instructions take a count from `.int` and a body from `.code`:
 
 ```
-1 3 ( 2 .intMultiply ) .execDoTimes    →  .int holds 8; the body returns to .code
+1 3 ( 2 .intMultiply ) .codeDoTimes    →  .int holds 8; the body returns to .code
 ```
 
-- `.execDoTimes` runs the body n times.
-- `.execDoCount` pushes 0, 1, …, n − 1 in turn, running the body after each.
-- `.execDoRange` counts from one int toward another, stopping short of it, as
+- `.codeDoTimes` runs the body n times.
+- `.codeDoCount` pushes 0, 1, …, n − 1 in turn, running the body after each.
+- `.codeDoRange` counts from one int toward another, stopping short of it, as
   every counted loop does (equal bounds make one pass).
-- `.execWhile` runs the body as long as the bool on top of `.bool` is true,
-  taking a new bool before each pass; `.execDoWhile` runs it once first.
+- `.codeWhile` runs the body as long as the bool on top of `.bool` is true,
+  taking a new bool before each pass; `.codeDoWhile` runs it once first.
 
 When a loop finishes, its body goes back onto `.code`, so the next instruction
 can run it again or take it apart. A loop doesn't use up its body.
 
 ## Recursion and combinators
 
-`.execY` runs a code block and then queues itself to run the code block again,
+`.codeY` runs a code block and then queues itself to run the code block again,
 which is how a program recurs. It stops when the code block stops it or the run
-reaches its step limit. `.execK` and `.execS` are the K and S combinators of
-combinatory logic, over code blocks: `( a ) ( b ) .execK` runs a and drops b,
-and `( a ) ( b ) ( c ) .execS` runs a, c, b, then c again.
+reaches its step limit. `.codeK` and `.codeS` are the K and S combinators of
+combinatory logic, over code blocks: `( a ) ( b ) .codeK` runs a and drops b,
+and `( a ) ( b ) ( c ) .codeS` runs a, c, b, then c again.
 
 ## The rest of the program
 
 `.exec` holds what is about to run, and is not a place to keep arguments. No
 instruction takes an item from it or rearranges it. A program can ask how much
-of itself is left, with `.execStackDepth` and `.execStackIsEmpty`, and it can
-stop, with `.execFlush`, which empties `.exec`. To copy, drop or reorder code
-that has not run yet, a program does it to a code block on `.code`, and then
-runs that.
+of itself is left, with `.execStackDepth`, and it can stop, with `.execFlush`,
+which empties `.exec`. To copy, drop or reorder code that has not run yet, a
+program does it to a code block on `.code`, and then runs that.
 
 ## Stored code
 

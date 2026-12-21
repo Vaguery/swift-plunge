@@ -44,7 +44,7 @@ struct ItemArchiveTests {
 
     @Test func `a history survives encoding, where AnyItem drops it`() throws {
         let inty = run([IntItem(0), CodeItem([IntItem(1), instruction(.intAdd)]), IntItem(5),
-                        instruction(.execDoTimes), instruction(.intInc)])
+                        instruction(.codeDoTimes), instruction(.intInc)])
         let six = topItem(inty, .int)
         #expect(six.crux().count > 5, "a loop's history, not a literal")
 

@@ -134,7 +134,7 @@ struct ProvenanceCostBenchmark {
     /// the shape the toggle exists to shed — and an empty call when off.
     private func accumulator(passes: Int) -> [any Item] {
         [IntItem(0), CodeItem([IntItem(1), instruction(.intAdd)]), IntItem(passes),
-         instruction(.execDoTimes)]
+         instruction(.codeDoTimes)]
     }
 
     @Test func `call retention on vs off — correctness, memory, and time`() {

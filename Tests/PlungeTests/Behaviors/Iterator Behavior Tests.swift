@@ -394,7 +394,7 @@ struct IteratorBehaviorTests {
         inty.load(program: [
             IntItem(0), IntItem(50),
             CodeItem(instructions(.iteratorFlush)),
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -633,7 +633,7 @@ struct IteratorBehaviorTests {
         inty.load(program: [
             IntItem(0), IntItem(4),
             CodeItem([BoolItem(true), instruction(.iteratorRestart)]),
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         inty.run()
 
@@ -650,7 +650,7 @@ struct IteratorBehaviorTests {
     }
 
     /// A dying loop hands its body back to `.code` — the same courtesy
-    /// `execDoCount` already extends when its count is too small to act on, at the
+    /// `codeDoCount` already extends when its count is too small to act on, at the
     /// other end of the loop. It is not tidiness: `.code` is the language's
     /// tightest bottleneck, so every loop that ends is a small supply of the
     /// scarcest thing there is.
@@ -692,7 +692,7 @@ struct IteratorBehaviorTests {
     @Test func `a long range's iterator round-trips through its crux`() {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(0), IntItem(999_999), CodeItem([]), instruction(.execDoRange)
+            IntItem(0), IntItem(999_999), CodeItem([]), instruction(.codeDoRange)
         ])
         for _ in 0..<4 { inty.step() }
 
@@ -714,9 +714,9 @@ struct IteratorBehaviorTests {
             IntItem(0), IntItem(3),
             CodeItem([
                 IntItem(0), IntItem(3), CodeItem([BoolItem(true)]),
-                instruction(.execDoRange)
+                instruction(.codeDoRange)
             ]),
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         inty.run(stepLimit: 10_000)
 
@@ -735,9 +735,9 @@ struct IteratorBehaviorTests {
         inty.load(program: [
             IntItem(0), IntItem(9),
             CodeItem([
-                IntItem(0), IntItem(9), CodeItem([]), instruction(.execDoRange)
+                IntItem(0), IntItem(9), CodeItem([]), instruction(.codeDoRange)
             ]),
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         // Far enough in for the outer loop to have started its inner one.
         for _ in 0..<12 { inty.step() }
@@ -776,7 +776,7 @@ struct IteratorBehaviorTests {
         inty.load(program: [
             IntItem(0), IntItem(50),
             CodeItem(instructions(.iteratorFlush)),
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         inty.run(stepLimit: 10_000)
 

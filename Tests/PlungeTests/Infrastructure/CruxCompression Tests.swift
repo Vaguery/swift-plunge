@@ -30,11 +30,11 @@ struct CruxCompressionTests {
         return (item.item as? DoubleItem)?.value
     }
 
-    /// The canonical fold: `0.0  N  ( 1.0 .doubleAdd )  .execDoTimes` → N.
+    /// The canonical fold: `0.0  N  ( 1.0 .doubleAdd )  .codeDoTimes` → N.
     private func foldProgram(times: Int) -> [any Item] {
         [DoubleItem(0), IntItem(times),
          CodeItem([DoubleItem(1), instruction(.doubleAdd)]),
-         instruction(.execDoTimes)]
+         instruction(.codeDoTimes)]
     }
 
     private func foldResultItem(times: Int) async -> (any Item)? {
@@ -59,7 +59,7 @@ struct CruxCompressionTests {
         #expect(crux.count > 100)                               // O(N): seed + body×100
 
         let compressed = CruxCompression.compressed(crux)
-        #expect(compressed.count <= 6)                          // O(body): seed ( body ) N .execDoTimes
+        #expect(compressed.count <= 6)                          // O(body): seed ( body ) N .codeDoTimes
         #expect(compressed.count < crux.count)
 
         // Record → reconstruct: the compact crux re-runs to the same value…

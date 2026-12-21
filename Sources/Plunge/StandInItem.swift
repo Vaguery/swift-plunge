@@ -31,9 +31,9 @@
 ///   `maxCallDepth` budget, so it was dropped at the push boundary. Prints as
 ///   `«elided .intAdd: 4537»`.
 /// - `.minted`: a constant the instruction supplies itself, such as the 0 a
-///   `.execDoTimes` counts from. No history is lost (the instruction *is* the
+///   `.codeDoTimes` counts from. No history is lost (the instruction *is* the
 ///   cause), but without the mark it would be indistinguishable from a
-///   substitution. Prints as `«minted .execDoTimes: 0»`.
+///   substitution. Prints as `«minted .codeDoTimes: 0»`.
 ///
 /// **It is a literal leaf.** Its own `call` is always empty, so `crux()` emits it
 /// unchanged and every downstream crux carries it, which is what lets a probe

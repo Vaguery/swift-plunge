@@ -1,8 +1,17 @@
 //
-//  Exec Behaviors.swift
+//  Code Control Behaviors.swift
 //  Plunge
 //
 //  Created by Bill Tozier on 6/2/26.
+//
+//  The ten instructions that branch, loop and combine code blocks: `.codeIf`,
+//  `.codeWhen`, `.codeWhile`, `.codeDoWhile`, `.codeDoTimes`, `.codeDoCount`,
+//  `.codeDoRange`, `.codeY`, `.codeK` and `.codeS`. Each takes its code blocks
+//  from `.code` and writes to `.exec` only what runs next, so each is named for
+//  `.code`, as STYLE asks. They were `.execIf`, `.execWhen` and so on through
+//  version 0.9.0, from the Push names (`exec_if`, `exec_do*times`), which date
+//  from when their bodies were taken off `.exec`; renamed 2026-12-21. The
+//  comments below that quote Klapaucius keep its own names.
 //
 
 import DequeModule
@@ -11,14 +20,14 @@ nonisolated extension Interpreter {
 
     // based on https://github.com/Vaguery/klapaucius/blob/17b55eb76feaa520a85d4df93597cccffe6bdba4/src/push/type/module/exec.clj#L335-L343
     //  "`:exec-do*while` pops the top of the `:exec` stack. It builds and pushes a continuation to the `:exec` stack which is `'([item] :exec-while [item])` (_Note_ the instruction is `:exec-while` in the continuation form)."
-    static let execDoWhile_Behavior =
+    static let codeDoWhile_Behavior =
         Behavior.control(
-            .execDoWhile,
+            .codeDoWhile,
             takes: [.bool, .code],
             tags: [.reEntrant],
             // Provenance: every result here is combinatory. The body copies are
             // duplications of the block (law 1b — containment leaves no mark),
-            // and the `.execWhile` and `.codeDo` tokens are freshly minted
+            // and the `.codeWhile` and `.codeDo` tokens are freshly minted
             // (law 4). Nothing is derived, so nothing records a `call`.
             fxn: { a, _ in
                 let (x, body) = (a[0] as! BoolItem, a[1])
@@ -37,13 +46,13 @@ nonisolated extension Interpreter {
 
                 if x.value {
                     // …then re-supplies the body to `.code` and hands off to
-                    // `.execWhile`, which consults the next BOOL.
+                    // `.codeWhile`, which consults the next BOOL.
 
                     results.insert(
                         Router(
                             .exec,
                             InstructionItem(
-                                .execWhile)
+                                .codeWhile)
                         ),
                         at: 0
                     )
@@ -53,20 +62,20 @@ nonisolated extension Interpreter {
             }
         )
         .described(
-            "Runs the body once and then, only if the bool it took beforehand was true, loops as `.execWhile` does, "
+            "Runs the body once and then, only if the bool it took beforehand was true, loops as `.codeWhile` does, "
             + "testing a new bool after each pass; when it stops, the body returns to `.code`.")
 
     // based on https://github.com/Vaguery/klapaucius/blob/17b55eb76feaa520a85d4df93597cccffe6bdba4/src/push/type/module/exec.clj#L13-L32
     //
 
-    static let execDoCount_Behavior =
+    static let codeDoCount_Behavior =
         Behavior.control(
-            .execDoCount,
+            .codeDoCount,
             takes: [.int, .code],
             tags: [.looping],
             // Counts from 0 up to `x`, leaving each index on `.int` for the body.
             //
-            // It used to rewrite itself into an `.execDoRange` continuation and let
+            // It used to rewrite itself into an `.codeDoRange` continuation and let
             // that do the counting; now it simply builds the iterator that does,
             // and the delegation is gone. The bounds go *into* the iterator rather
             // than back onto `.int`.
@@ -80,7 +89,7 @@ nonisolated extension Interpreter {
 
                 guard x.value >= 1 else {
                     // No passes, so no indices: it declines exactly as
-                    // `.execDoTimes` does, the two differing only in the index each
+                    // `.codeDoTimes` does, the two differing only in the index each
                     // pass leaves. The body goes back to `.code`; the count is a
                     // claim of zero passes, consumed like `DupTimes`'s.
                     // (It used to send the count back through `.exec`, a leftover
@@ -90,7 +99,7 @@ nonisolated extension Interpreter {
 
                 // The count starts at a 0 this instruction supplies itself: a
                 // minted constant, marked so a crux says where it came from.
-                let origin = IntItem(0).minted(by: .execDoCount, recording)
+                let origin = IntItem(0).minted(by: .codeDoCount, recording)
 
                 return iteratorLoop(
                     kind: .counting(stride: 1),
@@ -102,18 +111,18 @@ nonisolated extension Interpreter {
             }
         )
         .described(
-            "Counts: `n ( body ) .execDoCount` pushes 0 to n − 1 in turn, running the body after each; the body "
+            "Counts: `n ( body ) .codeDoCount` pushes 0 to n − 1 in turn, running the body after each; the body "
             + "then returns to `.code`, at once if n < 1.")
 
     //        // based on https://github.com/Vaguery/klapaucius/blob/17b55eb76feaa520a85d4df93597cccffe6bdba4/src/push/type/module/exec.clj#L183-L203
-    static let execDoTimes_Behavior =
+    static let codeDoTimes_Behavior =
         Behavior.control(
-            .execDoTimes,
+            .codeDoTimes,
             takes: [.int, .code],
             tags: [.looping],
             // "Do the body, `x` times" — the index is the loop's business and is
             // never shown to the body, which is the whole of the difference from
-            // `.execDoCount`. That distinction is now one flag on the iterator
+            // `.codeDoCount`. That distinction is now one flag on the iterator
             // rather than a separate recursion.
             //
             // Provenance: the iterator records how to rebuild itself; the
@@ -131,9 +140,9 @@ nonisolated extension Interpreter {
                     return [Router(.code, body)]
                 }
 
-                let origin = IntItem(0).minted(by: .execDoTimes, recording)
+                let origin = IntItem(0).minted(by: .codeDoTimes, recording)
 
-                // Identical to `.execDoCount`'s iterator but for `emits`, which is
+                // Identical to `.codeDoCount`'s iterator but for `emits`, which is
                 // the whole of the difference between the two instructions. `x` is
                 // the destination, not `x - 1`: the range stops one short of its
                 // destination (see `hasNextPass`), so counting 0 toward `x` is
@@ -148,26 +157,26 @@ nonisolated extension Interpreter {
             }
         )
         .described(
-            "Repeats: `n ( body ) .execDoTimes` runs the body n times, pushing no index; the body then returns to "
+            "Repeats: `n ( body ) .codeDoTimes` runs the body n times, pushing no index; the body then returns to "
             + "`.code`, at once if n < 1.")
 
     //        // using my own code as an example from: https://github.com/Vaguery/klapaucius/blob/17b55eb76feaa520a85d4df93597cccffe6bdba4/src/push/type/module/exec.clj#L83-L112
-    static let execDoRange_Behavior =
+    static let codeDoRange_Behavior =
         Behavior.control(
-            .execDoRange,
+            .codeDoRange,
             takes: [.int, .int, .code],
             tags: [.looping],
             // Steps an index from `y` toward `x`, leaving it on `.int` each pass.
             //
             // This is where `.call` used to blow up: the next counter recorded
-            // `[y, x, .execDoRange]` where `y` was the PREVIOUS counter, so the
-            // chain deepened once per pass — and `y x .execDoRange` does not
+            // `[y, x, .codeDoRange]` where `y` was the PREVIOUS counter, so the
+            // chain deepened once per pass — and `y x .codeDoRange` does not
             // produce `y+1` in any case. The counter now names its origin and its
             // offset directly (`IteratorItem.projection`), which is O(1) without
             // needing anything folded.
             //
             // It also used to rebuild its own recursion as Push source every pass,
-            // re-pushing both bounds and a fresh `.execDoRange` token. The bounds
+            // re-pushing both bounds and a fresh `.codeDoRange` token. The bounds
             // now go into the iterator and stay there; the counting is Swift's job.
             //
             // Provenance: the body copy is combinatory (laws 1 and 1b) and the
@@ -181,8 +190,8 @@ nonisolated extension Interpreter {
                 let direction = y.value <= x.value ? 1 : -1
 
                 // **Exclusive of the destination**, like every other counted loop
-                // (`execDoCount`, `execDoTimes`, `iteratorFromIntRange`):
-                // `4 7 .execDoRange` emits 4, 5, 6, and equal bounds make one pass.
+                // (`codeDoCount`, `codeDoTimes`, `iteratorFromIntRange`):
+                // `4 7 .codeDoRange` emits 4, 5, 6, and equal bounds make one pass.
                 // (Inclusive, as in Push3, from 2026-11-07 to 2026-11-09, when the
                 // language's ranges were made to agree.)
                 let destination = x
@@ -197,7 +206,7 @@ nonisolated extension Interpreter {
             }
         )
         .described(
-            "Counts: `a b ( body ) .execDoRange` pushes a, then each int by ±1 up to but not including b (one "
+            "Counts: `a b ( body ) .codeDoRange` pushes a, then each int by ±1 up to but not including b (one "
             + "pass when a = b), running the body after each; the body then returns to `.code`.")
 
     /// Build an iterator and hand it to `.iteratorPlay` — the shape every looping
@@ -237,9 +246,9 @@ nonisolated extension Interpreter {
         ]
     }
 
-    static let execIf_Behavior =
+    static let codeIf_Behavior =
         Behavior.control(
-            .execIf,
+            .codeIf,
             takes: [.bool, .code, .code],
             // Provenance: selecting one of two blocks and discarding the other
             // changes no value, so this is a pure combinator (law 1) and records
@@ -255,7 +264,7 @@ nonisolated extension Interpreter {
                 // `.code` is a stack, so the LAST-written block is on top and
                 // arrives as a[1]. The rest of the language reads postfix
                 // arguments first-written-first (`2 3 .intSubtract` is 2-3, with
-                // the 2 at a[1]), so `( then ) ( else ) .execIf` keeps that:
+                // the 2 at a[1]), so `( then ) ( else ) .codeIf` keeps that:
                 // a[2] is `then`.
                 let (x, elseBlock, thenBlock) = (a[0] as! BoolItem, a[1], a[2])
                 let result = x.value ? thenBlock : elseBlock
@@ -266,12 +275,12 @@ nonisolated extension Interpreter {
             }
         )
         .described(
-            "Branches: `( then ) ( else ) .execIf` runs then when the bool is true and else otherwise, discarding " +
+            "Branches: `( then ) ( else ) .codeIf` runs then when the bool is true and else otherwise, discarding " +
             "the other code block.")
 
-    static let execK_Behavior =
+    static let codeK_Behavior =
         Behavior.control(
-            .execK,
+            .codeK,
             takes: [.code, .code],
             // The K combinator: keep the first, discard the second. Law 1 — no
             // value changes. The kept block runs, as it did when it was handed
@@ -279,7 +288,7 @@ nonisolated extension Interpreter {
             // continuation.
             fxn: { a, _ in
                 // `K x y = x` keeps the first-written block, which off `.code`
-                // arrives as a[1] — see the note on `execIf` about the order
+                // arrives as a[1] — see the note on `codeIf` about the order
                 // reversing with the move from `.exec`.
                 let x = a[1]
                 return [
@@ -288,23 +297,23 @@ nonisolated extension Interpreter {
                 ]
             }
         )
-        .described("Keeps the first code block: `( a ) ( b ) .execK` runs a and discards b.")
+        .described("Keeps the first code block: `( a ) ( b ) .codeK` runs a and discards b.")
 
-    static let execY_Behavior =
+    static let codeY_Behavior =
         Behavior.control(
-            .execY,
+            .codeY,
             takes: [.code],
             tags: [.reEntrant, .risky],
-            // Law 1 throughout: the block is duplicated and the `.execY` and
+            // Law 1 throughout: the block is duplicated and the `.codeY` and
             // `.codeDo` tokens are freshly minted.
             //
-            // `.exec` top→bottom: x, .codeDo, x, .execY — run the body, then
+            // `.exec` top→bottom: x, .codeDo, x, .codeY — run the body, then
             // re-supply it to `.code` and recur. Routers are prepended one at a
             // time, so their order is the reverse of the resulting stack.
             fxn: { a, _ in
                 let x = a[0]
                 return [
-                    Router(.exec, InstructionItem(.execY)),
+                    Router(.exec, InstructionItem(.codeY)),
                     Router(.exec, x),
                     Router(.exec, InstructionItem(.codeDo)),
                     Router(.exec, x)
@@ -312,12 +321,12 @@ nonisolated extension Interpreter {
             }
         )
         .described(
-            "Recurs: `( a ) .execY` runs a, then puts a back on `.code` and runs `.execY` again, looping until the "
+            "Recurs: `( a ) .codeY` runs a, then puts a back on `.code` and runs `.codeY` again, looping until the "
             + "steps run out or the body intervenes.")
 
-    static let execS_Behavior =
+    static let codeS_Behavior =
         Behavior.control(
-            .execS,
+            .codeS,
             takes: [.code, .code, .code],
             // The S combinator: `S x y z` → `x z (y z)`. Pure rearrangement, so
             // law 1 — nothing is recorded.
@@ -327,8 +336,8 @@ nonisolated extension Interpreter {
             // `(y z)` grouping flattens harmlessly: `.exec` is flat, so `x z (y z)`
             // and `x z y z` execute identically.
             fxn: { a, _ in
-                // Written `x y z .execS`, so off `.code` the top is z — see the
-                // note on `execIf` about the order reversing with the move from
+                // Written `x y z .codeS`, so off `.code` the top is z — see the
+                // note on `codeIf` about the order reversing with the move from
                 // `.exec`.
                 let (x, y, z) = (a[2], a[1], a[0])
 
@@ -345,11 +354,11 @@ nonisolated extension Interpreter {
                 ]
             }
         )
-        .described("Applies the S combinator: `( a ) ( b ) ( c ) .execS` runs a, c, b, then c again.")
+        .described("Applies the S combinator: `( a ) ( b ) ( c ) .codeS` runs a, c, b, then c again.")
 
-    static let execWhen_Behavior =
+    static let codeWhen_Behavior =
         Behavior.control(
-            .execWhen,
+            .codeWhen,
             takes: [.bool, .code],
             // Law 1: the block passes through untouched when the guard holds,
             // and runs. When it does not hold, it is discarded.
@@ -366,19 +375,19 @@ nonisolated extension Interpreter {
                 return results
             }
         )
-        .described("Runs the code block when the bool is true and discards it otherwise: `.execIf` with an empty " +
+        .described("Runs the code block when the bool is true and discards it otherwise: `.codeIf` with an empty " +
             "else. `.codeDoIf` leaves it on `.code` instead.")
 
-    static let execWhile_Behavior =
+    static let codeWhile_Behavior =
         Behavior.control(
-            .execWhile,
+            .codeWhile,
             takes: [.bool, .code],
             tags: [.reEntrant],
-            // Provenance: as `execDoWhile` — body copies (laws 1 and 1b) and
+            // Provenance: as `codeDoWhile` — body copies (laws 1 and 1b) and
             // freshly minted continuation tokens (law 4). Nothing is derived.
             //
             // On a true guard, `.exec` top→bottom is body, .codeDo, body,
-            // .execWhile: run the body, re-supply it to `.code`, and re-test the
+            // .codeWhile: run the body, re-supply it to `.code`, and re-test the
             // next BOOL. A false guard ends the loop and returns the body to
             // `.code`, as every finished loop does (since 2026-11-09;
             // until then it was discarded).
@@ -394,7 +403,7 @@ nonisolated extension Interpreter {
                         Router(
                             .exec,
                             InstructionItem(
-                                .execWhile)
+                                .codeWhile)
                         ),
                         Router(.exec, body),
                         Router(.exec, InstructionItem(.codeDo)),
@@ -408,17 +417,17 @@ nonisolated extension Interpreter {
             "Loops: runs the body while the top bool is true, taking a new bool before each pass; a false bool ends "
             + "the loop and returns the body to `.code`.")
 
-    static let execBehaviors: [PushInstruction: Behavior] =
+    static let codeControlBehaviors: [PushInstruction: Behavior] =
     [
-        .execDoCount: execDoCount_Behavior,
-        .execDoRange: execDoRange_Behavior,
-        .execDoTimes: execDoTimes_Behavior,
-        .execDoWhile: execDoWhile_Behavior,
-        .execIf: execIf_Behavior,
-        .execK: execK_Behavior,
-        .execS: execS_Behavior,
-        .execWhen: execWhen_Behavior,
-        .execWhile: execWhile_Behavior,
-        .execY: execY_Behavior
+        .codeDoCount: codeDoCount_Behavior,
+        .codeDoRange: codeDoRange_Behavior,
+        .codeDoTimes: codeDoTimes_Behavior,
+        .codeDoWhile: codeDoWhile_Behavior,
+        .codeIf: codeIf_Behavior,
+        .codeK: codeK_Behavior,
+        .codeS: codeS_Behavior,
+        .codeWhen: codeWhen_Behavior,
+        .codeWhile: codeWhile_Behavior,
+        .codeY: codeY_Behavior
     ]
 }

@@ -168,7 +168,7 @@ struct MaskBehaviorTests {
     // MARK: - Choosing between two
 
     @Test func `select takes the first-written collection where the mask is true`() {
-        // `a b m`: a where true, b elsewhere, as `( then ) ( else ) .execIf` reads. The mask is on a stack
+        // `a b m`: a where true, b elsewhere, as `( then ) ( else ) .codeIf` reads. The mask is on a stack
         // of its own here, so when it was pushed makes no difference.
         let mask = VecBoolItem([true, false, true])
         let ints = Self.run([mask, VecIntItem([1, 2, 3]), VecIntItem([10, 20, 30]), instruction(.vecIntSelect)])

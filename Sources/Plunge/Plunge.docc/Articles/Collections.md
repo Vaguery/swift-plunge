@@ -111,7 +111,7 @@ leaves the mask, so one mask can be laid over several collections in turn.
 
 Two more instructions use a mask the same way. `a b m .vecIntSelect` chooses
 element by element between two vectors of one length: `a[i]` where m is true and
-`b[i]` elsewhere, the one written first taken on true, as `.execIf` takes its
+`b[i]` elsewhere, the one written first taken on true, as `.codeIf` takes its
 first code block. `v x m .vecIntSetWhere` puts the one value x wherever m is
 true. Both have a form for every collection.
 

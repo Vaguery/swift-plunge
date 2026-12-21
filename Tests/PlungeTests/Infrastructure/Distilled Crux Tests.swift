@@ -75,12 +75,12 @@ struct DistilledCruxTests {
         // input0, then six passes of `2 .intMultiply`.
         let program: [any Item] = instructions(.input(0))
             + [IntItem(6), CodeItem([IntItem(2)] + instructions(.intMultiply))]
-            + instructions(.execDoTimes)
+            + instructions(.codeDoTimes)
         let item = Self.top(program, on: .int)
         let distilled = item.distilledCrux()
         let rolled = distilled.rolledProgram
         #expect(rolled.count < distilled.program.count, "\(Self.printed(rolled))")
-        #expect(Self.printed(rolled).contains(".execDoTimes"))
+        #expect(Self.printed(rolled).contains(".codeDoTimes"))
         #expect(Self.replay(rolled, on: .int)?.pretty() == item.pretty())
     }
 
@@ -140,7 +140,7 @@ struct DistilledCruxTests {
     @Test func `code run inside one step counts what its contents read`() {
         // A folded loop's body runs inside the loop instruction: `( .input0 .intAdd )`.
         let call: [any Item] = [IntItem(0), CodeItem(instructions(.input(0), .intAdd)), IntItem(3)]
-            + instructions(.execDoTimes, .codePop)
+            + instructions(.codeDoTimes, .codePop)
         #expect(CruxDependence.of(call).contains(.input))
         // The same block only measured, not run, reads nothing.
         let measured: [any Item] = [CodeItem(instructions(.input(0), .intAdd))] + instructions(.codeLength)

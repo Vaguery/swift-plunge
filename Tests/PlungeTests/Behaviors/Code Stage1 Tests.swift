@@ -4,7 +4,8 @@
 //
 //  Created by Bill Tozier on 7/18/26.
 //
-//  codePair (wrap two) and execIf (which codeIf duplicated until 2026-11-10).
+//  codePair (wrap two) and codeIf, named execIf until 2026-12-21 (an earlier codeIf
+//  duplicated it until 2026-11-10).
 //
 
 @testable import Plunge
@@ -57,15 +58,15 @@ struct CodeStage1Tests {
         #expect(stackString(redo, .code) == stackString(inty, .code))
     }
 
-    @Test func `execIf runs the chosen block, true takes then`() {
+    @Test func `codeIf runs the chosen block, true takes then`() {
         // Loaded as a program: the two blocks land on .code, the bool on .bool,
-        // then execIf reads them. `then` is written first, so it is a[2].
+        // then codeIf reads them. `then` is written first, so it is a[2].
         let prog = Interpreter.recordingProvenance()
         prog.load(program: [
             CodeItem([IntItem(1)]),   // goes to .code
             CodeItem([IntItem(2)]),   // goes to .code
             BoolItem(true),           // goes to .bool
-            instruction(.execIf)
+            instruction(.codeIf)
         ])
         prog.run()
         #expect(stackString(prog, .int) == "[ 1 ]", "true → then block ran")
@@ -75,14 +76,14 @@ struct CodeStage1Tests {
             CodeItem([IntItem(1)]),
             CodeItem([IntItem(2)]),
             BoolItem(false),
-            instruction(.execIf)
+            instruction(.codeIf)
         ])
         f.run()
         #expect(stackString(f, .int) == "[ 2 ]", "false → else block ran")
     }
 
     /// One block and a bool: true runs it; false hands it back to
-    /// `.code` untouched, where `execWhen` would discard it.
+    /// `.code` untouched, where `codeWhen` would discard it.
     @Test func `codeDoIf runs the block or hands it back`() {
         func run(_ condition: Bool) -> Interpreter {
             let inty = Interpreter.recordingProvenance()

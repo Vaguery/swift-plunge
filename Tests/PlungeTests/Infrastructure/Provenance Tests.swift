@@ -50,11 +50,11 @@ struct ProvenanceTests {
         inty.config.stepLimit = 20_000
         inty.load(program: [
             IntItem(0),
-            // `.execDoRange` stops short of its end (since 2026-11-09), so `0 n` is
+            // `.codeDoRange` stops short of its end (since 2026-11-09), so `0 n` is
             // n passes, 0 through n − 1.
             IntItem(iterations),
             CodeItem(body),                    // lands on .code, waiting
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         inty.run(stepLimit: 20_000)
         return inty
@@ -68,7 +68,7 @@ struct ProvenanceTests {
         let counter = inty.stacks[.int]!.first!
 
         // Before this was bounded it grew one level per iteration, and the
-        // recorded source (`y x .execDoRange`) did not even produce the value.
+        // recorded source (`y x .codeDoRange`) did not even produce the value.
         //
         // The counter now names its origin and its offset outright — the iterator
         // holds both, so there is nothing to fold and no folding node to find.
@@ -100,7 +100,7 @@ struct ProvenanceTests {
         let inty = Interpreter.recordingProvenance()
         inty.config.stepLimit = 20_000
         inty.load(program: [
-            IntItem(60), IntItem(10), CodeItem([]), instruction(.execDoRange)
+            IntItem(60), IntItem(10), CodeItem([]), instruction(.codeDoRange)
         ])
         inty.run(stepLimit: 20_000)
 
@@ -133,7 +133,7 @@ struct ProvenanceTests {
         }
     }
 
-    /// Four steps into `0 200 () .execDoRange`: the three literals land, then the
+    /// Four steps into `0 200 () .codeDoRange`: the three literals land, then the
     /// instruction builds the iterator. One more step would run the first pass.
     ///
     /// Stepped by hand because `run(stepLimit:)` ignores its argument and reads
@@ -141,14 +141,14 @@ struct ProvenanceTests {
     func midLoop() -> Interpreter {
         let inty = Interpreter.recordingProvenance()
         inty.load(program: [
-            IntItem(0), IntItem(200), CodeItem([]), instruction(.execDoRange)
+            IntItem(0), IntItem(200), CodeItem([]), instruction(.codeDoRange)
         ])
         for _ in 0..<4 { inty.step() }
         return inty
     }
 
     /// The loop's bounds are inside the iterator, not loose on `.int`. Before this
-    /// change `execDoRange` re-pushed both of them onto `.int` every pass.
+    /// change `codeDoRange` re-pushed both of them onto `.int` every pass.
     @Test func `a running loop keeps its state encapsulated`() {
         let inty = midLoop()
 
@@ -169,7 +169,7 @@ struct ProvenanceTests {
 
     // MARK: - The backstop, for growth that folding cannot help
 
-    /// `0 N .execDoRange (.intAdd)` over a seeded accumulator: each pass pushes
+    /// `0 N .codeDoRange (.intAdd)` over a seeded accumulator: each pass pushes
     /// the loop index and adds it in, so the sum's history really does gain a
     /// level per iteration. Nothing can fold that — it is honest.
     func accumulate(_ iterations: Int, maxCallWeight: Int) -> Interpreter {
@@ -181,7 +181,7 @@ struct ProvenanceTests {
             IntItem(0),
             IntItem(iterations),
             CodeItem(instructions(.intAdd)),   // lands on .code, waiting
-            instruction(.execDoRange)
+            instruction(.codeDoRange)
         ])
         inty.run(stepLimit: 20_000)
         return inty

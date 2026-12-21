@@ -151,21 +151,21 @@ works with `.functionApply`, `.functionCompose` and the maps.
 ## Rolled structure
 
 A history records a loop once per pass: `0 ( .input0 .intAdd 12 .intMin ) 50
-.execDoTimes` leaves a crux with its body written out fifty times. Abstracting
+.codeDoTimes` leaves a crux with its body written out fifty times. Abstracting
 that would give every pass its own holes, as if each `12` were a different
 constant. So the abstract, tunable and skeleton cruxes first **roll** the
 history: every run of identical passes, written as a loop or not, becomes a
-counted loop again, `seed ( body ) count .execDoTimes .codePop`, with its
+counted loop again, `seed ( body ) count .codeDoTimes .codePop`, with its
 original count. Three passes or more always roll; two roll when the body has at
 least three items.
 
 Holes then attach to the rolled structure:
 
 ```
-abstract   «fn (int, int, int) -> int: $0 ( .input0 .intAdd $1 .intMin ) $2 .execDoTimes .codePop»
+abstract   «fn (int, int, int) -> int: $0 ( .input0 .intAdd $1 .intMin ) $2 .codeDoTimes .codePop»
 tunable    «fn (int, int, int, int, int) -> int: $0 ( .input0 $1 .intMultiply $2 .intAdd .intAdd $3 .intMin )
-             $4 .execDoTimes .codePop»
-skeleton   «fn (int, int, int, int) -> int: $0 ( $1 .intAdd $2 .intMin ) $3 .execDoTimes .codePop»
+             $4 .codeDoTimes .codePop»
+skeleton   «fn (int, int, int, int) -> int: $0 ( $1 .intAdd $2 .intMin ) $3 .codeDoTimes .codePop»
 ```
 
 The seed, the body's constant and the count are each one hole. An input read in

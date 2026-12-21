@@ -8,8 +8,8 @@
 //  `[any Item]` program. It is the good half of the departed `Plushy.plushy2push`
 //  — literals, vectors, explicit open/close bracketing, and nested arrays — with
 //  the obsolete `extraOpens` special-casing removed. `extraOpens` auto-opened code
-//  blocks after certain exec instructions; that shape is now wrong (exec
-//  instructions take their branches off `.code`), so a builder for hand-authored
+//  blocks after certain control instructions; that shape is now wrong (they
+//  take their branches off `.code`), so a builder for hand-authored
 //  test programs must not carry it. The Plushy *genome* itself now lives in the
 //  PlungeGP repo (`Genome Reference/`); this is not a genome, just a parser.
 //

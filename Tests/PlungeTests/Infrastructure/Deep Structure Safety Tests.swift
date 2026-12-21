@@ -70,7 +70,7 @@ struct DeepStructureSafetyTests {
         for level in 1...5 { item = IntItem(level, call: [item, instruction(.intInc)]) }   // depth 5
         inty.push(item, to: .int)
         let kept = inty.stacks[.int]!.first!
-        #expect(CodeItem(kept.crux()).pretty() == "( 0 ( .intInc ) 5 .execDoTimes .codePop )")
+        #expect(CodeItem(kept.crux()).pretty() == "( 0 ( .intInc ) 5 .codeDoTimes .codePop )")
         #expect(kept.callDepth == 1)
     }
 
@@ -99,7 +99,7 @@ struct DeepStructureSafetyTests {
             inty.config.recordsProvenance = true
             inty.config.stepLimit = 100_000
             inty.load(program: [IntItem(0), CodeItem([IntItem(1), instruction(.intAdd)]),
-                                IntItem(5_000), instruction(.execDoTimes)])
+                                IntItem(5_000), instruction(.codeDoTimes)])
             inty.run()
             let deepest = PushStack.allStacks.flatMap { inty.stacks[$0]! }.map(\.callDepth).max() ?? 0
             return ((inty.stacks[.int]!.first as? IntItem)?.value, deepest, inty.config.maxCallDepth)
@@ -120,7 +120,7 @@ struct DeepStructureSafetyTests {
             // about the depth cap, so the point cap is set out of its way.
             inty.config.maxCodePoints = 100_000
             inty.load(program: [CodeItem([IntItem(7)]), CodeItem(instructions(.codeWrap)),
-                                IntItem(5_000), instruction(.execDoTimes)])
+                                IntItem(5_000), instruction(.codeDoTimes)])
             inty.run()
             let deepest = inty.stacks[.code]!.compactMap { ($0 as? CodeItem)?.nestingDepth }.max() ?? 0
             let refusals = inty.stacks[.error]!.filter { $0.errorMessage.contains("maxCodeDepth") }.count

@@ -12,7 +12,7 @@ nonisolated extension Item {
     /// its crux would be if nothing in it were compressed.
     ///
     /// A crux is written compactly. A loop's chain is folded into
-    /// `seed ( body ) K .execDoTimes`, an over-budget history is elided, and a
+    /// `seed ( body ) K .codeDoTimes`, an over-budget history is elided, and a
     /// distilled crux puts constant work's value in its place. Each of these
     /// makes a crux shorter than the work it records, so two loops that ran 100
     /// and 300 passes can have cruxes of the same length. This measure undoes
@@ -67,7 +67,7 @@ private nonisolated func saturatingSum(_ left: Int, _ right: Int) -> Int {
 
 nonisolated extension CruxCompression {
     /// The full size of a crux, as ``Item/fullSize`` counts a history: a counted
-    /// loop (`( body ) K .execDoTimes`, with the `.codePop` a fold ends with) its
+    /// loop (`( body ) K .codeDoTimes`, with the `.codePop` a fold ends with) its
     /// body once per pass, an elided or distilled stand-in the size it replaced,
     /// a code block the sum of its contents, each other item 1 plus its own
     /// history's full size beyond itself.
@@ -78,7 +78,7 @@ nonisolated extension CruxCompression {
             let item = crux[index]
             if let block = item.exactly(CodeItem.self), index + 2 < crux.count,
                let count = crux[index + 1].exactly(IntItem.self),
-               crux[index + 2].exactly(InstructionItem.self)?.value == .execDoTimes {
+               crux[index + 2].exactly(InstructionItem.self)?.value == .codeDoTimes {
                 let passes = fullSize(block.value).multipliedReportingOverflow(by: max(0, count.value))
                 total = saturatingSum(total, passes.overflow ? .max : passes.partialValue)
                 index += 3

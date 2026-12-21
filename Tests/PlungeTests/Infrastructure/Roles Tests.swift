@@ -68,9 +68,9 @@ struct TagsTests {
         // belonged (`Comparison Behaviors.swift`); 195 with `.binding`'s family (14)
         // and `xDeleteAtDepth` on the 13 family stacks (2026-11-09); 210 with
         // `.function`'s family (15, 2026-11-11); 198 without the 12
-        // rearrangements of `.exec`, which keeps Flush and the two measurements
-        // (2026-12-19).
-        #expect(Interpreter.instructions(role: .stackFamily).count == 198)
+        // rearrangements of `.exec`, which kept Flush and the two measurements
+        // (2026-12-19); 197 without `.execStackIsEmpty` (2026-12-21).
+        #expect(Interpreter.instructions(role: .stackFamily).count == 197)
         // Derived from the `comparison` tag since 2026-11-10: the 12 Eq and 28
         // orderings, plus containment and the other two-of-a-stack tests.
         #expect(Interpreter.instructions(role: .comparison)

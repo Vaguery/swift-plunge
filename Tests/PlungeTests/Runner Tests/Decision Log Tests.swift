@@ -33,14 +33,14 @@ struct DecisionLogTests {
     /// `input0 > 5`, then "big" or "small".
     static let sizing: [any Item] = [instruction(.input(0)), IntItem(5), instruction(.intGT),
                                      CodeItem([StringItem("big")]), CodeItem([StringItem("small")]),
-                                     instruction(.execIf)]
+                                     instruction(.codeIf)]
 
-    @Test func `execIf logs its condition's crux, both blocks, and which way it went`() throws {
+    @Test func `codeIf logs its condition's crux, both blocks, and which way it went`() throws {
         for (input, expected) in [(7, true), (3, false)] {
             let log = Self.decisions(Self.run(Self.sizing, input: input))
             let decision = try #require(log.first)
             #expect(log.count == 1)
-            #expect(decision.instruction == .execIf)
+            #expect(decision.instruction == .codeIf)
             #expect(decision.tookTrue == expected)
             // Comparisons read their arguments and leave them, so the crux clears them.
             #expect(CodeItem(decision.condition.item.crux()).pretty()
@@ -50,8 +50,8 @@ struct DecisionLogTests {
         }
     }
 
-    @Test func `execWhen and codeDoIf log one block, and nothing for false`() throws {
-        for conditional in [PushInstruction.execWhen, .codeDoIf] {
+    @Test func `codeWhen and codeDoIf log one block, and nothing for false`() throws {
+        for conditional in [PushInstruction.codeWhen, .codeDoIf] {
             let program: [any Item] = [instruction(.input(0)), IntItem(5), instruction(.intGT), CodeItem([IntItem(1)]),
                                        instruction(conditional)]
             let decision = try #require(Self.decisions(Self.run(program, input: 3)).first)
@@ -61,17 +61,17 @@ struct DecisionLogTests {
     }
 
     @Test func `a conditional that refuses for want of arguments decides nothing`() {
-        // No Boolean; then a Boolean but only one block for execIf.
-        #expect(Self.decisions(Self.run([CodeItem([]), CodeItem([]), instruction(.execIf)])).isEmpty)
-        let oneBlock: [any Item] = [BoolItem(true), CodeItem([]), instruction(.execIf)]
+        // No Boolean; then a Boolean but only one block for codeIf.
+        #expect(Self.decisions(Self.run([CodeItem([]), CodeItem([]), instruction(.codeIf)])).isEmpty)
+        let oneBlock: [any Item] = [BoolItem(true), CodeItem([]), instruction(.codeIf)]
         #expect(Self.decisions(Self.run(oneBlock)).isEmpty)
     }
 
     @Test func `a conditional inside a loop logs each pass, in order`() {
         // Three passes, each deciding on the loop's growing int.
         let body = CodeItem([instruction(.intDup), IntItem(10), instruction(.intGT), CodeItem([IntItem(1)]),
-                             CodeItem([IntItem(2)]), instruction(.execIf), instruction(.intAdd)])
-        let decided = Self.decisions(Self.run([instruction(.input(0)), IntItem(3), body, instruction(.execDoTimes)],
+                             CodeItem([IntItem(2)]), instruction(.codeIf), instruction(.intAdd)])
+        let decided = Self.decisions(Self.run([instruction(.input(0)), IntItem(3), body, instruction(.codeDoTimes)],
                                               input: 9))
         // The loop's count is a decision too, made first.
         #expect(decided.first?.naming == .count && decided.first?.chosen == 3)
@@ -263,7 +263,7 @@ struct SelectionLogTests {
         #expect(Decision.selections.isSuperset(of: [.intYank, .codeShove, .boolPopItems, .doubleDeleteAtDepth,
                                                     .stringYankDup]))
         #expect(Decision.selections.isSuperset(of: [.bindingDeref, .bindingDo, .codeDoNth, .codeEmitNthRoot]))
-        #expect(Decision.selections.isDisjoint(with: [.intAdd, .intSwap, .intPop, .execIf]))
+        #expect(Decision.selections.isDisjoint(with: [.intAdd, .intSwap, .intPop, .codeIf]))
     }
 
     // MARK: Counted loops
@@ -271,13 +271,13 @@ struct SelectionLogTests {
     /// 100, then x passes of `2 .intAdd`, counted by the input.
     static let countedByInput: [any Item] = [IntItem(100), instruction(.input(0)),
                                              CodeItem([IntItem(2), instruction(.intAdd)]),
-                                             instruction(.execDoTimes)]
+                                             instruction(.codeDoTimes)]
 
     @Test func `a counted loop logs its count, with the passes it made`() throws {
         let result = Self.run(Self.countedByInput, input: 4)
         #expect(Self.answer(result) == "108")
         let decision = try #require(DecisionLogTests.decisions(result).first)
-        #expect(decision.naming == .count && decision.instruction == .execDoTimes && decision.isSelection)
+        #expect(decision.naming == .count && decision.instruction == .codeDoTimes && decision.isSelection)
         #expect(decision.chosen == 4 && decision.options == [] && decision.rangeStart == nil)
         #expect(CodeItem(decision.condition.item.crux()).pretty() == "( «.input0 int: 4» )")
         // A count below 1 makes no pass.
@@ -295,12 +295,12 @@ struct SelectionLogTests {
     @Test func `a range whose ends are too far apart to subtract logs the most passes, and never traps`() throws {
         // From Int.max toward the input, -5: the difference overflows Int (2026-12-04, found by tuning).
         let program: [any Item] = [IntItem(Int.max), instruction(.input(0)), CodeItem([]),
-                                   instruction(.execDoRange)]
+                                   instruction(.codeDoRange)]
         let decision = try #require(DecisionLogTests.decisions(Self.run(program, input: -5)).first)
         #expect(decision.chosen == Int.max)
         // Forced past Int.max upward from just below it, the end is held at Int.max.
         let upward: [any Item] = [IntItem(Int.max - 1), instruction(.input(0)), CodeItem([]),
-                                  instruction(.execDoRange)]
+                                  instruction(.codeDoRange)]
         let forced = Self.run(upward, input: Int.max, forcing: [0: 10])
         #expect(DecisionLogTests.decisions(forced).first?.flipped == true)
     }
@@ -308,9 +308,9 @@ struct SelectionLogTests {
     @Test func `a range logs its end and start, and is forced by passes in its direction`() throws {
         // From 10 toward x, adding each index.
         let program: [any Item] = [IntItem(0), IntItem(10), instruction(.input(0)),
-                                   CodeItem(instructions(.intAdd)), instruction(.execDoRange)]
+                                   CodeItem(instructions(.intAdd)), instruction(.codeDoRange)]
         let plain = try #require(DecisionLogTests.decisions(Self.run(program, input: 13)).first)
-        #expect(plain.instruction == .execDoRange && plain.chosen == 3)
+        #expect(plain.instruction == .codeDoRange && plain.chosen == 3)
         #expect((plain.rangeStart?.item as? IntItem)?.value == 10)
         let downward = Self.run(program, input: 4, forcing: [0: 2])
         #expect(DecisionLogTests.decisions(downward).first?.chosen == 2)

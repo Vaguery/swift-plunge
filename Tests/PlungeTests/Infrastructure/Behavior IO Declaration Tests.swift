@@ -237,7 +237,8 @@ struct BehaviorIODeclarationTests {
             // functionNot, functionBoth and functionEither, one function each.
             // The 13 on a code block's root items (map, 10 conversions, gather, keep), one result each.
             // The 4 rearranging root forms and the 11 codeIsXEach, one result each.
-            "one result": 888, "fixed results": 98, "alternatives": 51,
+            // 2026-12-21: execStackIsEmpty (one result) gone.
+            "one result": 887, "fixed results": 98, "alternatives": 51,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 13,
@@ -253,7 +254,7 @@ struct BehaviorIODeclarationTests {
                 "a constant has no type, so it produces none")
         #expect(Interpreter.producers[.char]?.contains(.stringPushAll) == true,
                 "a delivery counts where it delivers")
-        #expect(Interpreter.producers.values.allSatisfy { !$0.contains(.execIf) }, "a continuation produces no type")
+        #expect(Interpreter.producers.values.allSatisfy { !$0.contains(.codeIf) }, "a continuation produces no type")
     }
 
     @Test func `a signature reads its inputs off the requirements`() {
