@@ -94,6 +94,11 @@ struct RandomCodeTests {
     /// said which role was over-weighted, and that stopped being the stack family:
     /// `.other` is the large one now. The two lines that replace it say only that
     /// the shares are unequal, which more instructions can only make truer.
+    ///
+    /// The floor also came from when starvation was only a bad thing, so that a
+    /// language short of furniture and values looked like one that could not run.
+    /// A starved instruction is now shelved on `.function` as a bare function,
+    /// "the prime source of function items" (the maintainer, 2026-12-21).
     @Test func `the language's own shape is not neutral`() {
         let realized = composition(of: .uniformOverLanguage)
         let total = Double(Interpreter.language.count)
