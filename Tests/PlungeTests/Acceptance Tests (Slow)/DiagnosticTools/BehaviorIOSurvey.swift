@@ -91,10 +91,12 @@ struct BehaviorIOSurvey {
             case .binding: BindingItem(key: int(), bound: chance(0.5) ? IntItem(int()) : code())
             // Bare functions over every element type, so map, filter, reduce and the
             // function forms (zip, scan, keys, predicates, steps) find one that fits.
+            // `.charLT` since 2026-12-20: a test of two chars, which `.stringSplitWhere`
+            // needs and nothing here gave (`.charSwap` gives chars).
             case .function: FunctionItem(bare: InstructionItem(pick([
                 .intAdd, .intGT, .intInc, .intAbs, .doubleAdd, .doubleGT, .doubleSqrt, .boolAnd, .boolNot,
                 .charUpper, .charIsLetter, .charIsDigit, .charSwap, .stringConcat, .stringLength, .stringEq, .stringLT,
-                .stringGT
+                .stringGT, .charLT
             ] as [PushInstruction])))
             case .exec: execItem()
             case .error: ErrorItem("seeded")

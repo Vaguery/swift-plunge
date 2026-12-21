@@ -24,13 +24,15 @@ nonisolated extension Interpreter {
         case zip
         /// Each element to a value to order or compare elements by.
         case key
+        /// Two elements to a bool: a test of an element and the next one (2026-12-20).
+        case relation
         /// A value to the next value of its own type (iterate).
         case step
 
         /// How many holes of the element's type the elements fill.
         var bound: Int {
             switch self {
-            case .reduce, .zip: 2
+            case .reduce, .zip, .relation: 2
             case .map, .filter, .key, .step: 1
             }
         }
@@ -45,7 +47,7 @@ nonisolated extension Interpreter {
         else { return false }
         switch family {
         case .map, .zip, .key: return collectableStacks.contains(output)
-        case .filter: return output == .bool
+        case .filter, .relation: return output == .bool
         case .reduce, .step: return output == element
         }
     }

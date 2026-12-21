@@ -128,6 +128,8 @@ each over the four vector types and strings. What fits depends on the job:
 | fold | `Reduce`, `Scan` | two holes of the element's type; a value of that type |
 | seeded fold | `Fold` | a hole of its own value's type and a hole of the element's type |
 | zip | `Zip` | two holes of the element's type; a value a collection can hold |
+| neighbors | `ZipAdjacent` | two holes of the element's type; a value a collection can hold |
+| neighbor test | `SplitWhere` | two holes of the element's type; a bool |
 | key | `SortBy`, `MinBy`, `MaxBy` | a hole of the element's type; a bool, int, double, string or char |
 
 - **Zip** applies the function to matching elements of two collections of the
@@ -151,6 +153,36 @@ each over the four vector types and strings. What fits depends on the job:
   the first hole. Any other hole is read from the stacks and left, as for map.
   Two empty collections give an empty collection of the function's value's
   type.
+- **ZipAdjacent** is a zip of a collection with itself, one place along. It
+  applies the function to each element and the next one, so
+  `v f .vecIntZipAdjacent` gives f(v[0], v[1]), f(v[1], v[2]) and so on. The
+  earlier element goes in the first hole.
+
+  ```
+  .intSubtract [1, 4, 9, 16] .vecIntZipAdjacent     →  .vecInt holds [-3, -5, -7]
+  .intLT [1, 4, 2, 2] .vecIntZipAdjacent            →  .vecBool holds [true, false, false]
+  ```
+
+  There is one result for each pair of neighbors, so **the result is one
+  shorter than v**. That matters if you mean to use it as a mask: a mask of
+  three bools does not fit a vector of four, and `.vecIntKeepWhere` will miss.
+  When you want a mask as long as the collection, shift a copy by one and
+  compare element by element instead (`.vecIntShift` in <doc:Collections>). A
+  collection with fewer than two elements has no neighbors, and gives an empty
+  collection of the function's value's type.
+- **SplitWhere** cuts a collection between two neighbors wherever a test of the
+  two holds, and gives the pieces. `v f .vecIntSplitWhere` with `.intGT` cuts
+  wherever an element is greater than the next, which leaves the ascending
+  runs:
+
+  ```
+  .intGT [1, 2, 5, 3, 4, 1] .vecIntSplitWhere     →  .code holds ( [1, 2, 5] [3, 4] [1] )
+  ```
+
+  The pieces come as `Chunks` gives them: a vector's pieces as one code block
+  of vectors on `.code`, and a string's pieces as a vector of strings. No piece
+  is ever empty. An empty collection gives no pieces, and a single element
+  gives one.
 - **Scan** folds as reduce does, keeping every running value:
   `.intAdd` scanned over `[1, 2, 3, 4]` gives `[1, 3, 6, 10]`.
 - **Fold** is a fold from a seed, written `seed v .vecIntFold`, and its running
