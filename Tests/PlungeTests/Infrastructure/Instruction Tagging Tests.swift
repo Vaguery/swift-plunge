@@ -29,7 +29,7 @@ struct InstructionTaggingTests {
         #expect(flowTags(.input(0)) == [.producer])
         #expect(flowTags(.constant(0)) == [.producer])
         // Rearrangers and control declare no count.
-        #expect(flowTags(.intDup).isEmpty && flowTags(.intPop).isEmpty && flowTags(.execIf).isEmpty)
+        #expect(flowTags(.intDup).isEmpty && flowTags(.intPop).isEmpty && flowTags(.codeIf).isEmpty)
         // At most one flow tag each, and the three are the flow facet.
         #expect(Interpreter.language.keys.allSatisfy { flowTags($0).count <= 1 })
         #expect(flow.allSatisfy { $0.facet == .flow && $0.provenance == .derived })

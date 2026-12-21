@@ -84,11 +84,11 @@ struct TunerOverlayTests {
         // x, then five passes of `1.5 .doubleMultiply`.
         let item = Self.top(instructions(.input(0))
                             + [IntItem(5), CodeItem([DoubleItem(1.5)] + instructions(.doubleMultiply))]
-                            + instructions(.execDoTimes))
+                            + instructions(.codeDoTimes))
         let overlay = item.distilledCrux().tunerOverlay
         #expect(overlay.sites.map(\.label) == [".input0"])
         let tuned = overlay.program([0: TunerOverlay.Setting(scale: 1, offset: 1)])
-        #expect(Self.count(.execDoTimes, in: tuned) == 1)
+        #expect(Self.count(.codeDoTimes, in: tuned) == 1)
         let expected = 4 * 1.5 * 1.5 * 1.5 * 1.5 * 1.5
         #expect(abs((Self.replay(tuned) ?? 0) - expected) < 1e-9)
     }

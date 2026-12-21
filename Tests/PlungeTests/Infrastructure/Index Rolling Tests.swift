@@ -38,25 +38,25 @@ struct IndexRollingTests {
                                 IntItem(3), instruction(.intAdd), IntItem(3), instruction(.intAdd),
                                 IntItem(5), instruction(.intMultiply)]
         let rolled = CruxCompression.rolledByIndex(crux)
-        #expect(Self.printed(rolled) == "( .input1 ( 3 .intAdd ) 3 .execDoTimes .codePop 5 .intMultiply )")
+        #expect(Self.printed(rolled) == "( .input1 ( 3 .intAdd ) 3 .codeDoTimes .codePop 5 .intMultiply )")
         #expect(Self.top(rolled).pretty() == Self.top(crux).pretty())
     }
 
     @Test func `a loop's counter read first in each pass becomes the loop's own index`() {
         // The sum of 0 to 7 onto the input, each pass's counter written out as a
         // join writes it: the loop's minted start, plus the pass.
-        let start = StandInItem(standingInFor: IntItem(0), source: .execDoCount, reason: .minted)
+        let start = StandInItem(standingInFor: IntItem(0), source: .codeDoCount, reason: .minted)
         let crux = instructions(.input(1)) + [start] + instructions(.intAdd) + (1..<8).flatMap { pass -> [any Item] in
             [start, IntItem(pass)] + instructions(.intAdd, .intAdd)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
-        #expect(Self.printed(rolled) == "( .input1 8 ( .intAdd ) .execDoCount .codePop )")
+        #expect(Self.printed(rolled) == "( .input1 8 ( .intAdd ) .codeDoCount .codePop )")
         #expect(Self.top(rolled).pretty() == "32")
     }
 
     @Test func `a crux whose counter is shared still rolls to the same value`() {
         let item = Self.top(instructions(.input(1)) + [IntItem(8), CodeItem(instructions(.intAdd))]
-                            + instructions(.execDoCount))
+                            + instructions(.codeDoCount))
         let rolled = CruxCompression.rolledByIndex(item.crux())
         #expect(Self.top(rolled).pretty() == item.pretty())
     }
@@ -68,7 +68,7 @@ struct IndexRollingTests {
             instructions(.input(0)) + [IntItem(index)] + instructions(.vecIntNth, .intAdd)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
-        #expect(Self.uses(rolled, .execDoCount), "\(Self.printed(rolled))")
+        #expect(Self.uses(rolled, .codeDoCount), "\(Self.printed(rolled))")
         #expect(rolled.count < crux.count)
         #expect(Self.top(rolled).pretty() == "39")
         #expect(Self.top(crux).pretty() == "39")
@@ -80,7 +80,7 @@ struct IndexRollingTests {
             instructions(.input(0)) + [IntItem(index)] + instructions(.vecIntNth, .intSubtract)
         }
         let rolled = CruxCompression.rolledByIndex(crux)
-        #expect(Self.uses(rolled, .execDoRange), "\(Self.printed(rolled))")
+        #expect(Self.uses(rolled, .codeDoRange), "\(Self.printed(rolled))")
         #expect(Self.top(rolled).pretty() == Self.top(crux).pretty())
     }
 
@@ -106,7 +106,7 @@ struct IndexRollingTests {
             + Array(repeating: [IntItem(2), instruction(.intMultiply)] as [any Item], count: 4).flatMap { $0 }
         let crux: [any Item] = [CodeItem(inner)] + instructions(.codeDo)
         let rolled = CruxCompression.rolledByIndex(crux)
-        #expect(Self.printed(rolled) == "( ( .input1 ( 2 .intMultiply ) 4 .execDoTimes .codePop ) .codeDo )")
+        #expect(Self.printed(rolled) == "( ( .input1 ( 2 .intMultiply ) 4 .codeDoTimes .codePop ) .codeDo )")
         #expect(Self.top(rolled).pretty() == "64")
     }
 
@@ -143,7 +143,7 @@ struct IndexRollingTests {
     @Test func `the step budget counts the passes of a loop rolled by index`() {
         // 0 + 0 + 1 + … + 199, as rolling by index writes a counted loop.
         let counted: [any Item] = [IntItem(0), IntItem(200), CodeItem(instructions(.intAdd))]
-            + instructions(.execDoCount, .codePop)
+            + instructions(.codeDoCount, .codePop)
         #expect(CruxCompression.replaySteps(counted) > 200)
         let ran = Self.finishes(counted)
         #expect(ran.finished)
@@ -153,7 +153,7 @@ struct IndexRollingTests {
     @Test func `the step budget counts the passes of a range`() {
         // 0 + 5 + 6 + … + 204.
         let ranged: [any Item] = [IntItem(0), IntItem(5), IntItem(205), CodeItem(instructions(.intAdd))]
-            + instructions(.execDoRange, .codePop)
+            + instructions(.codeDoRange, .codePop)
         #expect(CruxCompression.replaySteps(ranged) > 200)
         let ran = Self.finishes(ranged)
         #expect(ran.finished)
@@ -162,8 +162,8 @@ struct IndexRollingTests {
 
     @Test func `the step budget takes a count and a body in either order`() {
         let body = CodeItem([IntItem(1)] + instructions(.intAdd))
-        let countFirst: [any Item] = [IntItem(0), IntItem(150), body] + instructions(.execDoTimes, .codePop)
-        let bodyFirst: [any Item] = [IntItem(0), body, IntItem(150)] + instructions(.execDoTimes, .codePop)
+        let countFirst: [any Item] = [IntItem(0), IntItem(150), body] + instructions(.codeDoTimes, .codePop)
+        let bodyFirst: [any Item] = [IntItem(0), body, IntItem(150)] + instructions(.codeDoTimes, .codePop)
         #expect(CruxCompression.replaySteps(countFirst) == CruxCompression.replaySteps(bodyFirst))
         #expect(Self.finishes(countFirst).top == 150)
         #expect(Self.finishes(bodyFirst).top == 150)
@@ -171,7 +171,7 @@ struct IndexRollingTests {
 
     @Test func `a loop whose count is not a literal is budgeted as written`() {
         let unknown: [any Item] = instructions(.input(0)) + [CodeItem(instructions(.intAdd))]
-            + instructions(.execDoCount)
+            + instructions(.codeDoCount)
         #expect(CruxCompression.replaySteps(unknown) == unknown.count)
     }
 
@@ -204,14 +204,14 @@ struct IndexRollingTests {
 
     @Test func `an application in a counted loop is budgeted once for each pass`() {
         let body = CodeItem([VecIntItem([1, 2])] + instructions(.vecIntMap))
-        let looped: [any Item] = [IntItem(7), body] + instructions(.execDoTimes)
+        let looped: [any Item] = [IntItem(7), body] + instructions(.codeDoTimes)
         let plain = CruxCompression.replaySteps(looped)
         #expect(CruxCompression.replaySteps(looped, perApplication: 100) == plain + 7 * 100)
         #expect(CruxCompression.replaySteps(looped, perApplication: 0) == plain)
     }
 
     @Test func `only instructions that run a function get the allowance`() {
-        let plain: [any Item] = [IntItem(1), IntItem(2)] + instructions(.intAdd, .intDup, .execIf, .codeDo)
+        let plain: [any Item] = [IntItem(1), IntItem(2)] + instructions(.intAdd, .intDup, .codeIf, .codeDo)
         #expect(CruxCompression.replaySteps(plain, perApplication: 1_000) == plain.count)
         #expect(CruxCompression.runsAFunction(.vecIntMap))
         #expect(CruxCompression.runsAFunction(.functionIterate))

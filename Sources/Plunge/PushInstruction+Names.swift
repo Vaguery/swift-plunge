@@ -172,16 +172,16 @@ public nonisolated extension PushInstruction {
     static var doubleSwap: PushInstruction { .named(.doubleSwap) }
     static var doubleYank: PushInstruction { .named(.doubleYank) }
     static var doubleYankDup: PushInstruction { .named(.doubleYankDup) }
-    static var execDoCount: PushInstruction { .named(.execDoCount) }
-    static var execDoRange: PushInstruction { .named(.execDoRange) }
-    static var execDoTimes: PushInstruction { .named(.execDoTimes) }
-    static var execDoWhile: PushInstruction { .named(.execDoWhile) }
-    static var execIf: PushInstruction { .named(.execIf) }
-    static var execK: PushInstruction { .named(.execK) }
-    static var execS: PushInstruction { .named(.execS) }
-    static var execWhen: PushInstruction { .named(.execWhen) }
-    static var execWhile: PushInstruction { .named(.execWhile) }
-    static var execY: PushInstruction { .named(.execY) }
+    static var codeDoCount: PushInstruction { .named(.codeDoCount) }
+    static var codeDoRange: PushInstruction { .named(.codeDoRange) }
+    static var codeDoTimes: PushInstruction { .named(.codeDoTimes) }
+    static var codeDoWhile: PushInstruction { .named(.codeDoWhile) }
+    static var codeIf: PushInstruction { .named(.codeIf) }
+    static var codeK: PushInstruction { .named(.codeK) }
+    static var codeS: PushInstruction { .named(.codeS) }
+    static var codeWhen: PushInstruction { .named(.codeWhen) }
+    static var codeWhile: PushInstruction { .named(.codeWhile) }
+    static var codeY: PushInstruction { .named(.codeY) }
     static var execStackIsEmpty: PushInstruction { .named(.execStackIsEmpty) }
     static var execFlush: PushInstruction { .named(.execFlush) }
     static var execStackDepth: PushInstruction { .named(.execStackDepth) }

@@ -68,7 +68,7 @@ nonisolated extension Interpreter {
     /// deciding int, which the loop consumes, is replaced by one that makes them,
     /// keeping its history.
     func logCount(_ action: PushInstruction, _ behavior: Behavior) {
-        let range = action == .execDoRange
+        let range = action == .codeDoRange
         guard let end = stacks.item(at: 0, on: .int)?.exactly(IntItem.self),
               stacks.item(at: 0, on: .code)?.exactly(CodeItem.self) != nil else {
             behavior.act(on: self)

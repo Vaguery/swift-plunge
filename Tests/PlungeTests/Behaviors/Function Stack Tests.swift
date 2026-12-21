@@ -77,7 +77,7 @@ struct FunctionStackTests {
     }
 
     @Test func `a block that runs too long yields nothing and one error`() {
-        let loop = CodeItem([IntItem(1_000_000), CodeItem([IntItem(1)]), instruction(.execDoTimes)])
+        let loop = CodeItem([IntItem(1_000_000), CodeItem([IntItem(1)]), instruction(.codeDoTimes)])
         let inty = Self.run([loop, instruction(.codePushAllFunctions)])
         #expect(inty.stacks[.function]!.isEmpty)
         #expect(inty.stacks[.error]!.count == 1)

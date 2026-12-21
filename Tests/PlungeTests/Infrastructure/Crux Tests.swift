@@ -95,10 +95,10 @@ struct CruxTests {
 
     @Test
     func `crux can work through conditional code`() {
-        // Built directly rather than through a bracketing builder. `execIf` takes
+        // Built directly rather than through a bracketing builder. `codeIf` takes
         // its branches from `.code` now, so they have to reach it before the
         // instruction fires. (The old Plushy `extraOpens` emitted the opposite
-        // shape — blocks immediately *after* `.execIf`, where `.code` was still
+        // shape — blocks immediately *after* `.codeIf`, where `.code` was still
         // empty — which is exactly why it was retired.) The source order is written
         // out here instead. Only the order moves: every expectation below is the
         // one this test has always made, including the crux text.
@@ -106,13 +106,13 @@ struct CruxTests {
             CodeItem([IntItem(1), IntItem(11), instruction(.intAdd)]),
             CodeItem([IntItem(2), IntItem(22), instruction(.intSubtract)]),
             BoolItem(false),
-            instruction(.execIf),
+            instruction(.codeIf),
             IntItem(3), IntItem(33), instruction(.intMultiply),
             instruction(.intQuote),
             instruction(.intQuote),
             instruction(.codeConcat)
         ]
-        #expect(CodeItem(prog2).pretty() == "( ( 1 11 .intAdd ) ( 2 22 .intSubtract ) false .execIf 3 33 .intMultiply .intQuote .intQuote .codeConcat )")
+        #expect(CodeItem(prog2).pretty() == "( ( 1 11 .intAdd ) ( 2 22 .intSubtract ) false .codeIf 3 33 .intMultiply .intQuote .intQuote .codeConcat )")
 
         inty.load(program: prog2)
         inty.run()

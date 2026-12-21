@@ -87,7 +87,7 @@ public nonisolated struct DerivedConstant: Sendable {
 
 nonisolated extension DistilledCrux {
     /// The distilled crux with each run of identical passes rolled into a counted
-    /// loop (`seed ( body ) K .execDoTimes`), by the same rule as the abstract
+    /// loop (`seed ( body ) K .codeDoTimes`), by the same rule as the abstract
     /// crux's rolling (two passes are enough when the body has at least three
     /// items), but with shared values still built once, by dup and yank, as in
     /// ``program``. It replays to the same value.

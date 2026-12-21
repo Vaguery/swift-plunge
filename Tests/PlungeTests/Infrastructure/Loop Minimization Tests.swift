@@ -20,7 +20,7 @@ struct LoopMinimizationTests {
     }
 
     static func loop(_ seed: any Item, _ body: [any Item], _ count: Int) -> [any Item] {
-        [seed, CodeItem(body), IntItem(count), instruction(.execDoTimes)]
+        [seed, CodeItem(body), IntItem(count), instruction(.codeDoTimes)]
     }
 
     static func replay(_ program: [any Item], inputs: [PushInstruction: any Item], on stack: PushStack) -> String? {
@@ -39,7 +39,7 @@ struct LoopMinimizationTests {
         let minimized = item.minimizingLoops(on: [([:], [:])])!
         #expect(minimized.loops == 1)
         #expect(minimized.changes == [LoopMinimization.Change(from: 100, to: 7)])
-        #expect(CodeItem(minimized.program).pretty() == "( 0 ( 1 .intAdd 7 .intMin ) 7 .execDoTimes .codePop )")
+        #expect(CodeItem(minimized.program).pretty() == "( 0 ( 1 .intAdd 7 .intMin ) 7 .codeDoTimes .codePop )")
         #expect(Self.replay(minimized.program, inputs: [:], on: .int) == "7")
     }
 

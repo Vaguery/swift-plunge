@@ -183,11 +183,11 @@ struct CruxCompleteness {
         leaf.exactly(InstructionItem.self).map { sharingInstructions.contains($0.value) } ?? false
     }
 
-    /// Whether a folded loop, `( body ) K .execDoTimes .codePop`, ends at `index`.
+    /// Whether a folded loop, `( body ) K .codeDoTimes .codePop`, ends at `index`.
     static func isFold(_ crux: [any Item], at index: Int) -> Bool {
         index >= 3
             && crux[index].exactly(InstructionItem.self)?.value == .codePop
-            && crux[index - 1].exactly(InstructionItem.self)?.value == .execDoTimes
+            && crux[index - 1].exactly(InstructionItem.self)?.value == .codeDoTimes
             && crux[index - 2].exactly(IntItem.self) != nil
             && crux[index - 3].exactly(CodeItem.self) != nil
     }

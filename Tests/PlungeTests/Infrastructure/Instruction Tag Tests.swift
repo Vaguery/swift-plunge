@@ -68,7 +68,7 @@ struct InstructionTagTests {
     /// same instructions it always did.
     @Test func `reEntrant is the set the hand-written list used to hold`() {
         let expected: Set<PushInstruction> = [
-            .execDoWhile, .execWhile, .execY,
+            .codeDoWhile, .codeWhile, .codeY,
             .codeIterate, .codeIterateEmit, .codeIterateDo, .codeIterateRoot,
             .iteratorPlay, .iteratorPlayDelayed,
             .stringIterate,
@@ -90,17 +90,17 @@ struct InstructionTagTests {
 
     /// The decision the measurement led to, pinned so it cannot drift back.
     ///
-    /// `.execS` is the interesting one: it reads like `.execY`'s sibling, sits
+    /// `.codeS` is the interesting one: it reads like `.codeY`'s sibling, sits
     /// beside it in the enum, and a downstream app had already quarantined the two
     /// together. It duplicates its argument but never re-pushes itself, so it
     /// cannot iterate — and it measures at z = 1.0 against baseline, which is
     /// noise. See `InstructionRiskProfile` for the numbers.
-    @Test func `risky is execY and deliberately not execS`() {
+    @Test func `risky is codeY and deliberately not codeS`() {
         let risky = Interpreter.instructions(declaring: .risky)
-        #expect(risky.contains(.execY))
-        #expect(!risky.contains(.execS),
-                "execS duplicates but does not re-enter; measured indistinguishable from baseline")
-        #expect(!risky.contains(.execK))
+        #expect(risky.contains(.codeY))
+        #expect(!risky.contains(.codeS),
+                "codeS duplicates but does not re-enter; measured indistinguishable from baseline")
+        #expect(!risky.contains(.codeK))
         #expect(InstructionTag.risky.provenance == .measured,
                 "no longer merely inherited — the numbers are in the rationale")
     }

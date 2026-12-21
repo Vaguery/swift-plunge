@@ -32,7 +32,7 @@ public nonisolated protocol Pretty {
 //
 //  1. Rearrangement WITHIN one stack is free: the result keeps its argument's
 //     `call` untouched. Covers dup/swap/rot/pop/flush/yank/yankDup/deepDup/
-//     shove, the exec combinators (execK, execS, execIf), and every body copy
+//     shove, the code combinators (codeK, codeS, codeIf), and every body copy
 //     or re-pushed continuation token an iteration emits.
 //
 //  1b. CONTAINMENT in a CodeItem is free the same way. A block may be

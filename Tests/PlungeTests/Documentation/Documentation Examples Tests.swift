@@ -284,15 +284,15 @@ struct DocumentationExamplesTests {
     /// *Code and Control* and *Iterators and Loops*: the examples.
     @Test func `code, control and iterators`() async {
         let chosen = await Self.finalStacks([.int, .code], after: [
-            BoolItem(true), CodeItem([IntItem(10)]), CodeItem([IntItem(20)]), instruction(.execIf)
+            BoolItem(true), CodeItem([IntItem(10)]), CodeItem([IntItem(20)]), instruction(.codeIf)
         ])
         #expect(chosen[.int] == ["10", "(1 items)"] && chosen[.code] == ["(0 items)"])
         let repeated = await Self.finalStacks([.int, .code], after: [
-            IntItem(1), IntItem(3), CodeItem([IntItem(2), instruction(.intMultiply)]), instruction(.execDoTimes)
+            IntItem(1), IntItem(3), CodeItem([IntItem(2), instruction(.intMultiply)]), instruction(.codeDoTimes)
         ])
         #expect(repeated[.int] == ["8", "(1 items)"] && repeated[.code] == ["( 2 .intMultiply )", "(1 items)"])
         let counted = await Self.finalStacks([.int, .code], after: [
-            IntItem(3), CodeItem([]), instruction(.execDoCount)
+            IntItem(3), CodeItem([]), instruction(.codeDoCount)
         ])
         #expect(counted[.int] == ["2", "1", "(3 items)"])
         let walked = await Self.finalStacks([.int, .iterator, .code], after: [

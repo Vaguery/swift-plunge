@@ -56,7 +56,7 @@ iterator that is played or stepped runs its passes on the program's own stacks,
 where they are seen.
 
 `.decisions` keeps what a crux leaves out. A crux follows data, not control:
-`.execIf`, `.execWhen` and `.codeDoIf` record nothing in any item's history, so
+`.codeIf`, `.codeWhen` and `.codeDoIf` record nothing in any item's history, so
 the Boolean that chose a branch is in no result's crux. Each ``Decision`` holds
 that Boolean, history and all (the condition), the code block each way would
 run, and the step. The same conditional reached on different cases gives the
@@ -77,7 +77,7 @@ the last. A selection that could do only one thing is no choice and isn't
 logged.
 
 A counted loop's **count** is logged as a selection named
-``Decision/Naming/count``: `.execDoCount`, `.execDoTimes` and `.execDoRange`
+``Decision/Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange`
 (and the function forms, which run as these). Its ``Decision`` holds the int
 that set the count (for a range, its end, and its start in
 ``Decision/rangeStart``), with its history, and the number of passes in

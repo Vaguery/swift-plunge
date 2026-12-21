@@ -253,11 +253,11 @@ struct CruxFormsShowcase {
                  note: "an input negated element-wise, then masked by a constant comparison"),
         Self.showcase("a loop",
                  [IntItem(0), CodeItem(instructions(.input(0), .intAdd) + [IntItem(12)] + instructions(.intMin)),
-                  IntItem(50)] + instructions(.execDoTimes), on: .int,
+                  IntItem(50)] + instructions(.codeDoTimes), on: .int,
                  note: "a counted loop that adds the input fifty times but never passes 12"),
         Self.showcase("the loop, minimized first",
                  [IntItem(0), CodeItem(instructions(.input(0), .intAdd) + [IntItem(12)] + instructions(.intMin)),
-                  IntItem(3)] + instructions(.execDoTimes), on: .int,
+                  IntItem(3)] + instructions(.codeDoTimes), on: .int,
                  note: "the same loop at the three passes loop minimization found"),
         Self.showcase("code built, then run",
                  [CodeItem([IntItem(2)]), CodeItem([IntItem(3)] + instructions(.intMultiply))]

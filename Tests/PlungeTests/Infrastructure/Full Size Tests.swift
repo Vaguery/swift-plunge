@@ -26,7 +26,7 @@ struct FullSizeTests {
     /// `.input0`, then `passes` passes of `3 .intAdd`.
     static func loop(_ passes: Int) -> [any Item] {
         instructions(.input(0)) + [IntItem(passes), CodeItem([IntItem(3)] + instructions(.intAdd))]
-            + instructions(.execDoTimes)
+            + instructions(.codeDoTimes)
     }
 
     @Test func `a history with nothing compressed is as big as its crux`() {
@@ -41,10 +41,10 @@ struct FullSizeTests {
     }
 
     @Test func `a folded loop counts every pass, so more passes are bigger`() {
-        // A small budget folds the chain into `seed ( body ) K .execDoTimes`.
+        // A small budget folds the chain into `seed ( body ) K .codeDoTimes`.
         let hundred = Self.top(Self.loop(100), maxCallWeight: 40)
         let threeHundred = Self.top(Self.loop(300), maxCallWeight: 40)
-        #expect(hundred.crux().contains { $0.exactly(InstructionItem.self)?.value == .execDoTimes })
+        #expect(hundred.crux().contains { $0.exactly(InstructionItem.self)?.value == .codeDoTimes })
         // Folded, both cruxes are within the budget, whatever the passes.
         #expect(hundred.crux().count <= 40 && threeHundred.crux().count <= 40)
         // Unfolded, each pass is `3 .intAdd`, after the input.
@@ -56,7 +56,7 @@ struct FullSizeTests {
 
     @Test func `a crux's full size counts a counted loop's body once per pass`() {
         let crux = instructions(.input(0)) + [CodeItem([IntItem(3)] + instructions(.intAdd)), IntItem(300)]
-            + instructions(.execDoTimes, .codePop)
+            + instructions(.codeDoTimes, .codePop)
         #expect(CruxCompression.fullSize(crux) == 1 + 2 * 300)
     }
 

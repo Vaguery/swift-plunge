@@ -53,7 +53,7 @@ public nonisolated enum RecorderTarget: Sendable, Hashable, Codable {
     /// once.
     case pushes(PushStack)
     /// Every choice a conditional or a selection made during the run, in order
-    /// (`[Decision]`): each `.execIf`, `.execWhen` and `.codeDoIf` reached with its
+    /// (`[Decision]`): each `.codeIf`, `.codeWhen` and `.codeDoIf` reached with its
     /// arguments, with the Boolean that decided (its history the condition) and
     /// the code each way would run; and each selection (a stack instruction
     /// picking by a computed depth, a binding lookup by key, a code point run by

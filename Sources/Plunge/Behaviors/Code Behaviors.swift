@@ -36,7 +36,7 @@ nonisolated extension Interpreter {
     /// **One code block and a bool**: run the code block if the bool is true; otherwise
     /// hand it back to `.code` untouched. Built from the pieces already here:
     /// `.codeDo` when true, the code block replaced when false. It differs from
-    /// `.execWhen`, which discards the code block on false: here a refused code block is
+    /// `.codeWhen`, which discards the code block on false: here a refused code block is
     /// still data the program owns, as every other ending returns its body.
     static let codeDoIf_Behavior =
         Behavior.control(
@@ -52,7 +52,7 @@ nonisolated extension Interpreter {
             }
         )
         .described("Runs the code block as `.codeDo` would if the bool is true; otherwise does nothing, leaving the " +
-            "code block on `.code`. `.execWhen` discards it instead.")
+            "code block on `.code`. `.codeWhen` discards it instead.")
 
     static let codeItemIsEmpty_Behavior =
         Behavior.operation(.codeItemIsEmpty, reads: CodeItem.self, gives: BoolItem.self) { x in x.isEmpty }

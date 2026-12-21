@@ -324,43 +324,43 @@ nonisolated extension Interpreter {
 
     static let functionDoTimes_Behavior =
         Behavior.control(.functionDoTimes, takes: [.int, .function], tags: [.looping]) { a, _ in
-            looped(.execDoTimes, a[1], after: [a[0]])
+            looped(.codeDoTimes, a[1], after: [a[0]])
         }
         .described("Repeats the top function's body as code: `n f .functionDoTimes` is `n f .codeFromFunction " +
-            ".execDoTimes`; the body then returns to `.code` as a code block.")
+            ".codeDoTimes`; the body then returns to `.code` as a code block.")
 
     static let functionDoCount_Behavior =
         Behavior.control(.functionDoCount, takes: [.int, .function], tags: [.looping]) { a, _ in
-            looped(.execDoCount, a[1], after: [a[0]])
+            looped(.codeDoCount, a[1], after: [a[0]])
         }
         .described("Counts with the top function's body as code: `n f .functionDoCount` is "
-                   + "`n f .codeFromFunction .execDoCount`, pushing 0 to n − 1 before each pass.")
+                   + "`n f .codeFromFunction .codeDoCount`, pushing 0 to n − 1 before each pass.")
 
     static let functionDoRange_Behavior =
         Behavior.control(.functionDoRange, takes: [.int, .int, .function], tags: [.looping]) { a, _ in
             // `.int` arrives top first: a[0] the end, a[1] the start; written a b.
-            looped(.execDoRange, a[2], after: [a[1], a[0]])
+            looped(.codeDoRange, a[2], after: [a[1], a[0]])
         }
         .described("Steps an index with the top function's body as code: `a b f .functionDoRange` is "
-                   + "`a b f .codeFromFunction .execDoRange`.")
+                   + "`a b f .codeFromFunction .codeDoRange`.")
 
     static let functionWhile_Behavior =
         Behavior.control(.functionWhile, takes: [.bool, .function], tags: [.looping]) { a, _ in
-            looped(.execWhile, a[1], after: [a[0]])
+            looped(.codeWhile, a[1], after: [a[0]])
         }
         .described("Loops with the top function's body as code while the top bool is true: `p f .functionWhile` is "
-                   + "`p f .codeFromFunction .execWhile`.")
+                   + "`p f .codeFromFunction .codeWhile`.")
 
     static let functionIf_Behavior =
         Behavior.control(.functionIf, takes: [.bool, .function, .function]) { a, _ in
             // Written `p then else`: the else function is on top (a[1]).
             let (condition, elseFunction, thenFunction) = (a[0], a[1], a[2])
-            return [Router(.exec, InstructionItem(.execIf)), Router(.exec, InstructionItem(.codeFromFunction)),
+            return [Router(.exec, InstructionItem(.codeIf)), Router(.exec, InstructionItem(.codeFromFunction)),
                     Router(.exec, elseFunction), Router(.exec, InstructionItem(.codeFromFunction)),
                     Router(.exec, thenFunction), Router(.exec, condition)]
         }
         .described("Runs one of two functions' bodies as code: `p then else .functionIf` is `p then "
-                   + ".codeFromFunction else .codeFromFunction .execIf`.")
+                   + ".codeFromFunction else .codeFromFunction .codeIf`.")
 
     // MARK: - The family
 

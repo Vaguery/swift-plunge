@@ -69,7 +69,7 @@ struct SharedCodeBlockRollingTests {
         // 2^8 reads written out, within the interpreter's limit on a block's size.
         let item = Self.summed(Self.doubled(8), passes: 12)
         let rolled = DistilledCrux(item: item, program: [], derived: []).rolledProgram
-        #expect(IndexRollingTests.uses(rolled, .execDoTimes), "the passes were rolled into a loop")
+        #expect(IndexRollingTests.uses(rolled, .codeDoTimes), "the passes were rolled into a loop")
         let inty = Interpreter.recordingProvenance()
         inty.load(inputs: [.input(0): IntItem(1)], constants: [:], program: rolled)
         inty.run(stepLimit: 10_000)

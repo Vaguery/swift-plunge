@@ -12,7 +12,7 @@ nonisolated extension Behavior {
     // MARK: - Control
 
     /// Control that writes the continuation by returning `Router`s onto `.exec`
-    /// (the loops, `.execIf`, the code `Emit`/`Do`/`Iterate` instructions).
+    /// (the loops, `.codeIf`, the code `Emit`/`Do`/`Iterate` instructions).
     static func control(
         _ label: PushInstruction,
         takes: [PushStack],

@@ -57,7 +57,7 @@ public nonisolated enum BehaviorClass: String, Sendable, Codable, Hashable, Case
     case contextRead
 
     /// **A write to the continuation**: its output is the rest of the program, not
-    /// a value of some type. `.codeDo`, `.execIf`, `.execK`, the loop constructors, the code
+    /// a value of some type. `.codeDo`, `.codeIf`, `.codeK`, the loop constructors, the code
     /// `Emit`/`Do`/`Iterate` instructions and `.iteratorPlay` — Joy-style combinators
     /// over quotations. An iterator is a reified continuation with a cursor.
     case control

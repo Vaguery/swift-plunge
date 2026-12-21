@@ -51,7 +51,7 @@ struct ProgramFormTests {
         let pass: [any Item] = [IntItem(3), InstructionItem(.intAdd)]
         let program: [any Item] = [InstructionItem(.input(0))] + Array([[any Item]](repeating: pass, count: 6).joined())
         let key = Self.abstractKey(program)
-        #expect(key.contains(".execDoTimes"), "\(key)")
+        #expect(key.contains(".codeDoTimes"), "\(key)")
         #expect(!key.contains("3 .intAdd"), "\(key)")
         #expect(key.contains("$0 .intAdd"), "\(key)")
     }

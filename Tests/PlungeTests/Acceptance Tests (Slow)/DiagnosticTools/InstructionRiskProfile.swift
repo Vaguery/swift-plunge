@@ -11,7 +11,7 @@
 //
 //  ## Why it was written
 //
-//  PlungeGP quarantined `.execY` **and `.execS`** behind a confirmation dialog, on
+//  PlungeGP quarantined `.codeY` **and `.codeS`** behind a confirmation dialog, on
 //  a comment reading "the Y and S combinators can recurse or duplicate the exec
 //  stack without bound". That sentence is true of Y and half-true of S: S does
 //  duplicate, but duplication without re-entry terminates. Measured over 2,500
@@ -19,13 +19,13 @@
 //
 //      bucket       programs  step-limit   RUNAWAY   MEMORY
 //      neither          2052       32.2%      0.6%      0.0%
-//      execS only        222       35.6%      0.5%      0.0%
-//      execY only        206       76.2%      0.5%      0.0%
+//      codeS only        222       35.6%      0.5%      0.0%
+//      codeY only        206       76.2%      0.5%      0.0%
 //
-//      execS  +3.4 pp vs baseline,  z =  1.0   — noise
-//      execY +44.0 pp vs baseline,  z = 14.0   — overwhelming
+//      codeS  +3.4 pp vs baseline,  z =  1.0   — noise
+//      codeY +44.0 pp vs baseline,  z = 14.0   — overwhelming
 //
-//  So `.execS` is tagged nothing and `.execY` is `.risky`, and the number is now
+//  So `.codeS` is tagged nothing and `.codeY` is `.risky`, and the number is now
 //  the reason rather than the reputation.
 //
 //  ## What it can and cannot show
@@ -36,9 +36,9 @@
 //  a large z as grounds for the tag, and a small one as grounds for withholding it
 //  — not as proof either way.
 //
-//  Note the RUNAWAY rate barely moves even for `.execY`. Its loops exhaust the step
+//  Note the RUNAWAY rate barely moves even for `.codeY`. Its loops exhaust the step
 //  limit rather than tripping the guard, which is worth knowing about the guard as
-//  much as about `.execY`.
+//  much as about `.codeY`.
 //
 
 import Foundation
@@ -117,12 +117,12 @@ struct InstructionRiskProfile {
     /// **The evidence behind `.risky`.** Run it before tagging anything, and before
     /// trusting a tag someone else added.
     ///
-    /// Every currently-`.risky` instruction is profiled, plus `.execS` as the
+    /// Every currently-`.risky` instruction is profiled, plus `.codeS` as the
     /// control — the one that looks like it belongs and does not.
     @Test(.disabled(if: InstructionRiskProfile.disabled))
     func `profile the risky candidates`() {
         let candidates = Interpreter.instructions(declaring: .risky)
-            .union([.execS, .execK])
+            .union([.codeS, .codeK])
             .sorted { $0.rawValue < $1.rawValue }
 
         print("=== RISK PROFILE (2500 programs each) ===")

@@ -215,7 +215,7 @@ struct InterpreterTests {
     /// A program that never empties `.exec`, so only the step limit can stop it.
     func endless() -> Interpreter {
         let inty = Interpreter()
-        inty.load(program: [CodeItem([IntItem(1)]), instruction(.execY)])
+        inty.load(program: [CodeItem([IntItem(1)]), instruction(.codeY)])
         return inty
     }
 

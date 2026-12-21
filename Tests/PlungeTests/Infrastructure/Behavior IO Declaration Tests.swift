@@ -253,7 +253,7 @@ struct BehaviorIODeclarationTests {
                 "a constant has no type, so it produces none")
         #expect(Interpreter.producers[.char]?.contains(.stringPushAll) == true,
                 "a delivery counts where it delivers")
-        #expect(Interpreter.producers.values.allSatisfy { !$0.contains(.execIf) }, "a continuation produces no type")
+        #expect(Interpreter.producers.values.allSatisfy { !$0.contains(.codeIf) }, "a continuation produces no type")
     }
 
     @Test func `a signature reads its inputs off the requirements`() {

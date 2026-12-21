@@ -10,18 +10,18 @@
 /// a vector's elements, or a conditional inside a counted loop joined across
 /// cases, leaves a crux with one segment for each pass, the segments the same
 /// but for an index: a literal (`1 .vecStringNth`, then `2 .vecStringNth`) or
-/// the loop's own counter (`«minted .execDoCount: 0» 2 .intAdd`). Folding
+/// the loop's own counter (`«minted .codeDoCount: 0» 2 .intAdd`). Folding
 /// (`CruxCompression.compressed`) rolls only passes that are identical.
 ///
 /// ``rolledByIndex(_:)`` finds runs of segments that are the same apart from
 /// their ints, where each int that changes from pass to pass changes by the
 /// same step, 1 or −1, and writes the run as one pass in a counted loop:
 ///
-/// - With no int changing: `( body ) K .execDoTimes .codePop`.
-/// - Counting up: `K ( body ) .execDoCount .codePop`, the ints offset from the
+/// - With no int changing: `( body ) K .codeDoTimes .codePop`.
+/// - Counting up: `K ( body ) .codeDoCount .codePop`, the ints offset from the
 ///   index, which counts from 0 (a count of 0 makes no pass, where a range
 ///   whose bounds meet makes one).
-/// - Counting down: `a b ( body ) .execDoRange .codePop`, from `a` toward `b`.
+/// - Counting down: `a b ( body ) .codeDoRange .codePop`, from `a` toward `b`.
 ///
 /// The loop pushes its index onto `.int` before each pass. When the pass read
 /// the index once, first, the body is the pass without it, so the loop's push
@@ -242,7 +242,7 @@ private nonisolated enum IndexRoller {
         if step == 0 {
             body = roll(pass)
             return [.block(body), .number(passes, original: [IntItem(passes)]),
-                    .token(InstructionItem(.execDoTimes)), .token(InstructionItem(.codePop))]
+                    .token(InstructionItem(.codeDoTimes)), .token(InstructionItem(.codePop))]
         }
         // Counting up always counts from 0, the ints offset from the index: a
         // range whose bounds meet still makes one pass, where a count of 0 makes
@@ -269,7 +269,7 @@ private nonisolated enum IndexRoller {
         let bounds = counting ? [passes] : [base, base &+ step &* passes]
         let loop: [Unit] = bounds.map { Unit.number($0, original: [IntItem($0)]) }
         return loop + [.block(body)]
-            + [.token(InstructionItem(counting ? .execDoCount : .execDoRange)),
+            + [.token(InstructionItem(counting ? .codeDoCount : .codeDoRange)),
                .token(InstructionItem(.codePop))]
     }
 

@@ -51,7 +51,7 @@ struct ChooseBehaviorTests {
     @Test func `true picks the first-written, false the second`() {
         let first = Self.run([IntItem(10), IntItem(20), BoolItem(true), instruction(.intChoose)])
         #expect(stackString(first, .int) == "[ 10 ]")
-        #expect(stackString(first, .bool) == "[ ]", "the bool is taken, as execIf takes its own")
+        #expect(stackString(first, .bool) == "[ ]", "the bool is taken, as codeIf takes its own")
         let second = Self.run([IntItem(10), IntItem(20), BoolItem(false), instruction(.intChoose)])
         #expect(stackString(second, .int) == "[ 20 ]", "and both ints")
     }

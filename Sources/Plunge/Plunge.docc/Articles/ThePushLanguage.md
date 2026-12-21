@@ -168,14 +168,14 @@ it comes last.**
 | `s c .stringIndexOf` | where the char c is in the string s |
 | `v m .vecIntKeepWhere` | the elements of v that the mask m marks |
 | `x y b .intChoose` | x if the bool b is true, y otherwise |
-| `b ( then ) ( else ) .execIf` | run the first code block if b is true, the second otherwise |
-| `n ( body ) .execDoTimes` | run the body n times |
+| `b ( then ) ( else ) .codeIf` | run the first code block if b is true, the second otherwise |
+| `n ( body ) .codeDoTimes` | run the body n times |
 
 ```
 [10, 20, 30] 1 .vecIntNth              →  .int holds 20
 10 20 true .intChoose                  →  .int holds 10
-true ( "yes" ) ( "no" ) .execIf        →  .string holds "yes"
-0 3 ( 1 .intAdd ) .execDoTimes         →  .int holds 3
+true ( "yes" ) ( "no" ) .codeIf        →  .string holds "yes"
+0 3 ( 1 .intAdd ) .codeDoTimes         →  .int holds 3
 ```
 
 Notice that in the last two the code blocks are written *before* the
@@ -383,7 +383,7 @@ Step by step: the code block went onto `.code`. The 5 went onto `.int`. Then
 program: 2 was pushed, and 5 times 2 is 10.
 
 Every instruction that controls what runs works this way. `.codeDo` runs one
-code block, `.execIf` chooses between two, `.execDoTimes` repeats one, and the
+code block, `.codeIf` chooses between two, `.codeDoTimes` repeats one, and the
 iterators run one for each element of a collection. This is how Push has
 conditionals, loops and subroutines with no special syntax for any of them.
 And since a code block is data until it runs, a program can copy it, take it
@@ -420,6 +420,12 @@ most likely to surprise you. <doc:DesignOfPlunge> gives the reasons for each.
 - **Nothing takes an argument from `.exec`.** There is no `exec_dup` or
   `exec_swap`. A program can stop itself and ask how much of it is left, and
   that is all it can do to what has not run yet.
+- **The control instructions are named for `.code`.** The branches, loops and
+  combinators take their code blocks from `.code`, so `exec_if`, `exec_while`
+  and `exec_y` (in Clojush and Propeller) are `.codeIf`, `.codeWhile` and
+  `.codeY` here, beside `.codeDo`. Only the instructions that stop or measure
+  the rest of the program are named for `.exec`. Plunge itself used the Push
+  names until version 0.10.0.
 - **Queries don't consume.** Comparisons and other questions leave their
   arguments on the stack, and so do masks and other arguments that only say
   which elements are meant.

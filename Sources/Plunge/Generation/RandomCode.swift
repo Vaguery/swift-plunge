@@ -111,12 +111,12 @@ nonisolated struct InstructionMix: Sendable {
     }
 
     /// The instructions that run a body again and again: every `.reEntrant`
-    /// instruction (the iterates, the while loops, `.execY`, `.iteratorPlay`) plus
+    /// instruction (the iterates, the while loops, `.codeY`, `.iteratorPlay`) plus
     /// the three counted loops that build an iterator and hand it to
     /// `.iteratorPlay`. Sorted, so a seed reproduces.
     static let loopInstructions: [PushInstruction] =
         (Interpreter.instructions(declaring: .reEntrant)
-            .union([.execDoRange, .execDoTimes, .execDoCount]))
+            .union([.codeDoRange, .codeDoTimes, .codeDoCount]))
             .sorted { $0.rawValue < $1.rawValue }
 
     /// Equal shares of every role, plus the loops at twice a role's share: about

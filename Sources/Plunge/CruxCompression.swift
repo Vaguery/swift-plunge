@@ -6,22 +6,22 @@
 //
 //  PROTOTYPE — a two-pass crux composition that collapses the linear provenance a
 //  loop leaves behind. `crux()` flattens an item's history to a leaf sequence; a
-//  counted loop (`.execDoTimes`) folding one accumulator produces
+//  counted loop (`.codeDoTimes`) folding one accumulator produces
 //  `seed  body body … body` — the body block repeated once per pass, growing O(N).
 //  This pass finds that repeated trailing block and rewrites it as
-//  `seed  ( body )  N  .execDoTimes`, which re-runs to the same value in O(body).
+//  `seed  ( body )  N  .codeDoTimes`, which re-runs to the same value in O(body).
 //
 //  It is the mechanism that let `maxIterations` retire (deleted 2026-11-08): with
 //  the actual pass count recorded compactly and reconstructably, a loop can run to
 //  `stepLimit` without its crux blowing up or being elided. Scoped to the exact-repeat case
-//  (`.execDoTimes`, no per-pass index); varying-index loops (`.execDoRange`) and
+//  (`.codeDoTimes`, no per-pass index); varying-index loops (`.codeDoRange`) and
 //  recursion are the deferred harder cases.
 //
 /// Shortens a crux by folding its repeats into loops.
 ///
 /// A counted loop that builds up one value leaves a crux with the loop's body
 /// written out once for each pass. ``compressed(_:)`` rewrites such a run as
-/// the body, a count and `.execDoTimes`, which runs to the same value. The
+/// the body, a count and `.codeDoTimes`, which runs to the same value. The
 /// interpreter does this for the histories it records; these functions do it
 /// for a crux you already hold. See <doc:Provenance>.
 public nonisolated enum CruxCompression {
@@ -31,7 +31,7 @@ public nonisolated enum CruxCompression {
     ///
     /// Compose it at the boundary where a crux is rendered or stored — e.g.
     /// `CodeItem(CruxCompression.compressed(item.crux())).pretty()` — so a long
-    /// loop reads as `seed ( body ) N .execDoTimes` instead of `body`×N.
+    /// loop reads as `seed ( body ) N .codeDoTimes` instead of `body`×N.
     public static func compressed(_ crux: [any Item]) -> [any Item] {
         let n = crux.count
         guard n >= 4 else { return crux }
@@ -59,17 +59,17 @@ public nonisolated enum CruxCompression {
         let prefix = Array(crux[0 ..< (n - best.region)])    // the seed, untouched
         let body = Array(crux[(n - period) ..< n])           // one repeat unit
         // A finished loop hands its body back to `.code`; the crux discards it.
-        return prefix + [CodeItem(body), IntItem(count), InstructionItem(.execDoTimes), InstructionItem(.codePop)]
+        return prefix + [CodeItem(body), IntItem(count), InstructionItem(.codeDoTimes), InstructionItem(.codePop)]
     }
 }
 
 // MARK: - Folding a loop's chain at the push boundary
 
-/// **A loop's accumulator is a chain.** `0 ( 1 .intAdd ) 5000 .execDoTimes`
+/// **A loop's accumulator is a chain.** `0 ( 1 .intAdd ) 5000 .codeDoTimes`
 /// leaves 5000 with a history 5000 levels deep, each level `[previous, 1,
 /// .intAdd]`. It is honestly linear, and a history deeper than `maxCallDepth`
 /// is elided (releasing it costs a stack frame per level). Folded, it is
-/// `0 ( 1 .intAdd ) 5000 .execDoTimes` again: one level over the seed, ordinary
+/// `0 ( 1 .intAdd ) 5000 .codeDoTimes` again: one level over the seed, ordinary
 /// runnable Push that replays the chain pass by pass.
 ///
 /// `Interpreter.push` folds a history that is over budget before it elides one,
@@ -89,7 +89,7 @@ nonisolated extension CruxCompression {
     /// A level is a node whose `call` starts with the level below and goes on
     /// with the same elements (by structure) as every other level: the loop's
     /// body. The body runs after the level below, so it is written as its
-    /// elements' cruxes, and the chain as `seed ( body ) K .execDoTimes .codePop`:
+    /// elements' cruxes, and the chain as `seed ( body ) K .codeDoTimes .codePop`:
     /// a finished loop hands its body back to `.code` (`iteratorFarewell`), and
     /// the crux must leave nothing but its item.
     static func folded(_ item: any Item, minimumPasses: Int = 3) -> (any Item)? {
@@ -122,12 +122,12 @@ nonisolated extension CruxCompression {
         } else if passes < minimumPasses {
             return nil
         }
-        let call: [any Item] = [seed, CodeItem(body), IntItem(count), InstructionItem(.execDoTimes),
+        let call: [any Item] = [seed, CodeItem(body), IntItem(count), InstructionItem(.codeDoTimes),
                                 InstructionItem(.codePop)]
         return holder.recalled(call)
     }
 
-    /// The parts of a fold: `seed ( body ) count .execDoTimes .codePop`.
+    /// The parts of a fold: `seed ( body ) count .codeDoTimes .codePop`.
     struct Fold {
         let seed: any Item
         let body: [any Item]
@@ -141,7 +141,7 @@ nonisolated extension CruxCompression {
         init?(_ item: any Item) {
             let call = item.call
             guard call.count == 5,
-                  call[3].exactly(InstructionItem.self)?.value == .execDoTimes,
+                  call[3].exactly(InstructionItem.self)?.value == .codeDoTimes,
                   call[4].exactly(InstructionItem.self)?.value == .codePop,
                   let count = call[2].exactly(IntItem.self), call[2].call.isEmpty,
                   let body = call[1].exactly(CodeItem.self), call[1].call.isEmpty
@@ -229,8 +229,8 @@ nonisolated extension CruxCompression {
     /// loop's body once per pass. A replay needs a step budget, and a folded or
     /// rolled crux is short but runs long.
     ///
-    /// It knows the three counted loops a crux is written with: `.execDoTimes`,
-    /// which folding writes; and `.execDoCount` and `.execDoRange`, which rolling
+    /// It knows the three counted loops a crux is written with: `.codeDoTimes`,
+    /// which folding writes; and `.codeDoCount` and `.codeDoRange`, which rolling
     /// by index writes. Until 2026-12-18 it knew only the first, so a crux rolled
     /// by index was budgeted as if its loop ran once, and a replay of one with
     /// many passes ran out of steps. The decision fuzzer read that as a rolled
@@ -287,14 +287,14 @@ nonisolated extension CruxCompression {
 
     /// The body and the number of passes of the counted loop whose instruction is
     /// at `index`, when its count is written as a literal just before it; nil for
-    /// anything else. `.execDoTimes` and `.execDoCount` take a count and a body,
+    /// anything else. `.codeDoTimes` and `.codeDoCount` take a count and a body,
     /// from different stacks, so a crux may write the two in either order.
-    /// `.execDoRange` takes its two bounds and then its body, and makes one pass
+    /// `.codeDoRange` takes its two bounds and then its body, and makes one pass
     /// when the bounds are equal.
     private static func countedLoop(at index: Int, in crux: [any Item]) -> (body: CodeItem, passes: Int)? {
         guard let instruction = crux[index].exactly(InstructionItem.self)?.value, index >= 2 else { return nil }
         switch instruction {
-        case .execDoTimes, .execDoCount:
+        case .codeDoTimes, .codeDoCount:
             let (first, second) = (crux[index - 2], crux[index - 1])
             if let body = second.exactly(CodeItem.self), let count = first.exactly(IntItem.self) {
                 return (body, max(0, count.value))
@@ -303,7 +303,7 @@ nonisolated extension CruxCompression {
                 return (body, max(0, count.value))
             }
             return nil
-        case .execDoRange:
+        case .codeDoRange:
             guard index >= 3, let body = crux[index - 1].exactly(CodeItem.self),
                   let end = crux[index - 2].exactly(IntItem.self),
                   let start = crux[index - 3].exactly(IntItem.self) else { return nil }

@@ -113,7 +113,7 @@ nonisolated extension Interpreter {
     ///
     /// **Dying returns the body to `.code`.** An instruction that consumed
     /// something and then finished with it should not also destroy it —
-    /// `.execDoCount` and `.execDoTimes` hand their body back when their count is too
+    /// `.codeDoCount` and `.codeDoTimes` hand their body back when their count is too
     /// small to act on, and this is the same courtesy at the other end of the loop.
     /// It is not tidiness: `.code` is the language's tightest
     /// bottleneck, so every loop that ends is a small supply of the scarcest
@@ -475,7 +475,7 @@ nonisolated extension Interpreter {
     ///
     /// Reachable only from inside a body, since a spent iterator does not exist to
     /// be restarted — so a body that restarts its own loop is a `while true`,
-    /// bounded by `stepLimit`. Put a guard in front of it (`.execIf`, `.execWhen`)
+    /// bounded by `stepLimit`. Put a guard in front of it (`.codeIf`, `.codeWhen`)
     /// and it is a do-while, built from pieces that already exist.
     static let iteratorRestart_Behavior =
         Behavior(
@@ -658,7 +658,7 @@ nonisolated extension Interpreter {
 
                 // A counter that never moves never arrives: with stride 0 the value
                 // stays at `origin` forever, and `.codeFromIterator` once collected one until the process ran
-                // out of memory. `execDoRange` can never build one (it steps by ±1),
+                // out of memory. `codeDoRange` can never build one (it steps by ±1),
                 // so this constructor is the only door, and it stays shut.
                 // An explicit error result, as `.intQuot` gives for a zero divisor:
                 // the arguments are consumed and the refusal records them.

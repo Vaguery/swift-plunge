@@ -49,7 +49,7 @@ public extension Runner {
     ///
     /// Unlike roles and the derived tags, these are declared at each `Behavior`, so
     /// they are the only classification here that can be *wrong*. That
-    /// is the price of carrying what `requirements` cannot know: that `.execY` is
+    /// is the price of carrying what `requirements` cannot know: that `.codeY` is
     /// risky, or that the iterator constructors starve. Each tag records where its
     /// judgment came from — ask `InstructionTag.provenance` and `.rationale`.
     nonisolated var instructionsByDeclaredTag: [InstructionTag: [PushInstruction]] {

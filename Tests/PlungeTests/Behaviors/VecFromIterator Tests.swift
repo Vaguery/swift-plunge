@@ -64,7 +64,7 @@ struct VecFromIteratorTests {
         ])
         inty.run()
 
-        // Four, not five: `execDoRange` is deliberately not inclusive of its
+        // Four, not five: `codeDoRange` is deliberately not inclusive of its
         // destination, and collecting follows the same protocol a pass does.
         #expect(stackString(inty, .vecInt) == "[ [0, 1, 2, 3] ]")
         #expect(stackString(inty, .int) == "[ ]", "the loop's mechanics never touch .int")
@@ -278,7 +278,7 @@ struct VecFromIteratorTests {
 
     /// A collector that read `isSpent` instead of following the pass protocol
     /// would run one further than the same iterator does when played — and
-    /// `execDoRange` is deliberately not inclusive of its destination. The two
+    /// `codeDoRange` is deliberately not inclusive of its destination. The two
     /// must agree or the language contradicts itself.
     @Test func `collecting emits exactly what playing emits`() {
         let counter = IteratorItem(
