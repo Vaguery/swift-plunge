@@ -471,6 +471,14 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecBoolFoldChunks, vecIntFoldChunks, vecDoubleFoldChunks, vecStringFoldChunks, stringFoldChunks,
          functionOuter
 
+    // A code block's root items as a collection (2026-12-21): a function over them, the items of one type as a
+    // vector and back, and the items at positions or where a mask is true
+    case codeMapRoot,
+         vecBoolFromCodeItems, vecIntFromCodeItems, vecDoubleFromCodeItems, vecStringFromCodeItems,
+         stringFromCodeItems,
+         codeFromVecBool, codeFromVecInt, codeFromVecDouble, codeFromVecString, codeFromString,
+         codeGatherRoot, codeKeepWhereRoot
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

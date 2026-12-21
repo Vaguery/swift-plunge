@@ -327,6 +327,38 @@ empty. To cut by a test of two neighbors instead of a mask, see `SplitWhere` in
 Code blocks gain the root-level operations the vectors have: `.codeReverseRoot`,
 `.codeFirstRoot`, `.codeLastRoot`, `.codeTakeRoot` and `.codeDropRoot`.
 
+### Working with the pieces
+
+Pieces arrive as a code block, and a code block's **root items** (the items
+directly inside its outer parentheses) can be treated as a collection in their
+own right.
+
+- **Apply a function to each piece.** `c f .codeMapRoot` takes the topmost
+  function with a hole and an output, and applies it to every root item of the
+  type its first hole takes. The sum of each chunk, as a vector:
+
+  ```
+  .vecIntSum [1, 2, 3, 4, 5] 2 .vecIntChunks .codeMapRoot     →  .code holds ( 3 7 5 )
+  .vecFromCode                                                 →  .vecInt holds [3, 7, 5]
+  ```
+
+  A root item of any other type **passes through unchanged**, so an increment
+  mapped over `( 1 "a" 2 )` gives `( 2 "a" 3 )`. A nested code block counts as
+  one item: the map does not reach inside it.
+- **Pick out the items of one type.** `.vecIntFromCodeItems` gives the root
+  items that are ints, in order, as a vector, and skips everything else. There
+  is one for each of the four vectors, and `.stringFromCodeItems` collects the
+  chars. (`.vecFromCode` is stricter: it refuses a code block whose items are
+  not all one type.)
+- **Go the other way.** `.codeFromVecInt` gives a vector's elements as the root
+  items of a code block: `[1, 2, 3]` becomes `( 1 2 3 )`. `.codeFromString` does
+  the same with a string's chars. This is not `.vecIntQuote`, which wraps the
+  whole vector as one item, `( [1, 2, 3] )`.
+- **Choose and reorder.** `c p .codeGatherRoot` takes the root items at the
+  positions in p, and `c m .codeKeepWhereRoot` keeps the ones where a mask is
+  true. They follow `Gather` and `KeepWhere` exactly: the code block is taken,
+  and the positions or the mask are left in place.
+
 ## Rows and columns
 
 There are no vectors of vectors, so a table is a flat vector plus a row width
