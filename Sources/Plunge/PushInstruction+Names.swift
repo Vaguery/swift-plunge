@@ -1268,6 +1268,9 @@ public nonisolated extension PushInstruction {
     static var functionUntil: PushInstruction { .named(.functionUntil) }
     static var functionWhen: PushInstruction { .named(.functionWhen) }
     static var functionWhenElse: PushInstruction { .named(.functionWhenElse) }
+    static var functionNot: PushInstruction { .named(.functionNot) }
+    static var functionBoth: PushInstruction { .named(.functionBoth) }
+    static var functionEither: PushInstruction { .named(.functionEither) }
     static var functionZip: PushInstruction { .named(.functionZip) }
     static var codeFromFunction: PushInstruction { .named(.codeFromFunction) }
     static var functionDo: PushInstruction { .named(.functionDo) }

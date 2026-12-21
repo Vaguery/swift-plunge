@@ -569,6 +569,8 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case functionOrbit, functionUntil
     // Functions that choose (2026-12-19)
     case functionWhen, functionWhenElse
+    // Predicates from predicates (2026-12-21)
+    case functionNot, functionBoth, functionEither
     // A zip of two collections whose types the function names (2026-12-19)
     case functionZip
     // Functions as loop bodies, and a function's body as a block

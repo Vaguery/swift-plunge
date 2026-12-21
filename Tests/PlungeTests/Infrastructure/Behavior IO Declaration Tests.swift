@@ -234,7 +234,8 @@ struct BehaviorIODeclarationTests {
             // The 5 xReduceChunks, one result each; the 5 xOuter, alternatives as a zip's are.
             // The 2 AdjacentDifferences and the 5 xSplitAt, one result each.
             // The 5 xFoldChunks and functionOuter, alternatives as a zip's are.
-            "one result": 857, "fixed results": 98, "alternatives": 51,
+            // functionNot, functionBoth and functionEither, one function each.
+            "one result": 860, "fixed results": 98, "alternatives": 51,
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 4,
             "positions": 171, "continuation": 64, "printed": 13
         ])
