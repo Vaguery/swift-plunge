@@ -464,6 +464,13 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case vecBoolReduceChunks, vecIntReduceChunks, vecDoubleReduceChunks, vecStringReduceChunks, stringReduceChunks,
          vecBoolOuter, vecIntOuter, vecDoubleOuter, vecStringOuter, stringOuter
 
+    // Four more for neighbors and rows (2026-12-20): differences, a split by a mask, a seeded fold of each run,
+    // and every pair of two collections of any two types
+    case vecIntAdjacentDifferences, vecDoubleAdjacentDifferences,
+         vecBoolSplitAt, vecIntSplitAt, vecDoubleSplitAt, vecStringSplitAt, stringSplitAt,
+         vecBoolFoldChunks, vecIntFoldChunks, vecDoubleFoldChunks, vecStringFoldChunks, stringFoldChunks,
+         functionOuter
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

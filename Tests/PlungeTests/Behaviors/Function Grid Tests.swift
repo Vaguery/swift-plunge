@@ -23,10 +23,11 @@ struct FunctionGridTests {
         FunctionInstructionTests.replays(inty, stack)
     }
 
-    @Test func `the five collections have both`() {
-        #expect(Interpreter.functionGridBehaviors.count == 10)
+    @Test func `the five collections have all three, and there is one outer for two types`() {
+        #expect(Interpreter.functionGridBehaviors.count == 16)
+        #expect(Interpreter.language[.functionOuter] != nil)
         for prefix in ["vecBool", "vecInt", "vecDouble", "vecString", "string"] {
-            for suffix in ["ReduceChunks", "Outer"] {
+            for suffix in ["ReduceChunks", "Outer", "FoldChunks"] {
                 #expect(Interpreter.language[PushInstruction(rawValue: prefix + suffix)!] != nil)
             }
         }
@@ -207,5 +208,117 @@ struct FunctionGridTests {
         let waiting = Self.run([instruction(.intAdd), VecIntItem([1, 2]), instruction(.vecIntOuter)])
         #expect(Self.errorKinds(waiting) == [.missingArgument, .missingArgument], "the shelving, and one short")
         #expect(stackString(waiting, .vecInt) == "[ [1, 2] ]", "nothing is taken")
+    }
+
+    // MARK: - functionOuter
+
+    /// `(char, int) -> string`: the char, that many times.
+    static let repeated: [any Item] = derived(instruction(.stringFromChar), instruction(.stringRepeat))
+
+    @Test func `function outer pairs two collections of two types`() {
+        let inty = Self.run(Self.repeated + [StringItem("ab"), VecIntItem([1, 2, 3]), instruction(.functionOuter)])
+        #expect(stackString(inty, .vecString) == #"[ ["a", "aa", "aaa", "b", "bb", "bbb"] ]"#,
+                "the first hole's collection gives the rows")
+        #expect(stackString(inty, .string) == "[ ]", "the string is taken")
+        #expect(stackString(inty, .vecInt) == "[ ]", "and the vector")
+        #expect(Self.errorKinds(inty).isEmpty)
+        #expect(Self.replays(inty, .vecString))
+    }
+
+    /// Where `.functionZip` finds its second collection by length, here each is
+    /// the top of its own stack.
+    @Test func `each collection is the top of its own stack, of any length`() {
+        let inty = Self.run(Self.repeated + [StringItem("zz"), StringItem("a"), VecIntItem([9, 9]),
+                                             VecIntItem([1, 2, 3]), instruction(.functionOuter)])
+        #expect(stackString(inty, .vecString) == #"[ ["a", "aa", "aaa"] ]"#)
+        #expect(stackString(inty, .string) == #"[ "zz" ]"#)
+        #expect(stackString(inty, .vecInt) == "[ [9, 9] ]")
+    }
+
+    @Test func `of one type function outer is that type's outer`() {
+        let general = Self.run([instruction(.intSubtract), VecIntItem([10, 20]), VecIntItem([1, 2, 3]),
+                                instruction(.functionOuter)])
+        let typed = Self.run([instruction(.intSubtract), VecIntItem([10, 20]), VecIntItem([1, 2, 3]),
+                              instruction(.vecIntOuter)])
+        #expect(stackString(general, .vecInt) == "[ [9, 8, 7, 19, 18, 17] ]")
+        #expect(stackString(general, .vecInt) == stackString(typed, .vecInt))
+    }
+
+    @Test func `function outer with either collection empty, or a table too large`() {
+        let empty = Self.run(Self.repeated + [StringItem(""), VecIntItem([1, 2]), instruction(.functionOuter)])
+        #expect(stackString(empty, .vecString) == "[ «vecStr []» ]", "of the function's output type")
+        let wide = Array(repeating: 1, count: 400)
+        let large = Self.run([instruction(.intAdd), VecIntItem(wide), VecIntItem(wide), instruction(.functionOuter)])
+        #expect(Self.errorKinds(large) == [.sizeRefusal, .missingArgument])
+    }
+
+    @Test func `with nothing that fits function outer misses, and short a collection it waits`() {
+        let missed = Self.run([instruction(.intNegate), VecIntItem([1]), instruction(.functionOuter)])
+        #expect(Self.errorKinds(missed) == [.notFound, .missingArgument])
+        let waiting = Self.run(Self.repeated + [StringItem("ab"), instruction(.functionOuter)])
+        #expect(Self.errorKinds(waiting) == [.missingArgument], "no vector of ints for the second hole")
+        #expect(stackString(waiting, .string) == #"[ "ab" ]"#, "nothing is taken")
+    }
+
+    // MARK: - FoldChunks
+
+    /// `(int, char) -> int`: the int plus the char's code.
+    static let addCode: [any Item] = derived(instruction(.intFromChar), instruction(.intAdd))
+
+    @Test func `fold chunks folds each run from the seed`() {
+        // Each run of 2 chars, summed into an int from 0.
+        let inty = Self.run(Self.addCode + [IntItem(0), StringItem("abcd"), IntItem(2),
+                                            instruction(.stringFoldChunks)])
+        #expect(stackString(inty, .vecInt) == "[ [195, 199] ]", "97 + 98, and 99 + 100")
+        #expect(stackString(inty, .string) == "[ ]", "the string is taken")
+        #expect(stackString(inty, .int) == "[ ]", "the run length and the seed are taken")
+        #expect(Self.errorKinds(inty).isEmpty)
+        #expect(Self.replays(inty, .vecInt))
+    }
+
+    /// Written `seed v n`: with ints for both, n is the top int and the seed the
+    /// one below it.
+    @Test func `the run length is the top int and the seed the one below it`() {
+        let inty = Self.run([instruction(.intAdd), IntItem(100), VecIntItem([1, 2, 3, 4, 5]), IntItem(2),
+                             instruction(.vecIntFoldChunks)])
+        #expect(stackString(inty, .vecInt) == "[ [103, 107, 105] ]", "each run of 2 from 100; the last run is 5")
+        #expect(stackString(inty, .int) == "[ ]")
+    }
+
+    @Test func `one seed serves every run`() {
+        let inty = Self.run([instruction(.stringConcat), StringItem(">"), VecStringItem(["a", "b", "c"]),
+                             IntItem(1), instruction(.vecStringFoldChunks)])
+        #expect(stackString(inty, .vecString) == #"[ [">a", ">b", ">c"] ]"#)
+    }
+
+    @Test func `from a seed, a fold of chunks is reduce chunks with a start`() {
+        let seeded = Self.run([instruction(.intAdd), IntItem(0), VecIntItem([1, 2, 3, 4, 5, 6]), IntItem(3),
+                               instruction(.vecIntFoldChunks)])
+        let unseeded = Self.run([instruction(.intAdd), VecIntItem([1, 2, 3, 4, 5, 6]), IntItem(3),
+                                 instruction(.vecIntReduceChunks)])
+        #expect(stackString(seeded, .vecInt) == "[ [6, 15] ]")
+        #expect(stackString(seeded, .vecInt) == stackString(unseeded, .vecInt))
+    }
+
+    @Test func `an empty collection gives an empty one of the function's output type`() {
+        let inty = Self.run(Self.addCode + [IntItem(0), StringItem(""), IntItem(2),
+                                            instruction(.stringFoldChunks)])
+        #expect(stackString(inty, .vecInt) == "[ «vecInt []» ]")
+        #expect(stackString(inty, .int) == "[ ]", "the seed is taken all the same")
+    }
+
+    @Test func `a run length below one counts as one`() {
+        let inty = Self.run([instruction(.intAdd), IntItem(10), VecIntItem([1, 2]), IntItem(-4),
+                             instruction(.vecIntFoldChunks)])
+        #expect(stackString(inty, .vecInt) == "[ [11, 12] ]")
+    }
+
+    @Test func `with nothing that fits fold chunks misses, and with no seed it waits`() {
+        // `.intLT` gives a bool and has no bool hole for a running value.
+        let missed = Self.run([instruction(.intLT), VecIntItem([1, 2]), IntItem(2), instruction(.vecIntFoldChunks)])
+        #expect(Self.errorKinds(missed) == [.notFound, .missingArgument])
+        let noSeed = Self.run(Self.addCode + [StringItem("ab"), instruction(.stringFoldChunks)])
+        #expect(Self.errorKinds(noSeed) == [.missingArgument], "no int for the run length")
+        #expect(stackString(noSeed, .string) == #"[ "ab" ]"#, "nothing is taken")
     }
 }

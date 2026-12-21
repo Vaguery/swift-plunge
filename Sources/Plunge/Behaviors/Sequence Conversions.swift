@@ -113,6 +113,38 @@ nonisolated extension Interpreter {
         .described("Running totals: element i is the sum of elements 0 through i; refuses a total that is not "
                    + "finite.")
 
+    // `v .vecIntAdjacentDifferences` (2026-12-20): each element less the one
+    // before it, v[i + 1] − v[i], so one shorter than v. The other half of
+    // `PrefixSums`: the differences of a vector's running totals are the vector
+    // without its first element. `.vecIntZipAdjacent` with `.intSubtract` gives
+    // the opposite sign, v[i] − v[i + 1]. Fewer than two elements give none.
+
+    static let vecIntAdjacentDifferences_Behavior =
+        Behavior.operation(.vecIntAdjacentDifferences, takes: VecIntItem.self,
+                           gives: VecIntItem.self) { x throws(Refusal) in
+            var differences: [Int] = []
+            for index in x.indices.dropFirst() {
+                differences.append(try IntArithmetic.subtract(x[index], x[index - 1], .vecIntAdjacentDifferences))
+            }
+            return differences
+        }
+        .described("Differences between neighbors: element i is v[i + 1] − v[i], so the result is one shorter "
+                   + "than v; fewer than two elements give an empty vector; refuses on overflow.")
+
+    static let vecDoubleAdjacentDifferences_Behavior =
+        Behavior.operation(.vecDoubleAdjacentDifferences, takes: VecDoubleItem.self,
+                           gives: VecDoubleItem.self) { x throws(Refusal) in
+            var differences: [Double] = []
+            for index in x.indices.dropFirst() {
+                differences.append(
+                    try DoubleArithmetic.subtract(x[index], x[index - 1], .vecDoubleAdjacentDifferences))
+            }
+            return differences
+        }
+        .described("Differences between neighbors: element i is v[i + 1] − v[i], so the result is one shorter "
+                   + "than v; fewer than two elements give an empty vector; refuses a difference that is not "
+                   + "finite.")
+
     // MARK: - Conversions
 
     static let vecDoubleFromVecInt_Behavior =

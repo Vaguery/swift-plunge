@@ -315,6 +315,8 @@ nonisolated extension Interpreter {
         .vecDoubleFrequencies: vecDoubleFrequencies_Behavior,
         .vecStringFrequencies: vecStringFrequencies_Behavior, .stringFrequencies: stringFrequencies_Behavior,
         .vecIntPrefixSums: vecIntPrefixSums_Behavior, .vecDoublePrefixSums: vecDoublePrefixSums_Behavior,
+        .vecIntAdjacentDifferences: vecIntAdjacentDifferences_Behavior,
+        .vecDoubleAdjacentDifferences: vecDoubleAdjacentDifferences_Behavior,
         .vecDoubleFromVecInt: vecDoubleFromVecInt_Behavior, .vecIntFromVecDouble: vecIntFromVecDouble_Behavior,
         .vecIntFromVecBool: vecIntFromVecBool_Behavior, .vecIntFromInt: vecIntFromInt_Behavior,
         .intFromVecInt: intFromVecInt_Behavior,

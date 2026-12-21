@@ -241,6 +241,49 @@ nonisolated extension Interpreter {
         }
 
 
+    // MARK: - Pieces that start where the mask is true
+    //
+    // `v m .vecIntSplitAt` (2026-12-20) cuts v before every element whose mask
+    // is true, and gives the pieces as `Chunks` and `SplitWhere` give them: a
+    // vector's as one code block of vectors on `.code`, a string's as a vector
+    // of strings. **True marks the start of a piece** (the maintainer's ruling,
+    // 2026-12-20). The first element starts a piece whatever its mask says, so
+    // no piece is empty, and an empty collection gives no pieces. The mask is
+    // found as `KeepWhere` finds its own, and likewise read and left.
+
+    static func splitAt(_ label: PushInstruction, on stack: PushStack) -> Behavior {
+        let sameStack = stack == .vecBool
+        let requirements: [Requirement] = sameStack
+            ? [.reads(.vecBool), .takesFirst(.vecBool, matching: fitsFirstArgument)]
+            : [.takes(stack), .readsFirst(.vecBool, matching: fitsFirstArgument)]
+        let result: PushStack = stack == .string ? .vecString : .code
+        return Behavior(label, requires: requirements, tags: [], behaviorClass: .operation,
+                        body: .values { a, recording in
+                            let (collection, read) = sameStack ? (a[1], a[0]) : (a[0], a[1])
+                            guard let mask = read.exactly(VecBoolItem.self)?.value else { return [] }
+                            let items = Interpreter.elements(of: collection, recording).items
+                            let cuts = mask.indices.dropFirst().filter { mask[$0] }.map { $0 - 1 }
+                            let parts = Interpreter.runs(items.count, cutAfter: cuts)
+                                .compactMap { Interpreter.collected(Array(items[$0]), call: []) }
+                            let call = recording(Behavior.reading(
+                                [.vecBool: 1], producing: result, from: [collection, read, InstructionItem(label)]))
+                            if stack == .string {
+                                let strings = parts.compactMap { ($0 as? StringItem)?.value }
+                                return [Router(.vecString, VecStringItem(strings, call: call))]
+                            }
+                            return [Router(.code, CodeItem(parts, call: call))]
+                        }, produces: .results([result]))
+        .described("Splits where a mask is true: `v m .\(label)` cuts v before each element whose mask is true "
+                   + "and pushes the pieces as \(stack == .string ? "a vector of strings" : "a code block of vectors")"
+                   + ", where "
+                   + (sameStack
+                      ? "m is the top vector of bools and v the first one below it with as many elements"
+                      : "v is the top \(stack.noun) and m the first vector of bools, from the top of `.vecBool` "
+                        + "down, with as many elements")
+                   + " (a miss if there is none); the first element starts a piece whatever its mask says, and an "
+                   + "empty one gives no pieces; takes v and leaves m.")
+    }
+
     // MARK: - The family
 
     static let maskBehaviors: [PushInstruction: Behavior] = [
@@ -255,6 +298,11 @@ nonisolated extension Interpreter {
         .vecIntKeepWhere: vecIntKeepWhere_Behavior,
         .vecDoubleKeepWhere: vecDoubleKeepWhere_Behavior,
         .vecStringKeepWhere: vecStringKeepWhere_Behavior,
-        .stringKeepWhere: stringKeepWhere_Behavior
+        .stringKeepWhere: stringKeepWhere_Behavior,
+        .vecBoolSplitAt: splitAt(.vecBoolSplitAt, on: .vecBool),
+        .vecIntSplitAt: splitAt(.vecIntSplitAt, on: .vecInt),
+        .vecDoubleSplitAt: splitAt(.vecDoubleSplitAt, on: .vecDouble),
+        .vecStringSplitAt: splitAt(.vecStringSplitAt, on: .vecString),
+        .stringSplitAt: splitAt(.stringSplitAt, on: .string)
     ]
 }

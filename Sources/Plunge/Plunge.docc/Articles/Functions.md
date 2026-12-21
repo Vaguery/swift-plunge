@@ -131,6 +131,7 @@ each over the four vector types and strings. What fits depends on the job:
 | neighbors | `ZipAdjacent` | two holes of the element's type; a value a collection can hold |
 | neighbor test | `SplitWhere` | two holes of the element's type; a bool |
 | fold of each run | `ReduceChunks` | two holes of the element's type; a value of that type |
+| seeded fold of each run | `FoldChunks` | as `Fold`, and its value must be one a collection can hold |
 | every pair | `Outer` | two holes of the element's type; a value a collection can hold |
 | key | `SortBy`, `MinBy`, `MaxBy` | a hole of the element's type; a bool, int, double, string or char |
 
@@ -185,6 +186,9 @@ each over the four vector types and strings. What fits depends on the job:
   of vectors on `.code`, and a string's pieces as a vector of strings. No piece
   is ever empty. An empty collection gives no pieces, and a single element
   gives one.
+  When you already have a mask that says where each piece starts,
+  `v m .vecIntSplitAt` makes the same kind of cut without a function
+  (<doc:Collections>).
 - **Scan** folds as reduce does, keeping every running value:
   `.intAdd` scanned over `[1, 2, 3, 4]` gives `[1, 3, 6, 10]`.
 - **ReduceChunks** folds each run of n elements to one value, as reduce folds a
@@ -197,6 +201,17 @@ each over the four vector types and strings. What fits depends on the job:
 
   A last run that is short is folded as it is, and n below 1 counts as 1, as
   for `Chunks`.
+- **FoldChunks** is the same with a seed, as `Fold` is to `Reduce`:
+  `seed v n .vecIntFoldChunks`. Every run is folded starting from the one seed,
+  so the values may be of another type than the elements. This sums the codes
+  of each pair of chars:
+
+  ```
+  ( .intFromChar .intAdd ) .codePushAllFunctions 0 "abcd" 2 .stringFoldChunks     →  .vecInt holds [195, 199]
+  ```
+
+  The function and the seed are found as `Fold` finds them. When the seed is an
+  int too, n is the top int and the seed is the one below it.
 - **Outer** applies the function to every pair: each element of one collection
   with each element of another. `a b f .vecIntOuter` puts a's element in the
   first hole and b's in the second, where b is the top vector and a the next
@@ -211,6 +226,15 @@ each over the four vector types and strings. What fits depends on the job:
   `Chunks`, `ReduceChunks` and `Transpose` (<doc:Collections>) each ask for.
   The table has a's length times b's length elements, and one over the size
   limit is refused before the function is applied at all.
+- **`.functionOuter`** is `Outer` for two collections that need not be of one
+  type, as `.functionZip` is for zip. The function's first two holes of an
+  element's type say which stacks the collections are on, and the first hole's
+  collection gives the rows. Each collection is the top of its own stack:
+
+  ```
+  ( .stringFromChar .stringRepeat ) .codePushAllFunctions "ab" [1, 2, 3] .functionOuter
+      →  .vecString holds ["a", "aa", "aaa", "b", "bb", "bbb"]
+  ```
 - **Fold** is a fold from a seed, written `seed v .vecIntFold`, and its running
   value may be of another type than the elements. Reduce starts from the first
   element, so it can only give a value of the elements' type; a fold can count

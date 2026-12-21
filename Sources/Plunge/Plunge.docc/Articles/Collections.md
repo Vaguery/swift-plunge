@@ -243,6 +243,10 @@ vector replays as the element that went in.
 - `.vecIntProduct` and `.vecDoubleProduct` (empty gives 1), beside the sums;
   `.vecIntMean` and `.vecDoubleMean` give a double and refuse an empty vector.
 - `.vecIntPrefixSums` and `.vecDoublePrefixSums` give running totals.
+- `.vecIntAdjacentDifferences` and `.vecDoubleAdjacentDifferences` go the other
+  way: each element less the one before it, so `[1, 4, 9, 16]` gives
+  `[3, 5, 7]`. The result is one shorter than the vector. The differences of a
+  vector's running totals are the vector without its first element.
 - `.vecXFrequencies` and `.stringFrequencies` give two results: the distinct
   elements in ascending order, then a vector of ints with how many times each
   occurs. Two strings are anagrams when their frequencies are equal.
@@ -301,6 +305,24 @@ walk with `.iteratorOverCodeRoot` or take apart with `.codeNthRoot`:
 ```
 
 `.stringChunks` and `.stringWindows` give a vector of strings instead.
+
+`v m .vecIntSplitAt` cuts where a mask says to, and gives its pieces the same
+way. **A true marks the start of a piece**: the vector is cut just before each
+element whose mask is true. The mask is found by length and left in place, as
+for `KeepWhere`. With the mask of a string's capital letters, it splits
+camelCase into words:
+
+```
+"oneTwoThree" .stringIsUpperEach .stringSplitAt
+  →  .vecString holds ["one", "Two", "Three"]
+```
+
+(`.stringIsUpperEach` leaves the string where it was, so the split finds it
+still on top.)
+
+The first element always starts a piece, whatever its mask says, so no piece is
+empty. To cut by a test of two neighbors instead of a mask, see `SplitWhere` in
+<doc:Functions>.
 
 Code blocks gain the root-level operations the vectors have: `.codeReverseRoot`,
 `.codeFirstRoot`, `.codeLastRoot`, `.codeTakeRoot` and `.codeDropRoot`.
