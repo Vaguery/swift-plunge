@@ -9,6 +9,7 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
 | `.codeChoose` | Chooses between two code blocks by a bool: `x y b .codeChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `code`, `code` | `code` |
+| `.codeChunksRoot` | Chunks: `c n .codeChunksRoot` gives a code block of the code blocks of n consecutive root items, the last possibly shorter (n below 1 counts as 1). | `code`, `int` | `code`; may refuse |
 | `.codeConcat` | Concatenates two code blocks' root items: `( a ) ( b c ) .codeConcat` gives `( a b c )`. | `code`, `code` | `code` |
 | `.codeContainer` | Copies the code block directly holding n's first occurrence in h, leaving both: `h n .codeContainer`; refuses if n is absent or is h itself. | `code` (read), `code` (read) | `code`; may refuse |
 | `.codeContains` | Tests whether code block n occurs as a point of code block h, leaving both: `h n .codeContains`; a one-item n stands for its sole item. | `code` (read), `code` (read) | `bool` |
@@ -38,10 +39,22 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | `.codeIfEmpty` | Gives a code block or its fallback: `a b .codeIfEmpty` gives a, unless a is empty, and then b, taking both; the result records both. | `code`, `code` | `code` |
 | `.codeIndexOf` | Finds the first point of h equal to n, leaving both: `h n .codeIndexOf`; a one-item n stands for its sole item; refuses when absent. | `code` (read), `code` (read) | `int`; may refuse |
 | `.codeInsertAtGap` | Inserts: `s x i .codeInsertAtGap` splices code block x into s at gap i (clamped); a one-item x inserts its sole item. | `code`, `code`, `int` | `code` |
+| `.codeInterleaveRoot` | Interleaves root items: `a b .codeInterleaveRoot` gives a[0] b[0] a[1] b[1] …, then the rest of the longer. | `code`, `code` | `code` |
 | `.codeIntersect` | Filters: `a b .codeIntersect` keeps the items of code block a that also occur in b, compared by value, in a's order, repeats included. | `code`, `code` | `code` |
 | `.codeIntersectBag` | Keeps one for one: `a b .codeIntersectBag` keeps an item of code block of a once for each time it occurs in b, compared by value, the first occurrences kept, in a's order. | `code`, `code` | `code` |
+| `.codeIsBoolEach` | Pushes whether each root item of a code block is a bool, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsCharEach` | Pushes whether each root item of a code block is a char, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsCodeEach` | Pushes whether each root item of a code block is a nested code block, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsDoubleEach` | Pushes whether each root item of a code block is a double, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsInstructionEach` | Pushes whether each root item of a code block is an instruction, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsIntEach` | Pushes whether each root item of a code block is an int, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsStringEach` | Pushes whether each root item of a code block is a string, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
 | `.codeIsSubset` | Tells whether every item of code block a occurs in code block b, compared by value: `a b .codeIsSubset`, leaving both. | `code` (read), `code` (read) | `bool` |
 | `.codeIsSubsetBag` | Tells whether no item of code block a, compared by value, occurs more often in a than in b: `a b .codeIsSubsetBag`, leaving both. | `code` (read), `code` (read) | `bool` |
+| `.codeIsVecBoolEach` | Pushes whether each root item of a code block is a vector of bools, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsVecDoubleEach` | Pushes whether each root item of a code block is a vector of doubles, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsVecIntEach` | Pushes whether each root item of a code block is a vector of ints, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
+| `.codeIsVecStringEach` | Pushes whether each root item of a code block is a vector of strings, as a vector of bools, leaving the code block; an empty one gives an empty vector. | `code` (read) | `vecBool` |
 | `.codeItemIsEmpty` | Tests whether the code block has no items, leaving the code block. | `code` (read) | `bool` |
 | `.codeKeepWhereRoot` | Keeps the root items where a mask is true, in order: `c m .codeKeepWhereRoot`, where c is the top code block and m the first vector of bools, from the top of `.vecBool` down, with as many elements as c has root items (a miss if there is none); takes c and leaves m. | `code`, the topmost fitting `vecBool` (read) | `code` |
 | `.codeLastRoot` | Takes a code block's last root item as a code block; a leaf comes boxed as `( x )`; refuses an empty code block. | `code` | `code`; may refuse |
@@ -60,8 +73,10 @@ The `.code` stack holds code blocks: lists of any items, nested to any depth. A 
 | `.codeReplace` | Replaces matching points: `s n r .codeReplace` puts r for every point of s equal to n; a one-item n or r stands for its item. | `code`, `code`, `code` | `code` |
 | `.codeReplaceFirst` | Replaces the first matching point: `s n r .codeReplaceFirst` puts r for s's first point equal to n; a one-item n or r stands for its item. | `code`, `code`, `code` | `code` |
 | `.codeReverseRoot` | Reverses the order of a code block's root items. | `code` | `code` |
+| `.codeRotateRoot` | Rotates left: `c n .codeRotateRoot` moves the first n root items to the end (n of any sign, taken modulo their count). | `code`, `int` | `code` |
 | `.codeTakeRoot` | Keeps the front: `( … ) n .codeTakeRoot` gives the first n root items, n clamped to 0 through the length. | `code`, `int` | `code` |
 | `.codeWidth` | Counts the code block's leaves (items that are not code blocks) at every depth, leaving the code block. | `code` (read) | `int` |
+| `.codeWindowsRoot` | Every window: `c n .codeWindowsRoot` gives a code block of the code blocks of n consecutive root items, sliding by one (none when n exceeds their count; n below 1 counts as 1); refuses a result over the size limit. | `code`, `int` | `code`; may refuse |
 | `.codeWrap` | Wraps a code block in another: `( a b )` becomes `( ( a b ) )`. | `code` | `code` |
 | `.codeWrapRange` | Wraps everything between gaps i and j (clamped, either order) in a new code block; equal gaps insert `( )`, and crossed code block edges are repaired. | `code`, `int`, `int` | `code` |
 | `.vecFromCode` | Turns a code block of bools, ints, doubles or strings, all one type, into a vector; a code block holding one vector gives it back; refuses anything else. | `code` | `vecBool` or `vecDouble` or `vecInt` or `vecString`; may refuse |

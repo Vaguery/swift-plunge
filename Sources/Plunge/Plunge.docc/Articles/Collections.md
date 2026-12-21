@@ -358,6 +358,24 @@ own right.
   positions in p, and `c m .codeKeepWhereRoot` keeps the ones where a mask is
   true. They follow `Gather` and `KeepWhere` exactly: the code block is taken,
   and the positions or the mask are left in place.
+- **Rearrange.** `c n .codeRotateRoot`, `a b .codeInterleaveRoot`,
+  `c n .codeChunksRoot` and `c n .codeWindowsRoot` do for root items what
+  `Rotate`, `Interleave`, `Chunks` and `Windows` do for a vector's elements. The
+  pieces of a code block are code blocks, so `( 1 2 3 ) 2 .codeChunksRoot` gives
+  `( ( 1 2 ) ( 3 ) )`.
+- **Ask which items are of one type.** `.codeIsIntEach` reads a code block,
+  leaves it, and gives a mask: true where a root item is an int. There is one
+  for each kind of value a code block can hold as a literal (`Bool`, `Int`,
+  `Double`, `Char`, `String`, the four vectors, and `Code` for a nested code
+  block), and `.codeIsInstructionEach` for instructions. Because the code block
+  is left in place and the mask is as long as it is, `.codeKeepWhereRoot` can
+  use the mask at once. This keeps a program's instructions and drops its
+  literals:
+
+  ```
+  ( 1 .intDup 2 .intAdd ) .codeIsInstructionEach .codeKeepWhereRoot
+    →  .code holds ( .intDup .intAdd )
+  ```
 
 ## Rows and columns
 
