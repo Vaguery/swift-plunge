@@ -130,10 +130,9 @@ and `( a ) ( b ) ( c ) .codeS` runs a, c, b, then c again.
 
 `.exec` holds what is about to run, and is not a place to keep arguments. No
 instruction takes an item from it or rearranges it. A program can ask how much
-of itself is left, with `.execStackDepth` and `.execStackIsEmpty`, and it can
-stop, with `.execFlush`, which empties `.exec`. To copy, drop or reorder code
-that has not run yet, a program does it to a code block on `.code`, and then
-runs that.
+of itself is left, with `.execStackDepth`, and it can stop, with `.execFlush`,
+which empties `.exec`. To copy, drop or reorder code that has not run yet, a
+program does it to a code block on `.code`, and then runs that.
 
 ## Stored code
 

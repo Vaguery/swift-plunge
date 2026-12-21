@@ -6,4 +6,4 @@ The `.exec` stack is the program still to run: the interpreter pops its top item
 
 ## The stack's own instructions
 
-The other stacks share a family for copying, deleting, reordering and measuring their items; see <doc:StackInstructions>. `.exec` has only `.execFlush`, `.execStackDepth`, `.execStackIsEmpty`: a program can stop itself and ask how much of it is left, but nothing takes an item from `.exec` or rearranges it.
+The other stacks share a family for copying, deleting, reordering and measuring their items; see <doc:StackInstructions>. `.exec` has only `.execFlush`, `.execStackDepth`: a program can stop itself and ask how much of it is left, but nothing takes an item from `.exec` or rearranges it.

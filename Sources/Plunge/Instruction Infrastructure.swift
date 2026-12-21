@@ -144,8 +144,11 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // `execSwap`, `execPop` and the rest) were the last, removed 2026-12-19:
     // `.code`'s family does the same on blocks that are arguments.
 
-    // What is left of the stack family on .exec: stopping, and two measurements
-    case execStackIsEmpty, execFlush, execStackDepth
+    // What is left of the stack family on .exec: stopping, and its depth.
+    // `execStackIsEmpty` was removed 2026-12-21: it was true only as the last
+    // thing to run (in a function's body as in a program), and `.execStackDepth`
+    // says as much.
+    case execFlush, execStackDepth
 
 
 

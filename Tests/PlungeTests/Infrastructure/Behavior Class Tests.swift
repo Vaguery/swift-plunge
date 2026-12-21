@@ -111,7 +111,8 @@ struct BehaviorClassTests {
                                // codeRotateRoot, codeInterleaveRoot, codeChunksRoot, codeWindowsRoot and
                                // the 11 codeIsXEach (2026-12-21)
             .structural: 171,   // 13 families × 13 stacks (DeleteAtDepth the 13th), execFlush, bindingPopKey
-            .contextRead: 213,  // 80 constants, 10 inputs, 28 depth/emptiness, 5 counts, errorPreviousStep,
+            .contextRead: 212,  // 80 constants, 10 inputs, 27 depth/emptiness (execStackIsEmpty gone
+                                // 2026-12-21), 5 counts, errorPreviousStep,
                                 // 10 readItems/readStack/fromChars,
                                 // 50 lookups, 10 xRef, bindingFreshKey, 4 derefs, bindingDo, 5 key/depth finders,
                                 // bindingContainsKey, bindingOccurrencesOfKey, functionRef; iteratorRef (the 11th xRef)

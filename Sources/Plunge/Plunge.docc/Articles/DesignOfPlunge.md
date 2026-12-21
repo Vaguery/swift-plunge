@@ -101,8 +101,8 @@ the body of a loop is written before the loop instruction, exactly as the
 operands of an addition are written before `.intAdd`. The `.exec` stack holds
 what is about to run, and is not also a place to keep arguments. No instruction
 takes an item from it. A program can ask how much of itself is left
-(`.execStackDepth`, `.execStackIsEmpty`) and can stop (`.execFlush`), and that
-is all it can do to what it has not yet run. See <doc:CodeAndControl>.
+(`.execStackDepth`) and can stop (`.execFlush`), and that is all it can do to
+what it has not yet run. See <doc:CodeAndControl>.
 
 ## Questions leave their arguments
 

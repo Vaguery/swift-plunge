@@ -182,7 +182,6 @@ public nonisolated extension PushInstruction {
     static var codeWhen: PushInstruction { .named(.codeWhen) }
     static var codeWhile: PushInstruction { .named(.codeWhile) }
     static var codeY: PushInstruction { .named(.codeY) }
-    static var execStackIsEmpty: PushInstruction { .named(.execStackIsEmpty) }
     static var execFlush: PushInstruction { .named(.execFlush) }
     static var execStackDepth: PushInstruction { .named(.execStackDepth) }
     static var intAdd: PushInstruction { .named(.intAdd) }
