@@ -327,6 +327,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: functionGridBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: codeCollectionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: codeRootFormBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: geometryBehaviors, intoLanguage: &starter)
         return starter
     }()
 
