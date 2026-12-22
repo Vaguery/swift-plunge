@@ -62,8 +62,47 @@ nonisolated extension Interpreter {
             + " zero, and then the remainder, with the sign of a, on top; refuses when b is 0 or on overflow."
         )
 
+    // MARK: - Floored division
+    //
+    // `.intQuot`, `.intMod` and `.intDivMod` truncate toward zero, so the
+    // remainder takes the sign of the dividend: `-7 10` gives 0 and −7. The
+    // floored three (2026-12-22) round the quotient down, so the remainder is
+    // zero or takes the sign of the divisor: `-7 10` gives −1 and 3. That is
+    // Python's `//` and `%`. It is what a borrow wants (a digit gone negative,
+    // divided by the base), and what wrapping an index or a clock backward past
+    // zero wants. Where both numbers are positive the two kinds agree.
+
+    static let intFloorQuot_Behavior =
+        Behavior.operation(.intFloorQuot, takes: IntItem.self, IntItem.self,
+                           gives: IntItem.self) { a, b throws(Refusal) in
+            try IntArithmetic.floored(a, b, .intFloorQuot).quotient
+        }
+        .described("Divides, rounding toward negative infinity: `a b .intFloorQuot` gives the floor of a ÷ b, so "
+                   + "`-7 10` gives −1 where `.intQuot` gives 0; refuses when b is 0 or on overflow.")
+
+    static let intFloorMod_Behavior =
+        Behavior.operation(.intFloorMod, takes: IntItem.self, IntItem.self,
+                           gives: IntItem.self) { a, b throws(Refusal) in
+            try IntArithmetic.floored(a, b, .intFloorMod).remainder
+        }
+        .described("Takes the remainder of a floored division: `a b .intFloorMod` gives a mod b, zero or with the "
+                   + "sign of b, so `-7 10` gives 3 where `.intMod` gives −7; refuses when b is 0 or on overflow.")
+
+    static let intFloorDivMod_Behavior =
+        Behavior.dividingWithRemainder(.intFloorDivMod, of: IntItem.self) { a, b throws(Refusal) in
+            try IntArithmetic.floored(a, b, .intFloorDivMod)
+        }
+        .described(
+            "Divides once for both answers, rounding toward negative infinity: `a b .intFloorDivMod` gives the "
+            + "floored quotient, and then the remainder, zero or with the sign of b, on top; refuses when b is 0 "
+            + "or on overflow."
+        )
+
     static let divModBehaviors: [PushInstruction: Behavior] = [
         .intDivMod: intDivMod_Behavior,
-        .doubleDivMod: doubleDivMod_Behavior
+        .doubleDivMod: doubleDivMod_Behavior,
+        .intFloorQuot: intFloorQuot_Behavior,
+        .intFloorMod: intFloorMod_Behavior,
+        .intFloorDivMod: intFloorDivMod_Behavior
     ]
 }

@@ -240,7 +240,8 @@ struct BehaviorIODeclarationTests {
             // 2026-12-21: execStackIsEmpty (one result) gone.
             // vecDoubleNorm, Distance and Perp, one result each; vecDoubleCross, a double or a vector.
             // The 5 xFill, one result each; iteratorTake and iteratorDrop, alternatives as a loop's endings are.
-            "one result": 895, "fixed results": 98, "alternatives": 54,
+            // intFloorQuot and intFloorMod, one result each; intFloorDivMod, two on one stack.
+            "one result": 897, "fixed results": 99, "alternatives": 54,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 13,

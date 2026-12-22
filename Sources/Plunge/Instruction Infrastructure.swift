@@ -506,6 +506,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // skipped (2026-12-22)
     case vecBoolFill, vecIntFill, vecDoubleFill, vecStringFill, stringFill, iteratorTake, iteratorDrop
 
+    // Floored division (2026-12-22): the quotient rounded down, the remainder with the divisor's sign
+    case intFloorQuot, intFloorMod, intFloorDivMod
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
