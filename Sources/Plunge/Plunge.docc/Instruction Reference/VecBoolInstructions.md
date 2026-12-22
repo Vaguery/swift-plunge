@@ -12,6 +12,7 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 | `.vecBoolAllWhere` | Tells whether every element of a vector of bools (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of bools; refuses when none fits, filler runs short or steps run out. | `vecBool` (read), the topmost fitting `function` | `bool`; may refuse |
 | `.vecBoolAnd` | Ands element by element: `a b .vecBoolAnd` gives a[i] ∧ b[i], where b is the top vector and a the first one below it of the same length (a miss if there is none). | `vecBool`, the topmost fitting `vecBool` | `vecBool` |
 | `.vecBoolAndBool` | Ands every element with one bool: `v k .vecBoolAndBool` gives v[i] ∧ k for each element, where v is the top vector of bools and k the top bool. | `vecBool`, `bool` | `vecBool` |
+| `.vecBoolBindEach` | Binds each element under a key: `v keys .vecBoolBindEach` binds v[i] under keys[i], in order, so the last is on top of `.binding`, where v is the top vector of bools and keys the first vector of ints, from the top of `.vecInt` down, as long as v (a miss if there is none); takes v and leaves keys; a key that occurs twice keeps both values, the later one newest. | `vecBool`, the topmost fitting `vecInt` (read) | `binding`, any number |
 | `.vecBoolButLast` | Drops the last element; an empty vector stays empty. | `vecBool` | `vecBool` |
 | `.vecBoolChoose` | Chooses between two vectors of bools by a bool: `x y b .vecBoolChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecBool`, `vecBool` | `vecBool` |
 | `.vecBoolChunks` | Chunks: `v n .vecBoolChunks` gives a code block of the vectors of n consecutive elements, the last possibly shorter (n below 1 counts as 1). | `vecBool`, `int` | `code`; may refuse |
@@ -131,6 +132,8 @@ The `.vecBool` stack holds vectors of bools. It shares its instruction families 
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecBoolFromBindings` | Looks up several keys: `keys .vecBoolFromBindings` gives the newest bool bound under each key, in keys' order, as a vector of bools, leaving keys; refuses when a key holds none, naming the key. | `vecInt` (read) | `vecBool`; may refuse |
+| `.vecBoolFromKey` | Gives everything bound under one key: `k .vecBoolFromKey` gives every bool bound under k, the oldest first, as a vector of bools, leaving k; values of another type are skipped, and a key with none gives an empty one. | `int` (read) | `vecBool` |
 | `.vecBoolLookupContaining` | Reads the top vector of bools as a probe and copies the topmost one below that contains it as a run, pushing its depth + 1 onto `.int`; refuses on a miss. | `vecBool` (read) | `vecBool`, `int`; may refuse |
 | `.vecBoolLookupContainingFrom` | Reads the top vector of bools as a probe and copies the topmost one below that contains it as a run, searching from depth i (at least 1), pushing its depth + 1 onto `.int`; refuses on a miss. | `int`, `vecBool` (read) | `vecBool`, `int`; may refuse |
 | `.vecBoolLookupEqual` | Reads the top vector of bools as a probe and copies the topmost one below that equals it, pushing its depth + 1 onto `.int`; refuses on a miss. | `vecBool` (read) | `vecBool`, `int`; may refuse |

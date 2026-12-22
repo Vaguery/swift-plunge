@@ -512,6 +512,13 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // A string of digits as their values and back, and the length of each string (2026-12-22)
     case vecIntFromStringDigits, stringFromVecIntDigits, vecStringLengths
 
+    // The binding stack as a table (2026-12-22): a collection bound under a vector of keys and read back,
+    // the keys and their counts, and three for one key
+    case vecBoolBindEach, vecIntBindEach, vecDoubleBindEach, vecStringBindEach, stringBindEach, vecBoolFromBindings,
+         vecIntFromBindings, vecDoubleFromBindings, vecStringFromBindings, stringFromBindings, vecBoolFromKey,
+         vecIntFromKey, vecDoubleFromKey, vecStringFromKey, stringFromKey, bindingKeys, vecIntFromKeyDepths,
+         bindingDerefOr, bindingMoveKey, bindingMemo
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
