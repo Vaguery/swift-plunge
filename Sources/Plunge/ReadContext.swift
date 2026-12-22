@@ -36,11 +36,11 @@ nonisolated struct ReadContext {
 
     /// Reports `steps` of work done (see `meter`).
     func charge(_ steps: Int) { meter.steps += steps }
-    /// A fresh `.binding` key: the interpreter's next, counting those this read has
-    /// already drawn. `Behavior.act` advances the counter past them.
+    /// A fresh `.binding` key: the interpreter's next, counting down past those this
+    /// read has already drawn. `Behavior.act` moves the counter past them.
     func freshKey() -> Int {
         defer { meter.keysDrawn += 1 }
-        return interpreter.nextRefKey + meter.keysDrawn
+        return interpreter.nextRefKey - meter.keysDrawn
     }
 
     /// The constant bindings (`.constant(3)`, `.constant(58)`), each of any type.

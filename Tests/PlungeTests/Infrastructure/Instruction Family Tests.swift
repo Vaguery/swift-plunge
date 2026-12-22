@@ -189,20 +189,29 @@ struct InstructionFamilyTests {
         }
     }
 
-    // MARK: - Inputs on `.binding`, and fresh keys
+    // MARK: - Fresh keys, and no inputs on `.binding`
 
-    @Test func `fresh binding keys start past the inputs, at 10 for ten inputs or fewer`() {
-        #expect(Interpreter.firstFreshKey(after: [.input(0): IntItem(1)]) == 10)
-        #expect(Interpreter.firstFreshKey(after: [:]) == 10)
-        #expect(Interpreter.firstFreshKey(after: [.input(14): IntItem(1)]) == 15)
+    // Until 2026-12-22 these two tests held the opposite: a load bound key i to
+    // input i, and fresh keys counted up from 10 (or from past the highest
+    // input). The maintainer ruled that the inputs leave `.binding` and fresh
+    // keys count down from −1, so that keys from 0 up are free for tables.
+
+    @Test func `fresh binding keys count down from −1, whatever the inputs`() {
+        #expect(Interpreter.firstFreshKey == -1)
+        let inty = Interpreter()
+        inty.load(inputs: [.input(0): IntItem(1), .input(14): IntItem(2)],
+                  program: [IntItem(7), instruction(.intRef), IntItem(8), instruction(.intRef)])
+        inty.run(stepLimit: 100)
+        let keys = inty.stacks[.binding]!.compactMap { ($0 as? BindingItem)?.key }
+        #expect(keys == [-2, -1], "the newer variable on top")
+        #expect(inty.nextRefKey == -3)
     }
 
-    @Test func `an input past the listed ones is bound on .binding under its number`() {
+    @Test func `no input is bound on .binding at load`() {
         let inty = Interpreter()
         inty.load(inputs: [.input(0): IntItem(1), .input(14): IntItem(2)], program: [])
-        let keys = inty.stacks[.binding]!.compactMap { ($0 as? BindingItem)?.key }
-        #expect(keys == [14, 0], "the highest slot's pair on top")
-        #expect(inty.nextRefKey == 15)
+        #expect(inty.stacks[.binding]!.isEmpty)
+        #expect(inty.nextRefKey == -1)
     }
 
     // MARK: - Crux shapes

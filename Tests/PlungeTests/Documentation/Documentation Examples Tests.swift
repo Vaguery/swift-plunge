@@ -156,8 +156,8 @@ struct DocumentationExamplesTests {
         let bound = await Self.finalStacks([.binding, .int], after: program {
             7; PushInstruction.intRef
         })
-        #expect(bound[.binding] == ["«bind: 10 -> 7»", "(1 items)"])
-        #expect(bound[.int] == ["10", "7", "(2 items)"])
+        #expect(bound[.binding] == ["«bind: -1 -> 7»", "(1 items)"])
+        #expect(bound[.int] == ["-1", "7", "(2 items)"])
 
         let assigned = await Self.finalStacks([.binding], after: program {
             7; 3; PushInstruction.intRefAs; "x"; 3; PushInstruction.stringRefAs

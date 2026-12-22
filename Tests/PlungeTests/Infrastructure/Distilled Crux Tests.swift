@@ -113,8 +113,10 @@ struct DistilledCruxTests {
         #expect(depth.cruxDependence == .context)
     }
 
-    @Test func `an input read through its binding still reads the input`() {
-        let pair = Self.run([]).stacks[.binding]!.first!
+    /// Until 2026-12-22 this looked at the pair a load made for input 0. No load
+    /// binds an input now, so the program binds it.
+    @Test func `an input read through a binding still reads the input`() throws {
+        let pair = try #require(Self.run(instructions(.input(0), .intRef)).stacks[.binding]!.first)
         #expect(pair.cruxDependence.contains(.input))
     }
 

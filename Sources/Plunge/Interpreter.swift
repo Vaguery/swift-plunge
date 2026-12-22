@@ -364,10 +364,12 @@ nonisolated final class Interpreter {
     /// sub-interpreter by `.vecFromIterator`, returns the top of this stack, "the
     /// last thing it produced". One store per push.
     @exclusivity(unchecked) var lastPush: PushStack?
-    /// The next fresh `.binding` key. Set at every load past the keys that hold
-    /// the inputs (`firstFreshKey(after:)`); advanced by `Behavior.act` for each key
-    /// a context read draws (`ReadContext.freshKey`).
-    @exclusivity(unchecked) var nextRefKey = PushInstruction.listedInputCount
+    /// The next fresh `.binding` key. **Fresh keys count down from −1**
+    /// (`firstFreshKey`), so a program's own variables have the negative ints and
+    /// every key from 0 up is free for a table the program keys itself
+    /// (2026-12-22). Set at every load; moved by `Behavior.act` for each key a
+    /// context read draws (`ReadContext.freshKey`).
+    @exclusivity(unchecked) var nextRefKey = Interpreter.firstFreshKey
     /// The ADF slots (`ADF Behaviors.swift`): one item each or nothing, empty at
     /// every load, written only by the `.storeADF` control effect.
     var adfs: [(any Item)?] = Array(repeating: nil, count: PushInstruction.listedADFCount)
@@ -736,7 +738,7 @@ nonisolated final class Interpreter {
         self.lastRunawayCheck = -1
         self.lastErrorStep = -2
         self.derivations = [:]
-        self.nextRefKey = PushInstruction.listedInputCount
+        self.nextRefKey = Self.firstFreshKey
         self.adfs = Array(repeating: nil, count: PushInstruction.listedADFCount)
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
@@ -758,8 +760,6 @@ nonisolated final class Interpreter {
             self.stacks[stack]!.prepend(contentsOf: accepted)
         }
 
-        bindInputs()
-
         // program to run
         self.program = program
         self.stacks[.exec]!.prepend(contentsOf: program)
@@ -779,38 +779,17 @@ nonisolated final class Interpreter {
     /// The listed inputs, `.input(0)` through `.input(9)`, in slot order.
     static let listedInputs: [PushInstruction] = (0..<PushInstruction.listedInputCount).map(PushInstruction.input)
 
-    /// The first fresh `.binding` key for a run whose inputs are `inputs`: past
-    /// the listed inputs' keys (0 to 9), or past the highest input bound if a
-    /// problem has more, so that no fresh key ever names an input's pair. A run
-    /// with ten inputs or fewer always starts at 10.
-    static func firstFreshKey(after inputs: [PushInstruction: any Item]) -> Int {
-        let highest = inputs.keys.compactMap { $0.isInput ? $0.slot : nil }.max() ?? -1
-        return max(PushInstruction.listedInputCount, highest + 1)
-    }
-
-    /// **Binds key *i* to input slot *i*** on `.binding`, for every bound input, in
-    /// slot order, so the last slot's pair is on top. `.inputN` stays
-    /// the direct path; this is the redundant one, and a program can shadow a
-    /// key without losing the input. Each pair records how to make it again from
-    /// `.inputN`, its key marked as minted by that instruction.
-    private func bindInputs() {
-        let recording = self.recording
-        let bound = inputs.keys.compactMap { $0.isInput ? $0.slot : nil }.sorted()
-        nextRefKey = Self.firstFreshKey(after: inputs)
-        for slot in bound {
-            let name = PushInstruction.input(slot)
-            guard var bound = inputs[name] else { continue }
-            bound.call = recording([InstructionItem(name, read: bound)])
-            let key = IntItem(slot).minted(by: name, recording)
-            var pair = BindingItem(key: slot, bound: bound)
-            if let rebuilt = BindingItem.rebuilt(binding: bound, to: key) {
-                pair.call = recording(rebuilt)
-            } else {
-                pair = pair.observed(by: name, recording)
-            }
-            if requireAccepts(pair, on: .binding) { stacks[.binding]!.prepend(pair) }
-        }
-    }
+    /// The first fresh `.binding` key of every run: −1, and each one after it is
+    /// one less.
+    ///
+    /// Until 2026-12-22 a load bound key *i* to input slot *i* and fresh keys
+    /// counted up from 10. That put the inputs and every `.xRef` variable among
+    /// the small non-negative ints, where a table keyed by a computed int also
+    /// lives: a floor lookup below a table's lowest key found an input, and a
+    /// tally by key counted one. The inputs left `.binding` (the maintainer's
+    /// ruling); `k .inputNth` reads an input by a computed int, and `.binding` is
+    /// empty at load.
+    static let firstFreshKey = -1
 
     func record() {
         // Iterate values, not keys: `recorders[key]?.record` would mark the dictionary

@@ -46,12 +46,8 @@ kind ``ErrorKind/missingInput``. That is ordinary in a search: a program drawn
 from the whole language will mention inputs the problem doesn't have. A program
 can count these misses for itself with `.errorMissingInputCount`.
 
-Every bound input is also bound on the `.binding` stack when a run starts,
-under its slot number: input 0 under key 0, input 1 under key 1. A program can
-then reach an input through the binding instructions, and can compute which
-input to read. See <doc:Variables>.
-
-`k .inputNth` reads input k directly, with k taken from `.int` and clamped to
+A program can compute which input to read: `k .inputNth` reads input k, with k
+taken from `.int` and clamped to
 the inputs the run binds, and `k .constantNth` does the same for the constants.
 
 ## Declaring a problem's inputs

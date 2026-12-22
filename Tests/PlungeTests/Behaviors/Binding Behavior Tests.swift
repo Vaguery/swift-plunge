@@ -2,10 +2,15 @@
 //  Binding Behavior Tests.swift
 //  PlungeTests
 //
-//  The `.binding` stack: keyed
-//  bindings, keys 0…N−1 holding the inputs, fresh keys from N, binders that read
-//  and leave, scoped `with` blocks, and lookups that read their key; plus
-//  `xDeleteAtDepth`, the generated deletion at a depth.
+//  The `.binding` stack: keyed bindings, empty at load, fresh keys counting
+//  down from −1, binders that read and leave, scoped `with` blocks, and lookups
+//  that read their key; plus `xDeleteAtDepth`, the generated deletion at a depth.
+//
+//  Until 2026-12-22 a load bound key i to input i and fresh keys counted up
+//  from 10. The maintainer ruled the inputs off `.binding`. The tests here that
+//  shadowed an input's pair now shadow a pair the program wrote (`table`, a
+//  literal pair for each), and check what they checked. The first test held the
+//  old rule and now holds the new one.
 //
 
 @testable import Plunge
@@ -21,8 +26,8 @@ struct BindingBehaviorTests {
         return inty
     }
 
-    /// The first fresh key: the number of input slots.
-    static let fresh = Interpreter.listedInputs.count
+    /// The first fresh key, −1. The next is one less.
+    static let fresh = Interpreter.firstFreshKey
 
     /// `item` re-run from its crux against the same inputs comes back on top of
     /// `stack`, the same value.
@@ -34,31 +39,31 @@ struct BindingBehaviorTests {
         return redo.stacks[stack]!.first?.pretty() == item.pretty()
     }
 
-    @Test func `the inputs are bound to keys 0 to N-1 at load`() {
+    @Test func `no input is bound at load, and an input is read by number with inputNth`() {
         let inputs: [PushInstruction: any Item] = [.input(0): IntItem(5), .input(2): StringItem("x")]
         let inty = Self.run([], inputs: inputs)
-        #expect(inty.stacks[.binding]!.map { $0.pretty() } == ["«bind: 2 -> \"x\"»", "«bind: 0 -> 5»"],
-                "slot order, the last on top")
-        #expect(Self.replays(inty.stacks[.binding]![0], on: .binding, inputs: inputs))
-        #expect(Self.replays(inty.stacks[.binding]![1], on: .binding, inputs: inputs))
+        #expect(inty.stacks[.binding]!.isEmpty)
 
-        let read = Self.run([IntItem(2), instruction(.bindingDeref)], inputs: inputs)
+        let miss = Self.run([IntItem(2), instruction(.bindingDeref)], inputs: inputs)
+        #expect(miss.stacks[.string]!.isEmpty, "key 2 is not input 2")
+        #expect((miss.stacks[.error]!.first as? ErrorItem)?.kind == .notFound)
+
+        let read = Self.run([IntItem(2), instruction(.inputNth)], inputs: inputs)
         #expect(stackString(read, .string) == "[ \"x\" ]")
-        #expect(stackString(read, .int) == "[ 2 ]", "the key is read and left")
     }
 
-    /// Only an input's pair can hold a bare instruction (no binder makes one). It
-    /// unpacks onto `.code` as a one-instruction code block, and both halves
-    /// replay. (Found by the crux fuzz, 2026-11-19: `.code` used to refuse the bare
-    /// instruction while the key's crux still cleared a code block from `.code`.)
-    @Test func `unpacking an input bound to a bare instruction gives a one-instruction code block`() {
-        let inputs: [PushInstruction: any Item] = [.input(0): instruction(.intAdd)]
-        let inty = Self.run([instruction(.bindingUnpack)], inputs: inputs)
+    /// Only a pair written as a literal can hold a bare instruction (no binder
+    /// makes one; until 2026-12-22 an input's pair could). It unpacks onto
+    /// `.code` as a one-instruction code block. (Found by the crux fuzz,
+    /// 2026-11-19: `.code` used to refuse the bare instruction while the key's
+    /// crux still cleared a code block from `.code`.)
+    @Test func `unpacking a pair that holds a bare instruction gives a one-instruction code block`() {
+        let inty = Self.run([BindingItem(key: 0, bound: instruction(.intAdd)), instruction(.bindingUnpack)])
         #expect(stackString(inty, .code) == "[ ( .intAdd ) ]")
         #expect(stackString(inty, .int) == "[ 0 ]")
         #expect(inty.stacks[.error]!.isEmpty)
-        #expect(Self.replays(inty.stacks[.code]!.first!, on: .code, inputs: inputs))
-        #expect(Self.replays(inty.stacks[.int]!.first!, on: .int, inputs: inputs))
+        #expect(Self.replays(inty.stacks[.code]!.first!, on: .code))
+        #expect(Self.replays(inty.stacks[.int]!.first!, on: .int))
     }
 
     @Test func `a binder reads its item, binds a copy to a fresh key, and pushes the key`() {
@@ -68,31 +73,31 @@ struct BindingBehaviorTests {
         #expect(Self.replays(inty.stacks[.binding]!.first!, on: .binding))
 
         let two = Self.run([StringItem("a"), instruction(.stringRef), instruction(.stringRef)])
-        #expect(stackString(two, .int) == "[ \(Self.fresh + 1) \(Self.fresh) ]", "each key is new")
+        #expect(stackString(two, .int) == "[ \(Self.fresh - 1) \(Self.fresh) ]", "each key is new")
     }
 
-    @Test func `rekeying assigns, shadowing the older binding without touching the input`() {
-        let inputs: [PushInstruction: any Item] = [.input(3): IntItem(99)]
-        let inty = Self.run([IntItem(7), instruction(.intRef), instruction(.intPop), instruction(.intPop),
-                             IntItem(3), instruction(.bindingRekey),
-                             IntItem(3), instruction(.bindingDeref), instruction(.input(3))], inputs: inputs)
-        #expect(stackString(inty, .int) == "[ 99 7 3 ]", "the variable says 7; .input3 still says 99")
-        #expect(inty.stacks[.binding]!.first!.pretty() == "«bind: 3 -> 7»")
-        #expect(Self.replays(inty.stacks[.binding]!.first!, on: .binding, inputs: inputs))
+    @Test func `rekeying assigns, shadowing the older binding without losing it`() {
+        let table: [any Item] = [BindingItem(key: 3, bound: IntItem(99))]
+        let inty = Self.run(table + [IntItem(7), instruction(.intRef), instruction(.intPop), instruction(.intPop),
+                                     IntItem(3), instruction(.bindingRekey), IntItem(3), instruction(.bindingDeref)])
+        #expect(stackString(inty, .int) == "[ 7 3 ]", "the variable says 7")
+        #expect(inty.stacks[.binding]!.map { $0.pretty() } == ["«bind: 3 -> 7»", "«bind: 3 -> 99»"],
+                "the 99 is still bound, below")
+        #expect(Self.replays(inty.stacks[.binding]!.first!, on: .binding))
     }
 
     @Test func `older bindings are reached from a depth, and come back after a pop`() {
-        let inputs: [PushInstruction: any Item] = [.input(3): IntItem(99)]
+        let table: [any Item] = [BindingItem(key: 3, bound: IntItem(99))]
         let shadow: [any Item] = [IntItem(7), instruction(.intRef), instruction(.intPop), instruction(.intPop),
                                   IntItem(3), instruction(.bindingRekey)]
-        let depth = Self.run(shadow + [IntItem(3), instruction(.bindingKeyDepth)], inputs: inputs)
+        let depth = Self.run(table + shadow + [IntItem(3), instruction(.bindingKeyDepth)])
         #expect(stackString(depth, .int) == "[ 0 3 ]")
 
-        let below = Self.run(shadow + [IntItem(3), IntItem(1), instruction(.bindingDerefFrom)], inputs: inputs)
+        let below = Self.run(table + shadow + [IntItem(3), IntItem(1), instruction(.bindingDerefFrom)])
         #expect(stackString(below, .int) == "[ 99 3 ]", "the shadowed binding, from depth 1")
 
-        let unbound = Self.run(shadow + [IntItem(3), instruction(.bindingPopKey), instruction(.bindingDeref)],
-                               inputs: inputs)
+        let unbound = Self.run(table + shadow
+                               + [IntItem(3), instruction(.bindingPopKey), instruction(.bindingDeref)])
         #expect(stackString(unbound, .int) == "[ 99 3 ]")
         #expect(unbound.stacks[.binding]!.count == 1)
     }
@@ -149,25 +154,26 @@ struct BindingBehaviorTests {
     }
 
     @Test func `keys found by distance, from below, and by value`() {
-        let inputs: [PushInstruction: any Item] = [.input(2): IntItem(20), .input(6): StringItem("s")]
-        let nearest = Self.run([IntItem(5), instruction(.bindingNearestKey)], inputs: inputs)
+        let table: [any Item] = [BindingItem(key: 2, bound: IntItem(20)),
+                                 BindingItem(key: 6, bound: StringItem("s"))]
+        let nearest = Self.run(table + [IntItem(5), instruction(.bindingNearestKey)])
         #expect(stackString(nearest, .int) == "[ 6 5 ]")
-        let floor = Self.run([IntItem(5), instruction(.bindingFloorKey)], inputs: inputs)
+        let floor = Self.run(table + [IntItem(5), instruction(.bindingFloorKey)])
         #expect(stackString(floor, .int) == "[ 2 5 ]")
-        let none = Self.run([IntItem(1), instruction(.bindingFloorKey)], inputs: inputs)
+        let none = Self.run(table + [IntItem(1), instruction(.bindingFloorKey)])
         #expect(stackString(none, .int) == "[ 1 ]")
         #expect(none.stacks[.error]!.count == 1)
 
-        let byValue = Self.run([StringItem("s"), instruction(.stringQuote), instruction(.bindingKeyOf)], inputs: inputs)
+        let byValue = Self.run(table + [StringItem("s"), instruction(.stringQuote), instruction(.bindingKeyOf)])
         #expect(stackString(byValue, .int) == "[ 6 ]")
     }
 
     @Test func `assignment binds a value to a given key, taking both`() {
-        let inputs: [PushInstruction: any Item] = [.input(3): IntItem(99)]
-        let int = Self.run([IntItem(7), IntItem(3), instruction(.intRefAs)], inputs: inputs)
+        let table: [any Item] = [BindingItem(key: 3, bound: IntItem(99))]
+        let int = Self.run(table + [IntItem(7), IntItem(3), instruction(.intRefAs)])
         #expect(stackString(int, .int) == "[ ]", "the value below, the key on top; both taken")
-        #expect(int.stacks[.binding]!.first!.pretty() == "«bind: 3 -> 7»", "shadowing the input bound to 3")
-        #expect(Self.replays(int.stacks[.binding]!.first!, on: .binding, inputs: inputs))
+        #expect(int.stacks[.binding]!.first!.pretty() == "«bind: 3 -> 7»", "shadowing the 99 bound to 3")
+        #expect(Self.replays(int.stacks[.binding]!.first!, on: .binding))
 
         let string = Self.run([StringItem("x"), IntItem(-2), instruction(.stringRefAs)])
         #expect(string.stacks[.binding]!.first!.pretty() == "«bind: -2 -> \"x\"»")
@@ -193,11 +199,11 @@ struct BindingBehaviorTests {
     }
 
     @Test func `do pops a binding and runs its value`() {
-        let inputs: [PushInstruction: any Item] = [.input(3): IntItem(99)]
+        let table: [any Item] = [BindingItem(key: 3, bound: IntItem(99))]
         let shadow: [any Item] = [IntItem(7), IntItem(3), instruction(.intRefAs)]
-        let int = Self.run(shadow + [IntItem(3), instruction(.bindingDo)], inputs: inputs)
+        let int = Self.run(table + shadow + [IntItem(3), instruction(.bindingDo)])
         #expect(stackString(int, .int) == "[ 7 3 ]", "the value, above the key it left")
-        #expect(int.stacks[.binding]!.map { $0.pretty() } == ["«bind: 3 -> 99»"], "the input shows through again")
+        #expect(int.stacks[.binding]!.map { $0.pretty() } == ["«bind: 3 -> 99»"], "the older binding shows again")
         #expect(int.stacks[.error]!.isEmpty, "an int value never stands in for the key")
 
         let add = CodeItem([IntItem(2), IntItem(3), instruction(.intAdd)])
@@ -211,11 +217,11 @@ struct BindingBehaviorTests {
     }
 
     @Test func `whether a key is bound, and how many times, without refusing`() {
-        let inputs: [PushInstruction: any Item] = [.input(3): IntItem(99)]
+        let table: [any Item] = [BindingItem(key: 3, bound: IntItem(99))]
         let twice: [any Item] = [IntItem(7), IntItem(3), instruction(.intRefAs)]
-        let count = Self.run(twice + [IntItem(3), instruction(.bindingOccurrencesOfKey)], inputs: inputs)
+        let count = Self.run(table + twice + [IntItem(3), instruction(.bindingOccurrencesOfKey)])
         #expect(stackString(count, .int) == "[ 2 3 ]")
-        let bound = Self.run([IntItem(3), instruction(.bindingContainsKey)], inputs: inputs)
+        let bound = Self.run(table + [IntItem(3), instruction(.bindingContainsKey)])
         #expect(stackString(bound, .bool) == "[ true ]")
         #expect(stackString(bound, .int) == "[ 3 ]")
 
@@ -226,19 +232,20 @@ struct BindingBehaviorTests {
     }
 
     @Test func `keys found from above`() {
-        let inputs: [PushInstruction: any Item] = [.input(2): IntItem(20), .input(6): StringItem("s")]
-        let ceiling = Self.run([IntItem(3), instruction(.bindingCeilingKey)], inputs: inputs)
+        let table: [any Item] = [BindingItem(key: 2, bound: IntItem(20)),
+                                 BindingItem(key: 6, bound: StringItem("s"))]
+        let ceiling = Self.run(table + [IntItem(3), instruction(.bindingCeilingKey)])
         #expect(stackString(ceiling, .int) == "[ 6 3 ]")
-        let exact = Self.run([IntItem(2), instruction(.bindingCeilingKey)], inputs: inputs)
+        let exact = Self.run(table + [IntItem(2), instruction(.bindingCeilingKey)])
         #expect(stackString(exact, .int) == "[ 2 2 ]")
-        let none = Self.run([IntItem(7), instruction(.bindingCeilingKey)], inputs: inputs)
+        let none = Self.run(table + [IntItem(7), instruction(.bindingCeilingKey)])
         #expect(stackString(none, .int) == "[ 7 ]")
         #expect(none.stacks[.error]!.count == 1)
     }
 
     @Test func `fresh keys are a deterministic gensym, reset at every load`() {
         let inty = Self.run([instruction(.bindingFreshKey), instruction(.bindingFreshKey)])
-        #expect(stackString(inty, .int) == "[ \(Self.fresh + 1) \(Self.fresh) ]")
+        #expect(stackString(inty, .int) == "[ \(Self.fresh - 1) \(Self.fresh) ]")
         inty.load(program: [instruction(.bindingFreshKey)])
         inty.run(stepLimit: 10)
         #expect(stackString(inty, .int) == "[ \(Self.fresh) ]")

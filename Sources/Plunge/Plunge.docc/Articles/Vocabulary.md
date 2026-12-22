@@ -149,7 +149,8 @@ These are defined fully in <doc:ErrorsAndRefusals>.
 - term Variable: All the bindings that share one key. The topmost is the
   variable's current value, and it *shadows* the ones below. See
   <doc:Variables>.
-- term Fresh key: A key that no binding in this run has used yet.
+- term Fresh key: A key the interpreter hands out, one that no binding it made in this run has used: −1, then −2,
+  and so on down.
 - term Function: An item on the `.function` stack: a body with *holes*. This
   documentation never uses the word for a Swift function without saying so.
   See <doc:Functions>.
