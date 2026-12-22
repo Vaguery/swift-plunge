@@ -162,4 +162,92 @@ struct DivModBehaviorTests {
         #expect(stackString(inty, .double) == "[ ]")
         #expect(Self.errorKinds(inty) == [.divideByZero])
     }
+
+    // MARK: - Floored division (2026-12-22)
+
+    /// What the three floored instructions give for one pair of ints.
+    struct Floored {
+        let quot: Int?
+        let mod: Int?
+        let both: [Int]
+    }
+
+    /// A worked example: a, b, and the floored quotient and remainder.
+    struct Example {
+        let a: Int
+        let b: Int
+        let quot: Int
+        let mod: Int
+        init(_ a: Int, _ b: Int, _ quot: Int, _ mod: Int) { (self.a, self.b, self.quot, self.mod) = (a, b, quot, mod) }
+    }
+
+    static func floored(_ a: Int, _ b: Int) -> Floored {
+        func top(_ name: PushInstruction) -> Interpreter {
+            let inty = Interpreter()
+            inty.load(program: [IntItem(a), IntItem(b), InstructionItem(name)])
+            inty.run(stepLimit: 100)
+            return inty
+        }
+        let both = top(.intFloorDivMod).stacks[.int]!.compactMap { ($0 as? IntItem)?.value }
+        return Floored(quot: (top(.intFloorQuot).stacks[.int]!.first as? IntItem)?.value,
+                       mod: (top(.intFloorMod).stacks[.int]!.first as? IntItem)?.value, both: both)
+    }
+
+    @Test func `floored division rounds the quotient down, and the remainder takes the divisor's sign`() {
+        let cases = [
+            Example(7, 10, 0, 7), Example(-7, 10, -1, 3), Example(7, -10, -1, -3), Example(-7, -10, 0, -7),
+            Example(17, 5, 3, 2), Example(-17, 5, -4, 3), Example(17, -5, -4, -3), Example(-17, -5, 3, -2),
+            Example(20, 5, 4, 0), Example(-20, 5, -4, 0), Example(0, 3, 0, 0)
+        ]
+        for example in cases {
+            let got = Self.floored(example.a, example.b)
+            #expect(got.quot == example.quot, "\(example.a) floor-divided by \(example.b)")
+            #expect(got.mod == example.mod, "\(example.a) floor-mod \(example.b)")
+            #expect(got.both == [example.mod, example.quot], "the remainder on top, the quotient beneath")
+        }
+    }
+
+    /// The defining identity, and the remainder's range, over a grid of ints.
+    @Test func `a floored quotient and remainder put the dividend back together`() {
+        for a in -12...12 {
+            for b in [-5, -3, -1, 1, 2, 7] {
+                let got = Self.floored(a, b)
+                guard let quot = got.quot, let mod = got.mod else {
+                    Issue.record("\(a) and \(b) gave no answer")
+                    continue
+                }
+                #expect(quot * b + mod == a, "\(a), \(b)")
+                #expect(mod == 0 || (mod < 0) == (b < 0), "\(a), \(b): the remainder has the divisor's sign")
+                #expect(abs(mod) < abs(b), "\(a), \(b)")
+            }
+        }
+    }
+
+    @Test func `where both numbers are positive, floored and truncating division agree`() {
+        for (a, b) in [(17, 5), (20, 4), (3, 9), (0, 2)] {
+            let inty = Interpreter()
+            inty.load(program: [IntItem(a), IntItem(b), InstructionItem(.intDivMod)])
+            inty.run(stepLimit: 100)
+            #expect(inty.stacks[.int]!.compactMap { ($0 as? IntItem)?.value } == Self.floored(a, b).both)
+        }
+    }
+
+    @Test func `floored division refuses where truncating division does`() {
+        func kinds(_ a: Int, _ b: Int, _ name: PushInstruction) -> [ErrorKind] {
+            let inty = Interpreter()
+            inty.load(program: [IntItem(a), IntItem(b), InstructionItem(name)])
+            inty.run(stepLimit: 100)
+            return inty.stacks[.error]!.compactMap { ($0 as? ErrorItem)?.kind }
+        }
+        for name in [PushInstruction.intFloorQuot, .intFloorMod, .intFloorDivMod] {
+            #expect(kinds(5, 0, name) == [.divideByZero], "\(name)")
+            #expect(kinds(Int.min, -1, name) == [.overflow], "\(name)")
+        }
+    }
+
+    /// A borrow: a digit gone negative in base 10 is one floored DivMod by the base.
+    @Test func `a negative digit is borrowed in one floored divmod`() {
+        // 3 − 7 = −4 in the ones place: the digit is 6 and the carry to the next place is −1.
+        #expect(Self.floored(-4, 10).both == [6, -1])
+    }
 }

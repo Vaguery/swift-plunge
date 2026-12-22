@@ -29,8 +29,7 @@
 //  **Root items only** (the maintainer's ruling, 2026-12-21). A nested code
 //  block is one item: it is skipped by `FromCodeItems`, moved whole by a gather,
 //  and passed through by a map unless the function's hole is a code block.
-//  Reaching every depth is left for later, since a map at every point could
-//  grow a tree without bound.
+//  `.codeMapPoints` (2026-12-22) is the one that reaches every depth.
 //
 //  **`.codeMapRoot` finds its function without looking at the code block**: the
 //  topmost on `.function` with a hole and an output. Its first hole takes each
@@ -39,6 +38,31 @@
 //  unchanged (the maintainer's ruling, 2026-12-21), so a code block with no item
 //  of that type comes back as it was. An application with no result passes its
 //  item through too, as map's does.
+//
+//  **`c f .codeMapPoints` is `.codeMapRoot` at every level, deepest first.** A
+//  nested code block's items are mapped, the block is rebuilt, and then the
+//  block itself is offered to the function, as one item, if the function's
+//  hole is a code block. An increment over `( 1 ( 2 ( 3 ) ) )` gives
+//  `( 2 ( 3 ( 4 ) ) )`. The code block given is not itself offered: the result
+//  is always a code block.
+//
+//  The order is the whole of its safety, and the other order must not be
+//  built. Deepest first, the function is applied at most once for each point
+//  of the code block given (1,000 at most), because **a result is never
+//  entered**: what an application returns is placed and left. Top down (apply
+//  to an item, then map whatever came back) hands the function its own output.
+//  A function that wraps its argument, `( x )` from `x`, would then be applied
+//  to the code block inside what it just made, again and again, until the
+//  steps ran out. One that doubles a code block would stop, but only after
+//  being applied to every copy it made. Measured on 2026-12-22 with the safe
+//  order: a doubling function over twelve nested levels grew to 512 points and
+//  stopped, each further doubling refused inside its own sandbox for passing
+//  1,000 points and its block passed through. See `mapItems`.
+//
+//  Both maps count the result's points and weight as they go, and refuse when
+//  a code block of it passes the run's limit, without making the applications
+//  still to come. (Before 2026-12-22 `.codeMapRoot` built a whole oversize
+//  result, 900 applications in one measurement, for the push to refuse.)
 //
 //  The conversions take what they convert, as `.vecFromCode` does. A gather
 //  takes the code block and leaves the positions; a keep takes it and leaves
@@ -70,42 +94,103 @@ nonisolated extension Interpreter {
 
     // MARK: - A function over the root items
 
-    static let codeMapRoot_Behavior: Behavior = {
+    /// `c f .label`: the topmost function with a hole and an output, mapped over
+    /// a code block's items; `deep` reaches the nested code blocks too.
+    static func codeMapBehavior(_ label: PushInstruction, deep: Bool, summary: String) -> Behavior {
         let mapping: Requirement = .takesFirst(.function) { candidate, _ in
             applicable(candidate).map { !$0.holes.isEmpty && $0.output != nil } == true
         }
-        return Behavior(.codeMapRoot, requires: [.takes(.code), mapping], tags: [.fallible],
+        return Behavior(label, requires: [.takes(.code), mapping], tags: [.fallible],
                         behaviorClass: .operation, body: .applying { a, context in
             guard let code = a[0].exactly(CodeItem.self) else { return [] }
             let function = asFunction(a[1])
             let stack = function.holes[0].stack
             let app: Application
             switch prepare(function, binding: [stack: 1], context) {
-            case .failure(let why): return refusal(.codeMapRoot, why, context)
+            case .failure(let why): return refusal(label, why, context)
             case .success(let ready): app = ready
             }
-            var mapped: [any Item] = []
-            mapped.reserveCapacity(code.value.count)
-            for item in code.value {
-                guard PushStack.defaultStack(for: item) == stack else {
-                    mapped.append(item)
-                    continue
-                }
-                do throws(ApplicationFailure) {
-                    mapped.append(try Interpreter.call(app, [item], context) ?? item)
-                } catch {
-                    return refusal(.codeMapRoot, error.refusal, context)
+            do throws(Refusal) {
+                let mapped = try mapItems(of: code, app, on: stack, deep: deep, context).items
+                return [Router(.code, CodeItem(mapped, call: context.recording(
+                    app.recorded(label, a[0], producing: .code))))]
+            } catch {
+                return refusal(label, error, context)
+            }
+        }, produces: .results([.code]), observes: fillerStacks)
+        .described(summary)
+    }
+
+    /// The items of `code` with `app` applied to each that rests on `stack`, and
+    /// whether any changed. An item of another type, and one whose application
+    /// gives no result, passes through.
+    ///
+    /// With `deep`, a nested code block's own items are mapped before the block
+    /// is offered to the function: **deepest first, each original point once, and
+    /// no result is ever entered**. That order is what makes the map end. It
+    /// applies the function at most once for each point of the code block it was
+    /// given, however large the results. The other order (apply, then map the
+    /// result) hands a function its own output, and `.codeWrap`, which returns a
+    /// code block holding the one it was given, would be applied without end.
+    /// Do not "simplify" this into that order.
+    ///
+    /// The size is counted as the items are gathered, and a code block that is
+    /// over the run's limit on points or weight refuses there, without the
+    /// applications still to come. The push would refuse the whole result anyway.
+    static func mapItems(of code: CodeItem, _ app: Application, on stack: PushStack, deep: Bool,
+                         _ context: ReadContext) throws(Refusal) -> (items: [any Item], changed: Bool) {
+        var mapped: [any Item] = []
+        mapped.reserveCapacity(code.value.count)
+        var changed = false, points = 1, weight = 1
+        for original in code.value {
+            var item = original
+            if deep, let block = original.exactly(CodeItem.self) {
+                let inner = try mapItems(of: block, app, on: stack, deep: true, context)
+                if inner.changed {
+                    item = CodeItem(inner.items)
+                    changed = true
                 }
             }
-            return [Router(.code, CodeItem(mapped, call: context.recording(
-                app.recorded(.codeMapRoot, a[0], producing: .code))))]
-        }, produces: .results([.code]), observes: fillerStacks)
-        .described("Maps a function over a code block's root items: `c f .codeMapRoot` takes the topmost function "
-                   + "on `.function` with a hole and an output, puts each root item of its first hole's type in "
-                   + "that hole, and gives the code block of the results, every other item passed through "
-                   + "unchanged; a nested code block is one item; refuses when no function fits, filler runs "
-                   + "short or steps run out.")
-    }()
+            if PushStack.defaultStack(for: item) == stack {
+                do throws(ApplicationFailure) {
+                    if let result = try Interpreter.call(app, [item], context) {
+                        item = result
+                        changed = true
+                    }
+                } catch {
+                    throw error.refusal
+                }
+            }
+            points = points.addingReportingOverflow(item.exactly(CodeItem.self)?.pointCount ?? 1).partialValue
+            weight = weight.addingReportingOverflow(item.weight).partialValue
+            guard points >= 0, points <= context.maxCodePoints else {
+                throw Refusal("a code block of the result would have more than \(context.maxCodePoints) points",
+                              kind: .sizeRefusal)
+            }
+            guard weight >= 0, weight <= context.maxItemWeight else {
+                throw Refusal("a code block of the result would weigh more than \(context.maxItemWeight)",
+                              kind: .sizeRefusal)
+            }
+            mapped.append(item)
+        }
+        return (mapped, changed)
+    }
+
+    static let codeMapRoot_Behavior = codeMapBehavior(
+        .codeMapRoot, deep: false,
+        summary: "Maps a function over a code block's root items: `c f .codeMapRoot` takes the topmost function "
+            + "on `.function` with a hole and an output, puts each root item of its first hole's type in "
+            + "that hole, and gives the code block of the results, every other item passed through "
+            + "unchanged; a nested code block is one item; refuses when no function fits, filler runs "
+            + "short, steps run out or the result passes a size limit.")
+
+    static let codeMapPoints_Behavior = codeMapBehavior(
+        .codeMapPoints, deep: true,
+        summary: "Maps a function over the items at every depth of a code block: `c f .codeMapPoints` is "
+            + "`.codeMapRoot` at every level, deepest first, so a nested code block's items are mapped and "
+            + "then the block itself is offered to the function; each point of c is visited once and no "
+            + "result is entered, so it ends; c itself is not offered; refuses when no function fits, filler "
+            + "runs short, steps run out or a code block of the result passes a size limit.")
 
     // MARK: - Between a code block and a vector
 
@@ -273,6 +358,7 @@ nonisolated extension Interpreter {
 
     static let codeCollectionBehaviors: [PushInstruction: Behavior] = [
         .codeMapRoot: codeMapRoot_Behavior,
+        .codeMapPoints: codeMapPoints_Behavior,
         .vecBoolFromCodeItems: fromCodeItemsBehavior(.vecBoolFromCodeItems, VecBoolItem.self),
         .vecIntFromCodeItems: fromCodeItemsBehavior(.vecIntFromCodeItems, VecIntItem.self),
         .vecDoubleFromCodeItems: fromCodeItemsBehavior(.vecDoubleFromCodeItems, VecDoubleItem.self),

@@ -486,7 +486,7 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
 
     // A code block's root items as a collection (2026-12-21): a function over them, the items of one type as a
     // vector and back, and the items at positions or where a mask is true
-    case codeMapRoot,
+    case codeMapRoot, codeMapPoints,
          vecBoolFromCodeItems, vecIntFromCodeItems, vecDoubleFromCodeItems, vecStringFromCodeItems,
          stringFromCodeItems,
          codeFromVecBool, codeFromVecInt, codeFromVecDouble, codeFromVecString, codeFromString,
@@ -501,6 +501,16 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
 
     // Geometry on a vector of doubles (2026-12-22)
     case vecDoubleNorm, vecDoubleDistance, vecDoubleCross, vecDoublePerp
+
+    // A collection of n copies of one value, and the next n emissions of an iterator taken or
+    // skipped (2026-12-22)
+    case vecBoolFill, vecIntFill, vecDoubleFill, vecStringFill, stringFill, iteratorTake, iteratorDrop
+
+    // Floored division (2026-12-22): the quotient rounded down, the remainder with the divisor's sign
+    case intFloorQuot, intFloorMod, intFloorDivMod
+
+    // A string of digits as their values and back, and the length of each string (2026-12-22)
+    case vecIntFromStringDigits, stringFromVecIntDigits, vecStringLengths
 
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,

@@ -35,6 +35,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntEq` | Pushes whether the top two vectors of ints are equal, leaving both. | `vecInt` (read), `vecInt` (read) | `bool` |
 | `.vecIntEqEach` | Pushes whether each element of a is equal to the matching element of b: `a b .vecIntEqEach`, where b is the top vector of ints and a the first one below it of the same length (a miss if there is none); leaves both. | `vecInt` (read), the topmost fitting `vecInt` (read) | `vecBool` |
 | `.vecIntEqInt` | Pushes whether each element is equal to one int: `v k .vecIntEqInt` gives v[i] = k for each element, where v is the top vector of ints and k the top int; leaves both. | `vecInt` (read), `int` (read) | `vecBool` |
+| `.vecIntFill` | Fills: `x n .vecIntFill` gives a vector of ints of n copies of x, where n is the top int and x the top int below it; n of 0 or less gives an empty one; refuses n over the size limit. | `int`, `int` | `vecInt`; may refuse |
 | `.vecIntFilter` | Keeps the elements of a vector of ints for which the topmost bool-valued function on `.function` that fits gives true; refuses when none fits, filler runs short or steps run out. | `vecInt`, the topmost fitting `function` | `vecInt`; may refuse |
 | `.vecIntFindNearest` | Finds the element of v nearest x, the first on a tie, pushing its index and then it, leaving both; refuses on an empty v. | `vecInt` (read), `int` (read) | `int`, `int`; may refuse |
 | `.vecIntFindNearestFrom` | Finds the element of v nearest x at index i or later (`v x i`), the first on a tie, pushing its index and then it, leaving all three; refuses when there is none. | `vecInt` (read), `int` (read), `int` (read) | `int`, `int`; may refuse |
@@ -46,6 +47,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntFromCodeItems` | Collects a code block's root items of one type: gives the ints among them, in order, as a vector of ints, skipping every other item (a nested code block included); a code block with none gives an empty one. | `code` | `vecInt` |
 | `.vecIntFromInt` | The decimal digits of an int, most significant first, ignoring its sign: `-305 .vecIntFromInt` gives [3, 0, 5]. | `int` | `vecInt` |
 | `.vecIntFromString` | Converts every char of a string to its Unicode scalar value; refuses a char made of several scalars, naming the index. | `string` | `vecInt`; may refuse |
+| `.vecIntFromStringDigits` | Reads a string of digits as their values: "305" gives [3, 0, 5]; refuses a char that is not one of 0 to 9, naming the index. | `string` | `vecInt`; may refuse |
 | `.vecIntFromVecBool` | Converts every bool: true is 1, false is 0. | `vecBool` | `vecInt` |
 | `.vecIntFromVecDouble` | Converts every double, truncating toward zero; refuses one that is not finite or out of range, naming the index. | `vecDouble` | `vecInt`; may refuse |
 | `.vecIntFromVecString` | Parses every string as an integer; refuses one that is not, naming the index. | `vecString` | `vecInt`; may refuse |

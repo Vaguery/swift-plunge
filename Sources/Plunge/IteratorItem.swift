@@ -709,6 +709,29 @@ nonisolated extension IteratorItem {
         return items
     }
 
+    /// The next `count` emissions, and the iterator as it stands after them: nil
+    /// once the last pass has been taken. The walk `collectedByWalking` makes,
+    /// stopped early (`.iteratorTake`, 2026-12-22). Fewer come back than asked
+    /// when the loop ends first, or when an unfolding iterator's function cannot
+    /// give the next value, which leaves the iterator at that pass.
+    func taking(_ count: Int, recording: ProvenanceRecording,
+                context: ReadContext? = nil) -> (items: [any Item], rest: IteratorItem?) {
+        var items: [any Item] = []
+        var cursor: IteratorItem? = self
+        while items.count < count, var live = cursor,
+              let projected = live.applying != nil ? live.appliedValue(context, recording: recording)
+                                                   : live.projection(recording: recording) {
+            items.append(projected)
+            guard live.hasNextPass else {
+                cursor = nil
+                break
+            }
+            if live.applying != nil { live.applied = Applied(cursor: live.value, value: projected) }
+            cursor = live.stepped(recording: .off)
+        }
+        return (items, cursor)
+    }
+
     /// For `.unfolding`: the value at the cursor, with the provenance that
     /// reproduces it, `origin n «step» .functionIterate`. It is worked out in
     /// `context`'s sandbox from the cached value, or from the seed, applying the

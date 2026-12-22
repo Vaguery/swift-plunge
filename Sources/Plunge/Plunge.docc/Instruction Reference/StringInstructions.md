@@ -33,6 +33,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringEq` | Pushes whether the top two strings are equal, leaving both. | `string` (read), `string` (read) | `bool` |
 | `.stringEqChar` | Pushes whether each char of a string is equal to one char: `s c .stringEqChar` gives v[i] = k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
 | `.stringEqEach` | Pushes whether each char of a is equal to the matching char of b: `a b .stringEqEach`, where b is the top string and a the first one below it of the same length (a miss if there is none); leaves both. | `string` (read), the topmost fitting `string` (read) | `vecBool` |
+| `.stringFill` | Fills: `c n .stringFill` gives a string of n copies of the char c, where n is the top int; n of 0 or less gives an empty one; refuses n over the size limit. | `char`, `int` | `string`; may refuse |
 | `.stringFilter` | Keeps the chars of a string for which the topmost bool-valued function on `.function` that fits gives true; refuses when none fits, filler runs short or steps run out. | `string`, the topmost fitting `function` | `string`; may refuse |
 | `.stringFindNearest` | Finds the char of s nearest c by code point, the first on a tie, pushing its index and it, leaving both; refuses on an empty s. | `string` (read), `char` (read) | `char`, `int`; may refuse |
 | `.stringFindNearestFrom` | Finds the char of s nearest c by code point at index i or later, the first on a tie, pushing its index and it, leaving all three; refuses when there is none. | `string` (read), `char` (read), `int` (read) | `char`, `int`; may refuse |
@@ -48,6 +49,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringFromInt` | Converts an int to its decimal text. | `int` | `string` |
 | `.stringFromVecDouble` | Truncates every double toward zero and converts it to the char with that Unicode scalar value, giving a string; refuses a non-finite or invalid value, naming the index. | `vecDouble` | `string`; may refuse |
 | `.stringFromVecInt` | Converts every int to the char with that Unicode scalar value, giving a string; refuses a negative value, a surrogate, or one past 0x10FFFF, naming the index. | `vecInt` | `string`; may refuse |
+| `.stringFromVecIntDigits` | Writes a vector of digit values as a string of digits: [3, 0, 5] gives "305"; refuses an int outside 0 to 9, naming the index. | `vecInt` | `string`; may refuse |
 | `.stringGT` | Compares in Unicode order, leaving both strings: `s t .stringGT` gives s > t. | `string` (read), `string` (read) | `bool` |
 | `.stringGTChar` | Pushes whether each char of a string is greater than one char: `s c .stringGTChar` gives v[i] > k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
 | `.stringGTE` | Compares in Unicode order, leaving both strings: `s t .stringGTE` gives s ≥ t. | `string` (read), `string` (read) | `bool` |
