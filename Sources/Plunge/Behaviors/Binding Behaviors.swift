@@ -231,8 +231,8 @@ nonisolated extension Interpreter {
     /// The value is the item that was bound (law 1b); the key is made here, and
     /// its crux clears the value away beneath it, as a query's clears what it read.
     ///
-    /// A value that rests on no stack (a bare instruction, which only an input's
-    /// pair can hold) goes to `.code` as a one-instruction code block, the form
+    /// A value that rests on no stack (a bare instruction, which only a pair
+    /// written as a literal can hold) goes to `.code` as a one-instruction code block, the form
     /// `.code` holds; its crux is the unpacking with the key cleared away. Before
     /// 2026-11-19 it was refused by `.code`, while the key's crux still cleared a
     /// code block that was never there.

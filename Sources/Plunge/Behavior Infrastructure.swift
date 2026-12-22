@@ -310,7 +310,7 @@ nonisolated final class Behavior: Sendable {
             // Fresh keys drawn from the interpreter's supply, and work done in
             // sub-interpreters (a bound iterator's pass that applies a function,
             // `.bindingRun`), counted against this run's budget.
-            interpreter.nextRefKey += context.meter.keysDrawn
+            interpreter.nextRefKey -= context.meter.keysDrawn
             interpreter.counter += context.meter.steps
             return results
 

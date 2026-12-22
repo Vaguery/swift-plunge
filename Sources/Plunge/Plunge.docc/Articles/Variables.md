@@ -29,14 +29,22 @@ Keys are ints, and any int can be a key, negative ones included. Because keys
 are ints, a program can compute them: arithmetic can turn one key into another,
 which no fixed set of names would allow.
 
-At the start of every run the inputs are bound under their slot numbers: input
-0 is key 0, input 1 is key 1, and so on, for every input the training case
-binds. So a program can reach input 3 with `.input3` or as key 3. Rebinding key
-3 changes what key 3 gives, but `.input3` still gives the input.
+The `.binding` stack is empty when a run starts. The keys divide in two:
 
-New keys come from a counter that starts just after the input slots (at 10,
-while there are ten slots) and counts up. They are the same in every run of the
-same program: nothing about a key is random.
+- **Fresh keys are negative.** A key the interpreter hands out, for `.intRef`
+  and its kin, comes from a counter that starts at −1 and counts down: −1, −2,
+  −3. They are the same in every run of the same program: nothing about a key
+  is random.
+- **The keys from 0 up are the program's own.** Nothing is bound there unless
+  the program binds it, so a program can use a computed int as a key (a score,
+  a char's code, a position) and build a table: a lookup, a tally or a
+  grouping. A search for the nearest key at or below a number
+  (`.bindingFloorKey`) finds only what the program put there.
+
+The inputs are not on `.binding`. To read an input by a computed number, use
+`k .inputNth` (<doc:InputsAndConstants>). Until 2026-12-22 each input was also
+bound under its slot number and fresh keys counted up from 10, which put both
+in the way of any table keyed by small ints.
 
 ## Binding and looking up
 
@@ -45,7 +53,7 @@ binds a copy of the top item of its stack to a fresh key, leaves the item where
 it was, and pushes the key onto `.int`:
 
 ```
-7 .intRef                        →  .binding holds «bind: 10 -> 7»; .int holds 10 7
+7 .intRef                        →  .binding holds «bind: -1 -> 7»; .int holds -1 7
 ```
 
 Lookups read a key from the top of `.int` and leave it there:

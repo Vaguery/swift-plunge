@@ -10,9 +10,9 @@
 /// value, the ones below it are older values it shadows, so each variable is a
 /// stack of its own.
 ///
-/// - **Keys are ints.** At every load the interpreter binds key *i* to input
-///   slot *i*, for every bound input, and hands out fresh keys from the number
-///   of input slots up (`Interpreter.nextRefKey`).
+/// - **Keys are ints.** `.binding` is empty at load. A fresh key, for a variable
+///   the program makes with `.xRef`, is negative: −1, then −2
+///   (`Interpreter.nextRefKey`). The keys from 0 up are the program's to compute.
 /// - **The value is any item but a pair** (a pair of pairs has no binder). Until
 ///   2026-12-15 an iterator could not be bound either; Design Principles §10 is
 ///   about a loop's state leaking onto other stacks, not about storing the loop,

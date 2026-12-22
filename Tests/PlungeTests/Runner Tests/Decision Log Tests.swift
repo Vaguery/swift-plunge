@@ -230,14 +230,16 @@ struct SelectionLogTests {
         #expect(Self.answer(result) == "200")
         let decision = try #require(DecisionLogTests.decisions(result).first)
         #expect(decision.isSelection && decision.naming == .key)
-        // Key 0 is the input's own binding, below the program's two.
-        #expect(decision.options == [8, 7, 0] && decision.chosen == 0)
+        // Only the program's two. Until 2026-12-22 key 0, the input's own binding,
+        // was a third option below them; a load binds no input now.
+        #expect(decision.options == [8, 7] && decision.chosen == 0)
         #expect(CodeItem(decision.condition.item.crux()).pretty() == "( «.input0 int: 8» )")
     }
 
     @Test func `an unbound key is the option past the last`() throws {
         let decision = try #require(DecisionLogTests.decisions(Self.run(Self.lookup, input: 9)).first)
-        #expect(decision.chosen == 3 && decision.outcome == 3)
+        // Past the two keys bound: 2, where it was 3 while key 0 held the input.
+        #expect(decision.chosen == 2 && decision.outcome == 2)
     }
 
     @Test func `a forced lookup takes another key, then puts the key back`() throws {
