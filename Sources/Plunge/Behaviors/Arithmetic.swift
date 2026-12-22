@@ -58,6 +58,20 @@ nonisolated enum IntArithmetic {
         guard !overflowed else { throw Refusal("Overflow in .\(label): \(y) % \(x)", kind: .overflow) }
         return result
     }
+
+    /// Floored division (2026-12-22): the quotient rounded toward negative
+    /// infinity, and the remainder that goes with it, which is zero or has the
+    /// sign of the divisor. Worked out from the truncating pair, so it refuses
+    /// exactly where they do: a zero divisor, and the most negative int by −1.
+    static func floored(_ y: Int, _ x: Int, _ label: PushInstruction) throws(Refusal)
+    -> (quotient: Int, remainder: Int) {
+        let quotient = try quot(y, x, label)
+        let remainder = try mod(y, x, label)
+        // The truncating remainder has the dividend's sign. Where that is not the
+        // divisor's, step the quotient down one and the remainder up by a divisor.
+        guard remainder != 0, (remainder < 0) != (x < 0) else { return (quotient, remainder) }
+        return (quotient - 1, remainder + x)
+    }
 }
 
 /// An infinite or NaN result is refused as overflow; a zero divisor, as for ints,

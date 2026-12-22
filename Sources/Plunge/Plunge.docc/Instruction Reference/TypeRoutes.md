@@ -19,7 +19,7 @@ The number of instructions that are a direct route from the stack at the left to
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `.bool` | 22 | 7 | 2 | 2 | 1 | 2 | 15 | 2 | 1 | 1 | 14 | 3 | — |
-| `.int` | 14 | 68 | 6 | 33 | 6 | 26 | 22 | 41 | 19 | 21 | 15 | 13 | — |
+| `.int` | 14 | 71 | 6 | 33 | 6 | 26 | 22 | 41 | 19 | 21 | 15 | 13 | — |
 | `.double` | 10 | 12 | 33 | 1 | 1 | 1 | 3 | 1 | 18 | — | — | 2 | — |
 | `.code` | 5 | 18 | — | 47 | — | 1 | 12 | 1 | 1 | 1 | 21 | 3 | — |
 | `.char` | 11 | 12 | 1 | 1 | 9 | 11 | 3 | 1 | — | — | — | 2 | — |

@@ -14,6 +14,9 @@ The `.int` stack holds 64-bit signed integers. Arithmetic never wraps: a result 
 | `.intDec` | Subtracts 1; refuses on overflow. | `int` | `int`; may refuse |
 | `.intDivMod` | Divides once for both answers: `a b .intDivMod` gives the quotient, truncated toward zero, and then the remainder, with the sign of a, on top; refuses when b is 0 or on overflow. | `int`, `int` | `int`, `int`; may refuse |
 | `.intEq` | Pushes whether the top two ints are equal, leaving both. | `int` (read), `int` (read) | `bool` |
+| `.intFloorDivMod` | Divides once for both answers, rounding toward negative infinity: `a b .intFloorDivMod` gives the floored quotient, and then the remainder, zero or with the sign of b, on top; refuses when b is 0 or on overflow. | `int`, `int` | `int`, `int`; may refuse |
+| `.intFloorMod` | Takes the remainder of a floored division: `a b .intFloorMod` gives a mod b, zero or with the sign of b, so `-7 10` gives 3 where `.intMod` gives −7; refuses when b is 0 or on overflow. | `int`, `int` | `int`; may refuse |
+| `.intFloorQuot` | Divides, rounding toward negative infinity: `a b .intFloorQuot` gives the floor of a ÷ b, so `-7 10` gives −1 where `.intQuot` gives 0; refuses when b is 0 or on overflow. | `int`, `int` | `int`; may refuse |
 | `.intFromBool` | Converts a bool: 1 for true, 0 for false. | `bool` | `int` |
 | `.intFromChar` | Converts a char to its Unicode scalar value; refuses a char made of several scalars. | `char` | `int`; may refuse |
 | `.intFromDouble` | Converts a double, truncating toward zero; refuses one that is not finite or out of range. | `double` | `int`; may refuse |
