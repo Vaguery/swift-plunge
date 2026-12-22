@@ -499,6 +499,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          codeIsVecBoolEach, codeIsVecIntEach, codeIsVecDoubleEach, codeIsVecStringEach,
          codeIsCodeEach, codeIsInstructionEach
 
+    // Geometry on a vector of doubles (2026-12-22)
+    case vecDoubleNorm, vecDoubleDistance, vecDoubleCross, vecDoublePerp
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

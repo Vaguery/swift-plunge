@@ -26,7 +26,7 @@ The number of instructions that are a direct route from the stack at the left to
 | `.string` | 16 | 26 | 1 | 2 | 9 | 61 | 15 | 10 | 1 | 15 | 4 | 2 | — |
 | `.vecBool` | 20 | 14 | — | 9 | — | 3 | 56 | 13 | 4 | 5 | 3 | 2 | — |
 | `.vecInt` | 13 | 29 | 1 | 6 | — | 3 | 10 | 74 | 3 | 3 | 3 | 2 | — |
-| `.vecDouble` | 13 | 18 | 13 | 5 | — | 1 | 8 | 9 | 72 | 1 | 3 | 2 | — |
+| `.vecDouble` | 13 | 18 | 15 | 5 | — | 1 | 8 | 9 | 73 | 1 | 3 | 2 | — |
 | `.vecString` | 13 | 20 | — | 5 | — | 12 | 7 | 9 | 1 | 47 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 2 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 2 | — |

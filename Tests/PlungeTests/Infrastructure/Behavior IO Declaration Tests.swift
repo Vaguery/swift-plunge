@@ -238,7 +238,8 @@ struct BehaviorIODeclarationTests {
             // The 13 on a code block's root items (map, 10 conversions, gather, keep), one result each.
             // The 4 rearranging root forms and the 11 codeIsXEach, one result each.
             // 2026-12-21: execStackIsEmpty (one result) gone.
-            "one result": 887, "fixed results": 98, "alternatives": 51,
+            // vecDoubleNorm, Distance and Perp, one result each; vecDoubleCross, a double or a vector.
+            "one result": 890, "fixed results": 98, "alternatives": 52,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 13,

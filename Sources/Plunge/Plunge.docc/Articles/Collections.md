@@ -418,6 +418,26 @@ transposes any other collection that runs in step with v. And `.vecIntGrade` of
 the positions is the reverse rearrangement, so gathering at the grade puts a
 transposed collection back the way it was.
 
+## Points and directions
+
+A point, or a direction, is a vector of doubles holding its coordinates. Four
+instructions do the geometry that would otherwise take a handful of tokens each.
+
+- `v .vecDoubleNorm` gives the length of v: `[3, 4]` gives 5. It leaves v where
+  it was.
+- `a b .vecDoubleDistance` gives the distance between two points. It leaves
+  both, and pairs them by length as `.vecDoubleDot` does: b is the top vector,
+  and a is the first one below it with the same number of elements.
+- `a b .vecDoubleCross` is the cross product, paired the same way and leaving
+  both. What it gives depends on the size. For two vectors of **two** elements
+  it gives one double, a[0] × b[1] − a[1] × b[0], which is positive when b
+  points counter-clockwise of a. That sign is the "does this path turn left?"
+  test. For two vectors of **three** elements it gives the vector at right
+  angles to both. Any other size is refused.
+- `v .vecDoublePerp` turns a direction in the plane a quarter turn
+  counter-clockwise: `[x, y]` becomes `[−y, x]`. It takes v, and refuses a
+  vector that does not have exactly two elements.
+
 ## Size
 
 Every instruction that builds something large (`Range`, `Repeat`, `Replicate`,

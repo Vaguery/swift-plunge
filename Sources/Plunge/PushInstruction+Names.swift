@@ -987,6 +987,10 @@ public nonisolated extension PushInstruction {
     static var codeIsVecStringEach: PushInstruction { .named(.codeIsVecStringEach) }
     static var codeIsCodeEach: PushInstruction { .named(.codeIsCodeEach) }
     static var codeIsInstructionEach: PushInstruction { .named(.codeIsInstructionEach) }
+    static var vecDoubleNorm: PushInstruction { .named(.vecDoubleNorm) }
+    static var vecDoubleDistance: PushInstruction { .named(.vecDoubleDistance) }
+    static var vecDoubleCross: PushInstruction { .named(.vecDoubleCross) }
+    static var vecDoublePerp: PushInstruction { .named(.vecDoublePerp) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }
