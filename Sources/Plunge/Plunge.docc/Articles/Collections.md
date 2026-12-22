@@ -287,6 +287,13 @@ there is no pair of elements to fail on.
   and refuses a step of 0 or one that goes the wrong way.
 - `.vecIntFromInt` gives an int's decimal digits, most significant first
   (`-305` gives `[3, 0, 5]`); `.intFromVecInt` reads them back.
+- `.vecIntFromStringDigits` reads a string of digits as their values (`"305"`
+  gives `[3, 0, 5]`), and `.stringFromVecIntDigits` writes them back. Do not
+  confuse these with `.vecIntFromString`, which gives the chars' codes
+  (`[51, 48, 53]`). A char that is not one of 0 to 9, or an int outside 0 to 9,
+  is refused, and the refusal names its index.
+- `.vecStringLengths` gives the length of each string as a vector of ints, and
+  leaves the strings in place.
 - `.vecDoubleFromVecInt`, `.vecIntFromVecDouble` (truncating) and
   `.vecIntFromVecBool` (true is 1) convert whole vectors.
 - Every conversion between two scalar types has a form like these, which

@@ -49,6 +49,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringFromInt` | Converts an int to its decimal text. | `int` | `string` |
 | `.stringFromVecDouble` | Truncates every double toward zero and converts it to the char with that Unicode scalar value, giving a string; refuses a non-finite or invalid value, naming the index. | `vecDouble` | `string`; may refuse |
 | `.stringFromVecInt` | Converts every int to the char with that Unicode scalar value, giving a string; refuses a negative value, a surrogate, or one past 0x10FFFF, naming the index. | `vecInt` | `string`; may refuse |
+| `.stringFromVecIntDigits` | Writes a vector of digit values as a string of digits: [3, 0, 5] gives "305"; refuses an int outside 0 to 9, naming the index. | `vecInt` | `string`; may refuse |
 | `.stringGT` | Compares in Unicode order, leaving both strings: `s t .stringGT` gives s > t. | `string` (read), `string` (read) | `bool` |
 | `.stringGTChar` | Pushes whether each char of a string is greater than one char: `s c .stringGTChar` gives v[i] > k for each char, in Unicode order; leaves both. | `string` (read), `char` (read) | `vecBool` |
 | `.stringGTE` | Compares in Unicode order, leaving both strings: `s t .stringGTE` gives s ≥ t. | `string` (read), `string` (read) | `bool` |

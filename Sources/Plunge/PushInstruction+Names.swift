@@ -1001,6 +1001,9 @@ public nonisolated extension PushInstruction {
     static var intFloorQuot: PushInstruction { .named(.intFloorQuot) }
     static var intFloorMod: PushInstruction { .named(.intFloorMod) }
     static var intFloorDivMod: PushInstruction { .named(.intFloorDivMod) }
+    static var vecIntFromStringDigits: PushInstruction { .named(.vecIntFromStringDigits) }
+    static var stringFromVecIntDigits: PushInstruction { .named(.stringFromVecIntDigits) }
+    static var vecStringLengths: PushInstruction { .named(.vecStringLengths) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

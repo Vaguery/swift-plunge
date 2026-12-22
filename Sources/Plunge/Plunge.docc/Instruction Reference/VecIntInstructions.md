@@ -47,6 +47,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntFromCodeItems` | Collects a code block's root items of one type: gives the ints among them, in order, as a vector of ints, skipping every other item (a nested code block included); a code block with none gives an empty one. | `code` | `vecInt` |
 | `.vecIntFromInt` | The decimal digits of an int, most significant first, ignoring its sign: `-305 .vecIntFromInt` gives [3, 0, 5]. | `int` | `vecInt` |
 | `.vecIntFromString` | Converts every char of a string to its Unicode scalar value; refuses a char made of several scalars, naming the index. | `string` | `vecInt`; may refuse |
+| `.vecIntFromStringDigits` | Reads a string of digits as their values: "305" gives [3, 0, 5]; refuses a char that is not one of 0 to 9, naming the index. | `string` | `vecInt`; may refuse |
 | `.vecIntFromVecBool` | Converts every bool: true is 1, false is 0. | `vecBool` | `vecInt` |
 | `.vecIntFromVecDouble` | Converts every double, truncating toward zero; refuses one that is not finite or out of range, naming the index. | `vecDouble` | `vecInt`; may refuse |
 | `.vecIntFromVecString` | Parses every string as an integer; refuses one that is not, naming the index. | `vecString` | `vecInt`; may refuse |
