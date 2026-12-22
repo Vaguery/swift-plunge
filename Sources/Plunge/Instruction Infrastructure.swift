@@ -486,7 +486,7 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
 
     // A code block's root items as a collection (2026-12-21): a function over them, the items of one type as a
     // vector and back, and the items at positions or where a mask is true
-    case codeMapRoot,
+    case codeMapRoot, codeMapPoints,
          vecBoolFromCodeItems, vecIntFromCodeItems, vecDoubleFromCodeItems, vecStringFromCodeItems,
          stringFromCodeItems,
          codeFromVecBool, codeFromVecInt, codeFromVecDouble, codeFromVecString, codeFromString,

@@ -242,7 +242,8 @@ struct BehaviorIODeclarationTests {
             // The 5 xFill, one result each; iteratorTake and iteratorDrop, alternatives as a loop's endings are.
             // intFloorQuot and intFloorMod, one result each; intFloorDivMod, two on one stack.
             // vecIntFromStringDigits, stringFromVecIntDigits and vecStringLengths, one result each.
-            "one result": 900, "fixed results": 99, "alternatives": 54,
+            // codeMapPoints (2026-12-22): one result.
+            "one result": 901, "fixed results": 99, "alternatives": 54,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 13,

@@ -31,6 +31,8 @@ nonisolated struct ReadContext {
     /// The heaviest item this run allows (`InterpreterSettings.maxItemWeight`),
     /// for a body that can tell its result is too heavy before building it.
     var maxItemWeight: Int { interpreter.config.maxItemWeight }
+    /// The most points this run allows a code block (`InterpreterSettings.maxCodePoints`).
+    var maxCodePoints: Int { interpreter.config.maxCodePoints }
 
     /// Reports `steps` of work done (see `meter`).
     func charge(_ steps: Int) { meter.steps += steps }

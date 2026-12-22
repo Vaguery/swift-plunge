@@ -355,6 +355,20 @@ own right.
   A root item of any other type **passes through unchanged**, so an increment
   mapped over `( 1 "a" 2 )` gives `( 2 "a" 3 )`. A nested code block counts as
   one item: the map does not reach inside it.
+- **Apply a function at every depth.** `c f .codeMapPoints` is `.codeMapRoot`
+  at every level of the code block, deepest first. The items of a nested code
+  block are mapped, and then the nested block itself is offered to the
+  function as one item:
+
+  ```
+  .intInc ( 1 ( 2 ( 3 ) ) ) .codeMapPoints                    →  .code holds ( 2 ( 3 ( 4 ) ) )
+  .codeReverseRoot ( 1 ( 2 ( 3 4 ) ) 5 ) .codeMapPoints       →  .code holds ( 1 ( ( 4 3 ) 2 ) 5 )
+  ```
+
+  In the second line `( 3 4 )` is reversed first, and then the block that
+  holds it. The outermost code block is not offered to the function, so the
+  result is always a code block. See "Why the map over every depth works
+  deepest first" below for the order, which matters.
 - **Pick out the items of one type.** `.vecIntFromCodeItems` gives the root
   items that are ints, in order, as a vector, and skips everything else. There
   is one for each of the four vectors, and `.stringFromCodeItems` collects the
@@ -386,6 +400,56 @@ own right.
   ( 1 .intDup 2 .intAdd ) .codeIsInstructionEach .codeKeepWhereRoot
     →  .code holds ( .intDup .intAdd )
   ```
+
+### Why the map over every depth works deepest first
+
+`.codeMapPoints` could have been built in either of two orders, and only one of
+them is safe.
+
+**The order it uses: deepest first.** The map goes to the bottom of the code
+block, applies the function to the items there, rebuilds the block that held
+them, and only then offers that block to the function. What an application
+returns is put in place and never looked into. So the function is applied at
+most once for each point of the code block it was given, and a code block has
+at most 1,000 points. The map always ends.
+
+**The order it must not use: top down.** That order applies the function to an
+item and then maps whatever came back. It looks equivalent, and it is for a
+function like `.intInc`. It is not for a function whose result holds something
+of the type its own hole takes. Take a function that wraps a code block in
+another, `x .codeWrap`, mapped over `( ( 1 ) )`:
+
+```
+top down (never built):
+  apply to ( 1 )        →  ( ( 1 ) )
+  enter the result, which holds a code block, ( 1 )
+  apply to ( 1 )        →  ( ( 1 ) )
+  enter the result, which holds a code block, ( 1 )
+  …
+```
+
+The function is handed its own output without end, until the run's steps are
+gone. A function that doubles its argument, `x .codeDup .codeConcat`, does stop
+in that order, but only after it has been applied to every copy it made: the
+work grows with the size of the results and not with the size of the code block
+given. An evolved program would find such functions quickly, since wrapping and
+doubling are one or two instructions.
+
+Deepest first, the wrap is applied once to `( 1 )` and the map is done, with
+`( ( ( 1 ) ) )`. The doubling function is as harmless. Mapped over
+`( 1 )` nested twelve levels deep, it doubles the tree at each level until a doubling
+would pass 1,000 points. That application gives no result (the limit applies
+inside the function's own run), its block passes through unchanged, and the map
+finishes with a few hundred points and no error.
+
+Two limits back this up, and they apply to `.codeMapRoot` as well:
+
+- Each application runs under the run's remaining steps, and a map refuses
+  when they run out.
+- Both maps add up the points and the weight of the result as they build it.
+  When a code block of the result passes a size limit the map refuses there,
+  without making the applications still to come. A map of 600 ints that turns
+  each into a 1,000-element vector stops at the hundredth.
 
 ## Rows and columns
 

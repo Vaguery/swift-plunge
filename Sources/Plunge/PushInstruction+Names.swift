@@ -960,6 +960,7 @@ public nonisolated extension PushInstruction {
     static var stringFoldChunks: PushInstruction { .named(.stringFoldChunks) }
     static var functionOuter: PushInstruction { .named(.functionOuter) }
     static var codeMapRoot: PushInstruction { .named(.codeMapRoot) }
+    static var codeMapPoints: PushInstruction { .named(.codeMapPoints) }
     static var vecBoolFromCodeItems: PushInstruction { .named(.vecBoolFromCodeItems) }
     static var vecIntFromCodeItems: PushInstruction { .named(.vecIntFromCodeItems) }
     static var vecDoubleFromCodeItems: PushInstruction { .named(.vecDoubleFromCodeItems) }
