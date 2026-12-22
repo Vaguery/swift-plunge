@@ -134,6 +134,38 @@ nonisolated extension Interpreter {
         return behavior.described(filling.summary(label, .string))
     }
 
+    // MARK: - Fill
+    //
+    // `x n .vecIntFill` (2026-12-22): n copies of one value, as a collection.
+    // The route from a scalar to its collection that needs no vector to start
+    // from. Written `x n`, the value before the number, as the pads write
+    // theirs; on `.vecInt` n is the top int and x the one below it. n of 0 or
+    // less gives an empty collection, and n over the size limit is refused.
+
+    static func fillBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
+        Behavior.assembling(label, takes: V.Scalar.self, IntItem.self, gives: V.self) { x, n throws(Refusal) in
+            let count = max(0, n.value)
+            try checkSize(count, label)
+            return Built(Array(repeating: x.value, count: count),
+                         members: Array(repeating: Origin.item(x), count: count))
+        }
+        .described("Fills: `x n .\(label)` gives a \(V.pushStack.noun) of n copies of x, where n is the top int and "
+                   + "x the top \(V.Scalar.pushStack.noun)"
+                   + (V.Scalar.pushStack == .int ? " below it" : "")
+                   + "; n of 0 or less gives an empty one; refuses n over the size limit.")
+    }
+
+    static let stringFill_Behavior =
+        Behavior.assembling(.stringFill, takes: CharItem.self, IntItem.self,
+                            gives: StringItem.self) { c, n throws(Refusal) in
+            let count = max(0, n.value)
+            try checkSize(count, .stringFill)
+            return Built(String(repeating: c.value, count: count),
+                         members: Array(repeating: Origin.item(c), count: count))
+        }
+        .described("Fills: `c n .stringFill` gives a string of n copies of the char c, where n is the top int; n "
+                   + "of 0 or less gives an empty one; refuses n over the size limit.")
+
     // MARK: - Uninterleave
 
     static func uninterleaveBehavior<V: VectorItem>(_ label: PushInstruction, _ type: V.Type) -> Behavior {
@@ -166,7 +198,12 @@ nonisolated extension Interpreter {
             .vecIntUninterleave: uninterleaveBehavior(.vecIntUninterleave, VecIntItem.self),
             .vecDoubleUninterleave: uninterleaveBehavior(.vecDoubleUninterleave, VecDoubleItem.self),
             .vecStringUninterleave: uninterleaveBehavior(.vecStringUninterleave, VecStringItem.self),
-            .stringUninterleave: stringUninterleave_Behavior
+            .stringUninterleave: stringUninterleave_Behavior,
+            .vecBoolFill: fillBehavior(.vecBoolFill, VecBoolItem.self),
+            .vecIntFill: fillBehavior(.vecIntFill, VecIntItem.self),
+            .vecDoubleFill: fillBehavior(.vecDoubleFill, VecDoubleItem.self),
+            .vecStringFill: fillBehavior(.vecStringFill, VecStringItem.self),
+            .stringFill: stringFill_Behavior
         ]
         func name(_ stack: PushStack, _ filling: Filling) -> PushInstruction {
             PushInstruction(rawValue: stack.rawValue + filling.suffix)!

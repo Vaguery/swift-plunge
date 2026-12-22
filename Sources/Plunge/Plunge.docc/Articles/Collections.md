@@ -279,6 +279,9 @@ there is no pair of elements to fail on.
 
 ## Ranges, digits and conversions
 
+- `x n .vecIntFill` gives n copies of one value: `7 3` gives `[7, 7, 7]`. The
+  value is written first and the count last, so on `.vecInt` the count is the
+  top int. `c n .stringFill` does the same with a char.
 - `a b .vecIntRange` counts from a toward b, leaving b out: `2 5` gives
   `[2, 3, 4]`, and `3 0` gives `[3, 2, 1]`. `a b s .vecIntRangeBy` steps by s,
   and refuses a step of 0 or one that goes the wrong way.

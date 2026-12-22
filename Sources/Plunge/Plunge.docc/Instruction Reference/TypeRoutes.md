@@ -18,12 +18,12 @@ The number of instructions that are a direct route from the stack at the left to
 
 | from \ to | `.bool` | `.int` | `.double` | `.code` | `.char` | `.string` | `.vecBool` | `.vecInt` | `.vecDouble` | `.vecString` | `.iterator` | `.binding` | `.function` |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `.bool` | 22 | 7 | 2 | 2 | 1 | 2 | 14 | 2 | 1 | 1 | 14 | 3 | — |
-| `.int` | 14 | 68 | 6 | 33 | 6 | 25 | 21 | 40 | 18 | 20 | 15 | 13 | — |
-| `.double` | 10 | 12 | 33 | 1 | 1 | 1 | 3 | 1 | 17 | — | — | 2 | — |
+| `.bool` | 22 | 7 | 2 | 2 | 1 | 2 | 15 | 2 | 1 | 1 | 14 | 3 | — |
+| `.int` | 14 | 68 | 6 | 33 | 6 | 26 | 22 | 41 | 19 | 21 | 15 | 13 | — |
+| `.double` | 10 | 12 | 33 | 1 | 1 | 1 | 3 | 1 | 18 | — | — | 2 | — |
 | `.code` | 5 | 18 | — | 47 | — | 1 | 12 | 1 | 1 | 1 | 21 | 3 | — |
-| `.char` | 11 | 12 | 1 | 1 | 9 | 10 | 3 | 1 | — | — | — | 2 | — |
-| `.string` | 16 | 26 | 1 | 2 | 9 | 61 | 15 | 10 | 1 | 15 | 4 | 2 | — |
+| `.char` | 11 | 12 | 1 | 1 | 9 | 11 | 3 | 1 | — | — | — | 2 | — |
+| `.string` | 16 | 26 | 1 | 2 | 9 | 61 | 15 | 10 | 1 | 16 | 4 | 2 | — |
 | `.vecBool` | 20 | 14 | — | 9 | — | 3 | 56 | 13 | 4 | 5 | 3 | 2 | — |
 | `.vecInt` | 13 | 29 | 1 | 6 | — | 3 | 10 | 74 | 3 | 3 | 3 | 2 | — |
 | `.vecDouble` | 13 | 18 | 15 | 5 | — | 1 | 8 | 9 | 73 | 1 | 3 | 2 | — |
@@ -76,4 +76,4 @@ The direct routes from each collection to each of the others, by name.
 | `.string` | `.vecBool` | `.stringContainsEach`, `.stringEqChar`, `.stringEqEach`, `.stringGTChar`, `.stringGTEach`, `.stringIsDigitEach`, `.stringIsLetterEach`, `.stringIsLowerEach`, `.stringIsUpperEach`, `.stringIsWhitespaceEach`, `.stringLTChar`, `.stringLTEach`, `.vecStringEqString`, `.vecStringGTString`, `.vecStringLTString` |
 | `.string` | `.vecInt` | `.stringFrequencies`, `.stringGrade`, `.stringIndexOfAll`, `.stringIndices`, `.stringIndicesByColumn`, `.stringIndicesOf`, `.stringOccurrencesOfAll`, `.stringRank`, `.vecIntFromString`, `.vecStringIndicesOf` |
 | `.string` | `.vecDouble` | `.vecDoubleFromString` |
-| `.string` | `.vecString` | `.stringChunks`, `.stringSplitAt`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFromString`, `.vecStringPadEnd`, `.vecStringPadStart`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet`, `.vecStringSetWhere`, `.vecStringShift` |
+| `.string` | `.vecString` | `.stringChunks`, `.stringSplitAt`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFill`, `.vecStringFromString`, `.vecStringPadEnd`, `.vecStringPadStart`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet`, `.vecStringSetWhere`, `.vecStringShift` |

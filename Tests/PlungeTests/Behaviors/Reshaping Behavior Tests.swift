@@ -28,7 +28,7 @@ struct ReshapingBehaviorTests {
     }
 
     @Test func `the five collections have all four`() {
-        #expect(Interpreter.reshapingBehaviors.count == 20)
+        #expect(Interpreter.reshapingBehaviors.count == 25, "20, and the five fills (2026-12-22)")
         for prefix in ["vecBool", "vecInt", "vecDouble", "vecString", "string"] {
             for suffix in ["Shift", "PadStart", "PadEnd", "Uninterleave"] {
                 #expect(Interpreter.language[PushInstruction(rawValue: prefix + suffix)!] != nil)

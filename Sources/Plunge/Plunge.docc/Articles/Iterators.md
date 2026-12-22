@@ -67,6 +67,22 @@ type.
 sandbox, so the body sees only its own element. <doc:Functions> compares this
 way of mapping with the function instructions.
 
+Both of those run the iterator to its end. To read part of one, there are two
+more:
+
+- `n .iteratorTake` gives the next n emissions as a vector (a string for chars)
+  and **leaves the iterator on its stack, advanced past them**. It takes the
+  emissions as they are and does not run the body. If the loop ends first, it
+  gives what there was.
+- `n .iteratorDrop` skips the next n emissions.
+
+An unfolding iterator has no end, so it can only be read this way:
+
+```
+.intInc 0 .iteratorUnfolding 100 .iteratorDrop 3 .iteratorTake
+    →  .vecInt holds [100, 101, 102]
+```
+
 ## Iterators that apply a function
 
 Three kinds of iterator make their values, where the others only hand over
