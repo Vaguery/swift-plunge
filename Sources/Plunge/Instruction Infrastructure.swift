@@ -509,6 +509,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // Floored division (2026-12-22): the quotient rounded down, the remainder with the divisor's sign
     case intFloorQuot, intFloorMod, intFloorDivMod
 
+    // A string of digits as their values and back, and the length of each string (2026-12-22)
+    case vecIntFromStringDigits, stringFromVecIntDigits, vecStringLengths
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

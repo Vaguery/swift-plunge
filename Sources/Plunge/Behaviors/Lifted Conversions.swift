@@ -217,6 +217,48 @@ nonisolated extension Interpreter {
         .described("Converts every char of a string to a one-character string.")
 
 
+    // MARK: - Digits, and lengths (2026-12-22)
+    //
+    // `.vecIntFromString` gives a string's char codes, so "305" is [51, 48, 53].
+    // These two go between a string of digits and the digits' values: "305" and
+    // [3, 0, 5]. A char that is not one of 0 to 9, or an int outside 0 to 9,
+    // refuses and names its index, as the other conversions do. Only the ASCII
+    // digits count: the conversion has to go both ways.
+
+    static let vecIntFromStringDigits_Behavior =
+        Behavior.operation(.vecIntFromStringDigits, takes: StringItem.self,
+                           gives: VecIntItem.self) { s throws(Refusal) in
+            try ScalarConversion.each(s) { char throws(Refusal) in
+                guard char.isASCII, let digit = char.wholeNumberValue else {
+                    throw Refusal("'\(char)' is not a digit in .vecIntFromStringDigits", kind: .conversion)
+                }
+                return digit
+            }
+        }
+        .described("Reads a string of digits as their values: \"305\" gives [3, 0, 5]; refuses a char that is "
+                   + "not one of 0 to 9, naming the index.")
+
+    static let stringFromVecIntDigits_Behavior =
+        Behavior.operation(.stringFromVecIntDigits, takes: VecIntItem.self,
+                           gives: StringItem.self) { v throws(Refusal) in
+            String(try ScalarConversion.each(v) { digit throws(Refusal) in
+                guard (0...9).contains(digit) else {
+                    throw Refusal("\(digit) is not a digit in .stringFromVecIntDigits", kind: .conversion)
+                }
+                return Character(String(digit))
+            })
+        }
+        .described("Writes a vector of digit values as a string of digits: [3, 0, 5] gives \"305\"; refuses an "
+                   + "int outside 0 to 9, naming the index.")
+
+    static let vecStringLengths_Behavior =
+        Behavior.operation(.vecStringLengths, reads: VecStringItem.self, gives: VecIntItem.self) { v in
+            v.map(\.count)
+        }
+        .described("Pushes the length of each string, in chars, as a vector of ints, leaving the vector of "
+                   + "strings.")
+
+
     // MARK: - The family
 
     static let liftedConversionBehaviors: [PushInstruction: Behavior] = [
@@ -232,6 +274,9 @@ nonisolated extension Interpreter {
         .vecStringFromVecBool: vecStringFromVecBool_Behavior,
         .vecStringFromVecInt: vecStringFromVecInt_Behavior,
         .vecStringFromVecDouble: vecStringFromVecDouble_Behavior,
-        .vecStringFromString: vecStringFromString_Behavior
+        .vecStringFromString: vecStringFromString_Behavior,
+        .vecIntFromStringDigits: vecIntFromStringDigits_Behavior,
+        .stringFromVecIntDigits: stringFromVecIntDigits_Behavior,
+        .vecStringLengths: vecStringLengths_Behavior
     ]
 }
