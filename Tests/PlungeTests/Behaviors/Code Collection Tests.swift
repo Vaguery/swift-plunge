@@ -24,8 +24,8 @@ struct CodeCollectionTests {
     static let mixed = CodeItem([IntItem(1), StringItem("a"), IntItem(2), CharItem("c"), DoubleItem(2.5),
                                  BoolItem(true), CodeItem([IntItem(9)]), IntItem(3)])
 
-    @Test func `all thirteen are in the language`() {
-        #expect(Interpreter.codeCollectionBehaviors.count == 13)
+    @Test func `all fourteen are in the language`() {
+        #expect(Interpreter.codeCollectionBehaviors.count == 14)
         for name in Interpreter.codeCollectionBehaviors.keys { #expect(Interpreter.language[name] != nil) }
     }
 

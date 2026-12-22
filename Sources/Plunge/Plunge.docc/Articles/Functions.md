@@ -135,6 +135,7 @@ each over the four vector types and strings. What fits depends on the job:
 | every pair | `Outer` | two holes of the element's type; a value a collection can hold |
 | key | `SortBy`, `MinBy`, `MaxBy` | a hole of the element's type; a bool, int, double, string or char |
 | map over a code block | `.codeMapRoot` | a hole and a value, of any types (<doc:Collections>) |
+| map over every depth of a code block | `.codeMapPoints` | as `.codeMapRoot`; deepest first (<doc:Collections>) |
 
 - **Zip** applies the function to matching elements of two collections of the
   same length: `a b f .vecIntZip` puts a[i] and b[i] in its first two holes. As
