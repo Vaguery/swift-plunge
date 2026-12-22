@@ -328,6 +328,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: codeCollectionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: codeRootFormBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: geometryBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: bindingTableBehaviors, intoLanguage: &starter)
         return starter
     }()
 

@@ -14,6 +14,7 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 | `.vecDoubleAdjacentDifferences` | Differences between neighbors: element i is v[i + 1] − v[i], so the result is one shorter than v; fewer than two elements give an empty vector; refuses a difference that is not finite. | `vecDouble` | `vecDouble`; may refuse |
 | `.vecDoubleAllEqual` | Tells whether every element of a vector of doubles equals the first, leaving the vector of doubles; true for an empty one and for one element. | `vecDouble` (read) | `bool` |
 | `.vecDoubleAllWhere` | Tells whether every element of a vector of doubles (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of doubles; refuses when none fits, filler runs short or steps run out. | `vecDouble` (read), the topmost fitting `function` | `bool`; may refuse |
+| `.vecDoubleBindEach` | Binds each element under a key: `v keys .vecDoubleBindEach` binds v[i] under keys[i], in order, so the last is on top of `.binding`, where v is the top vector of doubles and keys the first vector of ints, from the top of `.vecInt` down, as long as v (a miss if there is none); takes v and leaves keys; a key that occurs twice keeps both values, the later one newest. | `vecDouble`, the topmost fitting `vecInt` (read) | `binding`, any number |
 | `.vecDoubleButLast` | Drops the last element; an empty vector stays empty. | `vecDouble` | `vecDouble` |
 | `.vecDoubleCeil` | Rounds up every element of a vector of doubles; refuses a non-finite element, naming the index. | `vecDouble` | `vecDouble`; may refuse |
 | `.vecDoubleChoose` | Chooses between two vectors of doubles by a bool: `x y b .vecDoubleChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecDouble`, `vecDouble` | `vecDouble` |
@@ -167,6 +168,8 @@ The `.vecDouble` stack holds vectors of doubles. It shares its instruction famil
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecDoubleFromBindings` | Looks up several keys: `keys .vecDoubleFromBindings` gives the newest double bound under each key, in keys' order, as a vector of doubles, leaving keys; refuses when a key holds none, naming the key. | `vecInt` (read) | `vecDouble`; may refuse |
+| `.vecDoubleFromKey` | Gives everything bound under one key: `k .vecDoubleFromKey` gives every double bound under k, the oldest first, as a vector of doubles, leaving k; values of another type are skipped, and a key with none gives an empty one. | `int` (read) | `vecDouble` |
 | `.vecDoubleLookupContaining` | Reads the top vector of doubles as a probe and copies the topmost one below that contains it as a run, pushing its depth + 1 onto `.int`; refuses on a miss. | `vecDouble` (read) | `vecDouble`, `int`; may refuse |
 | `.vecDoubleLookupContainingFrom` | Reads the top vector of doubles as a probe and copies the topmost one below that contains it as a run, searching from depth i (at least 1), pushing its depth + 1 onto `.int`; refuses on a miss. | `int`, `vecDouble` (read) | `vecDouble`, `int`; may refuse |
 | `.vecDoubleLookupEqual` | Reads the top vector of doubles as a probe and copies the topmost one below that equals it, pushing its depth + 1 onto `.int`; refuses on a miss. | `vecDouble` (read) | `vecDouble`, `int`; may refuse |

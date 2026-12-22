@@ -243,11 +243,15 @@ struct BehaviorIODeclarationTests {
             // intFloorQuot and intFloorMod, one result each; intFloorDivMod, two on one stack.
             // vecIntFromStringDigits, stringFromVecIntDigits and vecStringLengths, one result each.
             // codeMapPoints (2026-12-22): one result.
-            "one result": 901, "fixed results": 99, "alternatives": 54,
+            // The binding tables (2026-12-22): the 5 xFromBindings, the 5 xFromKey, bindingKeys and
+            // vecIntFromKeyDepths, one result each; bindingMemo, a value or a value and its pair.
+            "one result": 913, "fixed results": 99, "alternatives": 55,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
-            "constant": 80, "input": 10, "delivery": 7, "several": 1, "nothing": 13,
-            "positions": 171, "continuation": 66, "printed": 13
+            // 2026-12-22: the 5 xBindEach push a pair for each element (several);
+            // bindingDerefOr and bindingMoveKey are continuations.
+            "constant": 80, "input": 10, "delivery": 7, "several": 6, "nothing": 13,
+            "positions": 171, "continuation": 68, "printed": 13
         ])
     }
 

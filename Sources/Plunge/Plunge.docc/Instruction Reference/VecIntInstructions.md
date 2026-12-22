@@ -14,6 +14,7 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 | `.vecIntAdjacentDifferences` | Differences between neighbors: element i is v[i + 1] − v[i], so the result is one shorter than v; fewer than two elements give an empty vector; refuses on overflow. | `vecInt` | `vecInt`; may refuse |
 | `.vecIntAllEqual` | Tells whether every element of a vector of ints equals the first, leaving the vector of ints; true for an empty one and for one element. | `vecInt` (read) | `bool` |
 | `.vecIntAllWhere` | Tells whether every element of a vector of ints (true for none) is one for which the topmost bool-valued function on `.function` that fits gives true, leaving the vector of ints; refuses when none fits, filler runs short or steps run out. | `vecInt` (read), the topmost fitting `function` | `bool`; may refuse |
+| `.vecIntBindEach` | Binds each element under a key: `v keys .vecIntBindEach` binds v[i] under keys[i], in order, so the last is on top of `.binding`, where keys is the top vector of ints and v the first one below it of the same length (a miss if there is none); takes v and leaves keys; a key that occurs twice keeps both values, the later one newest. | `vecInt` (read), the topmost fitting `vecInt` | `binding`, any number |
 | `.vecIntButLast` | Drops the last element; an empty vector stays empty. | `vecInt` | `vecInt` |
 | `.vecIntChoose` | Chooses between two vectors of ints by a bool: `x y b .vecIntChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `vecInt`, `vecInt` | `vecInt` |
 | `.vecIntChunks` | Chunks: `v n .vecIntChunks` gives a code block of the vectors of n consecutive elements, the last possibly shorter (n below 1 counts as 1). | `vecInt`, `int` | `code`; may refuse |
@@ -162,6 +163,9 @@ The `.vecInt` stack holds vectors of ints. It shares its instruction families wi
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.vecIntFromBindings` | Looks up several keys: `keys .vecIntFromBindings` gives the newest int bound under each key, in keys' order, as a vector of ints, leaving keys; refuses when a key holds none, naming the key. | `vecInt` (read) | `vecInt`; may refuse |
+| `.vecIntFromKey` | Gives everything bound under one key: `k .vecIntFromKey` gives every int bound under k, the oldest first, as a vector of ints, leaving k; values of another type are skipped, and a key with none gives an empty one. | `int` (read) | `vecInt` |
+| `.vecIntFromKeyDepths` | Counts the bindings of several keys: `keys .vecIntFromKeyDepths` gives how many bindings each key has, the shadowed ones included and 0 for an unbound key, as a vector of ints, leaving keys. | `vecInt` (read) | `vecInt` |
 | `.vecIntLookupContaining` | Reads the top vector of ints as a probe and copies the topmost one below that contains it as a run, pushing its depth + 1 onto `.int`; refuses on a miss. | `vecInt` (read) | `vecInt`, `int`; may refuse |
 | `.vecIntLookupContainingFrom` | Reads the top vector of ints as a probe and copies the topmost one below that contains it as a run, searching from depth i (at least 1), pushing its depth + 1 onto `.int`; refuses on a miss. | `int`, `vecInt` (read) | `vecInt`, `int`; may refuse |
 | `.vecIntLookupEqual` | Reads the top vector of ints as a probe and copies the topmost one below that equals it, pushing its depth + 1 onto `.int`; refuses on a miss. | `vecInt` (read) | `vecInt`, `int`; may refuse |

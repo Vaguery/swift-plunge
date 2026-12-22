@@ -135,6 +135,65 @@ the next, and these find the bound keys near wherever it lands.
 
 `.bindingFreshKey` pushes a fresh key without binding anything.
 
+## Tables
+
+Because keys are ints and a key keeps its older bindings, `.binding` can hold a
+table, and a vector of keys reads or writes many entries at once. The keys from
+0 up are free for this: fresh keys are negative, and nothing else is bound
+there.
+
+**Writing a table.** `v keys .vecIntBindEach` binds v[i] under keys[i]. There is
+one for each vector, and `.stringBindEach` binds a string's chars. It takes the
+collection and leaves the keys:
+
+```
+"DCBA" [60, 70, 80, 90] .stringBindEach     →  60 holds 'D', 70 'C', 80 'B', 90 'A'
+85 .bindingFloorKey .bindingDeref           →  .char holds 'B'
+```
+
+The second line is a step function: the greatest key at or below 85 is 80.
+
+**Reading several entries.** `keys .stringFromBindings` gives the newest value
+under each key, as a collection, and leaves the keys. With each char's code as
+its key, a substitution is a table and one lookup:
+
+```
+"xyz" [97, 98, 99] .stringBindEach          →  'a' (97) holds 'x', 'b' 'y', 'c' 'z'
+[99, 97, 98, 97] .stringFromBindings        →  .string holds "zxyx"
+```
+
+A key that holds no value of the type asked for is a miss, and the whole lookup
+refuses and names the key.
+
+**Grouping.** A key that is bound twice keeps both values, so binding each
+element under a computed key sorts the elements into groups. `k .vecIntFromKey`
+gives everything under k, oldest first. Numbers grouped by their last digit:
+
+```
+[12, 25, 32, 45, 52] [2, 5, 2, 5, 2] .vecIntBindEach
+2 .vecIntFromKey                            →  .vecInt holds [12, 32, 52]
+.bindingKeys                                →  .vecInt holds [2, 5]
+[0, 2, 5] .vecIntFromKeyDepths              →  .vecInt holds [0, 3, 2]
+```
+
+`.bindingKeys` gives the distinct keys bound, ascending.
+`keys .vecIntFromKeyDepths` counts the bindings of each key, with a 0 for a key
+that has none: a tally. `FromKey` skips values of another type, and gives an
+empty collection for a key with none.
+
+**One entry at a time.**
+
+- `k ( default ) .bindingDerefOr` runs what k holds, as `.bindingDeref` does,
+  and runs the default code block where `.bindingDeref` would refuse.
+- `a b .bindingMoveKey` gives key a's newest binding the key b and puts it on
+  top of `.binding`, where it shadows any older binding of b. The older
+  bindings of a stay under a. It refuses when a is unbound.
+- `k f .bindingMemo` pushes the value bound to k. When k is unbound, it applies
+  a function of an int to k, pushes the result and binds it under k, so the
+  next lookup of k finds it. The function is taken either way. It runs in its
+  own sandbox, as every function does (<doc:Functions>), and cannot see
+  `.binding` from there: a function cannot look up its own earlier results.
+
 ## Bindings as data
 
 `.bindingQuote` turns a binding into the code block `( k value )`, and

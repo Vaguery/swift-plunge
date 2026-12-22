@@ -1005,6 +1005,26 @@ public nonisolated extension PushInstruction {
     static var vecIntFromStringDigits: PushInstruction { .named(.vecIntFromStringDigits) }
     static var stringFromVecIntDigits: PushInstruction { .named(.stringFromVecIntDigits) }
     static var vecStringLengths: PushInstruction { .named(.vecStringLengths) }
+    static var vecBoolBindEach: PushInstruction { .named(.vecBoolBindEach) }
+    static var vecIntBindEach: PushInstruction { .named(.vecIntBindEach) }
+    static var vecDoubleBindEach: PushInstruction { .named(.vecDoubleBindEach) }
+    static var vecStringBindEach: PushInstruction { .named(.vecStringBindEach) }
+    static var stringBindEach: PushInstruction { .named(.stringBindEach) }
+    static var vecBoolFromBindings: PushInstruction { .named(.vecBoolFromBindings) }
+    static var vecIntFromBindings: PushInstruction { .named(.vecIntFromBindings) }
+    static var vecDoubleFromBindings: PushInstruction { .named(.vecDoubleFromBindings) }
+    static var vecStringFromBindings: PushInstruction { .named(.vecStringFromBindings) }
+    static var stringFromBindings: PushInstruction { .named(.stringFromBindings) }
+    static var vecBoolFromKey: PushInstruction { .named(.vecBoolFromKey) }
+    static var vecIntFromKey: PushInstruction { .named(.vecIntFromKey) }
+    static var vecDoubleFromKey: PushInstruction { .named(.vecDoubleFromKey) }
+    static var vecStringFromKey: PushInstruction { .named(.vecStringFromKey) }
+    static var stringFromKey: PushInstruction { .named(.stringFromKey) }
+    static var bindingKeys: PushInstruction { .named(.bindingKeys) }
+    static var vecIntFromKeyDepths: PushInstruction { .named(.vecIntFromKeyDepths) }
+    static var bindingDerefOr: PushInstruction { .named(.bindingDerefOr) }
+    static var bindingMoveKey: PushInstruction { .named(.bindingMoveKey) }
+    static var bindingMemo: PushInstruction { .named(.bindingMemo) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

@@ -13,6 +13,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringAppendComma` | Appends a comma to the end of a string. | `string` | `string` |
 | `.stringAppendNewline` | Appends a newline to the end of a string. | `string` | `string` |
 | `.stringAppendSpace` | Appends a space to the end of a string. | `string` | `string` |
+| `.stringBindEach` | Binds each element under a key: `v keys .stringBindEach` binds v[i] under keys[i], in order, so the last is on top of `.binding`, where v is the top string and keys the first vector of ints, from the top of `.vecInt` down, as long as v (a miss if there is none); takes v and leaves keys; a key that occurs twice keeps both values, the later one newest. | `string`, the topmost fitting `vecInt` (read) | `binding`, any number |
 | `.stringButLast` | Removes a string's last character; the empty string stays empty. | `string` | `string` |
 | `.stringChoose` | Chooses between two strings by a bool: `x y b .stringChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `string`, `string` | `string` |
 | `.stringChunks` | Chunks: `s n .stringChunks` gives the substrings of n consecutive chars, the last possibly shorter (n below 1 counts as 1). | `string`, `int` | `vecString`; may refuse |
@@ -152,6 +153,8 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
+| `.stringFromBindings` | Looks up several keys: `keys .stringFromBindings` gives the newest char bound under each key, in keys' order, as a string, leaving keys; refuses when a key holds none, naming the key. | `vecInt` (read) | `string`; may refuse |
+| `.stringFromKey` | Gives everything bound under one key: `k .stringFromKey` gives every char bound under k, the oldest first, as a string, leaving k; values of another type are skipped, and a key with none gives an empty one. | `int` (read) | `string` |
 | `.stringLookupContaining` | Reads the top string as a probe and copies the topmost one below that contains it, pushing its depth + 1 onto `.int`; refuses on a miss. | `string` (read) | `string`, `int`; may refuse |
 | `.stringLookupContainingFrom` | Reads the top string as a probe and copies the topmost one below that contains it, searching from depth i (at least 1), pushing its depth + 1 onto `.int`; refuses on a miss. | `int`, `string` (read) | `string`, `int`; may refuse |
 | `.stringLookupEqual` | Reads the top string as a probe and copies the topmost one below that equals it, pushing its depth + 1 onto `.int`; refuses on a miss. | `string` (read) | `string`, `int`; may refuse |
