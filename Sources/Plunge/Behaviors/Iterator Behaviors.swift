@@ -581,6 +581,80 @@ nonisolated extension Interpreter {
             "Moves the cursor: `n .iteratorSetCounter` makes n the passes taken; a cursor below 0 or past the end "
             + "ends the loop, returning its body to `.code`.")
 
+    /// `n .iteratorDrop` (2026-12-22): skips the next n emissions, the cursor moved
+    /// on by n. `.iteratorSetCounter` says where the cursor goes; this says how
+    /// far. n of 0 or less skips none. Skipping past the end ends the loop, as
+    /// every setter that leaves nothing to emit does.
+    static let iteratorDrop_Behavior =
+        iteratorSetter_Behavior(.iteratorDrop, takes: .int) { iterator, n in
+            let skipped = max(0, n.exactly(IntItem.self)?.value ?? 0)
+            let (moved, overflowed) = iterator.value.addingReportingOverflow(skipped)
+            iterator.value = overflowed ? Int.max : moved
+            return nil
+        }
+        .described(
+            "Skips emissions: `n .iteratorDrop` moves the cursor on by n passes (n of 0 or less skips none); past "
+            + "the end it ends the loop, returning its body to `.code`.")
+
+    /// `n .iteratorTake` (2026-12-22): the next n emissions as a vector, and the
+    /// iterator left advanced past them. `.vecFromIterator` drains the whole
+    /// loop; this takes a prefix, so a long or endless loop can be read a piece
+    /// at a time. The emissions are taken as they are: a body is not run, and
+    /// stays with the iterator. They must be of one type a vector holds (chars
+    /// make a string), as for `.vecFromIterator`. Taking the last emission ends
+    /// the loop, and its body returns to `.code`. A refusal hands the iterator
+    /// back: n below 1, more than the size limit, nothing emitted, or mixed types.
+    static let iteratorTake_Behavior =
+        Behavior.applying(
+            .iteratorTake,
+            takes: [.int, .iterator],
+            tags: [.fallible],
+            produces: .alternatives([PushStack.vecBool, .vecDouble, .vecInt, .vecString, .string]
+                .flatMap { [[$0], [$0, .iterator], [$0, .code]] }),
+            body: { a, context in
+                let recording = context.recording
+                guard let count = a[0].exactly(IntItem.self), let iterator = a[1].exactly(IteratorItem.self)
+                else { return [] }
+                func refuse(_ why: String, _ kind: ErrorKind) -> [Router] {
+                    [Router(.iterator, iterator),
+                     Router(.error, ErrorItem("iteratorTake: \(why)", kind: kind, source: .iteratorTake)
+                        .observed(by: .iteratorTake, recording))]
+                }
+                guard count.value >= 1 else {
+                    return refuse("nothing to take with n = \(count.value)", .emptyCollection)
+                }
+                guard count.value <= IteratorItem.collectionLimit else {
+                    return refuse("\(count.value) items is over the limit of \(IteratorItem.collectionLimit)",
+                                  .sizeRefusal)
+                }
+                let taken = iterator.taking(count.value, recording: recording, context: context)
+                guard !taken.items.isEmpty else {
+                    return refuse("\(iterator.pretty()) emitted nothing", .emptyCollection)
+                }
+                // What the instruction leaves beside the vector, which a crux clears away.
+                var rest: [Router] = []
+                var cleanup: [any Item] = []
+                if var advanced = taken.rest, !advanced.isSpent {
+                    advanced.call = recording(advanced.reconstruction())
+                    rest = [Router(.iterator, advanced)]
+                    cleanup = [IntItem(1), InstructionItem(PushStack.iterator.popItemsInstruction)]
+                } else {
+                    rest = iteratorFarewell(iterator)
+                    if iterator.body != nil {
+                        cleanup = [IntItem(1), InstructionItem(PushStack.code.popItemsInstruction)]
+                    }
+                }
+                let call = recording([count, iterator, InstructionItem(.iteratorTake)] + cleanup)
+                guard let made = collected(taken.items, call: call), let resting = PushStack.defaultStack(for: made)
+                else { return refuse("the emissions are not all one collectable type", .mixedTypes) }
+                return [Router(resting, made)] + rest
+            })
+        .described(
+            "Takes the next emissions: `n .iteratorTake` gives the next n items the iterator emits as a vector "
+            + "(chars as a string), fewer if it ends first, and leaves the iterator advanced past them; a body is "
+            + "not run; taking the last emission ends the loop, returning its body to `.code`; refuses, handing "
+            + "the iterator back, when n is below 1 or over the size limit, or the emissions are of mixed types.")
+
     /// How deep in `.exec` the loop hides its next copy — the field
     /// `.iteratorPlayDelayed` sets once. This is the "separate instruction" that
     /// lets an algorithm re-aim it mid-loop without paying an argument per pass.
@@ -1135,6 +1209,8 @@ nonisolated extension Interpreter {
         .iteratorSetStart: iteratorSetStart_Behavior,
         .iteratorSetEnd: iteratorSetEnd_Behavior,
         .iteratorSetCounter: iteratorSetCounter_Behavior,
+        .iteratorDrop: iteratorDrop_Behavior,
+        .iteratorTake: iteratorTake_Behavior,
         .iteratorSetDepth: iteratorSetDepth_Behavior,
         .iteratorSetLaps: iteratorSetLaps_Behavior,
         .iteratorPeekEnd: iteratorPeekEnd_Behavior,

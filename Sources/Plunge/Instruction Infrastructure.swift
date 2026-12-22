@@ -502,6 +502,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // Geometry on a vector of doubles (2026-12-22)
     case vecDoubleNorm, vecDoubleDistance, vecDoubleCross, vecDoublePerp
 
+    // A collection of n copies of one value, and the next n emissions of an iterator taken or
+    // skipped (2026-12-22)
+    case vecBoolFill, vecIntFill, vecDoubleFill, vecStringFill, stringFill, iteratorTake, iteratorDrop
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset
