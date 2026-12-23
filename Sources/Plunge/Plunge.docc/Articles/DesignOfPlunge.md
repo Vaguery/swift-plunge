@@ -182,6 +182,11 @@ records nothing, so a value made in a branch looks as if no branch had been
 there. A choice between values is an ordinary operation: its result records
 both alternatives and what chose between them. See <doc:Provenance>.
 
+What a conditional chose is not lost, though. A run can keep a log of its
+decisions, apart from any item's history: each Boolean that picked a branch,
+and each int that picked an item by its depth, a binding by its key or an input
+by its slot. See <doc:ObservingARun>.
+
 ## An index is clamped; only emptiness refuses
 
 An evolved program computes indices to collections using arithmetic that was
@@ -242,6 +247,19 @@ basic types. Thus, in Plunge a program can pause a loop and change where it will
 stop, shadow a variable and restore it, or compose two functions, without the
 language needing additional syntax (outside of new imperative instructions) for
 any of that. See <doc:Iterators>, <doc:Variables> and <doc:Functions>.
+
+## Variable keys are ints, and they are the program's own
+
+A variable's key is an int, so a program can compute one: a score, the code of
+a char, a position. Bound that way, the `.binding` stack holds a table, and one
+instruction reads or writes many entries at once from a vector of keys.
+
+For that to work, the small keys have to be free. So the interpreter binds
+nothing of its own on `.binding`. A run starts with the stack empty, the keys
+the interpreter hands out are negative, and an input is read by its own
+instruction and not by a key. Earlier versions bound each input under its slot
+number and counted fresh keys up from 10, and both got in the way of any table
+keyed by small ints. See <doc:Variables>.
 
 ## Names explain how an instruction works
 

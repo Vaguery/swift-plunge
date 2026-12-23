@@ -33,9 +33,9 @@ loads the training case's inputs (less any the configuration's declared input
 slots refuse), the individual's constants and its program, runs it, and reads
 the recorders.
 
-`Interpreter.load` resets the stacks and counters, binds inputs and constants,
-binds each input on `.binding` under its slot number, and puts the program on
-`.exec`. `Interpreter.run` then calls `step()` until `.exec` is empty or the
+`Interpreter.load` resets the stacks and counters, binds inputs and constants
+to their instructions, and puts the program on `.exec`. Every other stack starts
+empty, `.binding` included. `Interpreter.run` then calls `step()` until `.exec` is empty or the
 step limit is reached. A step takes the top of `.exec` and:
 
 - pushes a `CodeItem` onto `.code` (code is data until an instruction runs it);

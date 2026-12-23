@@ -190,7 +190,9 @@ empty collection for a key with none.
   bindings of a stay under a. It refuses when a is unbound.
 - `k f .bindingMemo` pushes the value bound to k. When k is unbound, it applies
   a function of an int to k, pushes the result and binds it under k, so the
-  next lookup of k finds it. The function is taken either way. It runs in its
+  next lookup of k finds it. The function is the topmost one whose first hole
+  is an int and whose result is a value, not itself a binding, and it is taken
+  either way. It runs in its
   own sandbox, as every function does (<doc:Functions>), and cannot see
   `.binding` from there: a function cannot look up its own earlier results.
 

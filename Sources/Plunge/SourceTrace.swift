@@ -111,8 +111,8 @@ public nonisolated struct SourceTrace {
                          program: program)
 
         var ledger = Ledger()
-        // Histories made while loading (the input pairs on `.binding`) belong to no
-        // step: `loadStep`.
+        // Anything on a stack once loading is done belongs to no step:
+        // `loadStep`.
         for stack in PushStack.allCases {
             ledger.note(Array(interpreter.stacks[stack] ?? []), at: Self.loadStep)
         }

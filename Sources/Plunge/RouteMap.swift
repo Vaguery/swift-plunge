@@ -18,7 +18,7 @@
 /// ```swift
 /// let map = Runner().routeMap
 /// map.directRoutes(from: .int, to: .code)      // [.intQuote, …]
-/// map.distance(from: .vecBool, to: .string)    // 2: no instruction goes there directly
+/// map.distance(from: .vecBool, to: .char)      // 2: no instruction goes there directly
 /// ```
 ///
 /// **A route is a step, not a guarantee.** An instruction counts as a route from

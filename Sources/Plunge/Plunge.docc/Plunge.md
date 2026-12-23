@@ -43,6 +43,8 @@ anything about genetic programming or stack languages.
   strangest: which argument is which, and what an instruction does when it
   can't run. Then read the articles under *The language* below.
   <doc:Vocabulary> defines the terms they use.
+- To see what the language can do in a few tokens, read <doc:ShortPrograms>:
+  eight small problems, each with a short program that solves it.
 - To connect a search to the library, read <doc:WritingPrograms>,
   <doc:InputsAndConstants>, <doc:EvaluatingPrograms> and <doc:ObservingARun>.
 - To understand what a run can and can't do, read <doc:HowTheInterpreterRuns>,
@@ -54,6 +56,7 @@ anything about genetic programming or stack languages.
 
 - <doc:GettingStarted>
 - <doc:ThePushLanguage>
+- <doc:ShortPrograms>
 - <doc:HowTheInterpreterRuns>
 - <doc:DesignOfPlunge>
 - <doc:Vocabulary>
@@ -111,6 +114,8 @@ anything about genetic programming or stack languages.
 ### Writing programs
 
 - ``PushProgram``
+- ``program(_:)-(()->[Item])``
+- ``program(_:)-([Any])``
 - ``pushItem(_:)``
 - ``bindings(_:)``
 - ``merged(_:)``
@@ -142,6 +147,8 @@ anything about genetic programming or stack languages.
 - ``InstructionName``
 - ``PushStack``
 - ``InstructionSignature``
+- ``InstructionLift``
+- ``RouteMap``
 - ``Produces``
 - ``BehaviorClass``
 - ``InstructionRole``
@@ -158,6 +165,21 @@ anything about genetic programming or stack languages.
 - ``ProvenanceRecording``
 - ``CallMeasure``
 - ``CruxCompression``
+- ``HistoryNode``
+- ``SourceTrace``
+
+### Forms of a crux
+
+- ``DistilledCrux``
+- ``DerivedConstant``
+- ``CruxDependence``
+- ``AbstractCrux``
+- ``TunableCrux``
+- ``TuningSite``
+- ``TunerOverlay``
+- ``ProgramForm``
+- ``LoopMinimization``
+- ``CruxCase``
 
 ### Saving and sending items
 
