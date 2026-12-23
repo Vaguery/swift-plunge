@@ -14,8 +14,7 @@
 /// assigned, the way `callWeight` and `callDepth` are. A literal depends on
 /// nothing.
 ///
-/// - **`input`:** the history reads an input (`.input0`), directly or through
-///   the input pairs bound on `.binding`.
+/// - **`input`:** the history reads an input (`.input0`).
 /// - **`constant`:** it reads a constant slot (`.constant3`).
 /// - **`context`:** it holds an observed stand-in (provenance law 4b: a stack
 ///   depth, a step count, an error count, a refusal), or it runs a code block or

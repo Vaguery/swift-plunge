@@ -106,6 +106,10 @@ for a selection, naming the option to take, and for a count, the number of
 passes to make; the int keeps its history.
 Conditionals and selections share one count of places.
 
+The log keeps at most ``InterpreterSettings/maxLoggedDecisions`` decisions,
+10,000 by default, and is cut off there. Decisions past the limit are still
+counted as places, so one can still be flipped or forced.
+
 The **policy** (``RecordingPolicy``) says how much to keep:
 
 - `.everyStep`, the default, keeps one reading after each step: the whole

@@ -405,8 +405,7 @@ world through two kinds of instruction:
 In Swift these are written `.input(0)` and `.constant(3)`; `.input0` and
 `.constant3` are how they print.
 
-Inputs are also bound on the `.binding` stack at the start of every run, each
-under its slot number, so a program can reach them by key as well as by name.
+A program can also compute which input to read: `k .inputNth` reads input k.
 See <doc:InputsAndConstants>.
 
 ## Differences from other Push interpreters

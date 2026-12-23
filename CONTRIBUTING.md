@@ -19,7 +19,7 @@ swift build
 swift test
 ```
 
-The suite has about 1,800 tests and takes a minute or two. Most of the time is
+The suite has about 2,000 tests and takes a minute or two. Most of the time is
 in `Tests/PlungeTests/Acceptance Tests (Slow)/`: fuzzers that run random
 programs and replay every result's history, and stress runs. While working on one
 area, run its suites with `swift test --filter`, and run the whole suite before

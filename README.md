@@ -37,6 +37,8 @@ somewhat, and to permit some useful new features.
   positions are ordinary values, so much that would be a loop is one instruction.
 - **Functions for free.** An instruction short of arguments becomes a function,
   which map, filter, fold and the other function instructions can apply later.
+- **Variables that work as tables.** A variable's key is an int the program can
+  compute, and one instruction reads or writes a whole vector of keys.
 - **Bounded.** Steps, stack depths, collection sizes, code size and total memory
   are all limited, so every run ends.
 - **Results explain themselves.** With provenance recording on, every item carries
@@ -91,6 +93,7 @@ The documentation is a DocC catalog in `Sources/Plunge/Plunge.docc/`:
 - getting started, and a vocabulary of the terms the rest uses;
 - an introduction to the language, how the interpreter runs, and why Plunge
   differs from other Push interpreters where it does;
+- eight small problems, each solved by a program of a few tokens;
 - how to use the library from a search: writing programs, inputs and
   constants, evaluating, observing a run, errors, and limits;
 - articles on the language's features;

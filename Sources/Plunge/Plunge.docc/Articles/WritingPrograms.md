@@ -118,6 +118,49 @@ runner.instructions(touching: .binding)
 All of these are derived from the instructions' own definitions when the
 library loads, so they can't fall out of step with what the interpreter does.
 
+### Which instructions do the same work
+
+The language is redundant on purpose (<doc:DesignOfPlunge>): what one
+instruction does to a whole collection, a map of a scalar instruction does too.
+The library keeps a table of those pairs, each an ``InstructionLift``, so a
+search can rewrite one into the other and trust the result:
+
+```swift
+runner.lifts(of: .intAdd).map(\.lifted)                // [.vecIntAddInt, .vecIntAdd]
+runner.lift(giving: .vecStringFromVecInt)?.scalar      // .stringFromInt
+```
+
+A lift's ``InstructionLift/kind`` says how the scalar is taken across the
+collection:
+
+| Kind | The lifted instruction applies the scalar to | Example |
+|---|---|---|
+| `each` | every element | `.stringFromInt` as `.vecStringFromVecInt` |
+| `withScalar` | every element and one value | `.intAdd` as `.vecIntAddInt` |
+| `pairwise` | the matching elements of two collections | `.intAdd` as `.vecIntAdd` |
+| `withCollection` | one collection and every element of a second | `.vecIntIndexOf` as `.vecIntIndexOfAll` |
+
+A lifted instruction gives, for each element, what its scalar gives, and
+refuses where the scalar would. The library's tests run every pair in the table
+against each other to hold it to that. ``Runner/lifts`` is the whole table.
+
+### How a value gets from one type to another
+
+``Runner/routeMap`` is a ``RouteMap``: for every pair of stacks, the
+instructions that take an item from the first and put a value on the second.
+
+```swift
+let map = runner.routeMap
+map.directRoutes(from: .int, to: .code)     // .intQuote, .vecIntChunks and others
+map.distance(from: .vecBool, to: .char)     // 2: no single instruction goes there
+map.gaps                                    // every pair with no direct route
+```
+
+A route is one step that a value *can* take, not a promise that the
+instruction's other arguments will be there. ``RouteMap/Route/usesFunction``
+marks a route whose result depends on the function it is handed, such as a map.
+The <doc:TypeRoutes> page shows the same map as a table.
+
 ## Programs without literals
 
 A program doesn't have to contain any literals. One made only of instructions
