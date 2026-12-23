@@ -98,7 +98,7 @@ nonisolated extension Interpreter {
         (.stringFromBool, .vecStringFromVecBool), (.stringFromInt, .vecStringFromVecInt),
         (.stringFromDouble, .vecStringFromVecDouble), (.stringFromChar, .vecStringFromString),
         // the tests of one char
-        (.charIsDigit, .stringIsDigitEach), (.charIsLetter, .stringIsLetterEach),
+        (.charIsDigit, .stringIsDigitEach), (.charIsVowel, .stringIsVowelEach), (.charIsLetter, .stringIsLetterEach),
         (.charIsWhitespace, .stringIsWhitespaceEach), (.charIsUpper, .stringIsUpperEach),
         (.charIsLower, .stringIsLowerEach),
         // logic

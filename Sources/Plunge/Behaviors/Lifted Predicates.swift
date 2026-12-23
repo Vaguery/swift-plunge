@@ -33,6 +33,9 @@ nonisolated enum CharClass {
     static let isUpper: @Sendable (Character) -> Bool = { $0.isUppercase }
     /// Lowercase. A char with no case is not.
     static let isLower: @Sendable (Character) -> Bool = { $0.isLowercase }
+    /// One of a, e, i, o and u, in either case. No other char is, an accented
+    /// vowel included.
+    static let isVowel: @Sendable (Character) -> Bool = { "aeiouAEIOU".contains($0) }
 }
 
 
@@ -46,6 +49,9 @@ nonisolated extension Interpreter {
         Behavior.operation(label, reads: StringItem.self, gives: VecBoolItem.self) { s in s.map(belongs) }
         .described("Pushes whether each char of a string \(asks), as a vector of bools, leaving the string.")
     }
+
+    static let stringIsVowelEach_Behavior =
+        charClassMask(.stringIsVowelEach, "is one of a, e, i, o and u, in either case", CharClass.isVowel)
 
     static let stringIsDigitEach_Behavior =
         charClassMask(.stringIsDigitEach, "stands for a whole number, in any script", CharClass.isDigit)
@@ -64,6 +70,7 @@ nonisolated extension Interpreter {
 
     static let liftedPredicateBehaviors: [PushInstruction: Behavior] = [
         .stringIsDigitEach: stringIsDigitEach_Behavior,
+        .stringIsVowelEach: stringIsVowelEach_Behavior,
         .stringIsLetterEach: stringIsLetterEach_Behavior,
         .stringIsWhitespaceEach: stringIsWhitespaceEach_Behavior,
         .stringIsUpperEach: stringIsUpperEach_Behavior,

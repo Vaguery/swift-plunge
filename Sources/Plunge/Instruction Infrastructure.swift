@@ -531,6 +531,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case vecIntLTEEach, vecIntGTEEach, vecDoubleLTEEach, vecDoubleGTEEach, vecStringLTEEach, vecStringGTEEach,
          stringLTEEach, stringGTEEach
 
+    // Trivializers, digits in a base, and a key's whole flush (2026-12-23)
+    case intGCD, intIsEven, charIsVowel, stringIsVowelEach, vecIntFromIntBase, intFromVecIntBase, vecIntConvolve,
+         vecIntCarry, bindingFlushKey
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

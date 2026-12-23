@@ -235,6 +235,23 @@ nonisolated extension Interpreter {
                    + "`k ( default ) .bindingDerefOr` takes the code block and leaves k, and runs the code block's "
                    + "contents when k is unbound.")
 
+    /// `k .bindingFlushKey`: every binding of k, removed. Through the
+    /// continuation, as one `.bindingPopKey` for each, so nothing new is made
+    /// and each removal is the weakening `.bindingPopKey` already is. An unbound
+    /// key has nothing to remove, and that is no refusal, as flushing an empty
+    /// stack is none.
+    static let bindingFlushKey_Behavior =
+        Behavior.contextRead(.bindingFlushKey, reads: [.int], observes: [.int, .binding],
+                             produces: .continuation) { _, context in
+            guard let key = context.items(of: .int).first?.exactly(IntItem.self) else {
+                return refMissing(.bindingFlushKey, on: .int, context.recording)
+            }
+            let bound = context.items(of: .binding).count { $0.exactly(BindingItem.self)?.key == key.value }
+            return (0..<bound).map { _ in Router(.exec, InstructionItem(.bindingPopKey)) }
+        }
+        .described("Discards every binding of key k, leaving k: `k .bindingFlushKey` runs one `.bindingPopKey` for "
+                   + "each; an unbound key is left as it is, with no refusal.")
+
     /// `a b .bindingMoveKey`: a's newest binding becomes b's newest, on top of
     /// `.binding`. The older bindings of a stay under a.
     ///
@@ -326,6 +343,7 @@ nonisolated extension Interpreter {
             .bindingKeys: bindingKeys_Behavior,
             .vecIntFromKeyDepths: vecIntFromKeyDepths_Behavior,
             .bindingDerefOr: bindingDerefOr_Behavior,
+            .bindingFlushKey: bindingFlushKey_Behavior,
             .bindingMoveKey: bindingMoveKey_Behavior,
             .bindingMemo: bindingMemo_Behavior
         ]

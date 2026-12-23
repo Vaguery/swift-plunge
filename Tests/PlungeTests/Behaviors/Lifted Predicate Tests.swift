@@ -36,7 +36,8 @@ struct LiftedPredicateTests {
         Lift(lifted: .stringIsLetterEach, scalar: .charIsLetter),
         Lift(lifted: .stringIsWhitespaceEach, scalar: .charIsWhitespace),
         Lift(lifted: .stringIsUpperEach, scalar: .charIsUpper),
-        Lift(lifted: .stringIsLowerEach, scalar: .charIsLower)
+        Lift(lifted: .stringIsLowerEach, scalar: .charIsLower),
+        Lift(lifted: .stringIsVowelEach, scalar: .charIsVowel)
     ]
 
     /// Letters of both cases and none, digits of two scripts, spaces, punctuation.
