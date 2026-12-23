@@ -230,6 +230,28 @@ struct BindingTableTests {
         #expect(inty.stacks[.function]!.isEmpty, "the function is taken all the same")
     }
 
+    /// Found by the crux fuzz on 2026-12-23. A pair holds any item but a pair, so
+    /// a function that gives a binding has nothing the memo could bind.
+    @Test func `memo passes over a function whose output is a binding`() {
+        // x 5 .intRefAs: binds x under 5, and its output is the pair.
+        let binds = FunctionItem(body: [IntItem(5), instruction(.intRefAs)],
+                                 holes: [FunctionItem.Hole(stack: .int, positions: [0])], output: .binding)
+        let alone = Self.run([binds, IntItem(7), instruction(.bindingMemo)])
+        #expect(Self.errorKinds(alone) == [.notFound], "no function fits")
+        #expect(alone.stacks[.binding]!.isEmpty, "and no pair of pairs is made")
+        // With a function that does fit below it, that one is used.
+        let both = Self.run([Self.square, binds, IntItem(7), instruction(.bindingMemo)])
+        #expect(Self.bindings(both) == ["«bind: 7 -> 49»"])
+        #expect(both.stacks[.function]!.count == 1, "the one that did not fit is left")
+    }
+
+    @Test func `moving a pair that holds a bare instruction keeps a history`() {
+        let inty = Self.run([BindingItem(key: 1, bound: instruction(.intAdd)), IntItem(1), IntItem(2),
+                             instruction(.bindingMoveKey)])
+        #expect(Self.bindings(inty) == ["«bind: 2 -> .intAdd»"])
+        #expect(!inty.stacks[.binding]!.first!.call.isEmpty, "observed, since no binder makes it")
+    }
+
     @Test func `memo with no function of an int misses, and with none at all it waits`() {
         let ofAString = FunctionItem(body: [instruction(.stringLength)],
                                      holes: [FunctionItem.Hole(stack: .string, positions: [0])], output: .int)
