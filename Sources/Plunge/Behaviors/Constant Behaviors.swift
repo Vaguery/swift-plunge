@@ -27,8 +27,9 @@ nonisolated extension Interpreter {
     /// `k .constantNth` (2026-12-15): constant k, by an index from `.int`. k is
     /// clamped, never wrapped (`Position`), to the listed constant slots, or to
     /// the highest slot the individual assigns if that is higher. Then it is
-    /// exactly `.constantK`, its value's crux the same `.constantK` token; an
-    /// unassigned slot refuses as `.constantK` does.
+    /// exactly `.constantK`, its value's crux the same `.constantK` token (the
+    /// decision log records the choice, `Decision.slotReads`); an unassigned slot
+    /// refuses as `.constantK` does.
     static let constantNth_Behavior =
         Behavior.contextRead(.constantNth, takes: [.int], tags: [.fallible], produces: .continuation) { a, context in
             let index = (a[0] as! IntItem).value

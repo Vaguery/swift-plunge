@@ -26,7 +26,8 @@ nonisolated extension Interpreter {
     /// (`Position`): below 0 it is input 0, above the highest input the run binds
     /// it is that one. Then it is exactly `.inputK`, its value's crux the same
     /// `.inputK` token, so the index drops out of the crux as a key does from
-    /// `.bindingDeref`'s. Never shadowed, unlike `k .bindingDeref`. Refuses when
+    /// `.bindingDeref`'s; the decision log records the choice (`Decision.slotReads`,
+    /// #141). Never shadowed, unlike `k .bindingDeref`. Refuses when
     /// no input is bound, handing k back, and when slot k is unbound, as `.inputK`
     /// refuses.
     static let inputNth_Behavior =

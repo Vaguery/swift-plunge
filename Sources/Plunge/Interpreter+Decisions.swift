@@ -30,13 +30,16 @@ nonisolated extension Interpreter {
         if let pending { log(pending) }
     }
 
-    /// Runs a key lookup or code-point run and logs its choice, when it has more
-    /// than one thing it could do. A choice named in `config.forcedChoices` is
-    /// forced: the deciding int, which the instruction reads and leaves, is
-    /// replaced (history kept) by the forced option's for the instruction alone,
-    /// and put back after it, so nothing else in the run sees the change.
+    /// Runs a key lookup, code-point run or slot read and logs its choice, when it
+    /// has more than one thing it could do. A choice named in
+    /// `config.forcedChoices` is forced: the deciding int is replaced (history
+    /// kept) by the forced option's for the instruction alone. A lookup or a
+    /// code-point run reads its int and leaves it, so the plain one is put back
+    /// after, and nothing else in the run sees the change; a slot read uses its
+    /// int up, so there is nothing to put back.
     func logSelection(_ action: PushInstruction, _ behavior: Behavior) {
-        guard let pending = Decision.pendingSelection(action, stacks: stacks) else {
+        guard let pending = Decision.pendingSelection(action, stacks: stacks, inputs: inputs,
+                                                      constants: constants) else {
             behavior.act(on: self)
             return
         }
@@ -51,8 +54,11 @@ nonisolated extension Interpreter {
             forced = replaced
         }
         behavior.act(on: self)
-        if let forced, let left = stacks.item(at: pending.at, on: .int)?.exactly(IntItem.self),
-           left.value == forced.value {
+        // A lookup leaves its key, so the plain one goes back. A slot read uses
+        // its slot up: nothing is left to put back, and the int now at that
+        // depth is some other item.
+        if let forced, !Decision.slotReads.contains(action),
+           let left = stacks.item(at: pending.at, on: .int)?.exactly(IntItem.self), left.value == forced.value {
             stacks[.int]![pending.at] = pending.selector
         }
         log(Decision(step: counter, instruction: action, selector: pending.selector,
