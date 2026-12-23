@@ -252,8 +252,14 @@ nonisolated extension Interpreter {
                 return [Router(.int, from), Router(.int, to),
                         refNotFound(.bindingMoveKey, "key \(from.value) is unbound", recording)]
             }
-            let moved = BindingItem(key: to.value, bound: value,
-                                    call: recording(BindingItem.rebuilt(binding: value, to: to) ?? []))
+            // A value no binder binds (a bare instruction, from a pair written as a
+            // literal) has no making to record, so the moved pair is observed.
+            var moved = BindingItem(key: to.value, bound: value)
+            if let remade = BindingItem.rebuilt(binding: value, to: to) {
+                moved.call = recording(remade)
+            } else {
+                moved = moved.observed(by: .bindingMoveKey, recording)
+            }
             return [Router(.exec, moved), Router(.exec, InstructionItem(.intPop)),
                     Router(.exec, InstructionItem(.bindingPopKey)), Router(.exec, from)]
         }
@@ -262,11 +268,19 @@ nonisolated extension Interpreter {
                    + "stay under a; takes both; refuses when a is unbound, handing both back.")
 
     /// `k f .bindingMemo`: what k holds, or `f` of k, bound under k.
+    ///
+    /// A function whose output is a binding does not fit: its result could not
+    /// be bound, since a pair holds any item but a pair (`BindingItem`). Until
+    /// 2026-12-23 such a function fitted, and the memo bound its pair under k: a
+    /// pair of pairs, with no history, which the crux fuzz found.
     static let bindingMemo_Behavior: Behavior = {
         let ofAnInt: Requirement = .takesFirst(.function) { candidate, _ in
-            applicable(candidate).map { $0.holes.first?.stack == .int && $0.output != nil } == true
+            applicable(candidate).map {
+                $0.holes.first?.stack == .int && $0.output != nil && $0.output != .binding
+            } == true
         }
-        let outcomes = holeSourceStacks.map { [$0] } + holeSourceStacks.map { [$0, .binding] }
+        let values = holeSourceStacks.filter { $0 != .binding }
+        let outcomes = holeSourceStacks.map { [$0] } + values.map { [$0, .binding] }
         return Behavior(.bindingMemo, requires: [ofAnInt, .reads(.int)], tags: [.fallible],
                         behaviorClass: .operation, body: .applying { a, context in
             let function = asFunction(a[0])
@@ -287,18 +301,22 @@ nonisolated extension Interpreter {
                                                          kind: .notFound), context)
                 }
                 let value = result.observed(by: .bindingMemo, context.recording)
-                let pair = BindingItem(key: key.value, bound: value, call: context.recording(
-                    BindingItem.rebuilt(binding: value, to: key) ?? []))
+                // A result that no binder binds (a function can leave one on a stack
+                // that is not its own) is pushed and not bound.
+                guard let remade = BindingItem.rebuilt(binding: value, to: key) else {
+                    return [Router(output, value)]
+                }
+                let pair = BindingItem(key: key.value, bound: value, call: context.recording(remade))
                 return [Router(output, value), Router(.binding, pair)]
             } catch {
                 return refusal(.bindingMemo, error.refusal, context)
             }
         }, produces: .alternatives(outcomes), observes: fillerStacks)
         .described("Looks a value up, or works it out once: `k f .bindingMemo` pushes the value bound to key k "
-                   + "onto its stack; when k is unbound it applies the topmost function on `.function` whose "
-                   + "first hole is an int and which has an output to k, pushes the result and binds it under "
-                   + "k; takes the function and leaves k; refuses when the function leaves nothing, filler runs "
-                   + "short or steps run out.")
+                   + "onto its stack; when k is unbound it applies to k the topmost function on "
+                   + "`.function` whose first hole is an int and whose output is not a binding, pushes the "
+                   + "result and binds it under k; takes the function and leaves k; refuses when the "
+                   + "function leaves nothing, filler runs short or steps run out.")
     }()
 
     // MARK: - The family
