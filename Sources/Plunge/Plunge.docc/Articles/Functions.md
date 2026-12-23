@@ -447,6 +447,47 @@ From that rule:
   else drops it, a non-bool included.
 - An empty collection comes back as it is, and the body is not run.
 
+### Keeping everything a body leaves
+
+`v ( body ) .vecIntMapDoVerbose` is the map that throws nothing away. It runs
+the body on each element as `MapDo` does, and gives one code block for each
+element, holding **everything** that was left on the sandbox's stacks. The
+blocks come inside one code block on `.code`:
+
+```
+[47, 23] ( 10 .intDivMod ) .vecIntMapDoVerbose     →  .code holds ( ( 4 7 ) ( 2 3 ) )
+[47, 23] ( 10 .intDivMod ) .vecIntMapDo            →  .vecInt holds [7, 3]
+```
+
+`.intDivMod` gives a quotient and a remainder. `MapDo` can return only the
+remainder, the last thing pushed; the verbose map keeps both.
+
+**The order inside a block.** Each stack's items are listed from the bottom of
+the stack to the top, and the stacks come in a fixed order: bools, ints,
+doubles, code blocks, chars, strings, the four vectors, then iterators,
+bindings and functions. So a block is a program: run with `.codeDo`, it puts
+every stack back as the body left it.
+
+```
+[5, -2] ( 0 .intGT ) .vecIntMapDoVerbose     →  .code holds ( ( true 5 0 ) ( false -2 0 ) )
+```
+
+The comparison read its two ints and left them, so they are in the block
+beside the bool, and the bool comes first because `.bool` is the first stack.
+From that rule:
+
+- An element the body never took is still on its stack, so it is in its block.
+- A body that leaves nothing gives the empty block `( )`. There is always one
+  block for each element, in the collection's order.
+- An empty collection gives `( )`.
+- An error the body raises stays in the sandbox, as it does for a function.
+  `.error` and `.print` are never part of a block.
+
+The result is a code block of code blocks, so the instructions for root items
+work on it (<doc:Collections>): `.codeNthRoot` takes one element's block, and
+`.codeMapRoot` applies a function to each. There is a `MapDoVerbose` for each
+of the four vectors and for strings.
+
 ## See Also
 
 - <doc:FunctionInstructions>

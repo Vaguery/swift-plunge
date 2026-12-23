@@ -1066,6 +1066,11 @@ public nonisolated extension PushInstruction {
     static var vecBoolFromVecString: PushInstruction { .named(.vecBoolFromVecString) }
     static var vecBoolFromString: PushInstruction { .named(.vecBoolFromString) }
     static var stringFromVecBool: PushInstruction { .named(.stringFromVecBool) }
+    static var vecBoolMapDoVerbose: PushInstruction { .named(.vecBoolMapDoVerbose) }
+    static var vecIntMapDoVerbose: PushInstruction { .named(.vecIntMapDoVerbose) }
+    static var vecDoubleMapDoVerbose: PushInstruction { .named(.vecDoubleMapDoVerbose) }
+    static var vecStringMapDoVerbose: PushInstruction { .named(.vecStringMapDoVerbose) }
+    static var stringMapDoVerbose: PushInstruction { .named(.stringMapDoVerbose) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }
