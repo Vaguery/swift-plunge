@@ -1025,6 +1025,16 @@ public nonisolated extension PushInstruction {
     static var bindingDerefOr: PushInstruction { .named(.bindingDerefOr) }
     static var bindingMoveKey: PushInstruction { .named(.bindingMoveKey) }
     static var bindingMemo: PushInstruction { .named(.bindingMemo) }
+    static var vecBoolMapDo: PushInstruction { .named(.vecBoolMapDo) }
+    static var vecIntMapDo: PushInstruction { .named(.vecIntMapDo) }
+    static var vecDoubleMapDo: PushInstruction { .named(.vecDoubleMapDo) }
+    static var vecStringMapDo: PushInstruction { .named(.vecStringMapDo) }
+    static var stringMapDo: PushInstruction { .named(.stringMapDo) }
+    static var vecBoolFilterDo: PushInstruction { .named(.vecBoolFilterDo) }
+    static var vecIntFilterDo: PushInstruction { .named(.vecIntFilterDo) }
+    static var vecDoubleFilterDo: PushInstruction { .named(.vecDoubleFilterDo) }
+    static var vecStringFilterDo: PushInstruction { .named(.vecStringFilterDo) }
+    static var stringFilterDo: PushInstruction { .named(.stringFilterDo) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

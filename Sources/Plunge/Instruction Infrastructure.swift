@@ -519,6 +519,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
          vecIntFromKey, vecDoubleFromKey, vecStringFromKey, stringFromKey, bindingKeys, vecIntFromKeyDepths,
          bindingDerefOr, bindingMoveKey, bindingMemo
 
+    // A code block as the body of a map or a filter (2026-12-23)
+    case vecBoolMapDo, vecIntMapDo, vecDoubleMapDo, vecStringMapDo, stringMapDo, vecBoolFilterDo, vecIntFilterDo,
+         vecDoubleFilterDo, vecStringFilterDo, stringFilterDo
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

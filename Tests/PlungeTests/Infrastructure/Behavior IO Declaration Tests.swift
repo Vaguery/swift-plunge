@@ -245,7 +245,8 @@ struct BehaviorIODeclarationTests {
             // codeMapPoints (2026-12-22): one result.
             // The binding tables (2026-12-22): the 5 xFromBindings, the 5 xFromKey, bindingKeys and
             // vecIntFromKeyDepths, one result each; bindingMemo, a value or a value and its pair.
-            "one result": 913, "fixed results": 99, "alternatives": 55,
+            // 2026-12-23: the 5 xMapDo, a collection of whatever type the body makes; the 5 xFilterDo, one each.
+            "one result": 918, "fixed results": 99, "alternatives": 60,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             // 2026-12-22: the 5 xBindEach push a pair for each element (several);

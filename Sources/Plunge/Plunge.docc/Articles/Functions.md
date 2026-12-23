@@ -408,6 +408,44 @@ collection and a code block. The difference is in how the work is chosen: an
 iterator carries the one code block it was built with, and a function
 instruction picks, from all the functions on the stack, the first that fits.
 
+### A code block as the body, directly
+
+`v ( body ) .vecIntMapDo` is that map in one instruction, with no iterator:
+
+```
+[1, 2, 3] ( .intDup .intMultiply ) .vecIntMapDo     →  .vecInt holds [1, 4, 9]
+["a", "bcd"] ( .stringLength ) .vecStringMapDo      →  .vecInt holds [1, 3]
+[3, -1, 0, 7] ( 0 .intGT ) .vecIntFilterDo          →  .vecInt holds [3, 7]
+```
+
+There is a `MapDo` and a `FilterDo` for each of the four vectors and for
+strings. Each takes the collection and the code block.
+
+**A body's result is the last thing it pushed.** Each element is pushed onto
+its stack in a sandbox, the body runs there, and the item on top of whichever
+stack was pushed to last is that element's result. Everything else the body
+left in the sandbox is discarded. So a body has to *end* on its answer:
+
+```
+[1, 2] ( "note" .intInc ) .vecIntMapDo      →  .vecInt holds [2, 3]; the strings are gone
+[1, 2] ( .intInc "note" ) .vecIntMapDo      →  .vecString holds ["note", "note"]
+```
+
+This is a deliberate simplification, and a lossy one. A body that computes two
+things, such as a quotient and a remainder, can return only the second. It
+holds until the language has a way for one run to return several values
+together.
+
+From that rule:
+
+- A body that pushes nothing leaves the element as its result, so `MapDo`
+  passes that element through.
+- `MapDo`'s results must all be of one type that a collection holds, or it
+  refuses. Chars collect into a string.
+- `FilterDo` keeps an element when the last push is the bool `true`. Anything
+  else drops it, a non-bool included.
+- An empty collection comes back as it is, and the body is not run.
+
 ## See Also
 
 - <doc:FunctionInstructions>
