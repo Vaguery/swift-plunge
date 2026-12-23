@@ -15,6 +15,9 @@
 //  - **`v ( body ) .vecIntFilterDo`** keeps the elements for which the body
 //    made `true`.
 //
+//  - **`v ( body ) .vecIntMapDoVerbose`** keeps everything the body left: one
+//    code block for each element, all inside one code block on `.code`.
+//
 //  There is one of each for the four vectors and for strings.
 //
 //  **What a body "makes" is the last thing it pushed** (the maintainer's
@@ -111,6 +114,68 @@ nonisolated extension Interpreter {
                    + "`true`, in order; takes both; refuses when steps run out.")
     }
 
+    /// The stack-fed form, kept whole: `element` and then `body` run in a
+    /// sandbox, and everything left on its stacks comes back. Each stack's items
+    /// are listed bottom to top, the stacks in the language's fixed order, so the
+    /// list, run as a program, puts every stack back as the body left it. The
+    /// channels (`.error`, `.print`) are left out, as errors raised in a sandbox
+    /// stay there.
+    static func everything(leftBy body: CodeItem, after element: any Item,
+                           in context: ReadContext) throws(ApplicationFailure) -> [any Item] {
+        let sub = try sandbox([element] + body.value, binding: [:], in: context)
+        return PushStack.allCases.filter { !$0.isChannel && $0 != .exec }.flatMap { stack in
+            (sub.stacks[stack] ?? []).reversed()
+        }
+    }
+
+    /// `v ( body ) .label`: a code block for each element, holding everything
+    /// the body left.
+    ///
+    /// The alternative to `MapDo`'s last-push rule (the maintainer's ruling,
+    /// 2026-12-23): nothing a body made is thrown away. Each element's block
+    /// lists what its sandbox held at the end, each stack bottom to top and the
+    /// stacks in the language's fixed order, so the block run as a program puts
+    /// those stacks back. An element the body never took is still there, and is
+    /// in its block. A body that leaves nothing gives `( )`, so there is always
+    /// one block for each element, in the collection's order.
+    ///
+    /// The size is counted as the blocks are gathered, as the code maps count
+    /// theirs, and the result refuses at the first block that takes it over a
+    /// limit, without running the body on the elements still to come.
+    static func mapDoVerbose(_ label: PushInstruction, on stack: PushStack) -> Behavior {
+        Behavior.applying(
+            label, takes: [stack, .code], tags: [.fallible], produces: .results([.code]),
+            body: { a, context in
+                guard let body = a[1].exactly(CodeItem.self) else { return [] }
+                var blocks: [any Item] = []
+                var points = 1, weight = 1
+                for item in Interpreter.elements(of: a[0], context.recording).items {
+                    let block: CodeItem
+                    do throws(ApplicationFailure) {
+                        block = CodeItem(try Interpreter.everything(leftBy: body, after: item, in: context))
+                    } catch {
+                        return refusal(label, error.refusal, context)
+                    }
+                    points = points.addingReportingOverflow(block.pointCount).partialValue
+                    weight = weight.addingReportingOverflow(block.weight).partialValue
+                    guard points >= 0, points <= context.maxCodePoints, weight >= 0,
+                          weight <= context.maxItemWeight else {
+                        return refusal(label, Refusal("the code block of results would pass a size limit",
+                                                      kind: .sizeRefusal), context)
+                    }
+                    blocks.append(block)
+                }
+                let call = context.recording([a[0], a[1], InstructionItem(label)])
+                return [Router(.code, CodeItem(blocks, call: call))]
+            })
+        .described("Runs a code block on each element of a \(stack.noun) and keeps everything: "
+                   + "`v ( body ) .\(label)` pushes each element in a sandbox, runs the body there, and gives one "
+                   + "code block for each element, holding all that was left on the sandbox's stacks (each stack "
+                   + "bottom to top), all inside one code block; a body that leaves nothing gives `( )`; takes "
+                   + "both; an empty \(stack.noun) gives `( )`; refuses when steps run out or the result passes "
+                   + "a size limit.")
+    }
+
     // MARK: - The family
 
     static let codeBodyBehaviors: [PushInstruction: Behavior] = {
@@ -120,6 +185,8 @@ nonisolated extension Interpreter {
             family[map] = mapDo(map, on: stack)
             let filter = PushInstruction(rawValue: "\(stack.rawValue)FilterDo")!
             family[filter] = filterDo(filter, on: stack)
+            let verbose = PushInstruction(rawValue: "\(stack.rawValue)MapDoVerbose")!
+            family[verbose] = mapDoVerbose(verbose, on: stack)
         }
         return family
     }()

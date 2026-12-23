@@ -183,7 +183,8 @@ nonisolated extension Interpreter {
         Behavior.operation(.doubleFromString, takes: StringItem.self, gives: DoubleItem.self) { x throws(Refusal) in
             try ScalarConversion.double(parsing: x, for: .doubleFromString)
         }
-        .described("Parses a string as a double; refuses one that is not a number or that reads as infinite or NaN.")
+        .described("Parses a string as a double, a hexadecimal one such as `0x1F` included; refuses one that is not "
+                   + "a number or that reads as infinite or NaN.")
 
     // MARK: - Sign, magnitude, power, roots, logarithms and rounding
     //

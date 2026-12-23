@@ -85,6 +85,16 @@ nonisolated extension Interpreter {
     /// `bindings` over its inputs, its steps charged to this run.
     private static func run(_ program: [any Item], binding bindings: [PushInstruction: any Item],
                             in context: ReadContext) throws(ApplicationFailure) -> (any Item)? {
+        let sub = try sandbox(program, binding: bindings, in: context)
+        guard let stack = sub.lastPush else { return nil }
+        return sub.stacks[stack]?.first
+    }
+
+    /// A sub-interpreter that has run `program` to its end over this run's
+    /// environment, with `bindings` over its inputs, its steps charged to this
+    /// run.
+    static func sandbox(_ program: [any Item], binding bindings: [PushInstruction: any Item],
+                        in context: ReadContext) throws(ApplicationFailure) -> Interpreter {
         let budget = context.remainingSteps
         guard context.maySandbox else { throw .tooDeep }
         guard budget > 0 else { throw .outOfSteps }
@@ -106,8 +116,7 @@ nonisolated extension Interpreter {
         sub.run()
         context.charge(sub.counter)
         guard sub.stacks[.exec]!.isEmpty else { throw .outOfSteps }
-        guard let stack = sub.lastPush else { return nil }
-        return sub.stacks[stack]?.first
+        return sub
     }
 
     /// `items` as one collection, if they are all one collectable type: a vector

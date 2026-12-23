@@ -3,7 +3,8 @@
 //  PlungeTests
 //
 //  `MapDo` and `FilterDo`: a code block as the body of a map or a filter. A
-//  body's result is the last thing it pushed.
+//  body's result is the last thing it pushed. `MapDoVerbose` is in
+//  `Code Body Verbose Tests.swift`.
 //
 
 @testable import Plunge
@@ -18,8 +19,9 @@ struct CodeBodyTests {
 
     static let square = CodeItem([instruction(.intDup), instruction(.intMultiply)])
 
-    @Test func `all ten are in the language`() {
-        #expect(Interpreter.codeBodyBehaviors.count == 10)
+    /// Ten until 2026-12-23, when the five `MapDoVerbose` were added.
+    @Test func `all fifteen are in the language`() {
+        #expect(Interpreter.codeBodyBehaviors.count == 15)
         for name in Interpreter.codeBodyBehaviors.keys { #expect(Interpreter.language[name] != nil) }
     }
 

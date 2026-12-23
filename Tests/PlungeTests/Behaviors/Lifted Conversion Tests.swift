@@ -147,6 +147,22 @@ struct LiftedConversionTests {
         #expect((back as? StringItem)?.value == "Az é")
     }
 
+    /// What the readers take beyond plain digits, pinned so a change is noticed.
+    /// The maintainer ruled that hexadecimal doubles stay (2026-12-23).
+    @Test func `which text reads as a number`() {
+        func double(_ text: String) -> String? {
+            Self.run([StringItem(text), instruction(.doubleFromString)]).stacks[.double]!.first?.pretty()
+        }
+        func int(_ text: String) -> String? {
+            Self.run([StringItem(text), instruction(.intFromString)]).stacks[.int]!.first?.pretty()
+        }
+        #expect(double("0x1F") == "31.0" && double("0x1p3") == "8.0" && double(".5") == "0.5")
+        #expect(double("1e3") == "1000.0" && double("017") == "17.0")
+        #expect(double("0o17") == nil && double("0b101") == nil && double(" 2.5") == nil && double("0X1F") == nil)
+        #expect(int("+5") == "5" && int("007") == "7")
+        #expect(int("0x1F") == nil && int("0o17") == nil && int("1_000") == nil && int("42 ") == nil)
+    }
+
     @Test func `numbers as bools`() {
         let fromInts = Self.result(of: [VecIntItem([0, 3, -1]), instruction(.vecBoolFromVecInt)], on: .vecBool)
         #expect((fromInts as? VecBoolItem)?.value == [false, true, true])

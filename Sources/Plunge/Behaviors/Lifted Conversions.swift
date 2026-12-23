@@ -32,7 +32,9 @@
 /// converts, named in a refusal.
 nonisolated enum ScalarConversion {
 
-    /// A string parsed as an integer.
+    /// A string parsed as an integer: the whole string, in decimal, with an
+    /// optional sign. Leading zeros are allowed (`007` is 7). No hexadecimal,
+    /// octal or binary form is read.
     static func int(parsing text: String, for label: PushInstruction) throws(Refusal) -> Int {
         guard let value = Int(text) else {
             throw Refusal("Not an integer in .\(label): \"\(text)\"", kind: .conversion)
@@ -41,6 +43,13 @@ nonisolated enum ScalarConversion {
     }
 
     /// A string parsed as a finite double.
+    ///
+    /// The whole string must be the number, as for an int: no spaces, no
+    /// separators, nothing after it. What counts as a number is what Swift's
+    /// own reader takes: a sign, a decimal point at either end (`.5`, `5.`), an
+    /// exponent (`1e3`), and hexadecimal with a lower-case `0x` (`0x1F` is 31,
+    /// `0x1p3` is 8). The maintainer ruled that hexadecimal stays (2026-12-23).
+    /// Octal and binary forms (`0o17`, `0b101`) are not read, and `017` is 17.
     static func double(parsing text: String, for label: PushInstruction) throws(Refusal) -> Double {
         guard let value = Double(text) else {
             throw Refusal("Not a number in .\(label): \"\(text)\"", kind: .conversion)
