@@ -248,13 +248,15 @@ struct BehaviorIODeclarationTests {
             // 2026-12-23: the 5 xMapDo, a collection of whatever type the body makes; the 5 xFilterDo, one each.
             // 2026-12-23: the 8 LTE and GTE comparisons with one value, one result each.
             // 2026-12-23: the 8 LTEEach and GTEEach, one result each.
-            "one result": 934, "fixed results": 99, "alternatives": 60,
+            // +8 one result: the trivializers and the digit instructions (2026-12-23)
+            "one result": 942, "fixed results": 99, "alternatives": 60,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             // 2026-12-22: the 5 xBindEach push a pair for each element (several);
             // bindingDerefOr and bindingMoveKey are continuations.
             "constant": 80, "input": 10, "delivery": 7, "several": 6, "nothing": 13,
-            "positions": 171, "continuation": 68, "printed": 13
+            // 2026-12-23: bindingFlushKey is a continuation.
+            "positions": 171, "continuation": 69, "printed": 13
         ])
     }
 

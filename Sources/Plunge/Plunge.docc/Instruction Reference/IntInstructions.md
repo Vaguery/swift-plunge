@@ -22,9 +22,12 @@ The `.int` stack holds 64-bit signed integers. Arithmetic never wraps: a result 
 | `.intFromDouble` | Converts a double, truncating toward zero; refuses one that is not finite or out of range. | `double` | `int`; may refuse |
 | `.intFromString` | Parses a string as an integer; refuses one that is not. | `string` | `int`; may refuse |
 | `.intFromVecInt` | Reads a vector of ints as decimal digits, most significant first: [3, 0, 5] gives 305 (any int counts as a digit's value); an empty vector gives 0; refuses on overflow. | `vecInt` | `int`; may refuse |
+| `.intFromVecIntBase` | Reads a vector of ints as digits in a base, most significant first: `v b .intFromVecIntBase`, so `[1, 0, 1, 0] 2` gives 10 (any int counts as a digit's value); an empty vector gives 0; refuses a base below 2, or on overflow. | `vecInt`, `int` | `int`; may refuse |
+| `.intGCD` | Gives the greatest common divisor of two ints, never negative: `12 18 .intGCD` gives 6, and `0 0` gives 0; refuses on overflow. | `int`, `int` | `int`; may refuse |
 | `.intGT` | Compares, leaving both ints: `a b .intGT` gives a > b. | `int` (read), `int` (read) | `bool` |
 | `.intGTE` | Compares, leaving both ints: `a b .intGTE` gives a ≥ b. | `int` (read), `int` (read) | `bool` |
 | `.intInc` | Adds 1; refuses on overflow. | `int` | `int`; may refuse |
+| `.intIsEven` | Tests whether the int is even, leaving the int. | `int` (read) | `bool` |
 | `.intIsMultipleOf` | Tests divisibility, leaving both ints: `a b .intIsMultipleOf` tells whether a is a whole multiple of b; only 0 is a multiple of 0. | `int` (read), `int` (read) | `bool` |
 | `.intIsNegative` | Tests whether the int is less than 0, leaving the int. | `int` (read) | `bool` |
 | `.intIsPositive` | Tests whether the int is greater than 0, leaving the int. | `int` (read) | `bool` |

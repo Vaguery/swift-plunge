@@ -18,6 +18,7 @@ The `.char` stack holds single characters (Swift `Character`s, so one may be sev
 | `.charIsLetter` | Tests whether the char is a letter, in any script, leaving the char. | `char` (read) | `bool` |
 | `.charIsLower` | Tests whether the char is lowercase, leaving the char; a char with no case gives false. | `char` (read) | `bool` |
 | `.charIsUpper` | Tests whether the char is uppercase, leaving the char; a char with no case gives false. | `char` (read) | `bool` |
+| `.charIsVowel` | Tests whether the char is one of a, e, i, o and u, in either case, with or without accents, leaving the char. | `char` (read) | `bool` |
 | `.charIsWhitespace` | Tests whether the char is whitespace (space, tab, newline and the like), leaving the char. | `char` (read) | `bool` |
 | `.charLT` | Compares in Unicode order, leaving both chars: `a b .charLT` gives a < b. | `char` (read), `char` (read) | `bool` |
 | `.charLTE` | Compares in Unicode order, leaving both chars: `a b .charLTE` gives a ≤ b. | `char` (read), `char` (read) | `bool` |

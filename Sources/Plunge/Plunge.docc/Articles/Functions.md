@@ -268,9 +268,10 @@ each over the four vector types and strings. What fits depends on the job:
 ```
 
 A test of one value is a predicate as it stands. For chars these are the five
-classes (`.charIsDigit`), and for numbers `.intIsZero`, `.intIsNegative` and
-`.intIsPositive`, with the same three for doubles. Each gives what a comparison
-with 0 gives, and like a comparison leaves its number in place. For two ints,
+classes (`.charIsDigit`) and `.charIsVowel`, and for numbers `.intIsZero`,
+`.intIsNegative` and `.intIsPositive`, with the same three for doubles. Each of
+those three gives what a comparison with 0 gives. `.intIsEven` asks whether an
+int is even. All of them leave what they test in place. For two ints,
 `a b .intIsMultipleOf` tells whether a is a whole multiple of b. It never
 refuses: only 0 is a multiple of 0. With the divisor in a block it is a
 predicate too:

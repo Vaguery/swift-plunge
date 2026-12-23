@@ -104,6 +104,9 @@ block, the binding's key is on top of `.int`:
 Each removal pops a key's topmost binding, so its previous value comes back:
 
 - `.bindingPopKey` discards it.
+- `k .bindingFlushKey` discards every binding of k at once, the shadowed ones
+  included, and leaves the other keys alone. A key with no binding is left as
+  it is, with no refusal.
 - `.bindingDo` runs its value as it pops it, as `.codeDo` runs the code block it
   takes: `.bindingDeref` is the reading form, `.bindingDo` the consuming one.
 - `.bindingUnpack` takes the top binding apart, its value onto its own stack (a

@@ -20,6 +20,8 @@
 //  a bare `.stringIsDigit` would read as a test of the whole string.
 //
 
+import Foundation
+
 /// **The classes a char can be tested for**, each written once for the scalar
 /// instruction and its lifted form.
 nonisolated enum CharClass {
@@ -33,6 +35,21 @@ nonisolated enum CharClass {
     static let isUpper: @Sendable (Character) -> Bool = { $0.isUppercase }
     /// Lowercase. A char with no case is not.
     static let isLower: @Sendable (Character) -> Bool = { $0.isLowercase }
+    /// One of a, e, i, o and u, in either case, with or without accents: é, ï
+    /// and Å are vowels (the maintainer's ruling, 2026-12-23).
+    ///
+    /// Swift and Unicode have no "vowel" property to ask. Unicode does say what
+    /// an accented letter is made of: its canonical decomposition is the plain
+    /// letter followed by its marks, so the first scalar of that is the letter
+    /// under the accents. A letter that is not a plain letter with marks is not
+    /// counted, whatever it sounds like: ø, æ, œ and the dotless ı have no
+    /// decomposition, and y, Greek α and Cyrillic а are other letters.
+    static let isVowel: @Sendable (Character) -> Bool = { char in
+        guard let base = String(char).decomposedStringWithCanonicalMapping.unicodeScalars.first else {
+            return false
+        }
+        return "aeiouAEIOU".unicodeScalars.contains(base)
+    }
 }
 
 
@@ -46,6 +63,10 @@ nonisolated extension Interpreter {
         Behavior.operation(label, reads: StringItem.self, gives: VecBoolItem.self) { s in s.map(belongs) }
         .described("Pushes whether each char of a string \(asks), as a vector of bools, leaving the string.")
     }
+
+    static let stringIsVowelEach_Behavior =
+        charClassMask(.stringIsVowelEach, "is one of a, e, i, o and u, in either case, with or without accents",
+                      CharClass.isVowel)
 
     static let stringIsDigitEach_Behavior =
         charClassMask(.stringIsDigitEach, "stands for a whole number, in any script", CharClass.isDigit)
@@ -64,6 +85,7 @@ nonisolated extension Interpreter {
 
     static let liftedPredicateBehaviors: [PushInstruction: Behavior] = [
         .stringIsDigitEach: stringIsDigitEach_Behavior,
+        .stringIsVowelEach: stringIsVowelEach_Behavior,
         .stringIsLetterEach: stringIsLetterEach_Behavior,
         .stringIsWhitespaceEach: stringIsWhitespaceEach_Behavior,
         .stringIsUpperEach: stringIsUpperEach_Behavior,

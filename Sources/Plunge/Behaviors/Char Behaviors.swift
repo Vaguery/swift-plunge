@@ -53,6 +53,11 @@ nonisolated extension Interpreter {
         Behavior.operation(.charIsDigit, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isDigit(x) }
         .described("Tests whether the char stands for a whole number, in any script, leaving the char.")
 
+    static let charIsVowel_Behavior =
+        Behavior.operation(.charIsVowel, reads: CharItem.self, gives: BoolItem.self, CharClass.isVowel)
+        .described("Tests whether the char is one of a, e, i, o and u, in either case, with or without accents, "
+                   + "leaving the char.")
+
     static let charIsLetter_Behavior =
         Behavior.operation(.charIsLetter, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isLetter(x) }
         .described("Tests whether the char is a letter, in any script, leaving the char.")
@@ -113,6 +118,7 @@ nonisolated extension Interpreter {
         .charFromDouble: charFromDouble_behavior,
         .charFromInt: charFromInt_Behavior,
         .charIsDigit: charIsDigit_Behavior,
+        .charIsVowel: charIsVowel_Behavior,
         .charIsLetter: charIsLetter_Behavior,
         .charIsWhitespace: charIsWhitespace_Behavior,
         .charUpper: charUpper_Behavior,

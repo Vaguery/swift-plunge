@@ -99,6 +99,9 @@ char.
 `.stringIsDigitEach` gives whether each char of a string is a digit, and
 `.stringIsLetterEach`, `.stringIsWhitespaceEach`, `.stringIsUpperEach` and
 `.stringIsLowerEach` ask the other questions a single char can be asked.
+`.stringIsVowelEach` marks the vowels: a, e, i, o and u, in either case, with
+or without accents. An é is a vowel; a y is not, and neither is a letter that
+is not a plain vowel under its marks, such as ø or æ.
 
 Like every comparison, these leave their arguments in place.
 
@@ -290,6 +293,15 @@ there is no pair of elements to fail on.
   and refuses a step of 0 or one that goes the wrong way.
 - `.vecIntFromInt` gives an int's decimal digits, most significant first
   (`-305` gives `[3, 0, 5]`); `.intFromVecInt` reads them back.
+- `n b .vecIntFromIntBase` and `v b .intFromVecIntBase` do the same in any
+  base from 2 up: `10 2` gives `[1, 0, 1, 0]`.
+- A number too long for an int can be worked on as its digits.
+  `a b .vecIntConvolve` multiplies two digit vectors as polynomials, with no
+  carrying, and `v b .vecIntCarry` then brings every digit into range for the
+  base, passing what is over to the place before. So 12 × 34 is
+  `[1, 2] [3, 4] .vecIntConvolve`, which gives `[3, 10, 8]`, and
+  `10 .vecIntCarry` makes that `[4, 0, 8]`. A carry out of the first place adds
+  leading digits.
 - `.vecIntFromStringDigits` reads a string of digits as their values (`"305"`
   gives `[3, 0, 5]`), and `.stringFromVecIntDigits` writes them back. Do not
   confuse these with `.vecIntFromString`, which gives the chars' codes

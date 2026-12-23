@@ -1051,6 +1051,15 @@ public nonisolated extension PushInstruction {
     static var vecStringGTEEach: PushInstruction { .named(.vecStringGTEEach) }
     static var stringLTEEach: PushInstruction { .named(.stringLTEEach) }
     static var stringGTEEach: PushInstruction { .named(.stringGTEEach) }
+    static var intGCD: PushInstruction { .named(.intGCD) }
+    static var intIsEven: PushInstruction { .named(.intIsEven) }
+    static var charIsVowel: PushInstruction { .named(.charIsVowel) }
+    static var stringIsVowelEach: PushInstruction { .named(.stringIsVowelEach) }
+    static var vecIntFromIntBase: PushInstruction { .named(.vecIntFromIntBase) }
+    static var intFromVecIntBase: PushInstruction { .named(.intFromVecIntBase) }
+    static var vecIntConvolve: PushInstruction { .named(.vecIntConvolve) }
+    static var vecIntCarry: PushInstruction { .named(.vecIntCarry) }
+    static var bindingFlushKey: PushInstruction { .named(.bindingFlushKey) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

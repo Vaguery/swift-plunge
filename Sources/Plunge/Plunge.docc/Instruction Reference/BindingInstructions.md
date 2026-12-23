@@ -29,6 +29,7 @@ The `.binding` stack holds keyed bindings: an int key and any item. The topmost 
 | `.bindingDerefToCodeFrom` | Pushes the value bound to key k at depth i or below on `.binding` onto `.code`, as `.bindingDerefToCode` does, leaving k: `k i .bindingDerefToCodeFrom`; refuses when there is none. | `int`, `int` (read) | `code`; may refuse |
 | `.bindingDo` | Pops key k's topmost binding and runs its value, as `.bindingDeref` does, leaving k; refuses when k is unbound. | `int` (read) | the rest of the program; may refuse |
 | `.bindingFloorKey` | Pushes the greatest bound key at or below k, leaving k; refuses when there is none. | `int` (read) | `int`; may refuse |
+| `.bindingFlushKey` | Discards every binding of key k, leaving k: `k .bindingFlushKey` runs one `.bindingPopKey` for each; an unbound key is left as it is, with no refusal. | `int` (read) | the rest of the program |
 | `.bindingFreshKey` | Pushes a fresh key onto `.int`, one not drawn before in this run. | — | `int` |
 | `.bindingKeyDepth` | Pushes the depth of key k's topmost binding on `.binding`, leaving k; refuses when k is unbound. | `int` (read) | `int`; may refuse |
 | `.bindingKeyOf` | Pushes the key of the topmost binding whose value is the code block on `.code`, or its lone item, leaving the code block; refuses on a miss. | `code` (read) | `int`; may refuse |

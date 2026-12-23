@@ -106,6 +106,25 @@ nonisolated extension Interpreter {
             + " only 0 is a multiple of 0."
         )
 
+    static let intIsEven_Behavior =
+        Behavior.operation(.intIsEven, reads: IntItem.self, gives: BoolItem.self) { x in x.isMultiple(of: 2) }
+        .described("Tests whether the int is even, leaving the int.")
+
+    /// The greatest common divisor, never negative. `0 0` gives 0, as every int
+    /// divides 0. Only a result of 2⁶³ cannot be held: the most negative int
+    /// with itself, or with 0.
+    static let intGCD_Behavior =
+        Behavior.operation(.intGCD, takes: IntItem.self, IntItem.self, gives: IntItem.self) { a, b throws(Refusal) in
+            var (x, y) = (a.magnitude, b.magnitude)
+            while y != 0 { (x, y) = (y, x % y) }
+            guard let divisor = Int(exactly: x) else {
+                throw Refusal("Overflow in .intGCD: \(a), \(b)", kind: .overflow)
+            }
+            return divisor
+        }
+        .described("Gives the greatest common divisor of two ints, never negative: `12 18 .intGCD` gives 6, and "
+                   + "`0 0` gives 0; refuses on overflow.")
+
     static let intInc_Behavior =
         Behavior.operation(.intInc, takes: IntItem.self, gives: IntItem.self) { x throws(Refusal) in
             let (result, overflowed) = x.addingReportingOverflow(1)
@@ -215,6 +234,8 @@ nonisolated extension Interpreter {
     static let intBehaviors: [PushInstruction: Behavior] =
         [
             .intAdd: intAdd_Behavior,
+            .intIsEven: intIsEven_Behavior,
+            .intGCD: intGCD_Behavior,
             .intDec: intDec_Behavior,
             .intFromBool: intFromBool_Behavior,
             .intFromChar: intFromChar_Behavior,

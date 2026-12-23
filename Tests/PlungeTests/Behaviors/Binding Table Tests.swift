@@ -28,9 +28,31 @@ struct BindingTableTests {
     /// `"abc"` bound under 10, 20, 30.
     static let letters: [any Item] = [StringItem("abc"), VecIntItem([10, 20, 30]), instruction(.stringBindEach)]
 
-    @Test func `all twenty are in the language`() {
-        #expect(Interpreter.bindingTableBehaviors.count == 20)
+    @Test func `all twenty-one are in the language`() {
+        // 21 with `.bindingFlushKey` (2026-12-23); 20 before.
+        #expect(Interpreter.bindingTableBehaviors.count == 21)
         for name in Interpreter.bindingTableBehaviors.keys { #expect(Interpreter.language[name] != nil) }
+    }
+
+    // MARK: - FlushKey
+
+    @Test func `a flush removes every binding of one key and leaves the others`() {
+        let inty = Self.run([VecIntItem([1, 2, 3, 4]), VecIntItem([7, 8, 7, 7]), instruction(.vecIntBindEach),
+                             IntItem(7), instruction(.bindingFlushKey)])
+        #expect(Self.bindings(inty) == ["«bind: 8 -> 2»"])
+        #expect(stackString(inty, .int) == "[ 7 ]", "the key is left")
+        #expect(inty.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `flushing an unbound key does nothing, and is no refusal`() {
+        let inty = Self.run(Self.letters + [IntItem(99), instruction(.bindingFlushKey)])
+        #expect(Self.bindings(inty).count == 3 && inty.stacks[.error]!.isEmpty)
+    }
+
+    @Test func `a flush with no key starves`() {
+        let inty = Self.run(Self.letters + [instruction(.bindingFlushKey)])
+        #expect(Self.errorKinds(inty) == [.missingArgument])
+        #expect(inty.stacks[.function]!.count == 1 && Self.bindings(inty).count == 3)
     }
 
     // MARK: - BindEach

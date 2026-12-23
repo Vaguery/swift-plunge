@@ -62,7 +62,8 @@ struct InstructionLiftTests {
         // 2026-12-23: at least and at most against one value, for ints, doubles,
         // strings and a string's chars: 8 more with one scalar.
         // And the same two relations between matching elements: 8 more pairwise.
-        #expect(counts == [.each: 34, .withScalar: 37, .pairwise: 38, .withCollection: 20])
+        // And `.charIsVowel` as `.stringIsVowelEach`: 1 more of one argument.
+        #expect(counts == [.each: 35, .withScalar: 37, .pairwise: 38, .withCollection: 20])
     }
 
     /// `each` lifts are run against their scalars in the suites of the families

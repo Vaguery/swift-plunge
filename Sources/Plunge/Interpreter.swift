@@ -331,6 +331,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: geometryBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: bindingTableBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: codeBodyBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: digitBehaviors, intoLanguage: &starter)
         return starter
     }()
 
