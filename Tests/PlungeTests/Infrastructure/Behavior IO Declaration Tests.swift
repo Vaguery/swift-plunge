@@ -247,7 +247,8 @@ struct BehaviorIODeclarationTests {
             // vecIntFromKeyDepths, one result each; bindingMemo, a value or a value and its pair.
             // 2026-12-23: the 5 xMapDo, a collection of whatever type the body makes; the 5 xFilterDo, one each.
             // 2026-12-23: the 8 LTE and GTE comparisons with one value, one result each.
-            "one result": 926, "fixed results": 99, "alternatives": 60,
+            // 2026-12-23: the 8 LTEEach and GTEEach, one result each.
+            "one result": 934, "fixed results": 99, "alternatives": 60,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             // 2026-12-22: the 5 xBindEach push a pair for each element (several);

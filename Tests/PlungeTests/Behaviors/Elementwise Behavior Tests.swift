@@ -142,6 +142,31 @@ struct ElementwiseBehaviorTests {
         #expect(stackString(late, .vecBool) == "[ [false, false, true] ]")
     }
 
+    @Test func `at least and at most between matching elements include equality`() {
+        let pair: [any Item] = [VecIntItem([1, 5, 3]), VecIntItem([2, 5, 1])]
+        let most = Self.run(pair + [instruction(.vecIntLTEEach)])
+        #expect(stackString(most, .vecBool) == "[ [true, true, false] ]")
+        let least = Self.run(pair + [instruction(.vecIntGTEEach)])
+        #expect(stackString(least, .vecBool) == "[ [false, true, true] ]")
+        let negated = Self.run(pair + [instruction(.vecIntLTEach), instruction(.vecBoolNot)])
+        #expect(stackString(negated, .vecBool) == stackString(least, .vecBool), "≥ is not <")
+        #expect(stackString(least, .vecInt) == "[ [2, 5, 1] [1, 5, 3] ]", "both are left")
+        #expect(Self.replays(least, .vecBool))
+
+        let doubles = Self.run([VecDoubleItem([0.5, 1, 2.5]), VecDoubleItem([1, 1, 1]),
+                                instruction(.vecDoubleGTEEach), instruction(.vecDoubleLTEEach)])
+        #expect(stackString(doubles, .vecBool) == "[ [true, true, false] [false, true, true] ]")
+        let strings = Self.run([VecStringItem(["ant", "bee"]), VecStringItem(["bee", "bee"]),
+                                instruction(.vecStringGTEEach), instruction(.vecStringLTEEach)])
+        #expect(stackString(strings, .vecBool) == "[ [true, true] [false, true] ]")
+        let chars = Self.run([StringItem("abc"), StringItem("bbb"), instruction(.stringGTEEach),
+                              instruction(.stringLTEEach)])
+        #expect(stackString(chars, .vecBool) == "[ [true, true, false] [false, true, true] ]")
+        // The pair is found by length, as for the three older relations.
+        let unequal = Self.run([VecIntItem([1, 2]), VecIntItem([1]), instruction(.vecIntGTEEach)])
+        #expect(unequal.stacks[.vecBool]!.isEmpty)
+    }
+
     /// "At least" and "at most" (2026-12-23). Each is its strict form or equality,
     /// and the negation of the other strict form.
     @Test func `at least and at most include the value itself`() {

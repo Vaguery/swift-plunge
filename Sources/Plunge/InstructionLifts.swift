@@ -141,7 +141,11 @@ nonisolated extension Interpreter {
         (.intEq, .vecIntEqEach), (.intLT, .vecIntLTEach), (.intGT, .vecIntGTEach),
         (.doubleEq, .vecDoubleEqEach), (.doubleLT, .vecDoubleLTEach), (.doubleGT, .vecDoubleGTEach),
         (.stringEq, .vecStringEqEach), (.stringLT, .vecStringLTEach), (.stringGT, .vecStringGTEach),
-        (.charEq, .stringEqEach), (.charLT, .stringLTEach), (.charGT, .stringGTEach)
+        (.charEq, .stringEqEach), (.charLT, .stringLTEach), (.charGT, .stringGTEach),
+        (.intLTE, .vecIntLTEEach), (.intGTE, .vecIntGTEEach),
+        (.doubleLTE, .vecDoubleLTEEach), (.doubleGTE, .vecDoubleGTEEach),
+        (.stringLTE, .vecStringLTEEach), (.stringGTE, .vecStringGTEEach),
+        (.charLTE, .stringLTEEach), (.charGTE, .stringGTEEach)
     ]
 
     /// Lookups in one collection, for every element of another (2026-12-18),

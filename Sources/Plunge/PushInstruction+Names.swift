@@ -1043,6 +1043,14 @@ public nonisolated extension PushInstruction {
     static var vecStringGTEString: PushInstruction { .named(.vecStringGTEString) }
     static var stringLTEChar: PushInstruction { .named(.stringLTEChar) }
     static var stringGTEChar: PushInstruction { .named(.stringGTEChar) }
+    static var vecIntLTEEach: PushInstruction { .named(.vecIntLTEEach) }
+    static var vecIntGTEEach: PushInstruction { .named(.vecIntGTEEach) }
+    static var vecDoubleLTEEach: PushInstruction { .named(.vecDoubleLTEEach) }
+    static var vecDoubleGTEEach: PushInstruction { .named(.vecDoubleGTEEach) }
+    static var vecStringLTEEach: PushInstruction { .named(.vecStringLTEEach) }
+    static var vecStringGTEEach: PushInstruction { .named(.vecStringGTEEach) }
+    static var stringLTEEach: PushInstruction { .named(.stringLTEEach) }
+    static var stringGTEEach: PushInstruction { .named(.stringGTEEach) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }
