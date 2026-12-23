@@ -1060,6 +1060,12 @@ public nonisolated extension PushInstruction {
     static var vecIntConvolve: PushInstruction { .named(.vecIntConvolve) }
     static var vecIntCarry: PushInstruction { .named(.vecIntCarry) }
     static var bindingFlushKey: PushInstruction { .named(.bindingFlushKey) }
+    static var boolFromString: PushInstruction { .named(.boolFromString) }
+    static var boolFromChar: PushInstruction { .named(.boolFromChar) }
+    static var charFromBool: PushInstruction { .named(.charFromBool) }
+    static var vecBoolFromVecString: PushInstruction { .named(.vecBoolFromVecString) }
+    static var vecBoolFromString: PushInstruction { .named(.vecBoolFromString) }
+    static var stringFromVecBool: PushInstruction { .named(.stringFromVecBool) }
     static var vecBoolDistinct: PushInstruction { .named(.vecBoolDistinct) }
     static var vecIntDistinct: PushInstruction { .named(.vecIntDistinct) }
     static var vecDoubleDistinct: PushInstruction { .named(.vecDoubleDistinct) }

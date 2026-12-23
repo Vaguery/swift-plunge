@@ -311,6 +311,11 @@ there is no pair of elements to fail on.
   leaves the strings in place.
 - `.vecDoubleFromVecInt`, `.vecIntFromVecDouble` (truncating) and
   `.vecIntFromVecBool` (true is 1) convert whole vectors.
+- A bool is `true` or `false` as a string, and `'1'` or `'0'` as a char. So
+  `.stringFromVecBool` writes a vector of bools as a string of bits (`"101"`),
+  and `.vecBoolFromString` reads one back; `.vecStringFromVecBool` and
+  `.vecBoolFromVecString` do the same with the words. Reading is strict: any
+  other string or char is refused, as text that is not a number is.
 - Every conversion between two scalar types has a form like these, which
   converts each element of a collection: `.vecStringFromVecInt` gives each
   int's text, `.vecIntFromVecString` parses each string, and `.vecIntFromString`

@@ -11,8 +11,10 @@ The `.bool` stack holds `true` and `false`. Comparisons on other stacks put thei
 | `.boolAnd` | Gives true when both bools are true. | `bool`, `bool` | `bool` |
 | `.boolChoose` | Chooses between two bools by a bool: `x y b .boolChoose` gives x when b is true and y otherwise, taking all three (the top bool chooses); the result records both and the bool. | `bool`, `bool`, `bool` | `bool` |
 | `.boolEq` | Pushes whether the top two bools are equal, leaving both. | `bool` (read), `bool` (read) | `bool` |
+| `.boolFromChar` | Reads a char as a bool: '1' is true and '0' is false; refuses any other char. | `char` | `bool`; may refuse |
 | `.boolFromDouble` | Converts a double: false for 0.0, true for anything else, NaN included. | `double` | `bool` |
 | `.boolFromInt` | Converts an int: false for 0, true for anything else. | `int` | `bool` |
+| `.boolFromString` | Reads a string as a bool: `true` or `false`, as `.stringFromBool` writes them; refuses any other string. | `string` | `bool`; may refuse |
 | `.boolGT` | Compares, false before true, leaving both bools: `p q .boolGT` gives p > q. | `bool` (read), `bool` (read) | `bool` |
 | `.boolGTE` | Compares, false before true, leaving both bools: `p q .boolGTE` gives p ≥ q. | `bool` (read), `bool` (read) | `bool` |
 | `.boolIfPThenQ` | Implies: `p q .boolIfPThenQ` gives p → q, false only when p is true and q false. | `bool`, `bool` | `bool` |
