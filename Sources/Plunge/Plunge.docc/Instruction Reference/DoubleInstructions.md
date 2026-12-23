@@ -22,7 +22,7 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleFromBool` | Converts a bool: 1.0 for true, 0.0 for false. | `bool` | `double` |
 | `.doubleFromChar` | Converts a char to its Unicode scalar value; refuses a char made of several scalars. | `char` | `double`; may refuse |
 | `.doubleFromInt` | Converts an int to the nearest double. | `int` | `double` |
-| `.doubleFromString` | Parses a string as a double; refuses one that is not a number or that reads as infinite or NaN. | `string` | `double`; may refuse |
+| `.doubleFromString` | Parses a string as a double, a hexadecimal one such as `0x1F` included; refuses one that is not a number or that reads as infinite or NaN. | `string` | `double`; may refuse |
 | `.doubleGT` | Compares, leaving both doubles: `a b .doubleGT` gives a > b. | `double` (read), `double` (read) | `bool` |
 | `.doubleGTE` | Compares, leaving both doubles: `a b .doubleGTE` gives a ≥ b. | `double` (read), `double` (read) | `bool` |
 | `.doubleInc` | Adds 1.0; refuses a non-finite input. | `double` | `double`; may refuse |
