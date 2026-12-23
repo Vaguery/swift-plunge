@@ -117,16 +117,32 @@ struct DigitBehaviorTests {
         #expect(Self.top(inty, .bool) == "\(even)" && Self.top(inty, .int) == "\(n)")
     }
 
-    @Test func `the vowels are a, e, i, o and u in either case, and nothing else`() {
-        let vowels = "aeiouAEIOU".map { Self.run([CharItem($0), instruction(.charIsVowel)]) }
-        #expect(vowels.allSatisfy { Self.top($0, .bool) == "true" && $0.stacks[.char]!.count == 1 })
-        let others = "yYb3 é".map { Self.run([CharItem($0), instruction(.charIsVowel)]) }
-        #expect(others.allSatisfy { Self.top($0, .bool) == "false" })
+    static func isVowel(_ char: Character) -> Bool {
+        let inty = run([CharItem(char), instruction(.charIsVowel)])
+        #expect(inty.stacks[.char]!.count == 1, "the char is left")
+        return top(inty, .bool) == "true"
+    }
+
+    @Test func `the vowels are a, e, i, o and u in either case`() {
+        #expect("aeiouAEIOU".allSatisfy(Self.isVowel))
+        #expect(!"yYb3 ñ".contains(where: Self.isVowel))
+    }
+
+    /// Until the maintainer's ruling of 2026-12-23 an accented vowel was not one,
+    /// and this test said so of é.
+    @Test func `an accented vowel is a vowel, and a letter that is not a plain one with marks is not`() {
+        #expect("éÈïõûÅąǘ".allSatisfy(Self.isVowel))
+        // Two marks on one letter, and a vowel written as a letter and a mark.
+        #expect(Self.isVowel("É\u{301}") && Self.isVowel("e\u{301}"))
+        // No decomposition, or another letter altogether.
+        #expect(!"øØæœıÿαа".contains(where: Self.isVowel))
     }
 
     @Test func `a string's vowels as a mask, the string left`() {
         let inty = Self.run([StringItem("Queue up"), instruction(.stringIsVowelEach)])
         #expect(Self.top(inty, .vecBool) == "[false, true, true, true, true, false, true, false]")
         #expect(Self.top(inty, .string) == "\"Queue up\"")
+        let accented = Self.run([StringItem("café"), instruction(.stringIsVowelEach)])
+        #expect(Self.top(accented, .vecBool) == "[false, true, false, true]")
     }
 }

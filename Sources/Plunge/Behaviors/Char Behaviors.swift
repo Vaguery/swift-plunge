@@ -55,7 +55,8 @@ nonisolated extension Interpreter {
 
     static let charIsVowel_Behavior =
         Behavior.operation(.charIsVowel, reads: CharItem.self, gives: BoolItem.self, CharClass.isVowel)
-        .described("Tests whether the char is one of a, e, i, o and u, in either case, leaving the char.")
+        .described("Tests whether the char is one of a, e, i, o and u, in either case, with or without accents, "
+                   + "leaving the char.")
 
     static let charIsLetter_Behavior =
         Behavior.operation(.charIsLetter, reads: CharItem.self, gives: BoolItem.self) { x in CharClass.isLetter(x) }

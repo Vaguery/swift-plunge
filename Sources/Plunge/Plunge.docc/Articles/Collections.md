@@ -99,7 +99,9 @@ char.
 `.stringIsDigitEach` gives whether each char of a string is a digit, and
 `.stringIsLetterEach`, `.stringIsWhitespaceEach`, `.stringIsUpperEach` and
 `.stringIsLowerEach` ask the other questions a single char can be asked.
-`.stringIsVowelEach` marks the vowels: a, e, i, o and u, in either case.
+`.stringIsVowelEach` marks the vowels: a, e, i, o and u, in either case, with
+or without accents. An é is a vowel; a y is not, and neither is a letter that
+is not a plain vowel under its marks, such as ø or æ.
 
 Like every comparison, these leave their arguments in place.
 
