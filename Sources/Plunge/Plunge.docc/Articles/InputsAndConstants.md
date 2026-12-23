@@ -49,6 +49,9 @@ can count these misses for itself with `.errorMissingInputCount`.
 A program can compute which input to read: `k .inputNth` reads input k, with k
 taken from `.int` and clamped to
 the inputs the run binds, and `k .constantNth` does the same for the constants.
+The value read is exactly `.inputK`'s, with the same crux, so k is in no
+history. The decision log records the choice instead, when more than one slot
+holds a value (<doc:ObservingARun>).
 
 ## Declaring a problem's inputs
 

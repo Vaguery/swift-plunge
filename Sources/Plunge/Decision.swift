@@ -4,7 +4,7 @@
 //
 //  A conditional's choice, as the decision log records it (2026-11-17, #57).
 //  Selections by a computed stack depth, binding key or code point added
-//  2026-11-19.
+//  2026-11-19; by a computed input or constant slot, 2026-12-23 (#141).
 //
 
 /// One choice a program made during a run, at one step: a **conditional**
@@ -13,7 +13,8 @@
 /// computed stack depth (`.intYank`, `.codeShove` and every other stack
 /// instruction that takes a depth or a count), a binding by a computed key
 /// (`.bindingDeref` and kin), or a point of a code block by a computed index
-/// (`.codeDoNth` and kin), reached with its arguments; or a counted loop's
+/// (`.codeDoNth` and kin), or an input or a constant by a computed slot
+/// (`.inputNth`, `.constantNth`), reached with its arguments; or a counted loop's
 /// **count** (``Naming/count``), with the number of passes it made.
 ///
 /// A crux follows data, not control: a conditional records nothing in any
@@ -48,8 +49,11 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
     /// By ``Naming/position`` (a depth or index): for each different thing it
     /// could do, the lowest position that does it, lowest first; positions are
     /// clamped, so one below the first option takes the first, and one past the
-    /// last takes the last. By ``Naming/key``: each key bound on `.binding`
-    /// within reach, once, from the top down. `nil` for a conditional.
+    /// last takes the last. For a slot read (``slotReads``) the options are the
+    /// slots that hold a value, lowest first, and a slot between two of them that
+    /// holds none takes neither: it refuses, and no decision is logged. By
+    /// ``Naming/key``: each key bound on `.binding` within reach, once, from the
+    /// top down. `nil` for a conditional.
     public let options: [Int]?
     /// How ``options`` are named; `nil` for a conditional.
     public let naming: Naming?
@@ -169,10 +173,11 @@ nonisolated extension Decision {
     /// The selections the log watches: every stack instruction that takes a
     /// depth or a count from `.int` and moves, copies or removes items by it
     /// (`.intYank`, `.codeShove`, `.vecIntDeleteAtDepth`, `.boolPopItems`, …); the
-    /// binding lookups by key; and the code-point runs by index. One is logged
-    /// only when it could have done more than one thing.
+    /// binding lookups by key; the code-point runs by index; and the reads of an
+    /// input or a constant by slot. One is logged only when it could have done
+    /// more than one thing.
     public static let selections: Set<PushInstruction> = depthSelections.union(keyLookups).union(codePoints)
-        .union(countedLoops)
+        .union(slotReads).union(countedLoops)
 
     /// The counted loops, whose count is logged as a decision named
     /// ``Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange` (and the
@@ -194,12 +199,54 @@ nonisolated extension Decision {
     public static let codePoints: Set<PushInstruction> = [.codeDoNth, .codeDoNthRoot, .codeEmitNth,
                                                           .codeEmitNthRoot]
 
-    /// A key lookup or code-point run about to choose, read from the stacks
-    /// before it runs: its deciding int and where it is on `.int`, its options,
-    /// and the one it will take; `nil` when it will refuse for want of
-    /// arguments, or has only one thing it could do.
-    static func pendingSelection(_ instruction: PushInstruction, stacks: StackSet)
-        -> (selector: IntItem, at: Int, options: [Int], naming: Naming, chosen: Int)? {
+    /// The reads by a computed slot: `.inputNth` and `.constantNth`, each taking
+    /// its slot from `.int` and using it up (2026-12-23, #141). The slot is in no
+    /// crux, since the value read is exactly `.inputK`'s or `.constantK`'s, so
+    /// the log is the only record that an int chose it.
+    public static let slotReads: Set<PushInstruction> = [.inputNth, .constantNth]
+
+    /// The selections read from the stacks just before they run, rather than
+    /// through the structural step: ``keyLookups``, ``codePoints`` and
+    /// ``slotReads``.
+    static let pendingSelections: Set<PushInstruction> = keyLookups.union(codePoints).union(slotReads)
+
+    /// A selection about to be made: its deciding int and where it is on `.int`,
+    /// its options and how they are named, and the option it will take.
+    typealias PendingSelection = (selector: IntItem, at: Int, options: [Int], naming: Naming, chosen: Int)
+
+    /// A slot read about to choose: the slots of `bound` that hold a value, as
+    /// its options, and the one slot `k` (clamped to `0…highest`) will read.
+    /// `nil` when fewer than two slots hold a value, or the slot it will read
+    /// holds none: it refuses, choosing nothing.
+    private static func pendingSlotRead(_ index: IntItem, slots: [Int], highest: Int)
+        -> PendingSelection? {
+        let options = slots.sorted()
+        guard options.count > 1, let chosen = options.firstIndex(of: min(max(index.value, 0), highest)) else {
+            return nil
+        }
+        return (index, 0, options, .position, chosen)
+    }
+
+    /// A key lookup, code-point run or slot read about to choose, read from the
+    /// stacks (and, for a slot read, the run's `inputs` and `constants`) before
+    /// it runs: its deciding int and where it is on `.int`, its options, and the
+    /// one it will take; `nil` when it will refuse for want of arguments, or has
+    /// only one thing it could do.
+    static func pendingSelection(_ instruction: PushInstruction, stacks: StackSet,
+                                 inputs: [PushInstruction: any Item] = [:],
+                                 constants: [PushInstruction: any Item] = [:])
+        -> PendingSelection? {
+        if slotReads.contains(instruction) {
+            guard let index = stacks.item(at: 0, on: .int)?.exactly(IntItem.self) else { return nil }
+            // The same range each instruction clamps its slot into.
+            if instruction == .inputNth {
+                let slots = inputs.keys.compactMap { $0.isInput ? $0.slot : nil }
+                return pendingSlotRead(index, slots: slots, highest: slots.max() ?? 0)
+            }
+            let slots = constants.keys.compactMap { $0.isConstant ? $0.slot : nil }
+            return pendingSlotRead(index, slots: slots,
+                                   highest: max(PushInstruction.listedConstantCount - 1, slots.max() ?? 0))
+        }
         if keyLookups.contains(instruction) {
             // The `From` forms take a starting depth first; the key is below it.
             let from = instruction == .bindingDerefFrom || instruction == .bindingDerefToCodeFrom

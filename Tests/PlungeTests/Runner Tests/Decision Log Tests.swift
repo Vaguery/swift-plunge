@@ -265,6 +265,7 @@ struct SelectionLogTests {
         #expect(Decision.selections.isSuperset(of: [.intYank, .codeShove, .boolPopItems, .doubleDeleteAtDepth,
                                                     .stringYankDup]))
         #expect(Decision.selections.isSuperset(of: [.bindingDeref, .bindingDo, .codeDoNth, .codeEmitNthRoot]))
+        #expect(Decision.selections.isSuperset(of: [.inputNth, .constantNth]))
         #expect(Decision.selections.isDisjoint(with: [.intAdd, .intSwap, .intPop, .codeIf]))
     }
 

@@ -832,8 +832,7 @@ nonisolated final class Interpreter {
                     if decisionLog != nil || config.flippedDecisions != nil || config.forcedChoices != nil,
                        Decision.conditionals.contains(action) {
                         logDecision(action, behavior)
-                    } else if watchesSelections, Decision.keyLookups.contains(action)
-                                || Decision.codePoints.contains(action) {
+                    } else if watchesSelections, Decision.pendingSelections.contains(action) {
                         logSelection(action, behavior)
                     } else if watchesSelections, Decision.countedLoops.contains(action) {
                         logCount(action, behavior)

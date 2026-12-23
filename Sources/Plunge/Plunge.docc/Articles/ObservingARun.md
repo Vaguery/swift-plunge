@@ -66,15 +66,25 @@ read once, at the end, and doesn't see inside sandboxes.
 A **selection** is logged too (``Decision/selections``): a stack instruction
 that picks by a computed depth or count (`.intYank`, `.codeShove`,
 `.boolPopItems` and the rest), a binding looked up by a computed key
-(`.bindingDeref` and kin), or a point of a code block run by a computed index
-(`.codeDoNth` and kin). Moving an item, or running what a key or index found,
-records nothing in any history, so the int that picked is in no crux either.
+(`.bindingDeref` and kin), a point of a code block run by a computed index
+(`.codeDoNth` and kin), or an input or a constant read by a computed slot
+(`.inputNth`, `.constantNth`). Moving an item, or running or reading what a key,
+an index or a slot found, records nothing in any history, so the int that
+picked is in no crux either.
 Its ``Decision`` holds that int, history and all, its ``Decision/options``, and
 the one it ``Decision/chosen``. Depths and indices are clamped, so an option is
 the lowest position for each different thing it could do; keys are the keys
 bound within reach, top first, and an unbound key (a refusal) is the option past
 the last. A selection that could do only one thing is no choice and isn't
 logged.
+
+For a read by slot, the options are the slots that hold a value, lowest first:
+a run with inputs 0, 1, 2 and 4 has four options, and `2 .inputNth` takes the
+third. A slot past either end is clamped to the end slot, as a depth is. A slot
+between two options that holds nothing is not one of them: `3 .inputNth` in that
+run refuses, as `.input3` would, and logs no decision. The value read has the
+crux of `.input2` alone, so two cases that read different inputs part with
+nothing in either crux to say why; the logged slot, with its history, says it.
 
 A counted loop's **count** is logged as a selection named
 ``Decision/Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange`
