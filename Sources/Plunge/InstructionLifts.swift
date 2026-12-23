@@ -88,7 +88,10 @@ nonisolated extension Interpreter {
         + withCollectionLifts.map { InstructionLift(scalar: $0, lifted: $1, kind: .withCollection) }
 
     private static let eachLifts: [(PushInstruction, PushInstruction)] = [
-        // the sixteen conversions between scalar types
+        // the sixteen conversions between scalar types, and the three with a
+        // bool and text in them (2026-12-23)
+        (.boolFromString, .vecBoolFromVecString), (.boolFromChar, .vecBoolFromString),
+        (.charFromBool, .stringFromVecBool),
         (.boolFromInt, .vecBoolFromVecInt), (.boolFromDouble, .vecBoolFromVecDouble),
         (.intFromBool, .vecIntFromVecBool), (.intFromDouble, .vecIntFromVecDouble),
         (.intFromString, .vecIntFromVecString), (.intFromChar, .vecIntFromString),

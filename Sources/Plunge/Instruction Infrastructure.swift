@@ -11,6 +11,8 @@ import Foundation
 
 // Propeller replica language
 
+// The enum below is the list of every name, which grows with the language, so
+// its body length is exempt from the lint rule.
 /// The name of every named instruction: every instruction except the input and
 /// constant families (see ``PushInstruction``).
 ///
@@ -18,7 +20,8 @@ import Foundation
 /// <doc:InstructionReference> lists it under. Code rarely needs this type: a
 /// ``PushInstruction`` has a shorthand for every name, so `.intAdd` can be written
 /// wherever an instruction is expected.
-public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable {
+public nonisolated enum InstructionName: String, CaseIterable, // swiftlint:disable:this type_body_length
+                                         Codable, Sendable {
 
 
     // BOOL instructions
@@ -534,6 +537,9 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     // Trivializers, digits in a base, and a key's whole flush (2026-12-23)
     case intGCD, intIsEven, charIsVowel, stringIsVowelEach, vecIntFromIntBase, intFromVecIntBase, vecIntConvolve,
          vecIntCarry, bindingFlushKey
+
+    // Bools read from text and written as chars (2026-12-23)
+    case boolFromString, boolFromChar, charFromBool, vecBoolFromVecString, vecBoolFromString, stringFromVecBool
 
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,

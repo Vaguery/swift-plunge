@@ -49,6 +49,7 @@ The `.string` stack holds text. Indices count characters, not bytes, and an inde
 | `.stringFromCodeItems` | Collects a code block's root items of one type: gives the chars among them, in order, as a string, skipping every other item (a nested code block included); a code block with none gives an empty one. | `code` | `string` |
 | `.stringFromDouble` | Converts a double to text, such as `2.5`, `1e-05`, `inf` or `nan`. | `double` | `string` |
 | `.stringFromInt` | Converts an int to its decimal text. | `int` | `string` |
+| `.stringFromVecBool` | Converts every bool to a char, '1' for true and '0' for false, giving a string: [true, false, true] gives "101". | `vecBool` | `string` |
 | `.stringFromVecDouble` | Truncates every double toward zero and converts it to the char with that Unicode scalar value, giving a string; refuses a non-finite or invalid value, naming the index. | `vecDouble` | `string`; may refuse |
 | `.stringFromVecInt` | Converts every int to the char with that Unicode scalar value, giving a string; refuses a negative value, a surrogate, or one past 0x10FFFF, naming the index. | `vecInt` | `string`; may refuse |
 | `.stringFromVecIntDigits` | Writes a vector of digit values as a string of digits: [3, 0, 5] gives "305"; refuses an int outside 0 to 9, naming the index. | `vecInt` | `string`; may refuse |

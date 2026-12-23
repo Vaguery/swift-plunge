@@ -34,7 +34,8 @@ struct LiftedConversionTests {
         var testDescription: String { ".\(lifted)" }
     }
 
-    /// All sixteen: the three older lifted forms and the thirteen of 2026-12-18.
+    /// All nineteen: the three older lifted forms, the thirteen of 2026-12-18, and
+    /// the three with a bool and text in them (2026-12-23).
     static let lifts: [Lift] = [
         Lift(lifted: .vecBoolFromVecInt, scalar: .boolFromInt, sample: VecIntItem([0, 3, -1])),
         Lift(lifted: .vecBoolFromVecDouble, scalar: .boolFromDouble, sample: VecDoubleItem([0.0, 2.5, -0.0])),
@@ -52,7 +53,10 @@ struct LiftedConversionTests {
         Lift(lifted: .vecStringFromVecBool, scalar: .stringFromBool, sample: VecBoolItem([true, false])),
         Lift(lifted: .vecStringFromVecInt, scalar: .stringFromInt, sample: VecIntItem([1, -20, 300])),
         Lift(lifted: .vecStringFromVecDouble, scalar: .stringFromDouble, sample: VecDoubleItem([2.5, 1e-05, -3])),
-        Lift(lifted: .vecStringFromString, scalar: .stringFromChar, sample: StringItem("a b"))
+        Lift(lifted: .vecStringFromString, scalar: .stringFromChar, sample: StringItem("a b")),
+        Lift(lifted: .vecBoolFromVecString, scalar: .boolFromString, sample: VecStringItem(["true", "false"])),
+        Lift(lifted: .vecBoolFromString, scalar: .boolFromChar, sample: StringItem("1011")),
+        Lift(lifted: .stringFromVecBool, scalar: .charFromBool, sample: VecBoolItem([true, false, true]))
     ]
 
     /// The one stack an instruction gives its result to.
@@ -91,9 +95,11 @@ struct LiftedConversionTests {
         #expect(try Self.output(of: lift.lifted) == collection[try Self.output(of: lift.scalar)])
     }
 
-    @Test func `the sixteen are different instructions`() {
-        #expect(Set(Self.lifts.map(\.lifted)).count == 16)
-        #expect(Set(Self.lifts.map(\.scalar)).count == 16)
+    /// Sixteen until 2026-12-23, when the three conversions between bools and
+    /// text were added.
+    @Test func `the nineteen are different instructions`() {
+        #expect(Set(Self.lifts.map(\.lifted)).count == 19)
+        #expect(Set(Self.lifts.map(\.scalar)).count == 19)
     }
 
     @Test(arguments: lifts)
