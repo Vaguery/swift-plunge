@@ -22,6 +22,15 @@
 //  language of 2026-12-18, 242 instructions smaller), over 1,000 programs of
 //  120 tokens and one seed.
 //
+//  **Remeasured 2026-12-23**, on 1,470 instructions against the 1,356 of
+//  2026-12-21, with one probe run on both: 64.6% against 64.1%, over three
+//  seeds of 1,000 programs each (64.6% against 64.4% on this file's seed). So
+//  114 more instructions left the rate where it was. Functions left on
+//  `.function` per program rose from 34.2 to 37.4. Drawn with every
+//  instruction equally likely (`uniformOverLanguage`) the rate is higher and
+//  moved as little: 77.9% against 78.7%. The rates count only instructions
+//  that declare arguments, each once per program, at its first firing.
+//
 //  It does not read the `.error` stack. An error only says "`intAdd` missing
 //  args"; it does not say *which* of the stacks was short, and it says nothing
 //  about the attempts that succeeded — so a raw error count tells you which
