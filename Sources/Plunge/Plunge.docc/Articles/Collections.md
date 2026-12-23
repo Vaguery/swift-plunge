@@ -89,9 +89,12 @@ strings, compare two vectors. Two strings compare char by char with
 `.stringEqEach`, `.stringLTEach` and `.stringGTEach`.
 
 To compare every element with one value, `v k .vecIntGTInt` gives whether each
-element is greater than k, with `.vecIntLTInt` and `.vecIntEqInt`, and the same
-three for doubles (`.vecDoubleGTDouble`) and strings (`.vecStringEqString`).
-`s c .stringEqChar` does the same for a string's chars.
+element is greater than k. There are five such comparisons: `EqInt`, `LTInt`,
+`GTInt`, and `LTEInt` and `GTEInt` for "at most" and "at least". Doubles
+(`.vecDoubleGTEDouble`) and strings (`.vecStringEqString`) have the same five,
+and `s c .stringEqChar` and its four kin compare a string's chars with one
+char. The comparisons between two vectors have only the first three; negate
+one with `.vecBoolNot` for the others.
 
 `.stringIsDigitEach` gives whether each char of a string is a digit, and
 `.stringIsLetterEach`, `.stringIsWhitespaceEach`, `.stringIsUpperEach` and

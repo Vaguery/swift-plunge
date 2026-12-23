@@ -302,6 +302,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: vecStringBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: vectorSharedBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: elementwiseBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: broadcastComparisonBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: sequenceBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: liftedConversionBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: liftedPredicateBehaviors, intoLanguage: &starter)
