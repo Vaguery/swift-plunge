@@ -527,6 +527,10 @@ public nonisolated enum InstructionName: String, CaseIterable, Codable, Sendable
     case vecIntLTEInt, vecIntGTEInt, vecDoubleLTEDouble, vecDoubleGTEDouble, vecStringLTEString, vecStringGTEString,
          stringLTEChar, stringGTEChar
 
+    // At least and at most between matching elements (2026-12-23)
+    case vecIntLTEEach, vecIntGTEEach, vecDoubleLTEEach, vecDoubleGTEEach, vecStringLTEEach, vecStringGTEEach,
+         stringLTEEach, stringGTEEach
+
     // Set operations on collections
     case vecBoolDistinct, vecIntDistinct, vecDoubleDistinct, vecStringDistinct, stringDistinct, codeDistinct, vecBoolIntersect, vecIntIntersect, vecDoubleIntersect, vecStringIntersect, stringIntersect, codeIntersect,
          vecBoolDifference, vecIntDifference, vecDoubleDifference, vecStringDifference, stringDifference, codeDifference, vecBoolIsSubset, vecIntIsSubset, vecDoubleIsSubset, vecStringIsSubset, stringIsSubset, codeIsSubset

@@ -84,17 +84,17 @@ the same vector.
 
 A comparison made element by element gives a vector of bools, and its name ends
 in `Each`, since the bare name compares the wholes (`.vecIntGT` compares two
-vectors). `.vecXEqEach`, and `LTEach` and `GTEach` for ints, doubles and
-strings, compare two vectors. Two strings compare char by char with
-`.stringEqEach`, `.stringLTEach` and `.stringGTEach`.
+vectors). `.vecXEqEach` compares two vectors, and ints, doubles and strings
+also have `LTEach`, `GTEach`, and `LTEEach` and `GTEEach` for "at most" and "at
+least". Two strings compare char by char with `.stringEqEach` and the same
+four.
 
 To compare every element with one value, `v k .vecIntGTInt` gives whether each
 element is greater than k. There are five such comparisons: `EqInt`, `LTInt`,
 `GTInt`, and `LTEInt` and `GTEInt` for "at most" and "at least". Doubles
 (`.vecDoubleGTEDouble`) and strings (`.vecStringEqString`) have the same five,
 and `s c .stringEqChar` and its four kin compare a string's chars with one
-char. The comparisons between two vectors have only the first three; negate
-one with `.vecBoolNot` for the others.
+char.
 
 `.stringIsDigitEach` gives whether each char of a string is a digit, and
 `.stringIsLetterEach`, `.stringIsWhitespaceEach`, `.stringIsUpperEach` and

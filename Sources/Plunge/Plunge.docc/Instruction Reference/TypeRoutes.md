@@ -23,11 +23,11 @@ The number of instructions that are a direct route from the stack at the left to
 | `.double` | 10 | 12 | 33 | 1 | 1 | 1 | 5 | 1 | 18 | — | — | 2 | — |
 | `.code` | 5 | 18 | — | 47 | — | 2 | 13 | 2 | 2 | 2 | 21 | 3 | — |
 | `.char` | 11 | 12 | 1 | 1 | 9 | 11 | 5 | 1 | — | — | — | 2 | — |
-| `.string` | 16 | 26 | 1 | 2 | 9 | 62 | 19 | 11 | 1 | 16 | 4 | 2 | — |
+| `.string` | 16 | 26 | 1 | 2 | 9 | 62 | 21 | 11 | 1 | 16 | 4 | 2 | — |
 | `.vecBool` | 20 | 14 | — | 9 | — | 3 | 57 | 13 | 4 | 5 | 3 | 2 | — |
-| `.vecInt` | 13 | 29 | 1 | 6 | — | 5 | 13 | 77 | 4 | 4 | 3 | 2 | — |
-| `.vecDouble` | 13 | 18 | 15 | 5 | — | 1 | 10 | 9 | 74 | 1 | 3 | 2 | — |
-| `.vecString` | 13 | 20 | — | 5 | — | 12 | 9 | 10 | 1 | 48 | 3 | 2 | — |
+| `.vecInt` | 13 | 29 | 1 | 6 | — | 5 | 15 | 77 | 4 | 4 | 3 | 2 | — |
+| `.vecDouble` | 13 | 18 | 15 | 5 | — | 1 | 12 | 9 | 74 | 1 | 3 | 2 | — |
+| `.vecString` | 13 | 20 | — | 5 | — | 12 | 11 | 10 | 1 | 48 | 3 | 2 | — |
 | `.iterator` | 1 | 3 | — | 2 | — | — | — | — | — | — | 2 | 2 | — |
 | `.binding` | 1 | 1 | — | 1 | — | — | — | — | — | — | — | 2 | — |
 | `.function` | 15 | 21 | 4 | 8 | 4 | 11 | 7 | 7 | 7 | 8 | 3 | 2 | 8 |
@@ -61,19 +61,19 @@ The direct routes from each collection to each of the others, by name.
 | `.vecBool` | `.vecDouble` | `.vecDoubleFromVecBool`, `.vecDoubleKeepWhere`, `.vecDoubleSelect`, `.vecDoubleSetWhere` |
 | `.vecBool` | `.vecString` | `.stringSplitAt`, `.vecStringFromVecBool`, `.vecStringKeepWhere`, `.vecStringSelect`, `.vecStringSetWhere` |
 | `.vecBool` | `.string` | `.stringKeepWhere`, `.stringSelect`, `.stringSetWhere` |
-| `.vecInt` | `.vecBool` | `.vecBoolFromBindings`, `.vecBoolFromVecInt`, `.vecBoolGather`, `.vecBoolReplicate`, `.vecIntContainsEach`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEInt`, `.vecIntLTEach`, `.vecIntLTInt` |
+| `.vecInt` | `.vecBool` | `.vecBoolFromBindings`, `.vecBoolFromVecInt`, `.vecBoolGather`, `.vecBoolReplicate`, `.vecIntContainsEach`, `.vecIntEqEach`, `.vecIntEqInt`, `.vecIntGTEEach`, `.vecIntGTEInt`, `.vecIntGTEach`, `.vecIntGTInt`, `.vecIntLTEEach`, `.vecIntLTEInt`, `.vecIntLTEach`, `.vecIntLTInt` |
 | `.vecInt` | `.vecDouble` | `.vecDoubleFromBindings`, `.vecDoubleFromVecInt`, `.vecDoubleGather`, `.vecDoubleReplicate` |
 | `.vecInt` | `.vecString` | `.vecStringFromBindings`, `.vecStringFromVecInt`, `.vecStringGather`, `.vecStringReplicate` |
 | `.vecInt` | `.string` | `.stringFromBindings`, `.stringFromVecInt`, `.stringFromVecIntDigits`, `.stringGather`, `.stringReplicate` |
-| `.vecDouble` | `.vecBool` | `.vecBoolFromVecDouble`, `.vecDoubleContainsEach`, `.vecDoubleEqDouble`, `.vecDoubleEqEach`, `.vecDoubleGTDouble`, `.vecDoubleGTEDouble`, `.vecDoubleGTEach`, `.vecDoubleLTDouble`, `.vecDoubleLTEDouble`, `.vecDoubleLTEach` |
+| `.vecDouble` | `.vecBool` | `.vecBoolFromVecDouble`, `.vecDoubleContainsEach`, `.vecDoubleEqDouble`, `.vecDoubleEqEach`, `.vecDoubleGTDouble`, `.vecDoubleGTEDouble`, `.vecDoubleGTEEach`, `.vecDoubleGTEach`, `.vecDoubleLTDouble`, `.vecDoubleLTEDouble`, `.vecDoubleLTEEach`, `.vecDoubleLTEach` |
 | `.vecDouble` | `.vecInt` | `.vecDoubleFrequencies`, `.vecDoubleGrade`, `.vecDoubleIndexOfAll`, `.vecDoubleIndices`, `.vecDoubleIndicesByColumn`, `.vecDoubleIndicesOf`, `.vecDoubleOccurrencesOfAll`, `.vecDoubleRank`, `.vecIntFromVecDouble` |
 | `.vecDouble` | `.vecString` | `.vecStringFromVecDouble` |
 | `.vecDouble` | `.string` | `.stringFromVecDouble` |
-| `.vecString` | `.vecBool` | `.vecStringContainsEach`, `.vecStringEqEach`, `.vecStringEqString`, `.vecStringGTEString`, `.vecStringGTEach`, `.vecStringGTString`, `.vecStringLTEString`, `.vecStringLTEach`, `.vecStringLTString` |
+| `.vecString` | `.vecBool` | `.vecStringContainsEach`, `.vecStringEqEach`, `.vecStringEqString`, `.vecStringGTEEach`, `.vecStringGTEString`, `.vecStringGTEach`, `.vecStringGTString`, `.vecStringLTEEach`, `.vecStringLTEString`, `.vecStringLTEach`, `.vecStringLTString` |
 | `.vecString` | `.vecInt` | `.vecIntFromVecString`, `.vecStringFrequencies`, `.vecStringGrade`, `.vecStringIndexOfAll`, `.vecStringIndices`, `.vecStringIndicesByColumn`, `.vecStringIndicesOf`, `.vecStringLengths`, `.vecStringOccurrencesOfAll`, `.vecStringRank` |
 | `.vecString` | `.vecDouble` | `.vecDoubleFromVecString` |
 | `.vecString` | `.string` | `.vecStringFindContaining`, `.vecStringFindContainingFrom`, `.vecStringFindPrefix`, `.vecStringFindPrefixFrom`, `.vecStringFirst`, `.vecStringJoin`, `.vecStringLast`, `.vecStringMax`, `.vecStringMin`, `.vecStringNth`, `.vecStringPeekNth`, `.vecStringPushAll` |
-| `.string` | `.vecBool` | `.stringContainsEach`, `.stringEqChar`, `.stringEqEach`, `.stringGTChar`, `.stringGTEChar`, `.stringGTEach`, `.stringIsDigitEach`, `.stringIsLetterEach`, `.stringIsLowerEach`, `.stringIsUpperEach`, `.stringIsWhitespaceEach`, `.stringLTChar`, `.stringLTEChar`, `.stringLTEach`, `.vecStringEqString`, `.vecStringGTEString`, `.vecStringGTString`, `.vecStringLTEString`, `.vecStringLTString` |
+| `.string` | `.vecBool` | `.stringContainsEach`, `.stringEqChar`, `.stringEqEach`, `.stringGTChar`, `.stringGTEChar`, `.stringGTEEach`, `.stringGTEach`, `.stringIsDigitEach`, `.stringIsLetterEach`, `.stringIsLowerEach`, `.stringIsUpperEach`, `.stringIsWhitespaceEach`, `.stringLTChar`, `.stringLTEChar`, `.stringLTEEach`, `.stringLTEach`, `.vecStringEqString`, `.vecStringGTEString`, `.vecStringGTString`, `.vecStringLTEString`, `.vecStringLTString` |
 | `.string` | `.vecInt` | `.stringFrequencies`, `.stringGrade`, `.stringIndexOfAll`, `.stringIndices`, `.stringIndicesByColumn`, `.stringIndicesOf`, `.stringOccurrencesOfAll`, `.stringRank`, `.vecIntFromString`, `.vecIntFromStringDigits`, `.vecStringIndicesOf` |
 | `.string` | `.vecDouble` | `.vecDoubleFromString` |
 | `.string` | `.vecString` | `.stringChunks`, `.stringSplitAt`, `.stringSplitOn`, `.stringWindows`, `.vecStringConj`, `.vecStringConstruct`, `.vecStringFill`, `.vecStringFromString`, `.vecStringPadEnd`, `.vecStringPadStart`, `.vecStringRemove`, `.vecStringReplace`, `.vecStringReplaceFirst`, `.vecStringSet`, `.vecStringSetWhere`, `.vecStringShift` |

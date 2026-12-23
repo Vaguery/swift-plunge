@@ -136,6 +136,22 @@ nonisolated extension Interpreter {
     static let vecStringGTEach_Behavior = elementwiseComparison(.vecStringGTEach, VecStringItem.self,
                                                                 "greater than") { $0 > $1 }
 
+    // "At most" and "at least" (2026-12-23), with the same pair against one
+    // value: `.vecBoolNot` of a strict form gives each, and each is one token
+    // for those two.
+    static let atMostEach = "less than or equal to", atLeastEach = "greater than or equal to"
+    static let vecIntLTEEach_Behavior = elementwiseComparison(.vecIntLTEEach, VecIntItem.self, atMostEach) { $0 <= $1 }
+    static let vecIntGTEEach_Behavior =
+        elementwiseComparison(.vecIntGTEEach, VecIntItem.self, atLeastEach) { $0 >= $1 }
+    static let vecDoubleLTEEach_Behavior =
+        elementwiseComparison(.vecDoubleLTEEach, VecDoubleItem.self, atMostEach) { $0 <= $1 }
+    static let vecDoubleGTEEach_Behavior =
+        elementwiseComparison(.vecDoubleGTEEach, VecDoubleItem.self, atLeastEach) { $0 >= $1 }
+    static let vecStringLTEEach_Behavior =
+        elementwiseComparison(.vecStringLTEEach, VecStringItem.self, atMostEach) { $0 <= $1 }
+    static let vecStringGTEEach_Behavior =
+        elementwiseComparison(.vecStringGTEEach, VecStringItem.self, atLeastEach) { $0 >= $1 }
+
     // MARK: - Logic
 
     static let vecBoolAnd_Behavior =
@@ -275,12 +291,20 @@ nonisolated extension Interpreter {
     static let stringLTEach_Behavior = stringComparison(.stringLTEach, "less than, in Unicode order,") { $0 < $1 }
     static let stringGTEach_Behavior =
         stringComparison(.stringGTEach, "greater than, in Unicode order,") { $0 > $1 }
+    static let stringLTEEach_Behavior =
+        stringComparison(.stringLTEEach, "less than or equal to, in Unicode order,") { $0 <= $1 }
+    static let stringGTEEach_Behavior =
+        stringComparison(.stringGTEEach, "greater than or equal to, in Unicode order,") { $0 >= $1 }
 
     // MARK: - The family
 
     static let elementwiseBehaviors: [PushInstruction: Behavior] = [
         .stringEqEach: stringEqEach_Behavior, .stringLTEach: stringLTEach_Behavior,
         .stringGTEach: stringGTEach_Behavior,
+        .stringLTEEach: stringLTEEach_Behavior, .stringGTEEach: stringGTEEach_Behavior,
+        .vecIntLTEEach: vecIntLTEEach_Behavior, .vecIntGTEEach: vecIntGTEEach_Behavior,
+        .vecDoubleLTEEach: vecDoubleLTEEach_Behavior, .vecDoubleGTEEach: vecDoubleGTEEach_Behavior,
+        .vecStringLTEEach: vecStringLTEEach_Behavior, .vecStringGTEEach: vecStringGTEEach_Behavior,
         .vecIntAdd: vecIntAdd_Behavior,
         .vecIntSubtract: vecIntSubtract_Behavior,
         .vecIntMultiply: vecIntMultiply_Behavior,
