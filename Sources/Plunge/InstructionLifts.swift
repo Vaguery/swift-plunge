@@ -122,7 +122,11 @@ nonisolated extension Interpreter {
         (.intEq, .vecIntEqInt), (.intLT, .vecIntLTInt), (.intGT, .vecIntGTInt),
         (.doubleEq, .vecDoubleEqDouble), (.doubleLT, .vecDoubleLTDouble), (.doubleGT, .vecDoubleGTDouble),
         (.stringEq, .vecStringEqString), (.stringLT, .vecStringLTString), (.stringGT, .vecStringGTString),
-        (.charEq, .stringEqChar), (.charLT, .stringLTChar), (.charGT, .stringGTChar)
+        (.charEq, .stringEqChar), (.charLT, .stringLTChar), (.charGT, .stringGTChar),
+        (.intLTE, .vecIntLTEInt), (.intGTE, .vecIntGTEInt),
+        (.doubleLTE, .vecDoubleLTEDouble), (.doubleGTE, .vecDoubleGTEDouble),
+        (.stringLTE, .vecStringLTEString), (.stringGTE, .vecStringGTEString),
+        (.charLTE, .stringLTEChar), (.charGTE, .stringGTEChar)
     ]
 
     private static let pairwiseLifts: [(PushInstruction, PushInstruction)] = [

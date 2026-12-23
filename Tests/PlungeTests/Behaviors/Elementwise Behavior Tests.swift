@@ -142,6 +142,33 @@ struct ElementwiseBehaviorTests {
         #expect(stackString(late, .vecBool) == "[ [false, false, true] ]")
     }
 
+    /// "At least" and "at most" (2026-12-23). Each is its strict form or equality,
+    /// and the negation of the other strict form.
+    @Test func `at least and at most include the value itself`() {
+        let least = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntGTEInt)])
+        #expect(stackString(least, .vecBool) == "[ [false, true, true] ]")
+        let most = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntLTEInt)])
+        #expect(stackString(most, .vecBool) == "[ [true, false, true] ]")
+        let negated = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntLTInt),
+                                instruction(.vecBoolNot)])
+        #expect(stackString(negated, .vecBool) == stackString(least, .vecBool), "≥ is not <")
+        #expect(stackString(least, .vecInt) == "[ [5, 12, 9] ]" && stackString(least, .int) == "[ 9 ]",
+                "both are left")
+        #expect(Self.replays(least, .vecBool))
+
+        let doubles = Self.run([VecDoubleItem([0.5, 1, 2.5]), DoubleItem(1), instruction(.vecDoubleGTEDouble),
+                                instruction(.vecDoubleLTEDouble)])
+        #expect(stackString(doubles, .vecBool) == "[ [true, true, false] [false, true, true] ]")
+        let strings = Self.run([VecStringItem(["ant", "bee", "cat"]), StringItem("bee"),
+                                instruction(.vecStringGTEString), instruction(.vecStringLTEString)])
+        #expect(stackString(strings, .vecBool) == "[ [true, true, false] [false, true, true] ]")
+        let chars = Self.run([StringItem("amz"), CharItem("m"), instruction(.stringGTEChar),
+                              instruction(.stringLTEChar)])
+        #expect(stackString(chars, .vecBool) == "[ [true, true, false] [false, true, true] ]")
+        let empty = Self.run([VecIntItem([]), IntItem(3), instruction(.vecIntGTEInt)])
+        #expect((empty.stacks[.vecBool]!.first as? VecBoolItem)?.value == [])
+    }
+
     @Test func `a comparison with one value leaves both arguments, and replays`() {
         let inty = Self.run([VecIntItem([5, 12, 9]), IntItem(9), instruction(.vecIntGTInt)])
         #expect(stackString(inty, .vecInt) == "[ [5, 12, 9] ]")
