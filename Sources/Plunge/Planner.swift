@@ -118,6 +118,19 @@ nonisolated struct Claim: Sendable {
 }
 
 
+/// One search a plan made (a sieve): where it looked, what it could have taken,
+/// what it took, and the arguments already found when it looked. For the
+/// decision log, which records a search by an item's size as a choice.
+nonisolated struct PlannedSearch {
+    let stack: PushStack
+    /// The unclaimed items of `stack`, top first.
+    let candidates: [any Item]
+    /// The topmost candidate that fit; nil for a miss.
+    let found: (any Item)?
+    let resolved: [any Item]
+}
+
+
 /// The outcome of planning: either every requirement found a home, or one stack
 /// could not supply — and it says **which**, which is a question the
 /// argument-starvation probe could never answer for itself — or a sieve found
@@ -163,7 +176,10 @@ nonisolated struct Planner {
     /// Order matters, and is the caller's to choose: each requirement claims the
     /// topmost item its predecessors have not, so `[.takes(.int), .takes(.int)]`
     /// claims index 0 then index 1 — the same two items a pair of pops would take.
-    func plan(_ requirements: [Requirement]) -> GatherPlan {
+    ///
+    /// `onSearch`, when given, is told of each search as it is made (`PlannedSearch`),
+    /// for the decision log. It changes nothing about the plan.
+    func plan(_ requirements: [Requirement], onSearch: ((PlannedSearch) -> Void)? = nil) -> GatherPlan {
         var arguments: [any Item] = []
         var claims: [Claim] = []
         /// How many items each stack has had claimed so far. Every requirement kind
@@ -227,6 +243,17 @@ nonisolated struct Planner {
         /// place; false when nothing there is unclaimed (short).
         func sift(_ stack: PushStack, consuming: Bool,
                   _ matching: @escaping (any Item, [any Item]) -> Bool) -> Bool {
+            if let onSearch {
+                // Every item the search could have taken: what nothing has claimed.
+                var candidates: [any Item] = []
+                var index = free(stack, from: claimedCount[stack, default: 0])
+                while let candidate = item(at: index, on: stack) {
+                    candidates.append(candidate)
+                    index = free(stack, from: index + 1)
+                }
+                let taken = candidates.first { matching($0, arguments) }
+                onSearch(PlannedSearch(stack: stack, candidates: candidates, found: taken, resolved: arguments))
+            }
             guard let (item, found) = sieve(stack, consuming: consuming, { resolved in { matching($0, resolved) } })
             else { return false }
             // A miss still checks the requirements after it: a missing

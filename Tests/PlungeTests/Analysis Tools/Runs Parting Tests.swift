@@ -125,6 +125,7 @@ struct RunsPartingTests {
         let program: [any Item] = [VecIntItem([1, 2]), VecIntItem([1, 2, 3]), Self.x, instruction(.vecIntAdd)]
         let found = try #require(Self.parting(program, VecIntItem([5, 5]), VecIntItem([5, 5, 5])))
         #expect(found.kind == .searchByData && found.instruction == .vecIntAdd)
+        #expect(found.logged == Decision.selections.contains(.vecIntAdd))
         // No partner at all on one case: the same kind, as a miss.
         let missed = try #require(Self.parting(program, VecIntItem([5, 5]), VecIntItem([5])))
         #expect(missed.kind == .searchByData)

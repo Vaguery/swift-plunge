@@ -131,20 +131,27 @@ nonisolated extension Interpreter {
     /// history says so. Without provenance recording it is a plain int.
     private func lengthItem(of iterator: IteratorItem, passes: Int, by action: PushInstruction) -> IntItem {
         guard config.recordsProvenance else { return IntItem(passes) }
-        if let instruction = iterator.lengthInstruction {
-            var program: [any Item] = [iterator.origin, InstructionItem(instruction)]
-            if iterator.laps != 1 { program += [IntItem(iterator.laps), InstructionItem(.intMultiply)] }
-            let scratch = Interpreter()
-            scratch.config = Self.defaultSettings
-            scratch.config.recordsProvenance = true
-            scratch.behaviors = behaviors
-            scratch.load(program: program)
-            scratch.run()
-            if let derived = scratch.stacks[.int]?.first?.exactly(IntItem.self), derived.value == passes {
-                return derived
-            }
+        if let instruction = iterator.lengthInstruction,
+           let derived = measured(iterator.origin, with: instruction, times: iterator.laps), derived.value == passes {
+            return derived
         }
         return IntItem(passes).observed(by: action, recording)
+    }
+
+    /// The int `instruction` gives for `item` (times `laps`), with the history a
+    /// program would have recorded by asking: run in a scratch interpreter, on
+    /// the item as it is, history and all. For a number the decision log needs
+    /// and no stack holds, such as a collection's length.
+    func measured(_ item: any Item, with instruction: PushInstruction, times laps: Int = 1) -> IntItem? {
+        var program: [any Item] = [item, InstructionItem(instruction)]
+        if laps != 1 { program += [IntItem(laps), InstructionItem(.intMultiply)] }
+        let scratch = Interpreter()
+        scratch.config = Self.defaultSettings
+        scratch.config.recordsProvenance = true
+        scratch.behaviors = behaviors
+        scratch.load(program: program)
+        scratch.run()
+        return scratch.stacks[.int]?.first?.exactly(IntItem.self)
     }
 
     /// Logs the int a delayed play takes: how deep in `.exec` the loop queues its

@@ -846,6 +846,8 @@ nonisolated final class Interpreter {
                         logCount(action, behavior)
                     } else if watchesSelections, Decision.iteratorPlays.contains(action) {
                         logPasses(action, behavior)
+                    } else if watchesSelections, Decision.sizeSearches.contains(action) {
+                        logSearches(action, behavior)
                     } else {
                         behavior.act(on: self)
                     }
