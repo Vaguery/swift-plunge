@@ -103,7 +103,28 @@ loop of n passes logs n + 1 decisions, the last of them false. Flipping one ends
 the loop early, or lets it run one more pass and test again. `.functionWhile`
 runs as `.codeWhile`. A long loop can fill the log; see the limit below.
 
-Iterators aren't logged yet.
+An **iterator's passes** are logged as a count too, once, when its loop
+starts: a play on an iterator that has taken no passes yet. What set the count
+depends on the kind of loop.
+
+- A loop over a collection has as many passes as the collection has elements.
+  No int on any stack says so, so the log holds one made for it: the
+  collection's length, with the history a program would have recorded by asking
+  for it. For a loop over input 0 its crux is
+  `( .input0 .vecIntLength 1 .vecIntPopItems )`, which gives the right count on
+  any case.
+- A counting iterator logs its end, and its start in ``Decision/rangeStart``,
+  as `.codeDoRange` does.
+- Where no instruction gives the count (the words of a string, the pairs of a
+  vector), it is an observed stand-in, true of that run only.
+
+The count is what the loop was set to do when it began; a body that re-aims or
+restarts its own iterator changes it afterward. A loop with an end can be
+forced to another number of passes; one that walks a collection has no end to
+move, and a forced count leaves it as it was. The collectors
+(`.vecFromIterator`, `.codeFromIterator`) are not logged: they give one item
+whose crux is the whole loop, so they hide no choice. An iterator stepped by
+hand and then played is not logged either.
 
 A **counterfactual run** shows the branch a run didn't take. Name decisions in
 ``InterpreterSettings/flippedDecisions``, by their place among the run's

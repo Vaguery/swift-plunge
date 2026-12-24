@@ -440,6 +440,11 @@ nonisolated final class Interpreter {
     /// not: the place of the next decision, for
     /// `InterpreterSettings.flippedDecisions` and `forcedChoices`.
     var decisionsMade = 0
+    /// The step at which an instruction that logs its own count started a loop
+    /// (a counted loop, `DupTimes`, `DupItems`), so that the play that follows
+    /// on the next step is not logged as the start of another
+    /// (`logPasses`).
+    var loopLoggedAtStep: Int?
     /// The items pushed onto each stack a `.pushes` recorder watches, gathered as
     /// they are placed. Empty unless such a recorder is installed.
     private(set) var pushCollectors: [PushStack: PushCollector] = [:]
@@ -739,6 +744,7 @@ nonisolated final class Interpreter {
               recorders: [AnyRecorder] = []) {
         // settings reset
         self.counter = 0
+        self.loopLoggedAtStep = nil
         self.lastPush = nil
         self.lastRunawayCheck = -1
         self.lastErrorStep = -2
@@ -838,6 +844,8 @@ nonisolated final class Interpreter {
                         logSelection(action, behavior)
                     } else if watchesSelections, Decision.countedLoops.contains(action) {
                         logCount(action, behavior)
+                    } else if watchesSelections, Decision.iteratorPlays.contains(action) {
+                        logPasses(action, behavior)
                     } else {
                         behavior.act(on: self)
                     }
