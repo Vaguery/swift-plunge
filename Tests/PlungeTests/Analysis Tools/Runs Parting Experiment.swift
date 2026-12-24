@@ -10,7 +10,8 @@
 //  The tally answers two questions about the decision log:
 //
 //  - Of the programs whose runs part, how many part at a choice the log
-//    records, and how many at one it does not?
+//    records, how many at a refusal the refusal log records, and how many at
+//    neither?
 //  - Is starvation, or a search down `.function`, ever the first difference? If
 //    not, neither needs an entry of its own: each follows from something
 //    earlier.
@@ -89,6 +90,34 @@
 //  and 93.7% loop-heavy. The two iterator partings still unlogged are a loop
 //  over an empty collection, which never starts, and a play on an iterator
 //  whose cursor had been moved.
+//
+//  **Measured a third time that evening**, the same draw, after searches by
+//  matching size were logged and the tool was taught to read the refusal log
+//  (`RecorderTarget.refusals`) beside the decision log. 813 pairs parted; again
+//  more than before, since a search that is logged is seen to differ at the
+//  step it happens, where before only its consequences were.
+//
+//      at a choice the decision logs show        703   86.5%
+//        an iterator's passes                    299
+//        a pick by depth or count                214
+//        a search for an item of matching size   115
+//        a counted loop's count                   47
+//        a while-loop's test                      23
+//        a conditional, a code point               5
+//      at a refusal the refusal logs show         90   11.1%
+//        a refusal that depends on a value        52
+//        a lookup or find that found nothing      38
+//      at neither                                 20    2.5%
+//        results that depend on a value           13    1.6%
+//        starvation                                2
+//        an iterator's passes                      2
+//        a literal                                 2
+//        an instruction short of an argument       1
+//
+//  By mix, the two records together explain 98.0% under equal shares, 96.1%
+//  container-heavy and 98.3% loop-heavy. No search down `.function` came
+//  first. The 13 results that depend on a value are `.codeDo` of a code block
+//  built from data (7), `BindEach` (5) and `.bindingScope` (1).
 //
 
 import Foundation
