@@ -30,6 +30,27 @@ struct CruxMentionsInputTests {
         #expect(!cruxMentions(blind, anyOf: tokens))
     }
 
+    /// A read by a computed slot may read any slot, so it mentions every token
+    /// of its kind that is asked about. Until 2026-12-24 it mentioned none, and
+    /// the body of a function was not looked into.
+    @Test func `a read by a computed slot mentions every input, or every constant`() {
+        let inputs: Set<PushInstruction> = [.input(0), .input(1)]
+        let constants: Set<PushInstruction> = [.constant(4)]
+        // A map whose body looks an input up, over a literal vector: no `.inputK`
+        // token anywhere in the crux.
+        let mapped = VecStringItem(["a"], call: [VecIntItem([0]), CodeItem(instructions(.inputNth)),
+                                                 instruction(.vecIntMapDo)])
+        #expect(cruxMentions(mapped, anyOf: inputs))
+        #expect(!cruxMentions(mapped, anyOf: constants), "it reads no constant")
+        let looked = IntItem(3, call: [IntItem(4), instruction(.constantNth)])
+        #expect(cruxMentions(looked, anyOf: constants))
+        #expect(!cruxMentions(looked, anyOf: inputs))
+        // Inside a function's body.
+        let function = FunctionItem(body: instructions(.inputNth), holes: [], output: .int)
+        let applied = IntItem(3, call: [function, instruction(.functionApply)])
+        #expect(cruxMentions(applied, anyOf: inputs))
+    }
+
     // MARK: - End-to-end reporting through the worker
 
     private func config(cruxInputTokens: Set<PushInstruction>) -> RunnerConfiguration {

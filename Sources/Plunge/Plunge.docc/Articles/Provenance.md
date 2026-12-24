@@ -85,7 +85,10 @@ whose answer ignores its inputs is a cheap thing to detect and discard.
   leaving only the answer.
 - **Inputs and constants** are recorded by name. They come from outside the run
   and are the same whenever the same pairing is evaluated, so naming them is
-  enough to get them back.
+  enough to get them back. One read by a computed slot, `k .inputNth`, is
+  recorded as the lookup when k itself reads an input or the run's state, so
+  that the crux says which input was meant and not only which one this case
+  happened to name (<doc:InputsAndConstants>).
 - **Rearranged elements** keep their origins. An element that a sort, a
   `Gather`, a `KeepWhere` or a `Replicate` put in a new place is still the
   element that went in: taken out again, its crux names its place in the

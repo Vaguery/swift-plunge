@@ -49,9 +49,21 @@ can count these misses for itself with `.errorMissingInputCount`.
 A program can compute which input to read: `k .inputNth` reads input k, with k
 taken from `.int` and clamped to
 the inputs the run binds, and `k .constantNth` does the same for the constants.
-The value read is exactly `.inputK`'s, with the same crux, so k is in no
-history. The decision log records the choice instead, when more than one slot
-holds a value (<doc:ObservingARun>).
+The value read is exactly `.inputK`'s.
+
+Its crux depends on where k came from:
+
+- When k was made from literals and constants only, it names the same slot on
+  every case, and the crux is the slot's own token: `2 .inputNth` has the crux
+  `( .input2 )`.
+- When k reads an input or the state of the run, the slot can differ from case
+  to case, and the crux keeps the lookup: `.input8 1 .vecIntNth .inputNth`, "the
+  input that the second element of input 8 names", has itself for its crux.
+  That crux is right on every case, where `( .input2 )` would be right only on
+  the cases that happen to pick slot 2.
+
+Either way the decision log records the choice, when more than one slot holds
+a value (<doc:ObservingARun>).
 
 ## Declaring a problem's inputs
 

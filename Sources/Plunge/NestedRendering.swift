@@ -91,7 +91,7 @@ nonisolated enum NestedRendering {
             let name = labels[instruction.value] ?? ".\(instruction.value)"
             let shown = switch readValues {
             case .all: true
-            case .constants: !instruction.value.isInput
+            case .constants: !instruction.value.isInput && instruction.value != .inputNth
             case .none: false
             }
             let read = shown ? instruction.readValue : nil

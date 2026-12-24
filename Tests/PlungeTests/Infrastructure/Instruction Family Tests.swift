@@ -222,6 +222,15 @@ struct InstructionFamilyTests {
         #expect(CodeItem(Interpreter.cruxShape(crux)).pretty() == "( .constant0 .constant1 .constant0 .intAdd )")
     }
 
+    /// `k .constantNth` names slots by their real numbers, so the constants
+    /// around it cannot be renumbered without making it read the wrong ones.
+    @Test func `a crux that reads a constant by a computed slot is not renumbered`() {
+        let crux: [any Item] = instructions(.constant(40), .input(0), .constantNth, .intAdd)
+        #expect(CodeItem(Interpreter.cruxShape(crux)).pretty() == "( .constant40 .input0 .constantNth .intAdd )")
+        let nested: [any Item] = [instruction(.constant(40)), CodeItem(instructions(.input(0), .constantNth))]
+        #expect(CodeItem(Interpreter.cruxShape(nested)).pretty() == CodeItem(nested).pretty())
+    }
+
     // MARK: - The generated shorthands
 
     /// Every name needs its shorthand in `PushInstruction+Names.swift`. The file is

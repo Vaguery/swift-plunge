@@ -14,8 +14,8 @@
 /// assigned, the way `callWeight` and `callDepth` are. A literal depends on
 /// nothing.
 ///
-/// - **`input`:** the history reads an input (`.input0`).
-/// - **`constant`:** it reads a constant slot (`.constant3`).
+/// - **`input`:** the history reads an input (`.input0`, or `k .inputNth`).
+/// - **`constant`:** it reads a constant slot (`.constant3`, or `k .constantNth`).
 /// - **`context`:** it holds an observed stand-in (provenance law 4b: a stack
 ///   depth, a step count, an error count, a refusal), or it runs a code block or
 ///   function whose contents read the run's state.
@@ -128,9 +128,12 @@ nonisolated extension CruxDependence {
         var table: [PushInstruction: CruxDependence] = [:]
         for (instruction, behavior) in Interpreter.language {
             var dependence: CruxDependence = []
-            if instruction.isInput {
+            // A read by a computed slot reads what its slot's own token reads.
+            // (Until 2026-12-24 these two counted as reads of the run's state,
+            // which no history showed, since neither was ever in one.)
+            if instruction.isInput || instruction == .inputNth {
                 dependence.insert(.input)
-            } else if instruction.isConstant {
+            } else if instruction.isConstant || instruction == .constantNth {
                 dependence.insert(.constant)
             } else if behavior.behaviorClass == .contextRead {
                 dependence.insert(.context)
