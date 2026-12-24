@@ -202,6 +202,10 @@ if case .items(let readings)? = result.traces["last error"],
 }
 ```
 
+To know *when* each refusal happened, and to compare two runs of one program,
+ask for `.refusals`: every error that was not starvation, in order, with its
+step (``RecordedRefusal``; see <doc:ObservingARun>).
+
 What to do with the counts is the search's decision. The library scores
 nothing: it doesn't treat a program with errors as worse than one without, and
 a correct answer from a program that starved forty times on the way is still a

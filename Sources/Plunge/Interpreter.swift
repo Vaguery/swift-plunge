@@ -431,11 +431,17 @@ nonisolated final class Interpreter {
             for stack in watched where pushCollectors[stack] == nil { pushCollectors[stack] = PushCollector() }
             let logsDecisions = recorders.values.contains(where: \.watchesDecisions)
             if logsDecisions != (decisionLog != nil) { decisionLog = logsDecisions ? [] : nil }
+            let logsRefusals = recorders.values.contains(where: \.watchesRefusals)
+            if logsRefusals != (refusalLog != nil) { refusalLog = logsRefusals ? [] : nil }
         }
     }
     /// Every choice a conditional or a selection made this run (`Decision`), in
     /// order; `nil` unless a `.decisions` recorder is installed.
     var decisionLog: [Decision]?
+    /// Every error this run recorded that was not starvation
+    /// (`RecordedRefusal`), in order; `nil` unless a `.refusals` recorder is
+    /// installed. Held to `config.maxLoggedDecisions`, as the decision log is.
+    var refusalLog: [RecordedRefusal]?
     /// How many conditionals and selections have decided this run, logged or
     /// not: the place of the next decision, for
     /// `InterpreterSettings.flippedDecisions` and `forcedChoices`.
@@ -673,7 +679,13 @@ nonisolated final class Interpreter {
 
     private func place(_ boxed: BoxedItem, on stack: PushStack) {
         guard stacks[stack] != nil else { return }
-        if stack == .error { lastErrorStep = counter }
+        if stack == .error {
+            lastErrorStep = counter
+            if refusalLog != nil, let error = boxed.item as? ErrorItem, error.kind != .missingArgument,
+               (refusalLog?.count ?? 0) < config.maxLoggedDecisions {
+                refusalLog?.append(RecordedRefusal(step: counter, error: error))
+            }
+        }
         liveWeight = liveWeight.addingReportingOverflow(boxed.item.weight).0
         stacks[stack]!.prepend(boxed.item)
     }
@@ -753,6 +765,7 @@ nonisolated final class Interpreter {
         self.adfs = Array(repeating: nil, count: PushInstruction.listedADFCount)
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
+        if refusalLog != nil { refusalLog = [] }
         decisionsMade = 0
 
         // inputs and constants (both keyed by instruction token)
@@ -931,6 +944,7 @@ nonisolated final class Interpreter {
         }
         for collector in pushCollectors.values { collector.reset() }
         if decisionLog != nil { decisionLog = [] }
+        if refusalLog != nil { refusalLog = [] }
     }
 
 }

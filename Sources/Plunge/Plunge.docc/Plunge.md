@@ -110,6 +110,7 @@ anything about genetic programming or stack languages.
 - ``RecordingPolicy``
 - ``RecordedTrace``
 - ``Decision``
+- ``RecordedRefusal``
 
 ### Writing programs
 
