@@ -102,10 +102,21 @@ struct RunsPartingExperiment {
         ProcessInfo.processInfo.environment["PUSH_PARTING"].flatMap(Int.init)
     }
 
-    /// A kind of parting, and whether the logs showed it.
+    /// What explains a parting, if anything does.
+    enum Shown: String, CaseIterable {
+        case decisions = "logged  "
+        case refusals = "refused "
+        case nothing = "unlogged"
+
+        init(_ parting: Parting) {
+            self = parting.logged ? .decisions : parting.refused ? .refusals : .nothing
+        }
+    }
+
+    /// A kind of parting, and what showed it.
     struct Row: Hashable {
         let kind: Parting.Kind
-        let logged: Bool
+        let shown: Shown
     }
 
     /// One mix's tally.
@@ -125,10 +136,10 @@ struct RunsPartingExperiment {
                 inStep += 1
                 return
             }
-            let row = Row(kind: parting.kind, logged: parting.logged)
+            let row = Row(kind: parting.kind, shown: Shown(parting))
             byKind[row, default: 0] += 1
             instructions[row, default: [:]][parting.instruction?.rawValue ?? "a literal", default: 0] += 1
-            if !parting.logged, examples[row, default: []].count < 3 {
+            if row.shown == .nothing, examples[row, default: []].count < 3 {
                 let name = parting.instruction.map { ".\($0.rawValue)" } ?? "a literal"
                 examples[row, default: []].append("\(name) at step \(parting.step): \(parting.detail)")
             }
@@ -136,7 +147,7 @@ struct RunsPartingExperiment {
         }
 
         var parted: Int { pairs - inStep }
-        var logged: Int { byKind.filter { $0.key.logged }.values.reduce(0, +) }
+        func count(_ shown: Shown) -> Int { byKind.filter { $0.key.shown == shown }.values.reduce(0, +) }
 
         func report(_ title: String) -> String {
             func share(_ count: Int, of total: Int) -> String {
@@ -145,20 +156,21 @@ struct RunsPartingExperiment {
             }
             var lines = ["RUNS PARTING, \(title): \(pairs) programs, each on two cases",
                          "  stayed in step to the end: \(share(inStep, of: pairs))",
-                         "  parted: \(share(parted, of: pairs)); at a logged choice \(share(logged, of: parted)), "
-                         + "at an unlogged event \(share(parted - logged, of: parted))"]
+                         "  parted: \(share(parted, of: pairs)); at a logged choice "
+                         + "\(share(count(.decisions), of: parted)), at a recorded refusal "
+                         + "\(share(count(.refusals), of: parted)), at neither \(share(count(.nothing), of: parted))"]
             if let median = steps.sorted().dropFirst(steps.count / 2).first {
                 lines.append("  median step of the parting: \(median)")
             }
-            for logged in [true, false] {
+            for shown in Shown.allCases {
                 for kind in Parting.Kind.allCases {
-                    let row = Row(kind: kind, logged: logged)
+                    let row = Row(kind: kind, shown: shown)
                     let count = byKind[row] ?? 0
                     guard count > 0 else { continue }
                     let top = (instructions[row] ?? [:])
                         .sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }.prefix(5)
                         .map { "\($0.key) \($0.value)" }.joined(separator: ", ")
-                    lines.append("  \(logged ? "logged  " : "unlogged") \(kind.rawValue): "
+                    lines.append("  \(shown.rawValue) \(kind.rawValue): "
                                  + "\(share(count, of: parted))  [\(top)]")
                     for example in examples[row] ?? [] { lines.append("      e.g. \(example)") }
                 }

@@ -34,6 +34,13 @@
 //  3. **The stacks differ afterward**: a new error in one run only, a loop that
 //     ended in one, a result that landed elsewhere.
 //
+//  **What explains a parting.** Two records can: the decision log, as in 1, and
+//  the refusal log (`RecorderTarget.refusals`), which holds every error that
+//  was not starvation. Both runs keep both. A parting found by its plans or by
+//  the stacks afterward is one the refusal log shows when the two runs recorded
+//  different refusals at that step: one divided by zero and the other did not,
+//  or one's lookup found nothing.
+//
 //  A tool for analysis, not part of the library: it reaches the interpreter's
 //  internals. The experiment that uses it is in this folder, off unless asked
 //  for; `Runs Parting Tests` checks the tool itself on small programs.
@@ -76,6 +83,10 @@ nonisolated struct Parting {
     /// outcomes at that step. A parting found any other way (by the plans, or by
     /// the stacks afterward) is one the logs are silent about, whatever its kind.
     let logged: Bool
+    /// Whether the two runs' refusal logs show it: at that step they recorded
+    /// different refusals, by kind. Read only when `logged` is false, since a
+    /// logged choice is taken as the explanation where there is one.
+    let refused: Bool
     /// What each run did, for a reader.
     let detail: String
 }
@@ -163,6 +174,7 @@ nonisolated enum RunsParting {
         interpreter.config = settings
         interpreter.load(inputs: inputs, constants: constants, program: program)
         interpreter.decisionLog = []
+        interpreter.refusalLog = []
         return interpreter
     }
 
@@ -183,8 +195,12 @@ nonisolated enum RunsParting {
             let planned = name.flatMap { partedByPlan($0, one, other, at: step) }
             let (errorsOne, errorsOther) = (one.stacks[.error]!.count, other.stacks[.error]!.count)
             let (madeOne, madeOther) = (one.decisionLog?.count ?? 0, other.decisionLog?.count ?? 0)
+            let (refusedOne, refusedOther) = (one.refusalLog?.count ?? 0, other.refusalLog?.count ?? 0)
             one.step()
             other.step()
+            // The refusals each run recorded at this step, by kind.
+            let refused = (one.refusalLog ?? []).dropFirst(refusedOne).map(\.kind)
+                != (other.refusalLog ?? []).dropFirst(refusedOther).map(\.kind)
 
             let decidedOne = Array((one.decisionLog ?? []).dropFirst(madeOne))
             let decidedOther = Array((other.decisionLog ?? []).dropFirst(madeOther))
@@ -192,14 +208,17 @@ nonisolated enum RunsParting {
                let decision = decidedOne.first ?? decidedOther.first {
                 let outcomes = "\(decidedOne.map(\.outcome)) against \(decidedOther.map(\.outcome))"
                 return Parting(step: step, instruction: name, kind: kind(of: decision), logged: true,
-                               detail: outcomes)
+                               refused: false, detail: outcomes)
             }
-            if let planned { return planned }
+            if let planned {
+                return Parting(step: planned.step, instruction: planned.instruction, kind: planned.kind,
+                               logged: false, refused: refused, detail: planned.detail)
+            }
             if shape(of: one) != shape(of: other) {
                 let raised = (kinds(of: one, since: errorsOne), kinds(of: other, since: errorsOther))
                 let detail = "errors \(raised.0.map(\.rawValue)) against \(raised.1.map(\.rawValue))"
                 return Parting(step: step, instruction: name, kind: kind(afterStep: name, errors: raised),
-                               logged: false, detail: detail)
+                               logged: false, refused: refused, detail: detail)
             }
             step += 1
         }
@@ -212,8 +231,9 @@ nonisolated enum RunsParting {
         guard let behavior = one.behaviors[name] else { return nil }
         let (mine, theirs) = (plan(behavior, on: one), plan(behavior, on: other))
         guard text(mine) != text(theirs) else { return nil }
+        // Whether the refusal logs show it is known only once the step has run.
         return Parting(step: step, instruction: name, kind: kind(ofPlans: mine, theirs, for: name),
-                       logged: false, detail: "\(text(mine)) against \(text(theirs))")
+                       logged: false, refused: false, detail: "\(text(mine)) against \(text(theirs))")
     }
 
     /// The plan `behavior` is about to run. The instruction is still on `.exec`

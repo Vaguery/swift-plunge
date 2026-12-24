@@ -112,12 +112,31 @@ struct RunsPartingTests {
         let program: [any Item] = [IntItem(10), Self.x, instruction(.intQuot), IntItem(1), instruction(.intAdd)]
         let parting = try #require(Self.parting(program, IntItem(2), IntItem(0)))
         #expect(parting.kind == .refusal && parting.instruction == .intQuot && parting.step == 3)
+        // The decision log says nothing, and the refusal log shows it: one run
+        // recorded a refusal at that step and the other none.
+        #expect(!parting.logged && parting.refused)
     }
 
     @Test func `a find that misses on one case`() throws {
         let program: [any Item] = [Self.x, CharItem("z"), instruction(.stringIndexOf)]
         let parting = try #require(Self.parting(program, StringItem("jazz"), StringItem("jam")))
-        #expect(parting.kind == .miss)
+        #expect(parting.kind == .miss && !parting.logged && parting.refused)
+    }
+
+    /// A logged choice is the explanation where there is one, and the refusal
+    /// log is not consulted.
+    @Test func `a parting the decision log shows is not counted as a refusal`() throws {
+        let program: [any Item] = [Self.x, IntItem(5), instruction(.intGT), CodeItem([StringItem("big")]),
+                                   CodeItem([IntItem(0)]), instruction(.codeIf)]
+        let parting = try #require(Self.parting(program, IntItem(7), IntItem(3)))
+        #expect(parting.logged && !parting.refused)
+    }
+
+    /// A loop that never starts raises no error, so neither record shows it.
+    @Test func `a parting with no error is in neither record`() throws {
+        let program: [any Item] = [CodeItem([instruction(.intInc)]), Self.x, instruction(.vecIntIterate)]
+        let parting = try #require(Self.parting(program, VecIntItem([]), VecIntItem([1, 2])))
+        #expect(!parting.logged && !parting.refused)
     }
 
     /// The partner is found by length, so the input's length says which.
