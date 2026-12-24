@@ -92,7 +92,9 @@ struct RebuiltLoopsTests {
         let sameLength = [Self.pile([5, 2, 5, 0]), Self.pile([1, 7, 3, 3])]
         let rebuilt = try Self.rebuilt(Self.picking, on: sameLength, stack: .vecString)
         let item = try #require(Self.run(Self.picking, on: sameLength[0], stack: .vecString).answer)
-        #expect(!rebuilt.isRebuilt && rebuilt.loops.isEmpty && rebuilt.fallback == .noCaseOfAnotherLength)
+        // With every case the same length the plain crux is right on all of them,
+        // so there is nothing to repair.
+        #expect(!rebuilt.isRebuilt && rebuilt.loops.isEmpty && rebuilt.fallback == .notNeeded)
         #expect(CodeItem(rebuilt.program).pretty() == CodeItem(item.crux()).pretty())
     }
 
@@ -100,22 +102,43 @@ struct RebuiltLoopsTests {
         let program: [any Item] = [instruction(.input(8)), IntItem(3), CodeItem([instruction(.vecIntReverse)]),
                                    instruction(.codeDoTimes)]
         let rebuilt = try Self.rebuilt(program, on: Self.threeLengths, stack: .vecInt)
-        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .noLoopOverData)
+        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .notNeeded)
     }
 
     /// The run looped over the picks, and the answer is a string the loop had no
-    /// part in. The reason says how far the try got.
-    @Test func `an answer the loop had no part in keeps its plain crux, and says why`() throws {
+    /// part in. Its crux is right everywhere as it is.
+    @Test func `a crux that is right on every case is left alone`() throws {
         let program: [any Item] = [CodeItem([instruction(.intInc)]), instruction(.input(8)),
                                    instruction(.vecIntIterate), instruction(.input(0))]
         let rebuilt = try Self.rebuilt(program, on: Self.threeLengths, stack: .string)
-        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .countNotInCrux)
+        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .notNeeded)
         #expect(CodeItem(rebuilt.program).prettyProgram() == "( .input0 )")
     }
 
+    /// The sum of the picks, and then 4 more, on cases that all have four picks.
+    /// The crux holds two 4s, and is right on every case as it stands: neither 4
+    /// is replaced, though one of them is the number of passes.
+    @Test func `a number that equals the passes stays a number when nothing is wrong`() throws {
+        let fours = [Self.pile([5, 2, 5, 0]), Self.pile([1, 7, 3, 3]), Self.pile([0, 0, 0, 1])]
+        let rebuilt = try Self.rebuilt(Self.sumPlusFour, on: fours, stack: .int)
+        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .notNeeded)
+    }
+
+    /// A string taken from as deep as there are picks. Moving an item records
+    /// nothing, so the crux is one input's token, wrong on the other cases, and
+    /// no number in it is the count of the loop the run also made.
+    @Test func `a wrong crux with no count in it keeps its plain form, and says why`() throws {
+        let program: [any Item] = (0...4).map { instruction(.input($0)) }
+            + [CodeItem([instruction(.intInc)]), instruction(.input(8)), instruction(.vecIntIterate),
+               instruction(.input(8)), instruction(.vecIntLength), instruction(.stringYank)]
+        let rebuilt = try Self.rebuilt(program, on: Self.threeLengths, stack: .string)
+        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .countNotInCrux,
+                "\(String(describing: rebuilt.fallback)) \(CodeItem(rebuilt.program).prettyProgram())")
+    }
+
     @Test func `the reasons for falling back are ordered by how far the try got`() {
-        let order: [RebuiltLoops.Fallback] = [.cruxNotReplayed, .noLoopOverData, .noCaseOfAnotherLength,
-                                              .countNotInCrux, .noChoiceHeld]
+        let order: [RebuiltLoops.Fallback] = [.cruxNotReplayed, .notNeeded, .noLoopOverData,
+                                              .noCaseOfAnotherLength, .countNotInCrux, .noChoiceHeld]
         #expect(order.sorted() == order && order.max() == .noChoiceHeld)
     }
 
