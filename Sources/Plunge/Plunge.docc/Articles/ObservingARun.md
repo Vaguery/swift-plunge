@@ -42,6 +42,7 @@ The **target** (``RecorderTarget``) says what to look at:
 | `.counter` | how many steps the run has taken | ints |
 | `.pushes(stack)` | every distinct item pushed onto a stack during the run, in the order made | one item list |
 | `.decisions` | every choice a conditional or a selection made during the run, in order | decisions |
+| `.refusals` | every error the run recorded that was not starvation, in order, each with its step | refusals |
 
 Copying a whole stack after every step is costly, so use `.stack` with
 `.finalOnly` unless you want its history.
@@ -141,6 +142,21 @@ A delayed play (`.iteratorPlayDelayed`) takes an int first: how deep in the
 rest of the program the loop queues its next pass, or, when the int is negative,
 that this pass is the last. That int is logged as a pick by position, before the
 loop's count.
+
+`.refusals` keeps the other thing that can part two runs of one program: an
+instruction that has its arguments and can't use them. `10 x .intQuot` refuses
+where x is 0 and divides everywhere else, and from that step on the two runs
+differ. Each ``RecordedRefusal`` holds the step and the error with its history,
+whose crux reproduces the refusal from its arguments: `( 10 .input0 .intQuot )`.
+A lookup that found nothing, a conversion with no answer, a push refused for its
+size and a missing input are all recorded. Starvation is not: an instruction
+with too few arguments took nothing, and what left the stack short was something
+earlier.
+
+Refusals are kept apart from decisions on purpose. A refusal has no other way
+to go, so it can't be flipped or forced, and it takes no place among the
+decisions; installing the recorder changes nothing about the decision log. Line
+the two up by their steps.
 
 A **counterfactual run** shows the branch a run didn't take. Name decisions in
 ``InterpreterSettings/flippedDecisions``, by their place among the run's

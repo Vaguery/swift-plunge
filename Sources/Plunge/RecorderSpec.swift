@@ -64,6 +64,23 @@ public nonisolated enum RecorderTarget: Sendable, Hashable, Codable {
     /// the policy. Decisions inside a map, function application or iterator
     /// sandbox aren't seen.
     case decisions
+    /// Every error the run recorded that was not starvation, in order, each with
+    /// the step it happened at (`[RecordedRefusal]`): an instruction that had its
+    /// arguments and could not use them (a division by zero, a lookup that found
+    /// nothing, a conversion with no answer), a push refused for its size, a
+    /// missing input or constant, a guard's stop.
+    ///
+    /// These are kept apart from ``decisions`` on purpose. A refusal can part two
+    /// runs as a choice can, but it has no other option to take, so it can't be
+    /// flipped or forced, and it holds no place among the decisions. Line the two
+    /// up by ``RecordedRefusal/step`` and ``Decision/step``. Starvation is left
+    /// out: an instruction with too few arguments took nothing, and what left the
+    /// stack short was something earlier.
+    ///
+    /// It is read once, at the end of the run, whatever the policy, and is held
+    /// to ``InterpreterSettings/maxLoggedDecisions``. Refusals inside a map,
+    /// function application or iterator sandbox aren't seen.
+    case refusals
 }
 
 
@@ -71,7 +88,7 @@ nonisolated extension RecorderTarget {
     /// The natural value type a target collects, used to repackage a recorder's
     /// type-erased data into a typed `RecordedTrace`.
     enum ValueKind: Sendable {
-        case item, itemList, int, bool, decisions
+        case item, itemList, int, bool, decisions, refusals
     }
 
     var valueKind: ValueKind {
@@ -81,6 +98,7 @@ nonisolated extension RecorderTarget {
         case .count, .counter: .int
         case .isEmpty: .bool
         case .decisions: .decisions
+        case .refusals: .refusals
         }
     }
 }
@@ -162,18 +180,23 @@ nonisolated extension AnyRecorder {
             self.init(Recorder<Int>(name, keeping: policy) { interpreter in
                 interpreter.counter
             })
-        case .pushes, .decisions:
+        case .pushes, .decisions, .refusals:
             self.init(collecting: spec)
         }
     }
 
     /// A recorder of what the interpreter gathers during the run (the pushes to a
-    /// stack, the decision log): one reading, at the end, is all there is to take.
+    /// stack, the decision log, the refusal log): one reading, at the end, is all
+    /// there is to take.
     private init(collecting spec: RecorderSpec) {
         if case .pushes(let stack) = spec.target {
             self.init(Recorder<[any Item]>(spec.name, keeping: .finalOnly) { interpreter in
                 interpreter.pushCollectors[stack]?.items ?? []
             }, watching: stack)
+        } else if case .refusals = spec.target {
+            self.init(Recorder<[RecordedRefusal]>(spec.name, keeping: .finalOnly) { interpreter in
+                interpreter.refusalLog ?? []
+            }, watchingRefusals: true)
         } else {
             self.init(Recorder<[Decision]>(spec.name, keeping: .finalOnly) { interpreter in
                 interpreter.decisionLog ?? []

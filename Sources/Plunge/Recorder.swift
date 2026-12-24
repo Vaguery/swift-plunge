@@ -94,6 +94,8 @@ nonisolated struct AnyRecorder: AnyRecorderProtocol {
     /// Whether this recorder reads the decision log, which the interpreter keeps
     /// only while such a recorder is installed.
     let watchesDecisions: Bool
+    /// Whether this recorder reads the refusal log, kept on the same terms.
+    let watchesRefusals: Bool
 
     var name: String { _box.name }
     var policy: RecordingPolicy { _box.policy }
@@ -105,10 +107,12 @@ nonisolated struct AnyRecorder: AnyRecorderProtocol {
         _box.reportAll(steps: steps, fillWithLast: fillWithLast, trim: trim)
     }
 
-    init<T>(_ concrete: Recorder<T>, watching stack: PushStack? = nil, watchingDecisions: Bool = false) {
+    init<T>(_ concrete: Recorder<T>, watching stack: PushStack? = nil, watchingDecisions: Bool = false,
+            watchingRefusals: Bool = false) {
         self._box = RecorderBox(concrete)
         self.watchedPushes = stack
         self.watchesDecisions = watchingDecisions
+        self.watchesRefusals = watchingRefusals
     }
 }
 
