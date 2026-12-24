@@ -24,12 +24,40 @@ nonisolated extension Interpreter {
     /// `k .inputNth` (2026-12-15): input k, by an index from `.int`, so a loop can
     /// walk the inputs as `.vecXNth` walks a vector. k is clamped, never wrapped
     /// (`Position`): below 0 it is input 0, above the highest input the run binds
-    /// it is that one. Then it is exactly `.inputK`, its value's crux the same
-    /// `.inputK` token, so the index drops out of the crux as a key does from
-    /// `.bindingDeref`'s; the decision log records the choice (`Decision.slotReads`,
-    /// #141). Never shadowed, unlike `k .bindingDeref`. Refuses when
-    /// no input is bound, handing k back, and when slot k is unbound, as `.inputK`
+    /// it is that one. Never shadowed, unlike `k .bindingDeref`. Refuses when no
+    /// input is bound, handing k back, and when slot k is unbound, as `.inputK`
     /// refuses.
+    ///
+    /// **Its value's history** (`slotReadHistory`): the lookup itself, `k
+    /// .inputNth`, when k could differ from case to case, and the slot's own
+    /// token, `.inputK`, when it could not. The decision log records the choice
+    /// either way (`Decision.slotReads`, #141).
+    /// **The history of a value read by a computed slot** (2026-12-24): what `k
+    /// .inputNth` or `k .constantNth` records for `value`, read from the slot
+    /// `name`, or for the error when the slot holds nothing (`value` nil).
+    ///
+    /// - When k's own history reads an input or the run's state, the slot can
+    ///   differ from case to case, and the history is the lookup: k, then the
+    ///   instruction. Its crux is `( … .inputNth )`, which is right on every case
+    ///   where k's crux is. Before this the history was the slot's token alone,
+    ///   so the crux named one case's slot and the instruction that chose it was
+    ///   in no crux (the maintainer's ruling reversed that).
+    /// - When k is a literal, or made from constants and literals only, the slot
+    ///   is the same on every case. The history is the slot's own token, as
+    ///   `.inputK` or `.constantK` records it: the shorter crux, and already
+    ///   right everywhere. It also keeps the distilled and abstract forms of a
+    ///   crux as they were, since a constant read by a fixed slot is still a
+    ///   plain constant token to them.
+    ///
+    /// Either way the token carries the value it read, to be shown.
+    static func slotReadHistory(of value: (any Item)?, by index: IntItem, _ lookup: PushInstruction,
+                                naming name: PushInstruction) -> [any Item] {
+        func token(_ instruction: PushInstruction) -> InstructionItem {
+            value.map { InstructionItem(instruction, read: $0) } ?? InstructionItem(instruction)
+        }
+        return index.cruxDependence.isConstantWork ? [token(name)] : [index, token(lookup)]
+    }
+
     static let inputNth_Behavior =
         Behavior.contextRead(.inputNth, takes: [.int], tags: [.fallible], produces: .continuation) { a, context in
             let index = a[0] as! IntItem
@@ -40,10 +68,11 @@ nonisolated extension Interpreter {
             }
             let name = PushInstruction.input(min(max(index.value, 0), highest))
             guard var value = context.inputs[name] else {
+                let call = context.recording(slotReadHistory(of: nil, by: index, .inputNth, naming: name))
                 return [Router(.error, ErrorItem("No input for \(name)", kind: .missingInput, source: .inputNth,
-                                                 call: context.recording([InstructionItem(name)])))]
+                                                 call: call))]
             }
-            value.call = context.recording([InstructionItem(name, read: value)])
+            value.call = context.recording(slotReadHistory(of: value, by: index, .inputNth, naming: name))
             return [Router(.exec, value)]
         }
         .described(

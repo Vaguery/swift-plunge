@@ -87,13 +87,26 @@ nonisolated func behaviorTable(for configuration: RunnerConfiguration) -> Behavi
 }
 
 /// Whether an item's provenance references any of `tokens` — walking its `crux()`
-/// leaves and into any `CodeItem` leaves, since an input-bound code block carries its
-/// instructions inside. The end-of-run summary behind `CaseResult.cruxMentionsInput`.
+/// leaves and into any `CodeItem` or `FunctionItem` leaves, since an input-bound
+/// code block carries its instructions inside, and so does the body of a map.
+/// The end-of-run summary behind `CaseResult.cruxMentionsInput`.
+///
+/// A read by a computed slot counts as a mention of every token of its kind:
+/// `.inputNth` may read any input, so it mentions each input asked about, and
+/// `.constantNth` each constant. (Until 2026-12-24 neither counted, and a
+/// function's body was not looked into, so a result made by `( .inputNth )`
+/// mapped over a literal vector was reported as not depending on its inputs.)
 nonisolated func cruxMentions(_ item: any Item, anyOf tokens: Set<PushInstruction>) -> Bool {
+    let anyInput = tokens.contains(where: \.isInput), anyConstant = tokens.contains(where: \.isConstant)
     func walk(_ items: [any Item]) -> Bool {
         for leaf in items {
-            if let instruction = leaf as? InstructionItem, tokens.contains(instruction.value) { return true }
+            if let instruction = (leaf as? InstructionItem)?.value {
+                if tokens.contains(instruction) { return true }
+                if instruction == .inputNth, anyInput { return true }
+                if instruction == .constantNth, anyConstant { return true }
+            }
             if let block = leaf.exactly(CodeItem.self), walk(block.value) { return true }
+            if let function = leaf.exactly(FunctionItem.self), walk(function.value) { return true }
         }
         return false
     }

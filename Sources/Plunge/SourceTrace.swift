@@ -200,7 +200,7 @@ public nonisolated struct SourceTrace {
                 && steps.last?.pushed.contains(.exec) == true
             placements.append(released ? placements.last ?? nil : position)
             var slots = reach.slots
-            if let token = next.exactly(InstructionItem.self)?.value, token.isInput || token.isConstant {
+            if let token = next.exactly(InstructionItem.self)?.value, SourceTrace.readsSlot(token) {
                 slots.insert(token)
             }
             var sources = reach.positions
@@ -228,7 +228,7 @@ public nonisolated struct SourceTrace {
                     // An instruction leaf a behavior wrote is placed by its node's step.
                     reach.untraced += 1
                 }
-                if let token = next.exactly(InstructionItem.self)?.value, token.isInput || token.isConstant {
+                if let token = next.exactly(InstructionItem.self)?.value, SourceTrace.readsSlot(token) {
                     reach.slots.insert(token)
                 }
                 if let block = next.exactly(CodeItem.self) {
@@ -279,6 +279,13 @@ public nonisolated struct SourceTrace {
         guard var holder = item as? any HoldsCall, item.call.isEmpty else { return item }
         holder.callStorage = .tagged(origin: position)
         return holder
+    }
+
+    /// Whether a token in a history reads an input or a constant: a slot's own
+    /// token, or a read by a computed slot (`.inputNth`, `.constantNth`), which is
+    /// listed by its own name since the slot it read is not in the token.
+    static func readsSlot(_ token: PushInstruction) -> Bool {
+        token.isInput || token.isConstant || Decision.slotReads.contains(token)
     }
 
     /// The position a literal was tagged with, if any.

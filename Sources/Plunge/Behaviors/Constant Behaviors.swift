@@ -26,22 +26,25 @@ nonisolated extension Interpreter {
     /// the slot, of whatever type, by way of `.exec`, or refuse when it binds none.
     /// `k .constantNth` (2026-12-15): constant k, by an index from `.int`. k is
     /// clamped, never wrapped (`Position`), to the listed constant slots, or to
-    /// the highest slot the individual assigns if that is higher. Then it is
-    /// exactly `.constantK`, its value's crux the same `.constantK` token (the
-    /// decision log records the choice, `Decision.slotReads`); an unassigned slot
-    /// refuses as `.constantK` does.
+    /// the highest slot the individual assigns if that is higher. An unassigned
+    /// slot refuses as `.constantK` does. Its value's history is the lookup when
+    /// k could differ from case to case, and the slot's own token when it could
+    /// not (`slotReadHistory`); the decision log records the choice either way
+    /// (`Decision.slotReads`).
     static let constantNth_Behavior =
         Behavior.contextRead(.constantNth, takes: [.int], tags: [.fallible], produces: .continuation) { a, context in
-            let index = (a[0] as! IntItem).value
+            let selector = a[0] as! IntItem
+            let index = selector.value
             let assigned = context.constants.keys.compactMap { $0.isConstant ? $0.slot : nil }.max() ?? 0
             let highest = max(PushInstruction.listedConstantCount - 1, assigned)
             let name = PushInstruction.constant(min(max(index, 0), highest))
             guard var value = context.constants[name] else {
                 return [Router(.error, ErrorItem("No constant assigned for \(name)", kind: .missingConstant,
                                                  source: .constantNth,
-                                                 call: context.recording([InstructionItem(name)])))]
+                                                 call: context.recording(slotReadHistory(
+                                                    of: nil, by: selector, .constantNth, naming: name))))]
             }
-            value.call = context.recording([InstructionItem(name, read: value)])
+            value.call = context.recording(slotReadHistory(of: value, by: selector, .constantNth, naming: name))
             return [Router(.exec, value)]
         }
         .described(

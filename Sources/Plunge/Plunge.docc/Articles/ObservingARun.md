@@ -82,9 +82,10 @@ For a read by slot, the options are the slots that hold a value, lowest first:
 a run with inputs 0, 1, 2 and 4 has four options, and `2 .inputNth` takes the
 third. A slot past either end is clamped to the end slot, as a depth is. A slot
 between two options that holds nothing is not one of them: `3 .inputNth` in that
-run refuses, as `.input3` would, and logs no decision. The value read has the
-crux of `.input2` alone, so two cases that read different inputs part with
-nothing in either crux to say why; the logged slot, with its history, says it.
+run refuses, as `.input3` would, and logs no decision. The value's own crux
+keeps the lookup when the slot could differ from case to case, and is the
+slot's token when it could not (<doc:InputsAndConstants>); the log holds the
+choice in both cases, and is what a forced choice works on.
 
 A counted loop's **count** is logged as a selection named
 ``Decision/Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange`

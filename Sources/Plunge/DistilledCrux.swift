@@ -71,8 +71,10 @@ public nonisolated struct DerivedConstant: Sendable {
         var pending: [any Item] = [original]
         while let node = pending.popLast() {
             if let key = CruxSharing.key(node), !seenNodes.insert(key).inserted { continue }
+            // A slot's own token only: `.constantNth` reads a constant too, but
+            // names no slot, and is never part of constant work (`slotReadHistory`).
             if let instruction = node.exactly(InstructionItem.self)?.value,
-               CruxDependence.token(instruction).contains(.constant), seenSlots.insert(instruction).inserted {
+               instruction.isConstant, seenSlots.insert(instruction).inserted {
                 slots.append(instruction)
             }
             // Children in reverse, so the first argument's slots are found first.

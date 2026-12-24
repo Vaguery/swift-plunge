@@ -21,7 +21,18 @@ nonisolated extension Interpreter {
     /// 2026-11-19 constants had types, and were numbered per type.)
     ///
     /// Still a program: the renamed constants are real constant instructions.
+    ///
+    /// A crux that reads a constant by a computed slot (`k .constantNth`) is
+    /// returned as it is. Its int names slots by their real numbers, so renaming
+    /// the constants around it would leave it reading the wrong ones.
     static func cruxShape(_ crux: [any Item]) -> [any Item] {
+        func readsByIndex(_ items: [any Item]) -> Bool {
+            items.contains { item in
+                if let block = item as? CodeItem { return readsByIndex(block.value) }
+                return (item as? InstructionItem)?.value == .constantNth
+            }
+        }
+        guard !readsByIndex(crux) else { return crux }
         var renaming: [PushInstruction: PushInstruction] = [:]
         func rename(_ items: [any Item]) -> [any Item] {
             items.map { item in

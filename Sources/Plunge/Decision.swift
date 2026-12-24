@@ -211,9 +211,10 @@ nonisolated extension Decision {
                                                           .codeEmitNthRoot]
 
     /// The reads by a computed slot: `.inputNth` and `.constantNth`, each taking
-    /// its slot from `.int` and using it up (2026-12-23, #141). The slot is in no
-    /// crux, since the value read is exactly `.inputK`'s or `.constantK`'s, so
-    /// the log is the only record that an int chose it.
+    /// its slot from `.int` and using it up (2026-12-23, #141). The log records
+    /// the choice whatever the value's crux says. Since 2026-12-24 the crux keeps
+    /// the lookup too, when its int could differ from case to case
+    /// (`Interpreter.slotReadHistory`).
     public static let slotReads: Set<PushInstruction> = [.inputNth, .constantNth]
 
     /// The selections read from the stacks just before they run, rather than
