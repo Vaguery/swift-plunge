@@ -47,7 +47,7 @@ struct RunsPartingTests {
         let program: [any Item] = [Self.x, IntItem(5), instruction(.intGT), CodeItem([StringItem("big")]),
                                    CodeItem([IntItem(0)]), instruction(.codeIf)]
         let parting = try #require(Self.parting(program, IntItem(7), IntItem(3)))
-        #expect(parting.kind == .conditional && parting.instruction == .codeIf && parting.kind.isLogged)
+        #expect(parting.kind == .conditional && parting.instruction == .codeIf && parting.logged)
         // Six steps in: an input goes to `.exec` and then to its stack, two steps.
         #expect(parting.step == 6)
     }
@@ -70,7 +70,7 @@ struct RunsPartingTests {
         let shared: [PushInstruction: any Item] = [.input(1): StringItem("bee"), .input(2): StringItem("cat")]
         let parting = try #require(Self.parting([Self.x, instruction(.inputNth)], IntItem(1), IntItem(2),
                                                 shared: shared))
-        #expect(parting.kind == .slotRead && parting.kind.isLogged)
+        #expect(parting.kind == .slotRead && parting.logged)
     }
 
     @Test func `a counted loop with another count`() throws {
@@ -87,7 +87,7 @@ struct RunsPartingTests {
         let program: [any Item] = [Self.x] + test + [body, instruction(.codeWhile)]
         let parting = try #require(Self.parting(program, IntItem(1), IntItem(3)))
         #expect(parting.kind == .whileTest)
-        #expect(parting.kind.isLogged == Decision.conditionals.contains(.codeWhile))
+        #expect(parting.logged == Decision.conditionals.contains(.codeWhile))
     }
 
     @Test func `an iterator over a longer collection`() throws {
@@ -96,7 +96,16 @@ struct RunsPartingTests {
         let parting = try #require(Self.parting(program, VecIntItem([1, 2]), VecIntItem([1, 2, 3, 4])))
         #expect(parting.kind == .iteratorPasses,
                 "\(parting.kind) at \(String(describing: parting.instruction)): \(parting.detail)")
-        #expect(parting.kind.isLogged == Decision.selections.contains(.iteratorPlay))
+        #expect(parting.logged == Decision.selections.contains(.iteratorPlay))
+    }
+
+    /// A loop over an empty vector never starts, so no play logs its passes: the
+    /// runs part at the instruction that would have built the loop, and the logs
+    /// say nothing. "Logged" is read from the logs, not from the kind.
+    @Test func `a loop that does not start on one case parts the runs with nothing logged`() throws {
+        let program: [any Item] = [CodeItem([instruction(.intInc)]), Self.x, instruction(.vecIntIterate)]
+        let parting = try #require(Self.parting(program, VecIntItem([]), VecIntItem([1, 2])))
+        #expect(parting.instruction == .vecIntIterate && !parting.logged, "\(parting.kind): \(parting.detail)")
     }
 
     @Test func `a division that refuses on one case`() throws {

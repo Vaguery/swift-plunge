@@ -43,6 +43,10 @@
 //  collection has no end to move, and a forced count there changes nothing: the
 //  decision is logged as made, not as forced.
 //
+//  **A delayed play** (`.iteratorPlayDelayed`) takes an int first: how deep in
+//  `.exec` the loop queues its next pass, or, when negative, that this pass is
+//  the last. That int is logged as a pick by position, before the count.
+//
 //  The collectors (`.vecFromIterator`, `.codeFromIterator`) are not logged.
 //  They run a whole iterator inside one step and give one item, whose crux is
 //  the loop itself, so they part no two runs and hide no choice.
@@ -143,16 +147,45 @@ nonisolated extension Interpreter {
         return IntItem(passes).observed(by: action, recording)
     }
 
+    /// Logs the int a delayed play takes: how deep in `.exec` the loop queues its
+    /// next pass, so that other pending work runs in between, or, when it is
+    /// negative, that the loop ends after this pass. A pick by position: its
+    /// options are −1 (end the loop) and each depth from 0 down the rest of the
+    /// program, of which the first `probedDepths` are listed. A choice named in
+    /// `config.forcedChoices` replaces the int, which keeps its history.
+    private func logBurial() {
+        guard stacks.item(at: 0, on: .iterator)?.exactly(IteratorItem.self) != nil,
+              let burial = stacks.item(at: 0, on: .int)?.exactly(IntItem.self) else { return }
+        // The instruction is already off `.exec`: what is there is the rest of
+        // the program, and the next pass can go under any number of its items.
+        let deepest = min(stacks[.exec]?.count ?? 0, Self.probedDepths - 1)
+        let options = [-1] + Array(0...deepest)
+        var chosen = options.lastIndex { $0 <= burial.value } ?? 0
+        var forced = false
+        if let option = config.forcedChoices?[decisionsMade], options.indices.contains(option), option != chosen {
+            var replaced = IntItem(options[option])
+            replaced.call = burial.call
+            stacks[.int]![0] = replaced
+            chosen = option
+            forced = true
+        }
+        log(Decision(step: counter, instruction: .iteratorPlayDelayed, selector: burial, options: options,
+                     chosen: chosen, forced: forced))
+        decisionsMade += 1
+    }
+
     /// Runs a play (`Decision.iteratorPlays`) and, when it starts a loop, logs
     /// the passes the loop will make as a count. See the top of this file.
     func logPasses(_ action: PushInstruction, _ behavior: Behavior) {
+        if action == .iteratorPlayDelayed { logBurial() }
         guard let iterator = stacks.item(at: 0, on: .iterator)?.exactly(IteratorItem.self), iterator.value == 0,
               loopLoggedAtStep != counter - 1, let passes = iterator.plannedPasses else {
             behavior.act(on: self)
             return
         }
-        // A delayed play reads a burial depth first. Without one it starves; a
-        // negative one ends the loop after this pass, which is that int's doing.
+        // A delayed play reads a burial depth first, which is logged as a choice
+        // of its own (`logBurial`). Without one it starves; a negative one ends
+        // the loop after this pass, so there is no count to log beside it.
         if action == .iteratorPlayDelayed {
             guard let burial = stacks.item(at: 0, on: .int)?.exactly(IntItem.self), burial.value >= 0 else {
                 behavior.act(on: self)

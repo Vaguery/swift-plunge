@@ -63,6 +63,33 @@
 //  the length of a vector would lean further toward iterators and searches by
 //  size than this does.
 //
+//  **Measured again later on 2026-12-24**, the same draw, after four changes to
+//  the log: each test of a while-loop, an iterator's passes when its loop
+//  starts, the depth a delayed play takes, and `DupItems` and `DupTimes`. By
+//  then "logged" was read from the two runs' logs themselves, not from the kind
+//  of event. 772 pairs parted (a parting is now seen at an earlier logged
+//  choice in a few runs, so the count is not the same).
+//
+//      at a choice the logs show                 591   76.6%
+//        an iterator's passes                    298
+//        a pick by depth or count                216
+//        a counted loop's count                   48
+//        a while-loop's test                      22
+//        the others                                7
+//      at an event they do not                   181   23.4%
+//        a search for an item of matching size    66    8.5%
+//        a refusal that depends on a value        51    6.6%
+//        a lookup or find that found nothing      43    5.6%
+//        results that depend on a value           12    1.6%
+//        a search down .function                   3
+//        an iterator's passes                      2
+//        starvation, a literal                     4
+//
+//  By mix the logged share is 72.8% under equal shares, 54.5% container-heavy
+//  and 93.7% loop-heavy. The two iterator partings still unlogged are a loop
+//  over an empty collection, which never starts, and a play on an iterator
+//  whose cursor had been moved.
+//
 
 import Foundation
 @testable import Plunge
@@ -75,13 +102,21 @@ struct RunsPartingExperiment {
         ProcessInfo.processInfo.environment["PUSH_PARTING"].flatMap(Int.init)
     }
 
+    /// A kind of parting, and whether the logs showed it.
+    struct Row: Hashable {
+        let kind: Parting.Kind
+        let logged: Bool
+    }
+
     /// One mix's tally.
     struct Tally {
         var pairs = 0
         var inStep = 0
-        var byKind: [Parting.Kind: Int] = [:]
-        /// The instructions at which runs parted, for each kind.
-        var instructions: [Parting.Kind: [String: Int]] = [:]
+        var byKind: [Row: Int] = [:]
+        /// The instructions at which runs parted, for each row.
+        var instructions: [Row: [String: Int]] = [:]
+        /// The first few partings of each unlogged row, as text: what each run did.
+        var examples: [Row: [String]] = [:]
         var steps: [Int] = []
 
         mutating func record(_ parting: Parting?) {
@@ -90,13 +125,18 @@ struct RunsPartingExperiment {
                 inStep += 1
                 return
             }
-            byKind[parting.kind, default: 0] += 1
-            instructions[parting.kind, default: [:]][parting.instruction?.rawValue ?? "a literal", default: 0] += 1
+            let row = Row(kind: parting.kind, logged: parting.logged)
+            byKind[row, default: 0] += 1
+            instructions[row, default: [:]][parting.instruction?.rawValue ?? "a literal", default: 0] += 1
+            if !parting.logged, examples[row, default: []].count < 3 {
+                let name = parting.instruction.map { ".\($0.rawValue)" } ?? "a literal"
+                examples[row, default: []].append("\(name) at step \(parting.step): \(parting.detail)")
+            }
             steps.append(parting.step)
         }
 
         var parted: Int { pairs - inStep }
-        var logged: Int { byKind.filter { $0.key.isLogged }.values.reduce(0, +) }
+        var logged: Int { byKind.filter { $0.key.logged }.values.reduce(0, +) }
 
         func report(_ title: String) -> String {
             func share(_ count: Int, of total: Int) -> String {
@@ -110,14 +150,18 @@ struct RunsPartingExperiment {
             if let median = steps.sorted().dropFirst(steps.count / 2).first {
                 lines.append("  median step of the parting: \(median)")
             }
-            for kind in Parting.Kind.allCases {
-                let count = byKind[kind] ?? 0
-                guard count > 0 else { continue }
-                let top = (instructions[kind] ?? [:])
-                    .sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }.prefix(5)
-                    .map { "\($0.key) \($0.value)" }.joined(separator: ", ")
-                lines.append("  \(kind.isLogged ? "logged  " : "unlogged") \(kind.rawValue): "
-                             + "\(share(count, of: parted))  [\(top)]")
+            for logged in [true, false] {
+                for kind in Parting.Kind.allCases {
+                    let row = Row(kind: kind, logged: logged)
+                    let count = byKind[row] ?? 0
+                    guard count > 0 else { continue }
+                    let top = (instructions[row] ?? [:])
+                        .sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }.prefix(5)
+                        .map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+                    lines.append("  \(logged ? "logged  " : "unlogged") \(kind.rawValue): "
+                                 + "\(share(count, of: parted))  [\(top)]")
+                    for example in examples[row] ?? [] { lines.append("      e.g. \(example)") }
+                }
             }
             return lines.joined(separator: "\n")
         }

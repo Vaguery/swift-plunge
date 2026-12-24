@@ -64,20 +64,6 @@ nonisolated struct Parting {
         case starved = "starvation"
         case results = "results that depend on a value"
         case other = "something else"
-
-        /// Whether the decision log records this kind of event. A while-loop's
-        /// test and an iterator's passes are asked of the library, since logging
-        /// each was a separate change: one is logged where `.codeWhile` is among
-        /// the logged conditionals, the other where `.iteratorPlay` is among the
-        /// selections.
-        var isLogged: Bool {
-            switch self {
-            case .conditional, .depthPick, .keyLookup, .codePoint, .slotRead, .countedLoop: true
-            case .whileTest: Decision.conditionals.contains(.codeWhile)
-            case .iteratorPasses: Decision.selections.contains(.iteratorPlay)
-            default: false
-            }
-        }
     }
 
     /// The step at which they parted, counted from 0.
@@ -86,6 +72,10 @@ nonisolated struct Parting {
     /// them (one whose push was refused for size in one run).
     let instruction: PushInstruction?
     let kind: Kind
+    /// Whether the two runs' decision logs show it: they logged different
+    /// outcomes at that step. A parting found any other way (by the plans, or by
+    /// the stacks afterward) is one the logs are silent about, whatever its kind.
+    let logged: Bool
     /// What each run did, for a reader.
     let detail: String
 }
@@ -198,12 +188,14 @@ nonisolated enum RunsParting {
             if decidedOne.map(\.outcome) != decidedOther.map(\.outcome),
                let decision = decidedOne.first ?? decidedOther.first {
                 let outcomes = "\(decidedOne.map(\.outcome)) against \(decidedOther.map(\.outcome))"
-                return Parting(step: step, instruction: name, kind: kind(of: decision), detail: outcomes)
+                return Parting(step: step, instruction: name, kind: kind(of: decision), logged: true,
+                               detail: outcomes)
             }
             if shape(of: one) != shape(of: other) {
                 let raised = (kinds(of: one, since: errorsOne), kinds(of: other, since: errorsOther))
+                let detail = "errors \(raised.0.map(\.rawValue)) against \(raised.1.map(\.rawValue))"
                 return Parting(step: step, instruction: name, kind: kind(afterStep: name, errors: raised),
-                               detail: "errors \(raised.0.map(\.rawValue)) against \(raised.1.map(\.rawValue))")
+                               logged: false, detail: detail)
             }
             step += 1
         }
@@ -217,7 +209,7 @@ nonisolated enum RunsParting {
         let (mine, theirs) = (plan(behavior, on: one), plan(behavior, on: other))
         guard text(mine) != text(theirs) else { return nil }
         return Parting(step: step, instruction: name, kind: kind(ofPlans: mine, theirs, for: name),
-                       detail: "\(text(mine)) against \(text(theirs))")
+                       logged: false, detail: "\(text(mine)) against \(text(theirs))")
     }
 
     /// The plan `behavior` is about to run. The instruction is still on `.exec`
