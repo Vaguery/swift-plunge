@@ -94,8 +94,9 @@ struct RunsPartingTests {
         let program: [any Item] = [Self.x, CodeItem([instruction(.intInc)]), instruction(.iteratorOverVecInt),
                                    instruction(.iteratorPlay)]
         let parting = try #require(Self.parting(program, VecIntItem([1, 2]), VecIntItem([1, 2, 3, 4])))
-        #expect(parting.kind == .iteratorPasses && !parting.kind.isLogged,
+        #expect(parting.kind == .iteratorPasses,
                 "\(parting.kind) at \(String(describing: parting.instruction)): \(parting.detail)")
+        #expect(parting.kind.isLogged == Decision.selections.contains(.iteratorPlay))
     }
 
     @Test func `a division that refuses on one case`() throws {

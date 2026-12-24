@@ -16,7 +16,8 @@
 /// (`.bindingDeref` and kin), or a point of a code block by a computed index
 /// (`.codeDoNth` and kin), or an input or a constant by a computed slot
 /// (`.inputNth`, `.constantNth`), reached with its arguments; or a counted loop's
-/// **count** (``Naming/count``), with the number of passes it made.
+/// **count** (``Naming/count``), with the number of passes it made; an iterator's
+/// passes and the copies of `DupTimes` are counts too.
 ///
 /// A crux follows data, not control: a conditional records nothing in any
 /// item's history, so the Boolean that chose a branch is in no result's crux,
@@ -189,7 +190,12 @@ nonisolated extension Decision {
     /// input or a constant by slot. One is logged only when it could have done
     /// more than one thing.
     public static let selections: Set<PushInstruction> = depthSelections.union(keyLookups).union(codePoints)
-        .union(slotReads).union(countedLoops)
+        .union(slotReads).union(countedLoops).union(iteratorPlays)
+
+    /// The plays of an iterator, each logged as a count (``Naming/count``) when
+    /// it starts a loop: the passes the loop will make, and the item that set
+    /// them (2026-12-24). A play that continues a loop logs nothing.
+    public static let iteratorPlays: Set<PushInstruction> = [.iteratorPlay, .iteratorPlayDelayed]
 
     /// The counted loops, whose count is logged as a decision named
     /// ``Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange` (and the

@@ -66,12 +66,15 @@ nonisolated struct Parting {
         case other = "something else"
 
         /// Whether the decision log records this kind of event. A while-loop's
-        /// test is asked of the library, since logging it was a separate change:
-        /// it is logged where `.codeWhile` is among the logged conditionals.
+        /// test and an iterator's passes are asked of the library, since logging
+        /// each was a separate change: one is logged where `.codeWhile` is among
+        /// the logged conditionals, the other where `.iteratorPlay` is among the
+        /// selections.
         var isLogged: Bool {
             switch self {
             case .conditional, .depthPick, .keyLookup, .codePoint, .slotRead, .countedLoop: true
             case .whileTest: Decision.conditionals.contains(.codeWhile)
+            case .iteratorPasses: Decision.selections.contains(.iteratorPlay)
             default: false
             }
         }
@@ -134,6 +137,7 @@ nonisolated enum RunsParting {
         if whileLoops.contains(name) { return .whileTest }
         if Decision.conditionals.contains(name) { return .conditional }
         if Decision.countedLoops.contains(name) { return .countedLoop }
+        if isIteratorInstruction(name) { return .iteratorPasses }
         if Decision.keyLookups.contains(name) { return .keyLookup }
         if Decision.codePoints.contains(name) { return .codePoint }
         if Decision.slotReads.contains(name) { return .slotRead }

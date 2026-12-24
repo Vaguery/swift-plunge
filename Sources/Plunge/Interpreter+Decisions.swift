@@ -114,7 +114,10 @@ nonisolated extension Interpreter {
         log(Decision(step: counter, instruction: action, count: end, passes: made,
                                      rangeStart: origin, forced: forced))
         decisionsMade += 1
+        let iterators = stacks[.iterator]?.count ?? 0
         behavior.act(on: self)
+        // The loop it started plays on the next step; its count is logged here.
+        if (stacks[.iterator]?.count ?? 0) == iterators + 1 { loopLoggedAtStep = counter }
     }
 
     /// Adds `decision` to the log, unless the log already holds
@@ -192,7 +195,16 @@ nonisolated extension Interpreter {
         guard Decision.depthSelections.contains(name), let depth = arguments.first?.exactly(IntItem.self) else {
             return step(arguments, view)
         }
-        if Decision.countedCopies.contains(name) { return copies(name, arguments, counting: depth, view, step) }
+        // A step that starts a loop (`DupItems`, `DupTimes`) has had its int
+        // logged here, or had nothing to choose; either way the play that follows
+        // is not the start of a loop to log.
+        func noted(_ result: StructuralStep) -> StructuralStep {
+            if case .loop = result { loopLoggedAtStep = counter }
+            return result
+        }
+        if Decision.countedCopies.contains(name) {
+            return noted(copies(name, arguments, counting: depth, view, step))
+        }
         var options: [Int] = []
         var effects: [StepKey] = []
         var probe = arguments
@@ -211,7 +223,7 @@ nonisolated extension Interpreter {
                 effects.append(effect)
             }
         }
-        guard options.count > 1 else { return step(arguments, view) }
+        guard options.count > 1 else { return noted(step(arguments, view)) }
         var taken = options.lastIndex { $0 <= depth.value } ?? 0
         var forced = false
         if let option = config.forcedChoices?[decisionsMade], effects.indices.contains(option), option != taken {
@@ -226,6 +238,6 @@ nonisolated extension Interpreter {
         log(Decision(step: counter, instruction: name, selector: depth, options: options,
                                      chosen: taken, forced: forced))
         decisionsMade += 1
-        return step(probe, view)
+        return noted(step(probe, view))
     }
 }
