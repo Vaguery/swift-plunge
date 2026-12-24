@@ -89,7 +89,8 @@ choice in both cases, and is what a forced choice works on.
 
 A counted loop's **count** is logged as a selection named
 ``Decision/Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange`
-(and the function forms, which run as these). Its ``Decision`` holds the int
+(and the function forms, which run as these), and `DupTimes`, which copies an
+item n times a pass at a time. Its ``Decision`` holds the int
 that set the count (for a range, its end, and its start in
 ``Decision/rangeStart``), with its history, and the number of passes in
 ``Decision/chosen``.

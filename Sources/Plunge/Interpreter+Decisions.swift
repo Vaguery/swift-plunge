@@ -131,6 +131,50 @@ nonisolated extension Interpreter {
     /// one; deeper, only the depth taken and the stack's bottom are.
     static let probedDepths = 64
 
+    /// What a structural step would do, in a form two probes can be compared by.
+    /// A step that moves, copies or removes items says so exactly
+    /// (`PositionEffect`). One that starts a loop (`DupItems`, which copies the
+    /// top n items a pass at a time) is told apart by the depth that was asked,
+    /// since a loop over n items and one over n + 1 are different loops; and one
+    /// that does nothing is its own kind. Until 2026-12-24 a step that was not a
+    /// `PositionEffect` was not logged at all, so `DupItems` and `DupTimes` chose
+    /// by an int with no decision to show for it.
+    private enum StepKey: Equatable {
+        case positions(PositionEffect)
+        case loop(over: Int)
+        case unchanged
+
+        init(_ step: StructuralStep, at depth: Int) {
+            switch step {
+            case .positions(let effect): self = .positions(effect)
+            case .loop: self = .loop(over: depth)
+            case .unchanged: self = .unchanged
+            }
+        }
+    }
+
+    /// A copy made n times (`DupTimes`), logged as a count, since that is what
+    /// its int is: the copies are made one a pass by a repeating loop, and n is
+    /// not clamped to the stack as a depth is. The deciding int with its
+    /// history, and the passes it will make. A count named in
+    /// `config.forcedChoices` is forced to that many, the int keeping its history.
+    private func copies(_ name: PushInstruction, _ arguments: [any Item], counting count: IntItem,
+                        _ view: StackView, _ step: ([any Item], StackView) -> StructuralStep) -> StructuralStep {
+        var probe = arguments
+        var made = max(0, count.value)
+        var forced = false
+        if let wanted = config.forcedChoices?[decisionsMade], wanted >= 0, wanted != made {
+            var replaced = IntItem(wanted)
+            replaced.call = count.call
+            probe[0] = replaced
+            made = wanted
+            forced = true
+        }
+        log(Decision(step: counter, instruction: name, count: count, passes: made, forced: forced))
+        decisionsMade += 1
+        return step(probe, view)
+    }
+
     /// Whether structural steps should go through ``select(_:_:_:_:)``.
     var watchesSelections: Bool { decisionLog != nil || config.forcedChoices != nil }
 
@@ -148,8 +192,9 @@ nonisolated extension Interpreter {
         guard Decision.depthSelections.contains(name), let depth = arguments.first?.exactly(IntItem.self) else {
             return step(arguments, view)
         }
+        if Decision.countedCopies.contains(name) { return copies(name, arguments, counting: depth, view, step) }
         var options: [Int] = []
-        var effects: [PositionEffect] = []
+        var effects: [StepKey] = []
         var probe = arguments
         // Every depth near the top; past `probedDepths`, only the depth taken
         // and the bottom. Each probe's effect lists the positions it moves, so
@@ -160,7 +205,7 @@ nonisolated extension Interpreter {
         }
         for value in depths {
             probe[0] = IntItem(value)
-            guard case .positions(let effect) = step(probe, view) else { return step(arguments, view) }
+            let effect = StepKey(step(probe, view), at: value)
             if effects.last != effect {
                 options.append(value)
                 effects.append(effect)

@@ -76,9 +76,10 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
         case position
         /// A key: an option is taken by its own key only.
         case key
-        /// A counted loop's count (`Decision.countedLoops`): the deciding int is
-        /// the count, or a range's end, ``chosen`` the number of passes it made,
-        /// and ``options`` empty.
+        /// A counted loop's count (`Decision.countedLoops`), or the count of a
+        /// copy made n times (`Decision.countedCopies`): the deciding int is the
+        /// count, or a range's end, ``chosen`` the number of passes it made, and
+        /// ``options`` empty.
         case count
     }
 
@@ -194,6 +195,14 @@ nonisolated extension Decision {
     /// ``Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange` (and the
     /// function forms, which run as these).
     public static let countedLoops: Set<PushInstruction> = [.codeDoCount, .codeDoTimes, .codeDoRange]
+
+    /// The copies made a counted number of times, `DupTimes` for every stack,
+    /// each logged as a count (``Naming/count``) as a counted loop's is, since its
+    /// int says how many passes of copying to make and is not clamped to the
+    /// stack (2026-12-24). A subset of ``depthSelections``.
+    public static let countedCopies: Set<PushInstruction> = Set(PushStack.allCases.compactMap {
+        PushInstruction(rawValue: "\($0.rawValue)DupTimes")
+    }).intersection(depthSelections)
 
     /// The stack instructions that pick by a depth or count they take.
     static let depthSelections: Set<PushInstruction> = Set(Interpreter.language.compactMap { entry in
