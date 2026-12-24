@@ -223,7 +223,8 @@ nonisolated extension Decision {
     /// The copies made a counted number of times, `DupTimes` for every stack,
     /// each logged as a count (``Naming/count``) as a counted loop's is, since its
     /// int says how many passes of copying to make and is not clamped to the
-    /// stack (2026-12-24). A subset of ``depthSelections``.
+    /// stack (2026-12-24). They are among the stack instructions that pick by a
+    /// depth or a count.
     public static let countedCopies: Set<PushInstruction> = Set(PushStack.allCases.compactMap {
         PushInstruction(rawValue: "\($0.rawValue)DupTimes")
     }).intersection(depthSelections)

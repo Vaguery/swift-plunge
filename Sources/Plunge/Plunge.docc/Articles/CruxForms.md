@@ -186,6 +186,80 @@ Rolling keeps a loop's count. To lower it, use
 one only while replays on the cases given still produce the item's value: the
 loop above needs 3 passes, not 50.
 
+## Loops over data, rebuilt
+
+A crux is one case's history, and for an answer made by looping over the data
+that is a problem of its own. Take a problem whose inputs 0 to 7 are strings and
+whose input 8 is a vector of picks, and the program that looks each pick up:
+
+```
+( .inputNth ) .input8 .vecIntIterate .vecStringReadStack
+```
+
+On four picks, its answer's crux looks four inputs up and collects four
+strings. Each lookup reads its own pick, so the crux is right for any four
+picks. On two picks it is wrong: the number of passes is the first case's.
+
+``Item/rebuildingLoops(counts:checking:settings:stack:)`` writes the loop back
+as a loop:
+
+```
+.input8 .vecIntLength 1 .vecIntPopItems
+( .input8 .vecIntNth .inputNth ) .codeDoCount .codePop
+.input8 .vecIntLength 1 .vecIntPopItems .vecStringReadItems
+.input8 .vecIntLength 1 .vecIntPopItems .stringPopItems
+```
+
+The first line is the count: the length of the picks, and the clearing away of
+what the question left. The loop makes that many passes, each looking up the
+pick its index names. The last two lines collect that many strings.
+
+It works in three steps, and the third is what makes it safe.
+
+1. The crux is written with nothing shared and with each index before what it
+   indexes, so every pass is spelled alike, and the passes are rolled into a
+   counted loop.
+2. The run's decision log says how many passes each loop made and what set
+   that number (<doc:ObservingARun>). For a loop over a collection the count has
+   a crux of its own. Ints in the rolled crux that equal the passes are replaced
+   by it.
+3. The result is replayed on every case you give it, each with the answer the
+   program itself gave there, and is kept only if it gives them all.
+
+Step 2 is a guess. A crux cannot know that a 4 in it means "as many as there
+were picks" and not a 4 the program wrote; a program that adds 4 to a sum over
+four elements has both. So each choice of matching ints is tried, the larger
+first, and one that holds on every case is kept. That makes this a search, as
+loop minimization is, and its result is as trustworthy as the cases: a loop is
+rebuilt only when some case made a different number of passes.
+
+**When it does not hold, the plain crux comes back**: when the passes are not
+all of one shape, when no case of another length was given, or when no choice
+gives every answer. ``RebuiltLoops/isRebuilt`` says which you have.
+
+Run the program on each case with two recorders, one for the answer and one
+for the decisions, and hand the first case's answer the rest:
+
+```swift
+let runner = Runner(configuration: RunnerConfiguration(settings: settings, recorders: [
+    RecorderSpec("answer", observing: .top(.vecString), keeping: .finalOnly),
+    RecorderSpec("decided", observing: .decisions),
+]))
+// … register the program and the cases, and evaluate; then, for each result:
+//     answers[i]   the item under "answer", history and all
+//     decisions    the log under "decided", for the first case
+
+let checks: [CruxAnswer] = zip(cases, answers).map { given, answer in
+    (given: (inputs: given.inputs, constants: [:]), answer: answer)
+}
+let rebuilt = answers[0].rebuildingLoops(counts: decisions, checking: checks)
+// rebuilt?.isRebuilt, rebuilt?.program
+```
+
+A loop whose body runs in a sandbox needs none of this. The crux of
+`.input8 ( .inputNth ) .vecIntMapDo` is itself, the same on every case
+(<doc:Functions>).
+
 ## Constructing structures
 
 New structures can be built from known ones as well-typed expressions. Each step
@@ -237,4 +311,5 @@ let refitted = abstract.program(filling: [DoubleItem(3), DoubleItem(2)])
 - ``AbstractCrux``
 - ``TunableCrux``
 - ``LoopMinimization``
+- ``RebuiltLoops``
 - ``CruxDependence``

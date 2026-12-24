@@ -181,6 +181,8 @@ anything about genetic programming or stack languages.
 - ``ProgramForm``
 - ``LoopMinimization``
 - ``CruxCase``
+- ``RebuiltLoops``
+- ``CruxAnswer``
 
 ### Saving and sending items
 
