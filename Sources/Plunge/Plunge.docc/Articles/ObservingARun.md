@@ -91,8 +91,17 @@ A counted loop's **count** is logged as a selection named
 (and the function forms, which run as these). Its ``Decision`` holds the int
 that set the count (for a range, its end, and its start in
 ``Decision/rangeStart``), with its history, and the number of passes in
-``Decision/chosen``. Loops that run while a condition holds, and iterators,
-aren't logged yet.
+``Decision/chosen``.
+
+A loop that runs **while a Boolean holds** has no count to log: nothing sets how
+many passes it makes but the Booleans its body leaves, one at a time. So each
+test is logged as a conditional's decision. Every firing of `.codeWhile` or
+`.codeDoWhile` takes a Boolean and decides whether another pass follows, and a
+loop of n passes logs n + 1 decisions, the last of them false. Flipping one ends
+the loop early, or lets it run one more pass and test again. `.functionWhile`
+runs as `.codeWhile`. A long loop can fill the log; see the limit below.
+
+Iterators aren't logged yet.
 
 A **counterfactual run** shows the branch a run didn't take. Name decisions in
 ``InterpreterSettings/flippedDecisions``, by their place among the run's

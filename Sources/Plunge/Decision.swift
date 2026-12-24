@@ -8,7 +8,8 @@
 //
 
 /// One choice a program made during a run, at one step: a **conditional**
-/// (`.codeIf`, `.codeWhen` or `.codeDoIf`) choosing code by a Boolean, or a
+/// (`.codeIf`, `.codeWhen` or `.codeDoIf`, or one pass's test of `.codeWhile` or
+/// `.codeDoWhile`) choosing code by a Boolean, or a
 /// **selection** (``Decision/selections``) choosing by an int: an item by a
 /// computed stack depth (`.intYank`, `.codeShove` and every other stack
 /// instruction that takes a depth or a count), a binding by a computed key
@@ -41,9 +42,11 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
     /// A conditional's code block run when the condition is true; `nil` for a
     /// selection.
     public let whenTrue: AnyItem?
-    /// A conditional's code block run when it is false: `.codeIf`'s else block.
-    /// `nil` for `.codeWhen` (discarded) and `.codeDoIf` (left on `.code`), which
-    /// run nothing when false, and for a selection.
+    /// A conditional's code block run when it is false: `.codeIf`'s else block,
+    /// and `.codeDoWhile`'s body, which runs once more before the loop ends.
+    /// `nil` for `.codeWhen` (discarded), `.codeDoIf` (left on `.code`) and
+    /// `.codeWhile` (its body returned to `.code`), which run nothing when false,
+    /// and for a selection.
     public let whenFalse: AnyItem?
     /// A selection's options, the values of its deciding int that name them.
     /// By ``Naming/position`` (a depth or index): for each different thing it
@@ -167,8 +170,16 @@ public nonisolated struct Decision: Sendable, Equatable, Codable {
 
 nonisolated extension Decision {
     /// The conditionals the log watches. A program none of whose instructions is
-    /// one of these never logs a decision.
-    public static let conditionals: Set<PushInstruction> = [.codeIf, .codeWhen, .codeDoIf]
+    /// one of these never logs a conditional's decision.
+    ///
+    /// The two loops that run while a Boolean holds are here too (2026-12-23):
+    /// each firing of `.codeWhile` or `.codeDoWhile` takes one Boolean and decides
+    /// whether another pass follows, so each is logged as one decision, and a
+    /// loop of n passes logs n + 1 of them. `.functionWhile` runs as
+    /// `.codeWhile`. There is no single item that sets how many passes such a
+    /// loop makes, so it cannot be logged as a count, as a counted loop is.
+    public static let conditionals: Set<PushInstruction> = [.codeIf, .codeWhen, .codeDoIf, .codeWhile,
+                                                            .codeDoWhile]
 
     /// The selections the log watches: every stack instruction that takes a
     /// depth or a count from `.int` and moves, copies or removes items by it
@@ -275,6 +286,12 @@ nonisolated extension Decision {
     static func pending(_ instruction: PushInstruction, step: Int, stacks: StackSet) -> Decision? {
         guard let condition = stacks.item(at: 0, on: .bool), let top = stacks.item(at: 0, on: .code) else {
             return nil
+        }
+        // `.codeDoWhile` runs its body once whichever way it goes: a true bool
+        // then tests again, and a false one ends the loop there.
+        if instruction == .codeDoWhile {
+            return Decision(step: step, instruction: instruction, condition: condition, whenTrue: top,
+                            whenFalse: top)
         }
         guard instruction == .codeIf else {
             return Decision(step: step, instruction: instruction, condition: condition, whenTrue: top,
