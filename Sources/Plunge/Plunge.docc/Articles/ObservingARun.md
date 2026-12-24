@@ -126,6 +126,11 @@ move, and a forced count leaves it as it was. The collectors
 whose crux is the whole loop, so they hide no choice. An iterator stepped by
 hand and then played is not logged either.
 
+A delayed play (`.iteratorPlayDelayed`) takes an int first: how deep in the
+rest of the program the loop queues its next pass, or, when the int is negative,
+that this pass is the last. That int is logged as a pick by position, before the
+loop's count.
+
 A **counterfactual run** shows the branch a run didn't take. Name decisions in
 ``InterpreterSettings/flippedDecisions``, by their place among the run's
 decisions (0 for the first), and each is taken the other way: the program runs

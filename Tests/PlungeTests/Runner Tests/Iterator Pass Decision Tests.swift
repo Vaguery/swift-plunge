@@ -143,6 +143,39 @@ struct IteratorPassDecisionTests {
         #expect(!decision.flipped && decision.chosen == 3)
     }
 
+    // MARK: - A delayed play
+
+    /// A loop over `[4, 5, 6]` that queues each next pass x deep in the program,
+    /// with `100 200` still to run after it.
+    static let delayed: [any Item] = [VecIntItem([4, 5, 6]), CodeItem([]), instruction(.iteratorOverVecInt), x,
+                                      instruction(.iteratorPlayDelayed), IntItem(100), IntItem(200)]
+
+    @Test func `a delayed play logs its depth as a pick, and then the loop's count`() throws {
+        let log = Self.decisions(Self.delayed, input: IntItem(1))
+        #expect(log.map(\.instruction) == [.iteratorPlayDelayed, .iteratorPlayDelayed])
+        let burial = try #require(log.first), count = try #require(log.last)
+        // Two items of the program are left below it: the options are to end the
+        // loop, or to queue the next pass at depth 0, 1 or 2.
+        #expect(burial.naming == .position && burial.options == [-1, 0, 1, 2] && burial.chosen == 2)
+        #expect(Self.crux(burial) == "( «.input0 int: 1» )")
+        #expect(count.naming == .count && count.chosen == 3)
+    }
+
+    @Test func `a negative depth ends the loop after one pass, and logs no count`() throws {
+        let result = Self.run(Self.delayed, input: IntItem(-5))
+        let log = DecisionLogTests.decisions(result)
+        #expect(log.count == 1 && log.first?.chosen == 0)
+    }
+
+    @Test func `a forced depth queues the loop elsewhere`() throws {
+        // Plainly, at depth 0, the loop runs to its end before the 100 and the 200.
+        #expect(SelectionLogTests.answer(Self.run(Self.delayed, input: IntItem(0))) == "200")
+        // Forced to end after one pass, only the 4 is emitted.
+        let ended = Self.run(Self.delayed + [instruction(.intStackDepth)], input: IntItem(0), forcing: [0: 0])
+        #expect(SelectionLogTests.answer(ended) == "3", "the 4, the 100 and the 200")
+        #expect(try #require(DecisionLogTests.decisions(ended).first).flipped)
+    }
+
     // MARK: - Where a loop does not start
 
     @Test func `an iterator stepped by hand and then played is not logged`() {

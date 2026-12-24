@@ -88,6 +88,8 @@ struct RunsPartingExperiment {
         var byKind: [Row: Int] = [:]
         /// The instructions at which runs parted, for each row.
         var instructions: [Row: [String: Int]] = [:]
+        /// The first few partings of each unlogged row, as text: what each run did.
+        var examples: [Row: [String]] = [:]
         var steps: [Int] = []
 
         mutating func record(_ parting: Parting?) {
@@ -99,6 +101,10 @@ struct RunsPartingExperiment {
             let row = Row(kind: parting.kind, logged: parting.logged)
             byKind[row, default: 0] += 1
             instructions[row, default: [:]][parting.instruction?.rawValue ?? "a literal", default: 0] += 1
+            if !parting.logged, examples[row, default: []].count < 3 {
+                let name = parting.instruction.map { ".\($0.rawValue)" } ?? "a literal"
+                examples[row, default: []].append("\(name) at step \(parting.step): \(parting.detail)")
+            }
             steps.append(parting.step)
         }
 
@@ -127,6 +133,7 @@ struct RunsPartingExperiment {
                         .map { "\($0.key) \($0.value)" }.joined(separator: ", ")
                     lines.append("  \(logged ? "logged  " : "unlogged") \(kind.rawValue): "
                                  + "\(share(count, of: parted))  [\(top)]")
+                    for example in examples[row] ?? [] { lines.append("      e.g. \(example)") }
                 }
             }
             return lines.joined(separator: "\n")
