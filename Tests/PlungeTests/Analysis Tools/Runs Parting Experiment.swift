@@ -63,6 +63,33 @@
 //  the length of a vector would lean further toward iterators and searches by
 //  size than this does.
 //
+//  **Measured again later on 2026-12-24**, the same draw, after four changes to
+//  the log: each test of a while-loop, an iterator's passes when its loop
+//  starts, the depth a delayed play takes, and `DupItems` and `DupTimes`. By
+//  then "logged" was read from the two runs' logs themselves, not from the kind
+//  of event. 772 pairs parted (a parting is now seen at an earlier logged
+//  choice in a few runs, so the count is not the same).
+//
+//      at a choice the logs show                 591   76.6%
+//        an iterator's passes                    298
+//        a pick by depth or count                216
+//        a counted loop's count                   48
+//        a while-loop's test                      22
+//        the others                                7
+//      at an event they do not                   181   23.4%
+//        a search for an item of matching size    66    8.5%
+//        a refusal that depends on a value        51    6.6%
+//        a lookup or find that found nothing      43    5.6%
+//        results that depend on a value           12    1.6%
+//        a search down .function                   3
+//        an iterator's passes                      2
+//        starvation, a literal                     4
+//
+//  By mix the logged share is 72.8% under equal shares, 54.5% container-heavy
+//  and 93.7% loop-heavy. The two iterator partings still unlogged are a loop
+//  over an empty collection, which never starts, and a play on an iterator
+//  whose cursor had been moved.
+//
 
 import Foundation
 @testable import Plunge
