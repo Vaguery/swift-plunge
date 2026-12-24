@@ -60,6 +60,7 @@ struct RebuiltLoopsTests {
     @Test func `a loop of lookups is rebuilt as one loop over the picks`() throws {
         let rebuilt = try Self.rebuilt(Self.picking, on: Self.threeLengths, stack: .vecString)
         #expect(rebuilt.isRebuilt && rebuilt.loops.map(\.passes) == [4] && rebuilt.casesChecked == 3)
+        #expect(rebuilt.fallback == nil)
         // The count is the picks' length; the loop looks one input up on each
         // pass; and the collecting reads and clears as many strings as that.
         let count = ".input8 .vecIntLength 1 .vecIntPopItems"
@@ -91,7 +92,7 @@ struct RebuiltLoopsTests {
         let sameLength = [Self.pile([5, 2, 5, 0]), Self.pile([1, 7, 3, 3])]
         let rebuilt = try Self.rebuilt(Self.picking, on: sameLength, stack: .vecString)
         let item = try #require(Self.run(Self.picking, on: sameLength[0], stack: .vecString).answer)
-        #expect(!rebuilt.isRebuilt && rebuilt.loops.isEmpty)
+        #expect(!rebuilt.isRebuilt && rebuilt.loops.isEmpty && rebuilt.fallback == .noCaseOfAnotherLength)
         #expect(CodeItem(rebuilt.program).pretty() == CodeItem(item.crux()).pretty())
     }
 
@@ -99,7 +100,23 @@ struct RebuiltLoopsTests {
         let program: [any Item] = [instruction(.input(8)), IntItem(3), CodeItem([instruction(.vecIntReverse)]),
                                    instruction(.codeDoTimes)]
         let rebuilt = try Self.rebuilt(program, on: Self.threeLengths, stack: .vecInt)
-        #expect(!rebuilt.isRebuilt)
+        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .noLoopOverData)
+    }
+
+    /// The run looped over the picks, and the answer is a string the loop had no
+    /// part in. The reason says how far the try got.
+    @Test func `an answer the loop had no part in keeps its plain crux, and says why`() throws {
+        let program: [any Item] = [CodeItem([instruction(.intInc)]), instruction(.input(8)),
+                                   instruction(.vecIntIterate), instruction(.input(0))]
+        let rebuilt = try Self.rebuilt(program, on: Self.threeLengths, stack: .string)
+        #expect(!rebuilt.isRebuilt && rebuilt.fallback == .countNotInCrux)
+        #expect(CodeItem(rebuilt.program).prettyProgram() == "( .input0 )")
+    }
+
+    @Test func `the reasons for falling back are ordered by how far the try got`() {
+        let order: [RebuiltLoops.Fallback] = [.cruxNotReplayed, .noLoopOverData, .noCaseOfAnotherLength,
+                                              .countNotInCrux, .noChoiceHeld]
+        #expect(order.sorted() == order && order.max() == .noChoiceHeld)
     }
 
     @Test func `with no case to check, there is nothing to return`() throws {

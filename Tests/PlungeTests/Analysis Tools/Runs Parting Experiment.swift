@@ -10,7 +10,8 @@
 //  The tally answers two questions about the decision log:
 //
 //  - Of the programs whose runs part, how many part at a choice the log
-//    records, and how many at one it does not?
+//    records, how many at a refusal the refusal log records, and how many at
+//    neither?
 //  - Is starvation, or a search down `.function`, ever the first difference? If
 //    not, neither needs an entry of its own: each follows from something
 //    earlier.
@@ -90,6 +91,34 @@
 //  over an empty collection, which never starts, and a play on an iterator
 //  whose cursor had been moved.
 //
+//  **Measured a third time that evening**, the same draw, after searches by
+//  matching size were logged and the tool was taught to read the refusal log
+//  (`RecorderTarget.refusals`) beside the decision log. 813 pairs parted; again
+//  more than before, since a search that is logged is seen to differ at the
+//  step it happens, where before only its consequences were.
+//
+//      at a choice the decision logs show        703   86.5%
+//        an iterator's passes                    299
+//        a pick by depth or count                214
+//        a search for an item of matching size   115
+//        a counted loop's count                   47
+//        a while-loop's test                      23
+//        a conditional, a code point               5
+//      at a refusal the refusal logs show         90   11.1%
+//        a refusal that depends on a value        52
+//        a lookup or find that found nothing      38
+//      at neither                                 20    2.5%
+//        results that depend on a value           13    1.6%
+//        starvation                                2
+//        an iterator's passes                      2
+//        a literal                                 2
+//        an instruction short of an argument       1
+//
+//  By mix, the two records together explain 98.0% under equal shares, 96.1%
+//  container-heavy and 98.3% loop-heavy. No search down `.function` came
+//  first. The 13 results that depend on a value are `.codeDo` of a code block
+//  built from data (7), `BindEach` (5) and `.bindingScope` (1).
+//
 
 import Foundation
 @testable import Plunge
@@ -102,10 +131,21 @@ struct RunsPartingExperiment {
         ProcessInfo.processInfo.environment["PUSH_PARTING"].flatMap(Int.init)
     }
 
-    /// A kind of parting, and whether the logs showed it.
+    /// What explains a parting, if anything does.
+    enum Shown: String, CaseIterable {
+        case decisions = "logged  "
+        case refusals = "refused "
+        case nothing = "unlogged"
+
+        init(_ parting: Parting) {
+            self = parting.logged ? .decisions : parting.refused ? .refusals : .nothing
+        }
+    }
+
+    /// A kind of parting, and what showed it.
     struct Row: Hashable {
         let kind: Parting.Kind
-        let logged: Bool
+        let shown: Shown
     }
 
     /// One mix's tally.
@@ -125,10 +165,10 @@ struct RunsPartingExperiment {
                 inStep += 1
                 return
             }
-            let row = Row(kind: parting.kind, logged: parting.logged)
+            let row = Row(kind: parting.kind, shown: Shown(parting))
             byKind[row, default: 0] += 1
             instructions[row, default: [:]][parting.instruction?.rawValue ?? "a literal", default: 0] += 1
-            if !parting.logged, examples[row, default: []].count < 3 {
+            if row.shown == .nothing, examples[row, default: []].count < 3 {
                 let name = parting.instruction.map { ".\($0.rawValue)" } ?? "a literal"
                 examples[row, default: []].append("\(name) at step \(parting.step): \(parting.detail)")
             }
@@ -136,7 +176,7 @@ struct RunsPartingExperiment {
         }
 
         var parted: Int { pairs - inStep }
-        var logged: Int { byKind.filter { $0.key.logged }.values.reduce(0, +) }
+        func count(_ shown: Shown) -> Int { byKind.filter { $0.key.shown == shown }.values.reduce(0, +) }
 
         func report(_ title: String) -> String {
             func share(_ count: Int, of total: Int) -> String {
@@ -145,20 +185,21 @@ struct RunsPartingExperiment {
             }
             var lines = ["RUNS PARTING, \(title): \(pairs) programs, each on two cases",
                          "  stayed in step to the end: \(share(inStep, of: pairs))",
-                         "  parted: \(share(parted, of: pairs)); at a logged choice \(share(logged, of: parted)), "
-                         + "at an unlogged event \(share(parted - logged, of: parted))"]
+                         "  parted: \(share(parted, of: pairs)); at a logged choice "
+                         + "\(share(count(.decisions), of: parted)), at a recorded refusal "
+                         + "\(share(count(.refusals), of: parted)), at neither \(share(count(.nothing), of: parted))"]
             if let median = steps.sorted().dropFirst(steps.count / 2).first {
                 lines.append("  median step of the parting: \(median)")
             }
-            for logged in [true, false] {
+            for shown in Shown.allCases {
                 for kind in Parting.Kind.allCases {
-                    let row = Row(kind: kind, logged: logged)
+                    let row = Row(kind: kind, shown: shown)
                     let count = byKind[row] ?? 0
                     guard count > 0 else { continue }
                     let top = (instructions[row] ?? [:])
                         .sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }.prefix(5)
                         .map { "\($0.key) \($0.value)" }.joined(separator: ", ")
-                    lines.append("  \(logged ? "logged  " : "unlogged") \(kind.rawValue): "
+                    lines.append("  \(shown.rawValue) \(kind.rawValue): "
                                  + "\(share(count, of: parted))  [\(top)]")
                     for example in examples[row] ?? [] { lines.append("      e.g. \(example)") }
                 }

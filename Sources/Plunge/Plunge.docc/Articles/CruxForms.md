@@ -235,7 +235,8 @@ rebuilt only when some case made a different number of passes.
 
 **When it does not hold, the plain crux comes back**: when the passes are not
 all of one shape, when no case of another length was given, or when no choice
-gives every answer. ``RebuiltLoops/isRebuilt`` says which you have.
+gives every answer. ``RebuiltLoops/isRebuilt`` says which you have, and
+``RebuiltLoops/fallback`` says why the plain one came back.
 
 Run the program on each case with two recorders, one for the answer and one
 for the decisions, and hand the first case's answer the rest:

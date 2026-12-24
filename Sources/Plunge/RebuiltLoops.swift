@@ -49,6 +49,38 @@ public nonisolated struct RebuiltLoops: Sendable {
         public let count: [any Item]
     }
 
+    /// Why the plain crux came back, from the least progress made to the most.
+    public enum Fallback: String, Sendable, Codable, Comparable {
+        /// Written out and rolled, the crux does not give the item's own value
+        /// on the case it was made on, so nothing further was tried.
+        case cruxNotReplayed
+        /// The run logged no loop of two passes or more whose count read the
+        /// case.
+        case noLoopOverData
+        /// Every such count gives the same number on every case given, so
+        /// nothing checked could tell a count from a constant.
+        case noCaseOfAnotherLength
+        /// The rolled crux holds no int equal to a loop's passes, or to one
+        /// less: the loop is not in this item's history, or its passes are not
+        /// written as a number there.
+        case countNotInCrux
+        /// Ints that equal the passes were there, and no choice of them gave
+        /// every case's answer.
+        case noChoiceHeld
+
+        public static func < (one: Fallback, other: Fallback) -> Bool { one.progress < other.progress }
+
+        private var progress: Int {
+            switch self {
+            case .cruxNotReplayed: 0
+            case .noLoopOverData: 1
+            case .noCaseOfAnotherLength: 2
+            case .countNotInCrux: 3
+            case .noChoiceHeld: 4
+            }
+        }
+    }
+
     /// The crux with its loops rebuilt; the item's plain crux when none held.
     public let program: [any Item]
     /// The loops rebuilt, in the order the run started them. Empty when the plain
@@ -56,6 +88,9 @@ public nonisolated struct RebuiltLoops: Sendable {
     public let loops: [Loop]
     /// How many cases the result was replayed on.
     public let casesChecked: Int
+    /// When the plain crux came back, why: the furthest any of the run's loops
+    /// got. Nil when a loop was rebuilt.
+    public let fallback: Fallback?
 
     /// Whether any loop was rebuilt.
     public var isRebuilt: Bool { !loops.isEmpty }
@@ -83,33 +118,42 @@ nonisolated extension Item {
                                 settings: InterpreterSettings = InterpreterSettings(),
                                 stack: PushStack? = nil) -> RebuiltLoops? {
         guard let stack = stack ?? PushStack.defaultStack(for: self), !answers.isEmpty else { return nil }
-        let plain = RebuiltLoops(program: crux(), loops: [], casesChecked: answers.count)
+        func plain(_ why: RebuiltLoops.Fallback) -> RebuiltLoops {
+            RebuiltLoops(program: crux(), loops: [], casesChecked: answers.count, fallback: why)
+        }
         let replayer = LoopRebuilder(settings: settings, stack: stack, answers: answers)
         // Every pass spelled alike, then rolled.
         var current = CruxCompression.rolledByIndex(LoopRebuilder.flattenedIndexFirst(self))
         // Rolled, it must still be this item's crux on the case it came from. It
         // is not yet right on a case of another length: that is what replacing
         // the counts is for.
-        guard replayer.gives(answers[0], current) else { return plain }
+        guard replayer.gives(answers[0], current) else { return plain(.cruxNotReplayed) }
 
         var rebuilt: [RebuiltLoops.Loop] = []
         var tried = Set<String>()
+        var furthest = RebuiltLoops.Fallback.noLoopOverData
         for decision in counts where decision.naming == .count {
             guard let passes = decision.chosen, passes >= 2 else { continue }
             let count = decision.condition.item.crux()
             // A count that reads nothing from the case is the same everywhere:
             // there is no loop over data to put back.
             guard !decision.condition.item.cruxDependence.isConstantWork,
-                  tried.insert("\(passes) " + CodeItem(count).pretty()).inserted,
-                  replayer.countVaries(count, from: passes) else { continue }
+                  tried.insert("\(passes) " + CodeItem(count).pretty()).inserted else { continue }
+            guard replayer.countVaries(count, from: passes) else {
+                furthest = max(furthest, .noCaseOfAnotherLength)
+                continue
+            }
             let lessOne = count + [IntItem(-1), InstructionItem(.intAdd)]
-            if let held = replayer.rebuilding([passes: count, passes - 1: lessOne], in: current) {
-                current = held
+            switch replayer.rebuilding([passes: count, passes - 1: lessOne], in: current) {
+            case .held(let program):
+                current = program
                 rebuilt.append(RebuiltLoops.Loop(passes: passes, count: count))
+            case .noneFound: furthest = max(furthest, .countNotInCrux)
+            case .noneHeld: furthest = max(furthest, .noChoiceHeld)
             }
         }
-        guard !rebuilt.isEmpty else { return plain }
-        return RebuiltLoops(program: current, loops: rebuilt, casesChecked: answers.count)
+        guard !rebuilt.isEmpty else { return plain(furthest) }
+        return RebuiltLoops(program: current, loops: rebuilt, casesChecked: answers.count, fallback: nil)
     }
 }
 
@@ -195,16 +239,16 @@ private nonisolated struct LoopRebuilder {
 
     /// `program` with as many as possible of its int literals that are keys of
     /// `replacements` replaced by those keys' programs, such that the result
-    /// gives every case's answer; nil when no choice of them does.
+    /// gives every case's answer; or why there is none.
     ///
     /// A literal that equals a loop's passes may be the count, or a number the
     /// program wrote that happens to match. Nothing in the crux says which, so
     /// each choice of literals is tried, the larger first, and the first that
     /// holds on every case is kept. A program that adds a literal 4 to a sum over
     /// four elements keeps its 4.
-    func rebuilding(_ replacements: [Int: [any Item]], in program: [any Item]) -> [any Item]? {
+    func rebuilding(_ replacements: [Int: [any Item]], in program: [any Item]) -> Rebuilding {
         let found = Self.replacing(replacements, in: program, only: nil).found
-        guard found > 0 else { return nil }
+        guard found > 0 else { return .noneFound }
         let all = Set(0..<found)
         var choices: [Set<Int>] = [all]
         if found <= Self.choiceLimit {
@@ -214,9 +258,19 @@ private nonisolated struct LoopRebuilder {
         }
         for choice in choices {
             let candidate = Self.replacing(replacements, in: program, only: choice).program
-            if holds(candidate) { return candidate }
+            if holds(candidate) { return .held(candidate) }
         }
-        return nil
+        return .noneHeld
+    }
+
+    /// What a try at replacing one loop's count came to.
+    enum Rebuilding {
+        /// The program with the count in place, right on every case.
+        case held([any Item])
+        /// No int in the program equals the passes.
+        case noneFound
+        /// Some do, and no choice of them is right on every case.
+        case noneHeld
     }
 
     /// `program` with int literals whose values are keys of `replacements`
