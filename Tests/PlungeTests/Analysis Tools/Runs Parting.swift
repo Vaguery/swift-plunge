@@ -23,14 +23,14 @@
 //  are supposed to hold different values. So a difference in values alone is
 //  not a parting. Three things are, each read at the step it happens:
 //
-//  1. **The plan differs.** One run starves and the other does not, a search
+//  1. **A logged choice differs.** Both runs keep a decision log, and the
+//     decisions made at this step are compared. This is the only way to see a
+//     choice that leaves the depths alone: a yank from another depth, a read of
+//     another input. A parting found this way is one the logs show.
+//  2. **The plan differs.** One run starves and the other does not, a search
 //     misses in one, or a search takes an item at another depth. Read from the
 //     plan the instruction is about to run (`Behavior.plan(on:)`), as the
 //     starvation probe reads it.
-//  2. **A logged choice differs.** Both runs keep a decision log, and the
-//     decisions made at this step are compared. This is the only way to see a
-//     choice that leaves the depths alone: a yank from another depth, a read of
-//     another input.
 //  3. **The stacks differ afterward**: a new error in one run only, a loop that
 //     ended in one, a result that landed elsewhere.
 //
@@ -127,6 +127,7 @@ nonisolated enum RunsParting {
         if whileLoops.contains(name) { return .whileTest }
         if Decision.conditionals.contains(name) { return .conditional }
         if Decision.countedLoops.contains(name) { return .countedLoop }
+        if Decision.sizeSearches.contains(name) { return .searchByData }
         if isIteratorInstruction(name) { return .iteratorPasses }
         if Decision.keyLookups.contains(name) { return .keyLookup }
         if Decision.codePoints.contains(name) { return .codePoint }
@@ -177,7 +178,9 @@ nonisolated enum RunsParting {
         var step = 0
         while one.counter < settings.stepLimit, let next = one.stacks[.exec]?.first {
             let name = next.exactly(InstructionItem.self)?.value
-            if let name, let parting = partedByPlan(name, one, other, at: step) { return parting }
+            // A difference in the plans is a parting whatever follows, but whether
+            // the logs show it is only known once the step has run.
+            let planned = name.flatMap { partedByPlan($0, one, other, at: step) }
             let (errorsOne, errorsOther) = (one.stacks[.error]!.count, other.stacks[.error]!.count)
             let (madeOne, madeOther) = (one.decisionLog?.count ?? 0, other.decisionLog?.count ?? 0)
             one.step()
@@ -191,6 +194,7 @@ nonisolated enum RunsParting {
                 return Parting(step: step, instruction: name, kind: kind(of: decision), logged: true,
                                detail: outcomes)
             }
+            if let planned { return planned }
             if shape(of: one) != shape(of: other) {
                 let raised = (kinds(of: one, since: errorsOne), kinds(of: other, since: errorsOther))
                 let detail = "errors \(raised.0.map(\.rawValue)) against \(raised.1.map(\.rawValue))"

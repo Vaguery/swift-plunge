@@ -13,7 +13,8 @@
 /// **selection** (``Decision/selections``) choosing by an int: an item by a
 /// computed stack depth (`.intYank`, `.codeShove` and every other stack
 /// instruction that takes a depth or a count), a binding by a computed key
-/// (`.bindingDeref` and kin), or a point of a code block by a computed index
+/// (`.bindingDeref` and kin), a collection found by its length (`.vecIntAdd`'s
+/// partner, a mask), or a point of a code block by a computed index
 /// (`.codeDoNth` and kin), or an input or a constant by a computed slot
 /// (`.inputNth`, `.constantNth`), reached with its arguments; or a counted loop's
 /// **count** (``Naming/count``), with the number of passes it made; an iterator's
@@ -190,7 +191,24 @@ nonisolated extension Decision {
     /// input or a constant by slot. One is logged only when it could have done
     /// more than one thing.
     public static let selections: Set<PushInstruction> = depthSelections.union(keyLookups).union(codePoints)
-        .union(slotReads).union(countedLoops).union(iteratorPlays)
+        .union(slotReads).union(countedLoops).union(iteratorPlays).union(sizeSearches)
+
+    /// The instructions that find one of their arguments by its size: a second
+    /// collection as long as the first, a mask or a vector of counts as long as
+    /// the collection (2026-12-24). Each such search is logged as a lookup by key
+    /// (``Naming/key``), the key being the length that was looked for. Read off
+    /// the instructions' declarations: every one with a search on a stack other
+    /// than `.function`, since a search there is for a function's shape, which
+    /// earlier events settle.
+    public static let sizeSearches: Set<PushInstruction> = Set(Interpreter.language.compactMap { entry in
+        let searches = entry.value.requirements.contains { requirement in
+            switch requirement {
+            case .takesFirst(let stack, _), .readsFirst(let stack, _): stack != .function
+            default: false
+            }
+        }
+        return searches ? entry.key : nil
+    })
 
     /// The plays of an iterator, each logged as a count (``Naming/count``) when
     /// it starts a loop: the passes the loop will make, and the item that set

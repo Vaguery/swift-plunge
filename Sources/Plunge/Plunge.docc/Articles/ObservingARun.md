@@ -87,6 +87,17 @@ keeps the lookup when the slot could differ from case to case, and is the
 slot's token when it could not (<doc:InputsAndConstants>); the log holds the
 choice in both cases, and is what a forced choice works on.
 
+A **search for an item of matching size** is logged as a lookup by key. An
+element-by-element instruction takes the top collection and the first one below
+it of the same length, and a mask or a vector of counts is found the same way
+(<doc:Collections>). The key is the length looked for, as an int whose history
+is the asking of it, `( .input0 .vecIntLength 1 .vecIntPopItems )` for a
+collection read from input 0. The options are the lengths the search could have
+taken, from the top down, and a miss is the option past the last. Such a search
+can't be forced: a collection of another length is one the instruction can't
+pair. A search for a function is not logged, since what is on `.function`
+follows from what the program did before.
+
 A counted loop's **count** is logged as a selection named
 ``Decision/Naming/count``: `.codeDoCount`, `.codeDoTimes` and `.codeDoRange`
 (and the function forms, which run as these), and `DupTimes`, which copies an
