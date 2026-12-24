@@ -1,0 +1,184 @@
+//
+//  Runs Parting Experiment.swift
+//  PlungeTests
+//
+//  What first parts two runs of a random program, tallied (2026-12-24).
+//
+//  Each random program is run on two cases whose inputs have the same types
+//  and differ only in their data, and the first difference between the runs is
+//  named (`Runs Parting.swift`).
+//  The tally answers two questions about the decision log:
+//
+//  - Of the programs whose runs part, how many part at a choice the log
+//    records, and how many at one it does not?
+//  - Is starvation, or a search down `.function`, ever the first difference? If
+//    not, neither needs an entry of its own: each follows from something
+//    earlier.
+//
+//  Off unless asked for. Run it with
+//
+//      PUSH_PARTING=300 swift test --filter RunsPartingExperiment
+//
+//  where the number is how many programs to draw for each mix. It prints a
+//  table for each mix and asserts only that the generator still works. It is
+//  slow, since both runs' stacks are compared after every step: 300 programs a
+//  mix take about a minute, and 4,000 about fifteen.
+//
+//  **Measured 2026-12-24**, on 0.10.0, with 4,000 programs of 150 tokens for
+//  each of three mixes. Of 12,000 pairs, 719 parted (4.2% under equal shares,
+//  5.9% container-heavy, 7.8% loop-heavy); the rest stayed in step to the end,
+//  since most random programs do nothing that depends on a value.
+//
+//      at a choice the log records               194   27.0%
+//        a pick by depth or count                134
+//        a counted loop's count                   51
+//        the others                                9
+//      at an event it does not                   525   73.0%
+//        an iterator's passes                    253   35.2%
+//        results that depend on a value           76   10.6%
+//        a search for an item of matching size    67    9.3%
+//        a refusal that depends on a value        53    7.4%
+//        a lookup or find that found nothing      42    5.8%
+//        a while-loop's test                      27    3.8%
+//        a search down .function                   3    0.4%
+//        starvation                                2    0.3%
+//        a literal                                 2    0.3%
+//
+//  What it showed:
+//
+//  - **Starvation is almost never first** (2 of 719, both `.vecBoolConstruct`,
+//    which wants as many items as one of its arguments says), and neither is a
+//    search down `.function` (3). Both follow from something earlier, so
+//    neither needs a log entry of its own.
+//  - **Iterators are the largest gap**: a third of all partings, and three in
+//    five under the loop-heavy mix, nearly all at `.iteratorPlay`.
+//  - **"Results that depend on a value" is mostly a gap in an existing list.**
+//    `DupTimes` and `DupItems` copy by a count and are not among the logged
+//    picks by depth or count, though `PopItems` is. `.codeDo` of a code block
+//    built from data, and `BindEach`, are the rest.
+//  - **A search by matching size is common**: pairing two collections by
+//    length, or finding a mask, where the length is data.
+//
+//  These are random programs on random inputs. A problem whose cases differ in
+//  the length of a vector would lean further toward iterators and searches by
+//  size than this does.
+//
+
+import Foundation
+@testable import Plunge
+import Testing
+
+@Suite
+struct RunsPartingExperiment {
+
+    static var programs: Int? {
+        ProcessInfo.processInfo.environment["PUSH_PARTING"].flatMap(Int.init)
+    }
+
+    /// One mix's tally.
+    struct Tally {
+        var pairs = 0
+        var inStep = 0
+        var byKind: [Parting.Kind: Int] = [:]
+        /// The instructions at which runs parted, for each kind.
+        var instructions: [Parting.Kind: [String: Int]] = [:]
+        var steps: [Int] = []
+
+        mutating func record(_ parting: Parting?) {
+            pairs += 1
+            guard let parting else {
+                inStep += 1
+                return
+            }
+            byKind[parting.kind, default: 0] += 1
+            instructions[parting.kind, default: [:]][parting.instruction?.rawValue ?? "a literal", default: 0] += 1
+            steps.append(parting.step)
+        }
+
+        var parted: Int { pairs - inStep }
+        var logged: Int { byKind.filter { $0.key.isLogged }.values.reduce(0, +) }
+
+        func report(_ title: String) -> String {
+            func share(_ count: Int, of total: Int) -> String {
+                let percent = total == 0 ? 0 : 100.0 * Double(count) / Double(total)
+                return "\(count) (\(percent.formatted(.number.precision(.fractionLength(1))))%)"
+            }
+            var lines = ["RUNS PARTING, \(title): \(pairs) programs, each on two cases",
+                         "  stayed in step to the end: \(share(inStep, of: pairs))",
+                         "  parted: \(share(parted, of: pairs)); at a logged choice \(share(logged, of: parted)), "
+                         + "at an unlogged event \(share(parted - logged, of: parted))"]
+            if let median = steps.sorted().dropFirst(steps.count / 2).first {
+                lines.append("  median step of the parting: \(median)")
+            }
+            for kind in Parting.Kind.allCases {
+                let count = byKind[kind] ?? 0
+                guard count > 0 else { continue }
+                let top = (instructions[kind] ?? [:])
+                    .sorted { $0.value > $1.value || ($0.value == $1.value && $0.key < $1.key) }.prefix(5)
+                    .map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+                lines.append("  \(kind.isLogged ? "logged  " : "unlogged") \(kind.rawValue): "
+                             + "\(share(count, of: parted))  [\(top)]")
+            }
+            return lines.joined(separator: "\n")
+        }
+    }
+
+    /// One draw: a program, its constants, and two cases.
+    struct Drawn {
+        let program: [any Item]
+        let constants: RunsParting.Case
+        let first: RunsParting.Case
+        let second: RunsParting.Case
+    }
+
+    /// A random program with its constants, and two cases of one problem: the
+    /// second's inputs are redrawn, then fitted to the first's types
+    /// (`DistilledCruxFuzzTests.sameTypes`), since a case with an input of
+    /// another type is another problem.
+    static func draw(mix: InstructionMix, tokens: Int) -> Drawn {
+        let program = FibonacciGenome.translate(RandomCode.randomProgram(tokens, mix: mix))
+        let interpreter = Interpreter()
+        interpreter.load(program: program)
+        RandomCode.setRandomInputs(in: interpreter)
+        RandomCode.setRandomConstants(in: interpreter)
+        let first = interpreter.inputs
+        RandomCode.setRandomInputs(in: interpreter)
+        var second = DistilledCruxFuzzTests.sameTypes(interpreter.inputs, as: first).inputs
+        // Only data varies between the cases. A random input can be a code
+        // block, an instruction or a loop; two cases that differ in one of those
+        // are running different programs, and would part at the input itself.
+        for (slot, value) in first where !Self.isData(value) { second[slot] = value }
+        return Drawn(program: program, constants: interpreter.constants, first: first, second: second)
+    }
+
+    /// The stacks whose items are data: the scalars, strings and vectors.
+    static let dataStacks: Set<PushStack> = [.bool, .int, .double, .char, .string, .vecBool, .vecInt, .vecDouble,
+                                             .vecString]
+
+    static func isData(_ item: any Item) -> Bool {
+        PushStack.defaultStack(for: item).map(dataStacks.contains) ?? false
+    }
+
+    @Test(.enabled(if: RunsPartingExperiment.programs != nil), arguments: [
+        ("equal shares", InstructionMix.equalShares),
+        ("loop-heavy", InstructionMix.loopHeavy),
+        ("container-heavy", InstructionMix.containerHeavy)
+    ])
+    func `what first parts two runs of a random program`(_ named: (String, InstructionMix)) {
+        var settings = InterpreterSettings()
+        settings.stepLimit = 3_000
+        var tally = Tally()
+        for seed in 0..<UInt64(Self.programs ?? 0) {
+            withFuzzSeed(20_261_224 &+ seed) {
+                let drawn = Self.draw(mix: named.1, tokens: 150)
+                tally.record(RunsParting.firstParting(of: drawn.program, on: drawn.first, and: drawn.second,
+                                                      constants: drawn.constants, settings: settings))
+            }
+        }
+        print(tally.report(named.0))
+        fflush(nil)
+        // Guards the experiment itself: a generator that stopped drawing
+        // programs would make the table vacuous.
+        #expect(tally.pairs == Self.programs)
+    }
+}
