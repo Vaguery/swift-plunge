@@ -35,10 +35,13 @@
 /// made a different number of passes. So the result is exactly as trustworthy
 /// as the cases.
 ///
-/// **When it does not hold, the plain crux comes back** (``program`` is then
-/// `crux()` and ``loops`` is empty): when the passes are not all of one shape,
-/// when no case of another length was given, or when the rebuilt crux gives a
-/// wrong answer somewhere.
+/// **It repairs, and does nothing else.** A plain crux that already gives every
+/// case's answer comes back as it is, whatever numbers are in it.
+///
+/// **When it does not hold, the plain crux comes back** too (``program`` is
+/// then `crux()` and ``loops`` is empty): when the passes are not all of one
+/// shape, when no case of another length was given, or when the rebuilt crux
+/// gives a wrong answer somewhere. ``fallback`` says which.
 public nonisolated struct RebuiltLoops: Sendable {
 
     /// One loop that was put back.
@@ -54,6 +57,11 @@ public nonisolated struct RebuiltLoops: Sendable {
         /// Written out and rolled, the crux does not give the item's own value
         /// on the case it was made on, so nothing further was tried.
         case cruxNotReplayed
+        /// The plain crux already gives every case's answer, so there is
+        /// nothing to repair. A number in it that equals a loop's passes is left
+        /// as the number it is: replacing it could only be checked on the cases
+        /// given, and would be a guess about every other.
+        case notNeeded
         /// The run logged no loop of two passes or more whose count read the
         /// case.
         case noLoopOverData
@@ -73,10 +81,11 @@ public nonisolated struct RebuiltLoops: Sendable {
         private var progress: Int {
             switch self {
             case .cruxNotReplayed: 0
-            case .noLoopOverData: 1
-            case .noCaseOfAnotherLength: 2
-            case .countNotInCrux: 3
-            case .noChoiceHeld: 4
+            case .notNeeded: 1
+            case .noLoopOverData: 2
+            case .noCaseOfAnotherLength: 3
+            case .countNotInCrux: 4
+            case .noChoiceHeld: 5
             }
         }
     }
@@ -123,37 +132,20 @@ nonisolated extension Item {
         }
         let replayer = LoopRebuilder(settings: settings, stack: stack, answers: answers)
         // Every pass spelled alike, then rolled.
-        var current = CruxCompression.rolledByIndex(LoopRebuilder.flattenedIndexFirst(self))
+        let current = CruxCompression.rolledByIndex(LoopRebuilder.flattenedIndexFirst(self))
         // Rolled, it must still be this item's crux on the case it came from. It
         // is not yet right on a case of another length: that is what replacing
         // the counts is for.
         guard replayer.gives(answers[0], current) else { return plain(.cruxNotReplayed) }
+        // A rebuild repairs a crux that is wrong somewhere. One that is right on
+        // every case is left alone (found 2026-12-24, on programs a search made:
+        // replacing a 3 that only happened to equal a loop's passes held on the
+        // twelve cases checked and was wrong on a third of the others).
+        guard !replayer.holds(current) else { return plain(.notNeeded) }
 
-        var rebuilt: [RebuiltLoops.Loop] = []
-        var tried = Set<String>()
-        var furthest = RebuiltLoops.Fallback.noLoopOverData
-        for decision in counts where decision.naming == .count {
-            guard let passes = decision.chosen, passes >= 2 else { continue }
-            let count = decision.condition.item.crux()
-            // A count that reads nothing from the case is the same everywhere:
-            // there is no loop over data to put back.
-            guard !decision.condition.item.cruxDependence.isConstantWork,
-                  tried.insert("\(passes) " + CodeItem(count).pretty()).inserted else { continue }
-            guard replayer.countVaries(count, from: passes) else {
-                furthest = max(furthest, .noCaseOfAnotherLength)
-                continue
-            }
-            let lessOne = count + [IntItem(-1), InstructionItem(.intAdd)]
-            switch replayer.rebuilding([passes: count, passes - 1: lessOne], in: current) {
-            case .held(let program):
-                current = program
-                rebuilt.append(RebuiltLoops.Loop(passes: passes, count: count))
-            case .noneFound: furthest = max(furthest, .countNotInCrux)
-            case .noneHeld: furthest = max(furthest, .noChoiceHeld)
-            }
-        }
-        guard !rebuilt.isEmpty else { return plain(furthest) }
-        return RebuiltLoops(program: current, loops: rebuilt, casesChecked: answers.count, fallback: nil)
+        let tried = replayer.replacingCounts(counts, in: current)
+        guard !tried.loops.isEmpty else { return plain(tried.furthest) }
+        return RebuiltLoops(program: tried.program, loops: tried.loops, casesChecked: answers.count, fallback: nil)
     }
 }
 
@@ -185,6 +177,47 @@ private nonisolated struct LoopRebuilder {
     /// Whether `program` gives every case's own answer.
     func holds(_ program: [any Item]) -> Bool {
         answers.allSatisfy { gives($0, program) }
+    }
+
+    /// `program` with each logged loop's count put in place of the numbers that
+    /// equal its passes, for every loop where that makes the program right; the
+    /// loops so rebuilt, and how far the furthest of the others got.
+    func replacingCounts(_ counts: [Decision], in program: [any Item]) -> Replaced {
+        var current = program
+        var rebuilt: [RebuiltLoops.Loop] = []
+        var tried = Set<String>()
+        var furthest = RebuiltLoops.Fallback.noLoopOverData
+        for decision in counts where decision.naming == .count {
+            // Once it is right everywhere, the other loops' counts are left alone.
+            if !rebuilt.isEmpty, holds(current) { break }
+            guard let passes = decision.chosen, passes >= 2 else { continue }
+            let count = decision.condition.item.crux()
+            // A count that reads nothing from the case is the same everywhere:
+            // there is no loop over data to put back.
+            guard !decision.condition.item.cruxDependence.isConstantWork,
+                  tried.insert("\(passes) " + CodeItem(count).pretty()).inserted else { continue }
+            guard countVaries(count, from: passes) else {
+                furthest = max(furthest, .noCaseOfAnotherLength)
+                continue
+            }
+            let lessOne = count + [IntItem(-1), InstructionItem(.intAdd)]
+            switch rebuilding([passes: count, passes - 1: lessOne], in: current) {
+            case .held(let held):
+                current = held
+                rebuilt.append(RebuiltLoops.Loop(passes: passes, count: count))
+            case .noneFound: furthest = max(furthest, .countNotInCrux)
+            case .noneHeld: furthest = max(furthest, .noChoiceHeld)
+            }
+        }
+        return Replaced(program: current, loops: rebuilt, furthest: furthest)
+    }
+
+    /// What replacing the counts came to.
+    struct Replaced {
+        let program: [any Item]
+        let loops: [RebuiltLoops.Loop]
+        /// How far the furthest of the loops not rebuilt got.
+        let furthest: RebuiltLoops.Fallback
     }
 
     /// Whether the count's crux gives some other number than `passes` on at

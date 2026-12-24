@@ -233,6 +233,11 @@ first, and one that holds on every case is kept. That makes this a search, as
 loop minimization is, and its result is as trustworthy as the cases: a loop is
 rebuilt only when some case made a different number of passes.
 
+**It repairs, and does nothing else.** A plain crux that already gives every
+case's answer comes back as it is. A number in it may equal a loop's passes by
+accident, and replacing one that did no harm could only be checked on the cases
+given.
+
 **When it does not hold, the plain crux comes back**: when the passes are not
 all of one shape, when no case of another length was given, or when no choice
 gives every answer. ``RebuiltLoops/isRebuilt`` says which you have, and
