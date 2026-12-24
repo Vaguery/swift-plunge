@@ -86,7 +86,8 @@ struct RunsPartingTests {
         let body = CodeItem([instruction(.intDec)] + test)
         let program: [any Item] = [Self.x] + test + [body, instruction(.codeWhile)]
         let parting = try #require(Self.parting(program, IntItem(1), IntItem(3)))
-        #expect(parting.kind == .whileTest && !parting.kind.isLogged)
+        #expect(parting.kind == .whileTest)
+        #expect(parting.kind.isLogged == Decision.conditionals.contains(.codeWhile))
     }
 
     @Test func `an iterator over a longer collection`() throws {

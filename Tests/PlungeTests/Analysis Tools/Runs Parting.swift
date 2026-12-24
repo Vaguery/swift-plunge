@@ -65,11 +65,13 @@ nonisolated struct Parting {
         case results = "results that depend on a value"
         case other = "something else"
 
-        /// Whether the decision log records this kind of event, on `main` at
-        /// 0.10.0. (While-loop tests are logged on a branch not yet merged.)
+        /// Whether the decision log records this kind of event. A while-loop's
+        /// test is asked of the library, since logging it was a separate change:
+        /// it is logged where `.codeWhile` is among the logged conditionals.
         var isLogged: Bool {
             switch self {
             case .conditional, .depthPick, .keyLookup, .codePoint, .slotRead, .countedLoop: true
+            case .whileTest: Decision.conditionals.contains(.codeWhile)
             default: false
             }
         }
