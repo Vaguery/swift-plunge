@@ -261,7 +261,9 @@ public nonisolated extension Genome {
     ///   becomes a new constant slot and its token, numbered after the highest slot
     ///   in `constants`. A constant reaches its stack one step later than the literal
     ///   did, by way of `.exec`, and a crux names `.constantN` where it named the
-    ///   literal.
+    ///   literal. A stand-in (a crux's `«observed …»` or `«distilled …»`) becomes
+    ///   a constant of the value it stands for (``Item/plainLiteral``): the genome
+    ///   reads a constant, and did not observe or distill anything.
     /// - **The default form when it fits.** If the program is shaped as the default
     ///   plan makes programs (code blocks of Fibonacci sizes, none nested, all ahead
     ///   of the other tokens), the genome has no explicit plan: its code target and
@@ -278,11 +280,9 @@ public nonisolated extension Genome {
             items.map { item -> any Item in
                 if item is InstructionItem { return item }
                 if let block = item.exactly(CodeItem.self) { return CodeItem(withoutLiterals(block.value)) }
-                var value = item
-                value.call = []
                 let slot = PushInstruction.constant(nextSlot)
                 nextSlot += 1
-                allConstants[slot] = value
+                allConstants[slot] = item.plainLiteral
                 return InstructionItem(slot)
             }
         }

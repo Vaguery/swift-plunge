@@ -151,6 +151,22 @@ public nonisolated struct StandInItem: Item, Equatable, Pretty {
 }
 
 nonisolated extension Item {
+    /// This item as a constant slot holds it: the plain value, with no history.
+    /// A stand-in gives the value it stands for.
+    ///
+    /// A constant slot is read by `.constantN`, and the value's history is then
+    /// that read. A stand-in keeps its own mark whatever history it is given, so
+    /// one bound to a slot would go on saying that the program observed or
+    /// distilled the value (`«observed .errorStackDepth: 84»`) in the crux of a
+    /// program that only read its constant. Whatever makes a genome from a crux
+    /// binds this instead (2026-12-25).
+    public var plainLiteral: any Item {
+        var value: any Item = self
+        while let standIn = value.exactly(StandInItem.self) { value = standIn.value }
+        value.call = []
+        return value
+    }
+
     /// This item, recorded as **observed** by `source`: its `call` is a single
     /// stand-in when recording, empty otherwise.
     ///
