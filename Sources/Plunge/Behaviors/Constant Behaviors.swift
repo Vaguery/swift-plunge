@@ -38,7 +38,7 @@ nonisolated extension Interpreter {
             let assigned = context.constants.keys.compactMap { $0.isConstant ? $0.slot : nil }.max() ?? 0
             let highest = max(PushInstruction.listedConstantCount - 1, assigned)
             let name = PushInstruction.constant(min(max(index, 0), highest))
-            guard var value = context.constants[name] else {
+            guard var value = context.constants[name].map(Interpreter.constantValue) else {
                 return [Router(.error, ErrorItem("No constant assigned for \(name)", kind: .missingConstant,
                                                  source: .constantNth,
                                                  call: context.recording(slotReadHistory(
@@ -51,10 +51,20 @@ nonisolated extension Interpreter {
             "Pushes constant k, of whatever type it is, by way of `.exec`: `k .constantNth`, k clamped to the "
             + "listed constant slots; refuses when slot k is unassigned.")
 
+    /// The value a constant slot gives: what it binds, or, when it binds a
+    /// stand-in, the value the stand-in stands for. A stand-in keeps its own mark
+    /// whatever history it is given, so pushed as it is, a constant's value would
+    /// say it was observed or distilled where it was read from a slot (law 4b:
+    /// a slot is environment, and naming it reproduces the value).
+    @inline(__always)
+    static func constantValue(_ bound: any Item) -> any Item {
+        bound.exactly(StandInItem.self) == nil ? bound : bound.plainLiteral
+    }
+
     static func constantBehavior(_ slot: Int) -> Behavior {
         let instructionName = PushInstruction.constant(slot)
         return Behavior.contextRead(instructionName, produces: .constant) { _, context in
-                if var v = context.constants[instructionName] {
+                if var v = context.constants[instructionName].map(Interpreter.constantValue) {
                     v.call = context.recording([InstructionItem(instructionName, read: v)])
                     return [Router(.exec, v)]
                 } else {

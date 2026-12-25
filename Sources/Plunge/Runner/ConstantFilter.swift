@@ -41,10 +41,12 @@ public nonisolated struct ConstantFilter: Codable, Hashable, Sendable {
     }
 
     /// Whether `value`, bound to a constant slot, is refused. A value that rests
-    /// on no stack is refused only when everything is.
+    /// on no stack is refused only when everything is. A stand-in is judged as
+    /// the value it stands for, which is what its slot gives (``Item/plainLiteral``).
     public func refuses(_ value: any Item) -> Bool {
         if isEmpty { return false }
-        guard let stack = PushStack.defaultStack(for: value) else { return refusesEverything }
+        let given: any Item = value.exactly(StandInItem.self) == nil ? value : value.plainLiteral
+        guard let stack = PushStack.defaultStack(for: given) else { return refusesEverything }
         return refuses(stack)
     }
 

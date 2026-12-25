@@ -45,20 +45,28 @@ struct SourceTraceTests {
         #expect(result.step(making: IntItem(9)) == nil, "an item with no history")
     }
 
-    @Test("A constant whose value is a stand-in is placed at the constant's position")
+    @Test("A constant whose value is a stand-in is traced as any constant is")
     func standInConstant() {
         // 0: .constant0   1: 2   2: .intAdd; the slot holds a value observed in another run.
+        // Until 2026-12-25 the slot released the stand-in as it was, and the trace
+        // placed it at the constant's position and counted the stand-in as a literal
+        // no position holds. A slot now gives the plain value, read by `.constant0`.
         let standIn = StandInItem(standingInFor: IntItem(1), source: .intStackDepth, reason: .observed)
         let program: [any Item] = [instruction(.constant(0)), IntItem(2), instruction(.intAdd)]
-        let result = SourceTrace(individual: Individual(id: "p", program: program,
-                                                        constants: [.constant(0): standIn]),
-                                 trainingCase: TrainingCase(id: "c", inputs: [:]),
-                                 configuration: RunnerConfiguration())
-        let top = result.tops.first { $0.stack == .int }
+        func traced(_ bound: any Item) -> SourceTrace {
+            SourceTrace(individual: Individual(id: "p", program: program, constants: [.constant(0): bound]),
+                        trainingCase: TrainingCase(id: "c", inputs: [:]), configuration: RunnerConfiguration())
+        }
+        let result = traced(standIn), plain = traced(IntItem(1))
+        let top = result.tops.first { $0.stack == .int }, plainTop = plain.tops.first { $0.stack == .int }
         #expect(top?.item.value as? Int == 3)
-        #expect(top?.reach.instructions == [0, 2], "the released value is placed at the constant's position")
-        #expect(top?.reach.untraced == 1, "the stand-in itself is a literal no position holds")
-        #expect(result.steps[1].position == nil, "the step that released it still has no position of its own")
+        #expect(top?.reach.instructions == [0, 2], "the value is placed at the constant's position")
+        #expect(top?.reach.slots == [.constant(0)])
+        #expect(top?.reach.untraced == 0, "nothing in the history is a literal no position holds")
+        #expect(top?.reach.instructions == plainTop?.reach.instructions)
+        #expect(top?.reach.literals == plainTop?.reach.literals)
+        #expect(top?.reach.slots == plainTop?.reach.slots)
+        #expect(result.steps.map(\.position) == plain.steps.map(\.position), "step for step as a plain constant")
     }
 
     @Test("An instruction's node is placed at its program position; input reads are slots")
