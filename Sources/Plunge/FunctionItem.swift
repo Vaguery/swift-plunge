@@ -102,6 +102,14 @@ public nonisolated struct FunctionItem: Item, Equatable, Pretty {
         self.nestingDepth = 1 + deepest
     }
 
+    /// This function with `body` in place of its own: the same holes, output and
+    /// history. `body` must have as many items as the body it replaces, since a
+    /// hole is a position in the body.
+    func withBody(_ body: [any Item]) -> FunctionItem {
+        precondition(body.count == value.count, "a function's holes are positions in its body")
+        return FunctionItem(body: body, holes: derivedHoles, output: derivedOutput, isBare: isBare, call: call)
+    }
+
     /// The holes, in the order they are filled.
     public var holes: [Hole] {
         guard isBare else { return derivedHoles }
