@@ -1305,6 +1305,16 @@ public nonisolated extension PushInstruction {
     static var vecIntPairs: PushInstruction { .named(.vecIntPairs) }
     static var vecDoublePairs: PushInstruction { .named(.vecDoublePairs) }
     static var vecStringPairs: PushInstruction { .named(.vecStringPairs) }
+    static var stringMorph: PushInstruction { .named(.stringMorph) }
+    static var vecBoolMorph: PushInstruction { .named(.vecBoolMorph) }
+    static var vecIntMorph: PushInstruction { .named(.vecIntMorph) }
+    static var vecDoubleMorph: PushInstruction { .named(.vecDoubleMorph) }
+    static var vecStringMorph: PushInstruction { .named(.vecStringMorph) }
+    static var stringMorphNth: PushInstruction { .named(.stringMorphNth) }
+    static var vecBoolMorphNth: PushInstruction { .named(.vecBoolMorphNth) }
+    static var vecIntMorphNth: PushInstruction { .named(.vecIntMorphNth) }
+    static var vecDoubleMorphNth: PushInstruction { .named(.vecDoubleMorphNth) }
+    static var vecStringMorphNth: PushInstruction { .named(.vecStringMorphNth) }
     static var codeReverseRoot: PushInstruction { .named(.codeReverseRoot) }
     static var codeFirstRoot: PushInstruction { .named(.codeFirstRoot) }
     static var codeLastRoot: PushInstruction { .named(.codeLastRoot) }

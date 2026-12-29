@@ -471,6 +471,44 @@ Two limits back this up, and they apply to `.codeMapRoot` as well:
   without making the applications still to come. A map of 600 ints that turns
   each into a 1,000-element vector stops at the hundredth.
 
+## From one collection to another
+
+`a b k .vecIntMorphNth` gives the vector partway from a to b: a with the first k
+edits made of one shortest path of edits to b. An edit inserts, deletes or
+substitutes one element, and the fewest that turn a into b is their Levenshtein
+distance. k is clamped, so 0 or less gives a, and anything past the last edit
+gives b:
+
+```
+"abcd" "zyxwee" 2 .stringMorphNth    →  "zycd"
+```
+
+`a b .vecIntMorph` builds an iterator over every point of the path, a first and
+b last (<doc:Iterators>):
+
+```
+"abcd" "zyxwee" .stringMorph .codeFromIterator
+  →  .code holds ( "abcd" "zbcd" "zycd" "zyxd" "zyxw" "zyxwe" "zyxwee" )
+```
+
+Strings and the four kinds of vector have both. There are usually many shortest
+paths, and these instructions always take the same one:
+
+- What the two share at the front, and then at the back, is kept.
+- Between those, the two are matched from the left: `abcd` is matched with the
+  `zyxw` of `zyxwee`, and the `ee` is added after.
+- The edits are made from the left.
+
+So every point is a front part of b followed by a back part of a, and the path
+from b to a is a different one, since its own left end changes first.
+
+Each element of a point keeps its history. One that a and b share is a's own,
+and one that was inserted or substituted is b's.
+
+Finding the path costs the product of the two lengths between the shared ends,
+and it is done inside one step, where the step limit can't bound it. Both
+instructions refuse when that product is over 100,000.
+
 ## Rows and columns
 
 There are no vectors of vectors, so a table is a flat vector plus a row width

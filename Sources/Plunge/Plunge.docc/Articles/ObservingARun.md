@@ -128,7 +128,8 @@ depends on the kind of loop.
 - A counting iterator logs its end, and its start in ``Decision/rangeStart``,
   as `.codeDoRange` does.
 - Where no instruction gives the count (the words of a string, the pairs of a
-  vector), it is an observed stand-in, true of that run only.
+  vector, the points of a morph), it is an observed stand-in, true of that run
+  only.
 
 The count is what the loop was set to do when it began; a body that re-aims or
 restarts its own iterator changes it afterward. A loop with an end can be

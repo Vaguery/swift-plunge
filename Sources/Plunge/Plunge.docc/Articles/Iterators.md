@@ -97,6 +97,11 @@ fits (<doc:Functions>), and each pass applies it once, in a sandbox:
 A fourth needs no function: `v .vecIntPairs`, with one for each vector type,
 emits every pair of v's elements, each as a vector of two.
 
+A fifth is built from two collections: `a b .stringMorph`, with one for each
+vector type, emits the points of one shortest path of edits from a to b. The
+first is a itself, each one after has one more element inserted, deleted or
+substituted, and the last is b. See <doc:Collections> for the path it takes.
+
 They are built unplayed, so nothing is computed until something plays, steps
 or collects them. `.functionOrbit` and `.functionIterate` do the work of an
 unfolding iterator in one instruction, where the whole orbit or only its last

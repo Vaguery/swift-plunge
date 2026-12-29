@@ -333,6 +333,7 @@ nonisolated final class Interpreter {
         integrateBehaviors(fromThese: codeBodyBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: digitBehaviors, intoLanguage: &starter)
         integrateBehaviors(fromThese: boolTextBehaviors, intoLanguage: &starter)
+        integrateBehaviors(fromThese: morphBehaviors, intoLanguage: &starter)
         return starter
     }()
 
