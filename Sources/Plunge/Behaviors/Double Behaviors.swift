@@ -272,6 +272,22 @@ nonisolated extension Interpreter {
         )
 
 
+    // Numbers the language names. Each takes nothing, so it never starves, and
+    // pushes the same double in every run. They are instructions, not constants:
+    // the value is the language's and no individual binds another to it.
+
+    static let doublePi_Behavior =
+        Behavior.fixedValue(.doublePi, gives: DoubleItem.self, DoubleArithmetic.pi)
+        .described("Pushes π, the ratio of a circle's circumference to its diameter: 3.141592653589793.")
+
+    static let doubleE_Behavior =
+        Behavior.fixedValue(.doubleE, gives: DoubleItem.self, DoubleArithmetic.e)
+        .described("Pushes e, the base of the natural logarithm: 2.718281828459045.")
+
+    static let doublePhi_Behavior =
+        Behavior.fixedValue(.doublePhi, gives: DoubleItem.self, DoubleArithmetic.phi)
+        .described("Pushes φ, the golden ratio, half of 1 + √5: 1.618033988749895.")
+
     static let doubleBehaviors: [PushInstruction: Behavior] =
 
         [
@@ -306,7 +322,10 @@ nonisolated extension Interpreter {
             .doubleLog: doubleLog_Behavior,
             .doubleFloor: doubleFloor_Behavior,
             .doubleCeil: doubleCeil_Behavior,
-            .doubleRound: doubleRound_Behavior
+            .doubleRound: doubleRound_Behavior,
+            .doublePi: doublePi_Behavior,
+            .doubleE: doubleE_Behavior,
+            .doublePhi: doublePhi_Behavior
         ]
 
 }

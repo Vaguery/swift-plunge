@@ -144,6 +144,24 @@ kind ``ErrorKind/missingConstant``; `.errorMissingConstantCount` counts them.
 Like an input, a constant reaches its stack by way of `.exec`, one step after
 its instruction runs.
 
+### Numbers the language names
+
+Three numbers have instructions of their own: `.doublePi` pushes π, `.doubleE`
+pushes e, the base of the natural logarithm, and `.doublePhi` pushes φ, the
+golden ratio. Each takes nothing, so it never starves, and pushes the nearest
+double to its number:
+
+```
+2.0 .doublePi .doubleMultiply       →  .double holds 6.283185307179586
+.doublePhi 1.0 .doubleSubtract      →  .double holds 0.6180339887498949
+```
+
+These are not constants in the sense above. The value belongs to the language
+and not to an individual: it is the same in every run and nothing binds another
+to it, so a search that adjusts an individual's constants leaves it alone. In a
+crux the number stands by name, as `.doublePi`, where a constant's token carries
+the value its slot held on that run.
+
 ## Refusing constants
 
 A ``RunnerConfiguration`` can refuse constants by the type of their values,

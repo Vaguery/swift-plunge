@@ -425,3 +425,16 @@ extension DocumentationUsageExamplesTests {
         #expect(CodeItem(plain.item.crux()).pretty() == "( 396 )")
     }
 }
+
+extension DocumentationUsageExamplesTests {
+    /// *Inputs and Constants*, "Numbers the language names".
+    @Test func `inputs and constants: numbers the language names`() async {
+        let top = [RecorderSpec("answer", observing: .top(.double), keeping: .finalOnly)]
+        let twoPi = await Self.result(of: program { 2.0; PushInstruction.doublePi; PushInstruction.doubleMultiply },
+                                      recorders: top)
+        #expect(Self.last("answer", in: twoPi) == "6.283185307179586")
+        let lessOne = await Self.result(of: program { PushInstruction.doublePhi; 1.0; PushInstruction.doubleSubtract },
+                                        recorders: top)
+        #expect(Self.last("answer", in: lessOne) == "0.6180339887498949")
+    }
+}

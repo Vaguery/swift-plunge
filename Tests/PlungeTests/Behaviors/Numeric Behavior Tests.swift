@@ -4,9 +4,10 @@
 //
 //  Abs, negate, sign and power for ints and doubles; sqrt, exp, log and the
 //  roundings for doubles. Every result is the
-//  intended one or an error.
+//  intended one or an error. And the numbers the language names: π, e and φ.
 //
 
+import Foundation
 @testable import Plunge
 import Testing
 
@@ -75,5 +76,52 @@ struct NumericBehaviorTests {
         let older = Self.run([IntItem(-5), instruction(.intDup), IntItem(0), instruction(.intSwap),
                               instruction(.intSubtract), instruction(.intMax)])
         #expect(stackString(older, .int) == Self.ints([-5], .intAbs).0)
+    }
+
+    // MARK: - Numbers the language names (2026-12-30)
+
+    static let namedNumbers: [PushInstruction] = [.doublePi, .doubleE, .doublePhi]
+
+    @Test func `pi, e and phi each push the nearest double to the number`() {
+        #expect(Self.doubles([], .doublePi) == ("[ 3.141592653589793 ]", 0))
+        #expect(Self.doubles([], .doubleE) == ("[ 2.718281828459045 ]", 0))
+        #expect(Self.doubles([], .doublePhi) == ("[ 1.618033988749895 ]", 0))
+        #expect(DoubleArithmetic.pi == Double.pi)
+        #expect(DoubleArithmetic.e == M_E)
+        // φ is the positive number whose square is one more than itself.
+        let phi = DoubleArithmetic.phi
+        #expect(abs(phi * phi - (phi + 1)) <= (phi + 1).ulp)
+    }
+
+    @Test func `a named number takes nothing: it never starves, and it leaves what is on the stack`() {
+        for name in Self.namedNumbers {
+            let empty = Self.run(instructions(name))
+            #expect(empty.stacks[.double]!.count == 1 && empty.stacks[.error]!.isEmpty, "\(name)")
+            let behavior = Interpreter.language[name]
+            #expect(behavior?.requirements.isEmpty == true, "\(name) asks for nothing")
+        }
+        // The top of a stack is printed first.
+        #expect(Self.doubles([1.5, 2.5], .doublePi) == ("[ 3.141592653589793 2.5 1.5 ]", 0))
+    }
+
+    @Test func `a named number's crux is its instruction alone, and replays to the same value`() throws {
+        for name in Self.namedNumbers {
+            let item = try #require(Self.run(instructions(name)).stacks[.double]!.first)
+            let crux = item.crux()
+            #expect(crux.count == 1 && (crux.first as? InstructionItem)?.value == name, "\(CodeItem(crux).pretty())")
+            #expect(Self.run(crux).stacks[.double]!.first?.isEqual(to: item) == true)
+        }
+    }
+
+    @Test func `a named number is an argument like any other double, and stays in the crux by name`() throws {
+        // The circumference of a circle of radius 1.5: 2 π r.
+        let inty = Self.run([DoubleItem(2.0), instruction(.doublePi), instruction(.doubleMultiply),
+                             DoubleItem(1.5), instruction(.doubleMultiply)])
+        let item = try #require(inty.stacks[.double]!.first as? DoubleItem)
+        #expect(item.value == 2.0 * Double.pi * 1.5)
+        #expect(CodeItem(item.crux()).pretty() == "( 2.0 .doublePi .doubleMultiply 1.5 .doubleMultiply )")
+        // φ less 1 is its own reciprocal's nearest double; the subtraction is exact.
+        #expect(Self.run([instruction(.doublePhi), DoubleItem(1.0), instruction(.doubleSubtract)])
+            .stacks[.double]!.first?.pretty() == "0.6180339887498949")
     }
 }
