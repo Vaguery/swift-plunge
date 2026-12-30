@@ -212,8 +212,38 @@ the same in every run of the same program, given the same input assignments.
 The design decision here is that randomness "belongs" to the search, at least
 until truly stochastic variables or functions are added for simulation
 applications. Keeping it out of the language means that a program's result can
-be reproduced exactly, on any machine and in any order of evaluation, and that
-an item's crux, run again, produces the same result.
+be reproduced exactly, in any order of evaluation, and that an item's crux, run
+again, produces the same result. On another machine it is reproduced exactly
+too, but for the last place of the functions the next section names.
+
+## Thirteen instructions can differ in the last place between machines
+
+A program's result should not depend on where it runs, and most of the
+language's arithmetic can't: IEEE 754 fixes addition, subtraction,
+multiplication, division, square roots and rounding to the last bit. The
+functions that a math library approximates are another matter, since two good
+libraries can differ in the last place of a result.
+
+Thirteen instructions use such functions: `.doubleSin`, `.doubleCos`,
+`.doubleTan`, `.doubleExp`, `.doubleLog` and `.doublePow` (and the vector forms
+of the exponential and the logarithm), and the inverse trigonometric and
+hyperbolic ones, `.doubleAsin`, `.doubleAcos`, `.doubleAtan`, `.doubleAtan2`,
+`.doubleSinh`, `.doubleCosh` and `.doubleTanh`. They take their values from
+[swift-numerics](https://github.com/apple/swift-numerics), which hands a double
+to the platform's own math library. On one machine a program that uses them
+gives the same result every time. On two different platforms its results can
+be a last place apart.
+
+**So compare such results approximately, never for exact equality across
+machines.** The interpreter's own tests hold these instructions to within a few
+last places of the expected value. Measured between a Mac (arm64) and Linux
+(x86_64) on 2026-12-30, the two differed on about 3.5% of sampled inputs for the
+sine and the cosine, a third or more for the tangent and the hyperbolic sine
+and tangent, 19% for the arccosine, and well under 1% for the exponential, the
+power and the logarithm. Where two results differed they were one double apart,
+and two at the most (seen for the tangent and the hyperbolic tangent), among
+the first 1,024 results of each function. The `Platform Math Probe` in the
+package's tests repeats the measurement.
 
 ## Everything is bounded
 

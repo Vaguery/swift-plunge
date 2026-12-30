@@ -7,6 +7,7 @@
 
 import DequeModule
 import Foundation
+import RealModule
 
 nonisolated extension Interpreter {
 
@@ -114,7 +115,7 @@ nonisolated extension Interpreter {
 
     static let doubleCos_Behavior =
         Behavior.operation(.doubleCos, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            let result = cos(x)
+            let result = Double.cos(x)
             guard !(result.isInfinite || result.isNaN) else {
                 throw Refusal("Overflow in .doubleCos: cos(\(x))", kind: .overflow)
             }
@@ -124,7 +125,7 @@ nonisolated extension Interpreter {
 
     static let doubleSin_Behavior =
         Behavior.operation(.doubleSin, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            let result = sin(x)
+            let result = Double.sin(x)
             guard !(result.isInfinite || result.isNaN) else {
                 throw Refusal("Overflow in .doubleSin: sin(\(x))", kind: .overflow)
             }
@@ -134,7 +135,7 @@ nonisolated extension Interpreter {
 
     static let doubleTan_Behavior =
         Behavior.operation(.doubleTan, takes: DoubleItem.self, gives: DoubleItem.self) { x throws(Refusal) in
-            let result = tan(x)
+            let result = Double.tan(x)
             guard !(result.isInfinite || result.isNaN) else {
                 throw Refusal("Overflow in .doubleTan: tan(\(x))", kind: .overflow)
             }

@@ -25,7 +25,7 @@ somewhat, and to permit some useful new features.
 
 ## Features
 
-- **A large, modern Push dialect**: 1,494 instructions over 14 typed stacks: bools,
+- **A large, modern Push dialect**: 1,501 instructions over 14 typed stacks: bools,
   ints, doubles, chars, strings, four vector types, code, exec (the program being
   run), first-class loops (iterators), keyed variables (bindings) and functions.
   Two more stacks are channels, written to and never read by the program: `.error`
@@ -46,8 +46,9 @@ somewhat, and to permit some useful new features.
   when run in a new interpreter, given the same inputs and constants.
 - **Concurrent.** A `Runner` evaluates many program and input pairings at once,
   each on its own interpreter.
-- **Light.** Its only runtime dependency is `DequeModule` from
-  [swift-collections](https://github.com/apple/swift-collections), and it builds
+- **Light.** Its runtime dependencies are `DequeModule` from
+  [swift-collections](https://github.com/apple/swift-collections) and `RealModule`
+  from [swift-numerics](https://github.com/apple/swift-numerics), and it builds
   on Linux.
 
 ## Quick start
