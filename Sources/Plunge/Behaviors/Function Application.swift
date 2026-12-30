@@ -112,6 +112,12 @@ nonisolated extension Interpreter {
     /// before, the first took the top and the next the one below). They are read
     /// and left. A refusal (`notFound`) when a stack runs short. The function
     /// itself was found by the sieve (`Requirement.takesFirst`).
+    ///
+    /// **An argument is never a filler** (2026-12-30, #155). The stack is read
+    /// beside the instruction's own arguments (`ReadContext.itemsBesideArguments`),
+    /// so a query that reads its collection and leaves it fills a hole of the
+    /// collection's type from below the collection, and a program that wants the
+    /// collection there duplicates it first.
     static func prepare(_ function: FunctionItem, _ family: Family, over element: PushStack,
                         _ context: ReadContext) -> Result<Application, Refusal> {
         prepare(function, binding: [element: family.bound], context)
@@ -141,7 +147,7 @@ nonisolated extension Interpreter {
                 fixed.append(nil)
                 continue
             }
-            let supply = context.items(of: hole.stack)
+            let supply = context.itemsBesideArguments(of: hole.stack)
             guard let count = wanted[hole.stack], count <= supply.count else {
                 return .failure(Refusal("nothing on .\(hole.stack) to fill \(function.pretty())", kind: .notFound))
             }

@@ -307,3 +307,14 @@ struct DocumentationExamplesTests {
         #expect(collected[.vecInt] == ["[10, 20, 30]", "(1 items)"])
     }
 }
+
+extension DocumentationExamplesTests {
+    /// *Functions: Map, Filter and Reduce*: an instruction's own arguments are never fillers.
+    @Test func `functions: a search fills a hole from below its own collection`() async {
+        let beside = await Self.finalStacks([.int], after: [
+            instruction(.vecIntContains), VecIntItem([1, 2]), VecIntItem([2, 3, 2]),
+            instruction(.vecIntOccurrencesWhere)
+        ])
+        #expect(beside[.int]?.first == "2")
+    }
+}

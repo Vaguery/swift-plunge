@@ -108,7 +108,7 @@ struct ProvenanceOffParityTests {
             let planner = Planner(for: inty)
             guard case .ready(let arguments, let claims) = planner.plan(behavior.requirements) else { continue }
             planner.commit(claims)
-            let routers = behavior.computeResults(from: arguments, on: inty)
+            let routers = behavior.computeResults(from: arguments, leaving: claims, on: inty)
             let returned = routers.flatMap { callBearing($0.item) }
             let left = PushStack.allStacks.flatMap { inty.stacks[$0]!.flatMap(callBearing) }
             if !returned.isEmpty || !left.isEmpty {

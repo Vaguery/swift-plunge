@@ -102,6 +102,20 @@ Two or more such holes of one type take the top items of that stack in the
 order they were written, as `.functionApply` takes them: with `10 100` on
 `.int`, the earlier hole gets 10 and the later one 100.
 
+**An instruction's own arguments are never fillers**, whether it takes them or
+reads them and leaves them. A search such as `.vecIntOccurrencesWhere` leaves
+its vector on `.vecInt`, and a hole of that type is filled from below it:
+
+```
+.vecIntContains [1, 2] [2, 3, 2] .vecIntOccurrencesWhere     →  .int holds 2
+```
+
+`.vecIntContains` starved and became a function with a vector hole and an int
+hole. The search gave each element of `[2, 3, 2]` to the int hole and filled the
+vector hole with `[1, 2]`, the vector below its own, and two of the elements are
+in `[1, 2]`. A program that wants the collection itself in the hole duplicates
+it first, with `.vecIntDup`.
+
 Each application runs the filled function in a sandbox, which sees the
 program's inputs and constants. Its **result** is the top of the function's
 output stack afterward. An application that leaves nothing there passes its

@@ -27,6 +27,10 @@
 //  the one below). When a stack runs short of filler, the instruction
 //  refuses with `notFound` after consuming its arguments: the filler is material
 //  it acquires, not an argument.
+//  **An argument is never a filler** (2026-12-30, #155): a stack is read beside
+//  the instruction's own arguments (`ReadContext.itemsBesideArguments`), taken
+//  or read and left, so a search that leaves its collection fills a hole of the
+//  collection's type from below it. `prepare` has the whole rule.
 //
 //  **Applying** runs the filled function in a fresh sub-interpreter over this
 //  run's inputs and constants, with the language's default limits and its steps
