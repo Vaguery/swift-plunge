@@ -824,6 +824,9 @@ public nonisolated extension PushInstruction {
     static var doubleFloor: PushInstruction { .named(.doubleFloor) }
     static var doubleCeil: PushInstruction { .named(.doubleCeil) }
     static var doubleRound: PushInstruction { .named(.doubleRound) }
+    static var doublePi: PushInstruction { .named(.doublePi) }
+    static var doubleE: PushInstruction { .named(.doubleE) }
+    static var doublePhi: PushInstruction { .named(.doublePhi) }
     static var intIsZero: PushInstruction { .named(.intIsZero) }
     static var intIsNegative: PushInstruction { .named(.intIsNegative) }
     static var intIsPositive: PushInstruction { .named(.intIsPositive) }

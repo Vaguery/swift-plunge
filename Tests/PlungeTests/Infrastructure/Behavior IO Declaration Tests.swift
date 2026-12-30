@@ -258,7 +258,8 @@ struct BehaviorIODeclarationTests {
             // 2026-12-23: the 6 conversions between bools and text, one result each.
             // 2026-12-23: the 5 xMapDoVerbose, a code block each.
             // 2026-12-29: the 5 xMorph, an iterator each, and the 5 xMorphNth, one result each.
-            "one result": 963, "fixed results": 99, "alternatives": 60,
+            // 2026-12-30: doublePi, doubleE and doublePhi, one result each from no arguments.
+            "one result": 966, "fixed results": 99, "alternatives": 60,
             // 2026-12-21: the 9 stores of the stacks that hold values give nothing;
             // codeStoreDo and codePeekDo are continuations.
             // 2026-12-22: the 5 xBindEach push a pair for each element (several);

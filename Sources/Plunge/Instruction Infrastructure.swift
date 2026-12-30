@@ -426,6 +426,9 @@ public nonisolated enum InstructionName: String, CaseIterable, // swiftlint:disa
     case intAbs, intNegate, intSign, intPow, doubleAbs, doubleNegate, doubleSign, doublePow,
          doubleSqrt, doubleExp, doubleLog, doubleFloor, doubleCeil, doubleRound
 
+    // Numbers the language names (2026-12-30): each takes nothing and pushes one double
+    case doublePi, doubleE, doublePhi
+
     // Tests of one number, and of one int against another (2026-12-20)
     case intIsZero, intIsNegative, intIsPositive, intIsMultipleOf,
          doubleIsZero, doubleIsNegative, doubleIsPositive

@@ -16,6 +16,7 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleDec` | Subtracts 1.0; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleDivMod` | Divides once for both answers: `a b .doubleDivMod` gives the whole-number quotient, truncated toward zero, and then the remainder, with the sign of a, on top; refuses when b is 0 or on overflow. | `double`, `double` | `double`, `double`; may refuse |
 | `.doubleDivide` | Divides: `a b .doubleDivide` gives a ÷ b; refuses when b is 0 or the result is not finite. | `double`, `double` | `double`; may refuse |
+| `.doubleE` | Pushes e, the base of the natural logarithm: 2.718281828459045. | — | `double` |
 | `.doubleEq` | Pushes whether the top two doubles are equal, leaving both. | `double` (read), `double` (read) | `bool` |
 | `.doubleExp` | Raises e to the given power; refuses a result that is not finite. | `double` | `double`; may refuse |
 | `.doubleFloor` | Rounds down to a whole number; refuses a non-finite input. | `double` | `double`; may refuse |
@@ -39,6 +40,8 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleNegate` | Negates; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doublePeekMax` | Pushes the larger of the top two doubles, leaving both. | `double` (read), `double` (read) | `double` |
 | `.doublePeekMin` | Pushes the smaller of the top two doubles, leaving both. | `double` (read), `double` (read) | `double` |
+| `.doublePhi` | Pushes φ, the golden ratio, half of 1 + √5: 1.618033988749895. | — | `double` |
+| `.doublePi` | Pushes π, the ratio of a circle's circumference to its diameter: 3.141592653589793. | — | `double` |
 | `.doublePow` | Raises to a power: `b e .doublePow` gives b to the e; refuses a non-finite result (as for b < 0, e fractional). | `double`, `double` | `double`; may refuse |
 | `.doubleQuot` | Divides, truncating toward zero: `a b .doubleQuot` gives a ÷ b as a whole number; refuses when b is 0 or on overflow. | `double`, `double` | `double`; may refuse |
 | `.doubleQuote` | Quotes a double as a one-item code block: `2.5` becomes `( 2.5 )`. | `double` | `code` |

@@ -77,6 +77,18 @@ nonisolated enum IntArithmetic {
 /// An infinite or NaN result is refused as overflow; a zero divisor, as for ints,
 /// as a division by zero.
 nonisolated enum DoubleArithmetic {
+    // The numbers the language names, each the nearest double to its number:
+    // what `.doublePi`, `.doubleE` and `.doublePhi` push.
+
+    /// π: 3.141592653589793.
+    static let pi = Double.pi
+    /// e, the base of the natural logarithm: 2.718281828459045.
+    static let e = 2.718281828459045
+    /// φ, the golden ratio, half of 1 + √5: 1.618033988749895. The root is
+    /// rounded once and the sum and the halving are exact, so this is the
+    /// nearest double to φ.
+    static let phi = (1.0 + 5.0.squareRoot()) / 2.0
+
     /// The absolute value, as `.doubleAbs` gives it: a non-finite input is refused.
     static func magnitude(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
         try Interpreter.finite(abs(x), label, "\(x)")

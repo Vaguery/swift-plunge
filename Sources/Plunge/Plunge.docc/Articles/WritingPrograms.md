@@ -166,8 +166,9 @@ The <doc:TypeRoutes> page shows the same map as a table.
 A program doesn't have to contain any literals. One made only of instructions
 gets every value it uses from an input or from a constant such as `.constant(3)`, whose
 value belongs to the ``Individual`` and not to the program. That separation
-lets a search change a program's numbers and its structure independently. See
-<doc:InputsAndConstants>.
+lets a search change a program's numbers and its structure independently. Three
+numbers, π, e and φ, have instructions of their own (`.doublePi`, `.doubleE`,
+`.doublePhi`), and those belong to the language. See <doc:InputsAndConstants>.
 
 ## Generating programs
 
