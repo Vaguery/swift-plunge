@@ -619,6 +619,10 @@ public nonisolated enum InstructionName: String, CaseIterable, // swiftlint:disa
          vecBoolWindows, vecIntWindows, vecDoubleWindows, vecStringWindows, stringWindows,
          // every pair (v[i], v[j]), i < j (2026-12-15)
          vecBoolPairs, vecIntPairs, vecDoublePairs, vecStringPairs,
+         // the points of one shortest path of edits from a sequence to another, as an
+         // iterator, and one point of it (2026-12-29)
+         stringMorph, vecBoolMorph, vecIntMorph, vecDoubleMorph, vecStringMorph,
+         stringMorphNth, vecBoolMorphNth, vecIntMorphNth, vecDoubleMorphNth, vecStringMorphNth,
          codeReverseRoot, codeFirstRoot, codeLastRoot, codeTakeRoot, codeDropRoot
 
     // Collection operations with functions (2026-11-12): each takes the topmost

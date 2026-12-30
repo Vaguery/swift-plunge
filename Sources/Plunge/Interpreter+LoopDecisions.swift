@@ -73,7 +73,7 @@ nonisolated extension IteratorItem {
         case .unfolding:
             guard let destination else { return nil }
             return max(0, ((destination as? IntItem)?.value ?? 0) - value)
-        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .morphing, .mapping, .reducing:
             return max(0, (totalEmissions ?? 0) - value)
         }
     }
@@ -94,7 +94,7 @@ nonisolated extension IteratorItem {
             case .code: return .codeLengthRoot
             default: return nil
             }
-        case .counting, .repeating, .unfolding, .words, .pairs: return nil
+        case .counting, .repeating, .unfolding, .words, .pairs, .morphing: return nil
         }
     }
 

@@ -124,14 +124,14 @@ nonisolated enum NestedRendering {
             let step = iterator.step.map { [Piece.text(" by "), .item($0)] } ?? []
             let passes = iterator.destination.map { [Piece.text(" for "), .item($0)] } ?? []
             return [.text("unfolding "), origin] + step + passes
-        case .mapping:
-            let step = iterator.step.map { [Piece.item($0), .text(" over ")] } ?? []
-            return [.text("mapping ")] + step + [origin]
         case .pairs:
             return [.text("pairs of "), origin]
-        case .reducing:
+        case .morphing:
+            let end = iterator.destination.map { [Piece.text(" into "), .item($0)] } ?? []
+            return [.text("morphing "), origin] + end
+        case .mapping, .reducing:
             let step = iterator.step.map { [Piece.item($0), .text(" over ")] } ?? []
-            return [.text("reducing ")] + step + [origin]
+            return [.text(iterator.kind == .mapping ? "mapping " : "reducing ")] + step + [origin]
         }
     }
 }

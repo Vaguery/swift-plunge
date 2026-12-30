@@ -103,6 +103,15 @@ public nonisolated enum IteratorKind: Sendable, Equatable, Codable {
     /// out from the cursor alone (2026-12-15). Built by `.vecXPairs`; a walk in
     /// every other way, cycling with laps.
     case pairs
+
+    /// `origin` and `destination` are two strings, or two vectors of one type,
+    /// and pass `i` emits the `i`th point of one shortest path of edits from the
+    /// first to the second (`EditPath`): `origin` itself, then `origin` with one
+    /// edit made, then two, …, and at the last `destination` (2026-12-29). Each
+    /// point is worked out from the cursor and the path, which is found once.
+    /// Built by `.xMorph`; a walk in every other way, cycling with laps. The one
+    /// walk with a `destination`: it is the other end of the path, not a bound.
+    case morphing
 }
 
 
@@ -116,7 +125,7 @@ nonisolated extension IteratorKind {
     /// `destination`; laps there would be a second number meaning the same thing.
     var cycles: Bool {
         switch self {
-        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing: true
+        case .elements, .letters, .words, .points, .pairs, .morphing, .mapping, .reducing: true
         case .counting, .repeating, .unfolding:    false
         }
     }
@@ -164,7 +173,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
 
     /// How `value` projects into the emitted item.
     public var kind: IteratorKind {
-        didSet { source = SourceView(kind: kind, origin: origin) }
+        didSet { source = SourceView(kind: kind, origin: origin, destination: destination) }
     }
 
     /// The start value, or the collection being walked. **Fixed for the life of
@@ -173,7 +182,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
     /// arrived at.
     public var origin: any Item {
         didSet {
-            source = SourceView(kind: kind, origin: origin)
+            source = SourceView(kind: kind, origin: origin, destination: destination)
             nestingDepth = Self.depth(origin, destination, body, step)
             if applying?.cache != nil { applied = nil }
         }
@@ -196,14 +205,19 @@ public nonisolated struct IteratorItem: Item, Pretty {
     public internal(set) var originSource: PushInstruction?
 
     /// What a walk reads from `origin`, worked out once — see `SourceView`. Kept in
-    /// step with `origin` and `kind` by their observers; never part of equality,
-    /// encoding or weight, since it holds nothing `origin` does not already say.
+    /// step with `origin` and `kind` by their observers (and with `destination`,
+    /// for a morph); never part of equality, encoding or weight, since it holds
+    /// nothing they do not already say.
     private(set) var source: SourceView
 
     /// The end bound. `nil` for the kinds whose end derives from the origin
-    /// itself — `.elements` runs out when the collection does.
+    /// itself — `.elements` runs out when the collection does. For `.morphing` it
+    /// is the sequence the path ends at.
     public var destination: (any Item)? {
-        didSet { nestingDepth = Self.depth(origin, destination, body, step) }
+        didSet {
+            nestingDepth = Self.depth(origin, destination, body, step)
+            if case .morphing = kind { source = SourceView(kind: kind, origin: origin, destination: destination) }
+        }
     }
 
     /// Emitted to `.code` each pass, for the `.codeDo` beside it to run.
@@ -355,7 +369,7 @@ public nonisolated struct IteratorItem: Item, Pretty {
         self.laps = kind.cycles ? max(1, laps) : 1
         self.burial = max(0, burial)
         self.callStorage = CallStorage(call)
-        self.source = SourceView(kind: kind, origin: origin)
+        self.source = SourceView(kind: kind, origin: origin, destination: destination)
         self.nestingDepth = Self.depth(origin, destination, self.body, step)
     }
 
@@ -365,7 +379,11 @@ public nonisolated struct IteratorItem: Item, Pretty {
         let (sum, overflowed) =
             origin.weight.addingReportingOverflow(body?.weight ?? 0)
         let (total, overflowedAgain) = sum.addingReportingOverflow(step?.weight ?? 0)
-        return overflowed || overflowedAgain ? Int.max : total
+        guard !overflowed, !overflowedAgain else { return Int.max }
+        // A morph holds a second sequence, the end of its path.
+        guard case .morphing = kind, let destination else { return total }
+        let (both, overflowedBoth) = total.addingReportingOverflow(destination.weight)
+        return overflowedBoth ? Int.max : both
     }
 
     // Hand-written rather than synthesized: `origin` is an existential, so
@@ -478,7 +496,7 @@ nonisolated extension IteratorItem {
 
         // The wrap is the identity at `laps == 1`, so this one expression is both
         // the plain walk and the cycling one.
-        case .elements, .letters, .words, .points, .pairs:
+        case .elements, .letters, .words, .points, .pairs, .morphing:
             guard let index = wrappedCursor else { return nil }
             return element(at: index, recording: recording)
 
@@ -526,7 +544,7 @@ nonisolated extension IteratorItem {
         switch kind {
         case .counting, .repeating, .unfolding:
             return nil
-        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .morphing, .mapping, .reducing:
             let (total, overflowed) = laps.multipliedReportingOverflow(by: sourceCount)
             return overflowed ? Int.max : total
         }
@@ -581,7 +599,7 @@ nonisolated extension IteratorItem {
         // A source whose elements the function cannot take: nothing to emit.
         case .mapping, .reducing:
             return value < 0 || !originFitsStep || value >= (totalEmissions ?? 0)
-        case .elements, .letters, .words, .points, .pairs:
+        case .elements, .letters, .words, .points, .pairs, .morphing:
             return value < 0 || value >= (totalEmissions ?? 0)
         }
     }
@@ -635,7 +653,7 @@ nonisolated extension IteratorItem {
             guard let destination else { return true }
             guard let end = (destination as? IntItem)?.value else { return false }
             return value + 1 < end
-        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .morphing, .mapping, .reducing:
             return value + 1 < (totalEmissions ?? 0)
         }
     }
@@ -934,7 +952,7 @@ nonisolated extension IteratorItem {
             // Projects at value, value + 1, …, end − 1.
             guard let end = (destination as? IntItem)?.value, end > value, value >= 0 else { return nil }
             return UInt(bitPattern: end &- value)
-        case .elements, .letters, .words, .points, .pairs, .mapping, .reducing:
+        case .elements, .letters, .words, .points, .pairs, .morphing, .mapping, .reducing:
             guard let total = totalEmissions, total > value, value >= 0 else { return nil }
             return UInt(total - value)
         case .counting(let stride):
@@ -1079,6 +1097,17 @@ nonisolated extension IteratorItem {
             if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }
             return record
 
+        // Built bare by `.xMorph` from its two ends, then laps, depth and cursor, as
+        // pairs are. Both ends come off one stack, so their order is the written one.
+        case .morphing:
+            guard let destination,
+                  let builder = Self.morphConstructors[PushStack.defaultStack(for: origin) ?? .exec] else { return [] }
+            var record: [any Item] = [origin, destination, InstructionItem(builder)]
+            if laps > 1 { record += [IntItem(laps), InstructionItem(.iteratorSetLaps)] }
+            if burial != 0 { record += [IntItem(burial), InstructionItem(.iteratorSetDepth)] }
+            if value != 0 { record += [IntItem(value), InstructionItem(.iteratorSetCounter)] }
+            return record
+
         // As for a cycling walk: built at cursor 0, then its laps, then its cursor.
         case .mapping, .reducing:
             guard let step else { return [] }
@@ -1186,6 +1215,76 @@ nonisolated extension IteratorItem {
         }
     }
 
+    /// The morph's constructor for each stack, for the record.
+    static let morphConstructors: [PushStack: PushInstruction] = [
+        .string: .stringMorph, .vecBool: .vecBoolMorph, .vecInt: .vecIntMorph, .vecDouble: .vecDoubleMorph,
+        .vecString: .vecStringMorph]
+
+    /// The instruction that gives one point of a morph, for each stack: what an
+    /// emitted point records.
+    static let morphNthInstructions: [PushStack: PushInstruction] = [
+        .string: .stringMorphNth, .vecBool: .vecBoolMorphNth, .vecInt: .vecIntMorphNth,
+        .vecDouble: .vecDoubleMorphNth, .vecString: .vecStringMorphNth]
+
+    /// The path of edits between two strings (by character) or two vectors of
+    /// one type (elements compared as vector operations compare them), or nil
+    /// for any other two items, or when the table is over the limit.
+    static func editPath(from origin: any Item, to destination: (any Item)?) -> EditPath? {
+        func between<V: VectorItem>(_ first: V) -> EditPath? {
+            guard let second = destination as? V else { return nil }
+            return EditPath(from: first.value.map(V.key), to: second.value.map(V.key))
+        }
+        switch origin {
+        case let first as StringItem:
+            guard let second = destination as? StringItem else { return nil }
+            return EditPath(from: first.value, to: second.value)
+        case let first as VecIntItem:    return between(first)
+        case let first as VecDoubleItem: return between(first)
+        case let first as VecBoolItem:   return between(first)
+        case let first as VecStringItem: return between(first)
+        default:                         return nil
+        }
+    }
+
+    /// Point `index` of the path from `origin` to `destination`. The two ends are
+    /// the items themselves, histories untouched (law 1: nothing was derived).
+    func morphPoint(_ index: Int, _ recording: ProvenanceRecording) -> (any Item)? {
+        guard let path = source.path, let destination, path.cuts.indices.contains(index) else { return nil }
+        if index == 0 { return origin }
+        if index == path.distance { return destination }
+        return morphPoint(index, of: path, to: destination, recording)
+    }
+
+    /// A point between the ends, recorded as the one instruction that makes it
+    /// alone, `origin destination index .xMorphNth`, with each element's origin:
+    /// a matched element is the origin's own, an inserted or substituted one the
+    /// destination's.
+    private func morphPoint(_ index: Int, of path: EditPath, to destination: any Item,
+                            _ recording: ProvenanceRecording) -> (any Item)? {
+        guard let nth = Self.morphNthInstructions[PushStack.defaultStack(for: origin) ?? .exec] else { return nil }
+        let call = recording([origin, destination, IntItem(index), InstructionItem(nth)])
+        func vector<V: VectorItem>(_ first: V) -> (any Item)? {
+            guard let second = destination as? V else { return nil }
+            let built = Built(path.point(index, from: first.value, to: second.value),
+                              members: path.origins(index, from: first.origins(0), to: second.origins(1)))
+            return V(built.value, call: call, members: recording.pieces(built))
+        }
+        func string(_ first: StringItem) -> (any Item)? {
+            guard let second = destination as? StringItem, let text = path.characters else { return nil }
+            let built = Built(String(path.point(index, from: text.first, to: text.second)),
+                              members: path.origins(index, from: first.origins(0), to: second.origins(1)))
+            return StringItem(built.value, call: call, members: recording.pieces(built))
+        }
+        switch origin {
+        case let first as StringItem:    return string(first)
+        case let first as VecIntItem:    return vector(first)
+        case let first as VecDoubleItem: return vector(first)
+        case let first as VecBoolItem:   return vector(first)
+        case let first as VecStringItem: return vector(first)
+        default:                         return nil
+        }
+    }
+
     /// The whitespace-delimited chunks of a string origin. `.words` only.
     var sourceWords: [Substring] { source.words }
 
@@ -1208,6 +1307,9 @@ nonisolated extension IteratorItem {
         case .pairs:
             let (a, b) = Self.pair(index, of: source.elementCount)
             return Self.pairItem(origin, a, b, recording)
+
+        case .morphing:
+            return morphPoint(index, recording)
 
         // A one-character *string*, not a char: `stringPushAllLetters`. Two
         // instructions to reproduce, still O(1). Built exactly as `.stringNth` then
@@ -1309,13 +1411,22 @@ nonisolated struct SourceView: Sendable {
     let words: [Substring]
     /// A code origin's pre-order points, root first (`.points`).
     let points: [any Item]
+    /// The path of edits from the origin to the destination (`.morphing`): nil
+    /// for every other kind, and for two ends that have none (not two strings or
+    /// two vectors of one type, or a table over the limit).
+    let path: EditPath?
 
-    init(kind: IteratorKind, origin: any Item) {
+    init(kind: IteratorKind, origin: any Item, destination: (any Item)? = nil) {
         var characters: [Character] = []
         var words: [Substring] = []
         var points: [any Item] = []
+        var path: EditPath?
         let count: Int
         switch kind {
+        case .morphing:
+            path = IteratorItem.editPath(from: origin, to: destination)
+            // Both ends are points, so one more than the edits between them.
+            count = path.map { $0.distance + 1 } ?? 0
         case .words:
             words = (origin as? StringItem)?.value.split { $0.isWhitespace } ?? []
             count = words.count
@@ -1347,5 +1458,6 @@ nonisolated struct SourceView: Sendable {
         self.characters = characters
         self.words = words
         self.points = points
+        self.path = path
     }
 }

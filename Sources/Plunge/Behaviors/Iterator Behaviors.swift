@@ -346,9 +346,14 @@ nonisolated extension Interpreter {
             + "onto its stack, leaving the iterator.")
 
     /// Where the loop ends. A `.elements` iterator has no end bound of its own —
-    /// its end is its source's length — so this emits nothing for one.
+    /// its end is its source's length — so this emits nothing for one. Nor for a
+    /// morph: its `destination` is the other end of its path, not a bound, and
+    /// what this gives is an int.
     static let iteratorPeekEnd_Behavior =
-        iteratorGetter_Behavior(.iteratorPeekEnd, produces: .optional([.int])) { iterator, _ in iterator.destination }
+        iteratorGetter_Behavior(.iteratorPeekEnd, produces: .optional([.int])) { iterator, _ in
+            if case .morphing = iterator.kind { return nil }
+            return iterator.destination
+        }
         .described(
             "Pushes the loop's end bound (the count, for a repeating iterator), leaving the iterator; pushes "
             + "nothing for an iterator that walks a source.")
