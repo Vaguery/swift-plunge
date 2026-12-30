@@ -64,7 +64,9 @@ they match the language.
 5. If it is a scalar instruction applied across a collection, list the pair in
    `InstructionLifts.swift`. `Instruction Lift Tests` then runs it against its
    scalar on every element.
-6. Test it in `Tests/PlungeTests/Behaviors/`.
+6. Test it in `Tests/PlungeTests/Behaviors/`. If its body reads a stack beyond
+   its arguments, include the case where an argument is the only item there
+   (*Never use an argument twice*, below).
 7. Regenerate the name list and the instruction reference (below), and update
    any pinned counts.
 
@@ -96,10 +98,19 @@ The language's conventions:
   non-destructive form of a consuming instruction is a `Peek` form. A mask, a
   vector of positions or a vector of counts is read and left, even by an
   instruction that takes the collection.
-- **An argument is out of play while its instruction works**, whether it is
-  taken or read and left. Whatever else a body draws from the stacks, such as
-  the fillers for a function's holes, it draws from beside its arguments
-  (`ReadContext.itemsBesideArguments`), so no item is used twice.
+- **Never use an argument twice.** An argument is out of play while its
+  instruction works, whether it is taken or read and left: think of a read
+  argument as popped for the length of the work and put back at the end. The
+  planner gives each declared requirement an item of its own, so two arguments
+  on one stack are always two items. The risk is a body that looks at a stack
+  again once its arguments are gathered (through a `ReadContext`: for a
+  function's fillers, a search, a count). An argument it only read is still on
+  that stack, and `context.items(of:)` hands it back. Read the stack with
+  `context.itemsBesideArguments(of:)`, or declare what you need as a
+  requirement. Until 2026-12-30 forty collection queries could fill a
+  function's hole with their own collection this way, and recorded the one item
+  as two (#155). Test such an instruction with its argument as the only item of
+  its type on the stack: it should starve, miss or refuse, and never answer.
 - **Code block arguments come from `.code`**, never from `.exec`. Nothing takes
   an item from `.exec` or rearranges it.
 - **Clamp indices and counts** into range rather than refusing them. Never wrap
