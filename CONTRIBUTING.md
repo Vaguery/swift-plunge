@@ -96,6 +96,10 @@ The language's conventions:
   non-destructive form of a consuming instruction is a `Peek` form. A mask, a
   vector of positions or a vector of counts is read and left, even by an
   instruction that takes the collection.
+- **An argument is out of play while its instruction works**, whether it is
+  taken or read and left. Whatever else a body draws from the stacks, such as
+  the fillers for a function's holes, it draws from beside its arguments
+  (`ReadContext.itemsBesideArguments`), so no item is used twice.
 - **Code block arguments come from `.code`**, never from `.exec`. Nothing takes
   an item from `.exec` or rearranges it.
 - **Clamp indices and counts** into range rather than refusing them. Never wrap

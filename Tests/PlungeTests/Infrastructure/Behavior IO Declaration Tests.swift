@@ -83,6 +83,12 @@ struct BehaviorIODeclarationTests {
     /// Every instruction, sorted, so each runs as its own case and in parallel.
     static let instructions = Interpreter.language.keys.sorted { $0.rawValue < $1.rawValue }
 
+    /// A body's results for a plan already committed, the claims handed on as `Behavior.act` hands them.
+    static func results(of behavior: Behavior, _ arguments: [any Item], _ claims: [Claim],
+                        _ inty: Interpreter) -> [Router] {
+        behavior.computeResults(from: arguments, leaving: claims, on: inty)
+    }
+
     /// Runs `name`'s Behavior `trials` times on sampled stacks and checks each
     /// outcome: results inside the declaration, an error only from a `.fallible`
     /// Behavior (a refusal handing back at most its own arguments), and no stack
@@ -115,11 +121,11 @@ struct BehaviorIODeclarationTests {
             #if DEBUG
             // The stack watch exists in debug builds only.
             let watch = ReadContext.StackWatch(inty)
-            let routers = ReadContext.$watch.withValue(watch) { behavior.computeResults(from: arguments, on: inty) }
+            let routers = ReadContext.$watch.withValue(watch) { Self.results(of: behavior, arguments, claims, inty) }
             let undeclared = watch.stacks.subtracting(behavior.observes)
             #expect(undeclared.isEmpty, "looks at \(undeclared.sorted()) without declaring it in `observes`")
             #else
-            let routers = behavior.computeResults(from: arguments, on: inty)
+            let routers = Self.results(of: behavior, arguments, claims, inty)
             #endif
 
             let free = Self.free(behavior)

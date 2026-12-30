@@ -295,8 +295,11 @@ nonisolated final class Behavior: Sendable {
     /// Runs the body on `arguments` (already gathered and removed) and performs
     /// every effect it asks for except pushing its results, which it returns for
     /// `distribute`. Kept apart from `act` so that diagnostics can drive a
-    /// Behavior's body directly.
-    func computeResults(from arguments: [any Item], on interpreter: Interpreter) -> [Router] {
+    /// Behavior's body directly. `claims` are the plan's, already committed: they
+    /// tell a body's `ReadContext` which arguments were read and left, so it can
+    /// look at a stack beside them (`ReadContext.itemsBesideArguments`).
+    func computeResults(from arguments: [any Item], leaving claims: [Claim] = [],
+                        on interpreter: Interpreter) -> [Router] {
         switch body {
         case .values(let fxn):
             return fxn(arguments, interpreter.recording)
@@ -305,7 +308,7 @@ nonisolated final class Behavior: Sendable {
             return structuralResults(of: step, on: stack, from: arguments, in: interpreter)
 
         case .contextRead(let read):
-            let context = ReadContext(interpreter)
+            let context = ReadContext(interpreter, after: claims)
             let results = read(arguments, context)
             // Fresh keys drawn from the interpreter's supply, and work done in
             // sub-interpreters (a bound iterator's pass that applies a function,
@@ -315,7 +318,7 @@ nonisolated final class Behavior: Sendable {
             return results
 
         case .applying(let apply):
-            let context = ReadContext(interpreter)
+            let context = ReadContext(interpreter, after: claims)
             let results = apply(arguments, context)
             // Work done in sub-interpreters counts against this run's budget.
             interpreter.counter += context.meter.steps
@@ -325,7 +328,7 @@ nonisolated final class Behavior: Sendable {
             var made: ReadContext?
             let effects = fxn(arguments, interpreter.recording) {
                 if let made { return made }
-                let context = ReadContext(interpreter)
+                let context = ReadContext(interpreter, after: claims)
                 made = context
                 return context
             }
@@ -436,7 +439,7 @@ nonisolated final class Behavior: Sendable {
             planner.commit(claims)
             self.distribute(
                 to: interpreter,
-                items: self.computeResults(from: arguments, on: interpreter)
+                items: self.computeResults(from: arguments, leaving: claims, on: interpreter)
             )
         }
     }

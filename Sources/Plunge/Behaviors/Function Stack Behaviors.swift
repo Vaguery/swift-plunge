@@ -280,7 +280,7 @@ nonisolated extension Interpreter {
         var counts: [PushStack: Int] = [:]
         for (key, value) in stepping.counts + testing.counts { counts[key] = max(counts[key] ?? 0, value) }
         let sorted = counts.sorted { $0.key.rawValue < $1.key.rawValue }.map { (key: $0.key, value: $0.value) }
-        let read = sorted.flatMap { Array(context.items(of: $0.key).prefix($0.value).reversed()) }
+        let read = sorted.flatMap { Array(context.itemsBesideArguments(of: $0.key).prefix($0.value).reversed()) }
         return result(orbit) { resting in
             context.recording(Behavior.reading(sorted: sorted, producing: resting,
                                                from: read + [start, predicate, step, InstructionItem(instruction)]))

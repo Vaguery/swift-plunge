@@ -194,7 +194,7 @@ struct BehaviorIOSurvey {
         }
         planner.commit(claims)
         let before = Self.counts(inty)
-        let routers = behavior.computeResults(from: arguments, on: inty)
+        let routers = behavior.computeResults(from: arguments, leaving: claims, on: inty)
         for (stack, count) in Self.counts(inty) where count != before[stack] {
             let change = count - before[stack]!
             record.directWrites[".\(stack) \(change > 0 ? "+" : "")\(change)", default: 0] += 1
