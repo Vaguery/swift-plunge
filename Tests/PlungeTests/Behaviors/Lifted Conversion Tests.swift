@@ -158,7 +158,12 @@ struct LiftedConversionTests {
         }
         #expect(double("0x1F") == "31.0" && double("0x1p3") == "8.0" && double(".5") == "0.5")
         #expect(double("1e3") == "1000.0" && double("017") == "17.0")
-        #expect(double("0o17") == nil && double("0b101") == nil && double(" 2.5") == nil && double("0X1F") == nil)
+        #expect(double("0o17") == nil && double("0b101") == nil && double(" 2.5") == nil)
+        // The capital prefix is refused by the instruction itself, signed or not, since Swift's reader takes
+        // it on Linux and not on macOS (ruled 2026-12-30). A capital digit or exponent letter is still read.
+        #expect(double("0X1F") == nil && double("-0X1F") == nil && double("+0X1p3") == nil)
+        #expect(double("-0x1F") == "-31.0" && double("0x1f") == "31.0" && double("0x1P3") == "8.0")
+        #expect(double("1E3") == "1000.0")
         #expect(int("+5") == "5" && int("007") == "7")
         #expect(int("0x1F") == nil && int("0o17") == nil && int("1_000") == nil && int("42 ") == nil)
     }

@@ -50,8 +50,12 @@ nonisolated enum ScalarConversion {
     /// exponent (`1e3`), and hexadecimal with a lower-case `0x` (`0x1F` is 31,
     /// `0x1p3` is 8). The maintainer ruled that hexadecimal stays (2026-12-23).
     /// Octal and binary forms (`0o17`, `0b101`) are not read, and `017` is 17.
+    ///
+    /// **The capital prefix `0X` is refused, here and not by Swift's reader**
+    /// (ruled 2026-12-30). That reader takes `0X1F` on Linux and not on macOS,
+    /// and an instruction's result must not depend on where it runs.
     static func double(parsing text: String, for label: PushInstruction) throws(Refusal) -> Double {
-        guard let value = Double(text) else {
+        guard !hasCapitalHexPrefix(text), let value = Double(text) else {
             throw Refusal("Not a number in .\(label): \"\(text)\"", kind: .conversion)
         }
         // "inf", "infinity", "nan" and "1e400" parse to values that are not finite;
@@ -60,6 +64,13 @@ nonisolated enum ScalarConversion {
             throw Refusal("Overflow in .\(label): \"\(text)\"", kind: .overflow)
         }
         return value
+    }
+
+    /// Whether `text` begins, after a sign, with the capital hexadecimal prefix `0X`.
+    static func hasCapitalHexPrefix(_ text: String) -> Bool {
+        var digits = text[...]
+        if let first = digits.first, first == "+" || first == "-" { digits = digits.dropFirst() }
+        return digits.hasPrefix("0X")
     }
 
     /// A char's Unicode scalar value. A char made of several scalars has no
