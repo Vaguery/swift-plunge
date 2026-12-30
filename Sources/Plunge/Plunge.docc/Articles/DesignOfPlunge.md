@@ -240,8 +240,10 @@ last places of the expected value. Measured between a Mac (arm64) and Linux
 (x86_64) on 2026-12-30, the two differed on about 3.5% of sampled inputs for the
 sine and the cosine, a third or more for the tangent and the hyperbolic sine
 and tangent, 19% for the arccosine, and well under 1% for the exponential, the
-power and the logarithm. The `Platform Math Probe` in the package's tests
-repeats the measurement.
+power and the logarithm. Where two results differed they were one double apart,
+and two at the most (seen for the tangent and the hyperbolic tangent), among
+the first 1,024 results of each function. The `Platform Math Probe` in the
+package's tests repeats the measurement.
 
 ## Everything is bounded
 

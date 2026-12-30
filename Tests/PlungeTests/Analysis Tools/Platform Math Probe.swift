@@ -24,7 +24,10 @@
 //  more, the exponential on 0.16%, the power on 0.15%, the logarithm on 0.01%;
 //  the arcsine on 3.0%, the arccosine on 19%, the arctangent on 2.5%, the
 //  hyperbolic sine on 28%, the hyperbolic cosine on 7.6% and the hyperbolic
-//  tangent on more than 35%.
+//  tangent on more than 35%; the angle of a point on 0.3%. Among the first
+//  1,024 results of each function, two that differed were one double apart,
+//  and two apart at the most (10 results of the tangent, 7 of the hyperbolic
+//  tangent). The tests of these instructions allow four.
 //
 //  Off unless `PUSH_PLATFORM_MATH` is set. Run:
 //
