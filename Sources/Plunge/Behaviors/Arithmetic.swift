@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import RealModule
 
 nonisolated enum IntArithmetic {
     /// The absolute value, as `.intAbs` gives it: the most negative int, whose
@@ -113,13 +114,13 @@ nonisolated enum DoubleArithmetic {
     }
 
     static func exponential(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
-        try Interpreter.finite(Foundation.exp(x), label, "\(x)")
+        try Interpreter.finite(Double.exp(x), label, "\(x)")
     }
 
     /// The natural logarithm; refused for zero and below.
     static func logarithm(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
         guard x > 0 else { throw Refusal("No logarithm in .\(label): \(x)", kind: .undefined) }
-        return try Interpreter.finite(Foundation.log(x), label, "\(x)")
+        return try Interpreter.finite(Double.log(x), label, "\(x)")
     }
 
     static func floor(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
@@ -169,5 +170,53 @@ nonisolated enum DoubleArithmetic {
     static func mod(_ y: Double, _ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
         guard x != 0 else { throw Refusal("Divide by zero .\(label): \(y) % \(x)", kind: .divideByZero) }
         return try finite(y.truncatingRemainder(dividingBy: x), label, "\(y) % \(x)")
+    }
+
+    // The inverse trigonometric and the hyperbolic functions, from RealModule
+    // (swift-numerics), as the exponential and the logarithm above are and the
+    // sine, cosine and tangent in `Double Behaviors.swift`. RealModule hands a
+    // double to the platform's math library, so a result can differ in the last
+    // place between two platforms (the maintainer's ruling of 2026-12-30: rely
+    // on the library, and compare such results approximately). A non-finite
+    // input is refused, as every instruction of one double refuses it (`finite`).
+
+    /// The arcsine, from −π/2 to π/2: refused outside −1…1, where no angle has that sine.
+    static func arcsine(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        guard x >= -1 && x <= 1 else { throw Refusal("No angle has the sine \(x) in .\(label)", kind: .undefined) }
+        return Double.asin(x)
+    }
+
+    /// The arccosine, from 0 to π: refused outside −1…1, where no angle has that cosine.
+    static func arccosine(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        guard x >= -1 && x <= 1 else { throw Refusal("No angle has the cosine \(x) in .\(label)", kind: .undefined) }
+        return Double.acos(x)
+    }
+
+    /// The arctangent, between −π/2 and π/2.
+    static func arctangent(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        Double.atan(try finite(x, label, "\(x)"))
+    }
+
+    /// The angle of the point (x, y), from −π to π, as `y x .doubleAtan2` gives
+    /// it. The point (0, 0) has no direction and is refused.
+    static func angle(_ y: Double, _ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        let (y, x) = (try finite(y, label, "\(y), \(x)"), try finite(x, label, "\(y), \(x)"))
+        guard x != 0 || y != 0 else { throw Refusal("No angle to the point (0, 0) in .\(label)", kind: .undefined) }
+        return Double.atan2(y: y, x: x)
+    }
+
+    /// The hyperbolic sine; past about ±710.47 it is not finite, and is refused.
+    static func hyperbolicSine(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try finite(Double.sinh(x), label, "\(x)")
+    }
+
+    /// The hyperbolic cosine; past about ±710.47 it is not finite, and is refused.
+    static func hyperbolicCosine(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        try finite(Double.cosh(x), label, "\(x)")
+    }
+
+    /// The hyperbolic tangent, between −1 and 1.
+    static func hyperbolicTangent(_ x: Double, _ label: PushInstruction) throws(Refusal) -> Double {
+        Double.tanh(try finite(x, label, "\(x)"))
     }
 }

@@ -827,6 +827,13 @@ public nonisolated extension PushInstruction {
     static var doublePi: PushInstruction { .named(.doublePi) }
     static var doubleE: PushInstruction { .named(.doubleE) }
     static var doublePhi: PushInstruction { .named(.doublePhi) }
+    static var doubleAsin: PushInstruction { .named(.doubleAsin) }
+    static var doubleAcos: PushInstruction { .named(.doubleAcos) }
+    static var doubleAtan: PushInstruction { .named(.doubleAtan) }
+    static var doubleAtan2: PushInstruction { .named(.doubleAtan2) }
+    static var doubleSinh: PushInstruction { .named(.doubleSinh) }
+    static var doubleCosh: PushInstruction { .named(.doubleCosh) }
+    static var doubleTanh: PushInstruction { .named(.doubleTanh) }
     static var intIsZero: PushInstruction { .named(.intIsZero) }
     static var intIsNegative: PushInstruction { .named(.intIsNegative) }
     static var intIsPositive: PushInstruction { .named(.intIsPositive) }

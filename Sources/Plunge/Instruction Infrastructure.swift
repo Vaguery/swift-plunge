@@ -429,6 +429,9 @@ public nonisolated enum InstructionName: String, CaseIterable, // swiftlint:disa
     // Numbers the language names (2026-12-30): each takes nothing and pushes one double
     case doublePi, doubleE, doublePhi
 
+    // The inverse trigonometric and the hyperbolic functions (2026-12-30), the same on every platform
+    case doubleAsin, doubleAcos, doubleAtan, doubleAtan2, doubleSinh, doubleCosh, doubleTanh
+
     // Tests of one number, and of one int against another (2026-12-20)
     case intIsZero, intIsNegative, intIsPositive, intIsMultipleOf,
          doubleIsZero, doubleIsNegative, doubleIsPositive

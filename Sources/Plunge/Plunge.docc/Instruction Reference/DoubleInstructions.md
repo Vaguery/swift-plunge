@@ -9,10 +9,15 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | Instruction | What it does | Takes | Gives |
 |---|---|---|---|
 | `.doubleAbs` | Takes the absolute value; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleAcos` | Takes the arccosine, an angle in radians from 0 to π; refuses an input outside −1 to 1. | `double` | `double`; may refuse |
 | `.doubleAdd` | Adds two doubles; refuses a result that is not finite. | `double`, `double` | `double`; may refuse |
+| `.doubleAsin` | Takes the arcsine, an angle in radians from −π/2 to π/2; refuses an input outside −1 to 1. | `double` | `double`; may refuse |
+| `.doubleAtan` | Takes the arctangent, an angle in radians between −π/2 and π/2; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleAtan2` | Gives the angle of a point: `y x .doubleAtan2` is the angle in radians, from −π to π, from the positive x axis to the point (x, y); refuses when both are 0 or either is not finite. | `double`, `double` | `double`; may refuse |
 | `.doubleCeil` | Rounds up to a whole number; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleChoose` | Chooses between two doubles by a bool: `x y b .doubleChoose` gives x when b is true and y otherwise, taking all three; the result records both and the bool. | `bool`, `double`, `double` | `double` |
 | `.doubleCos` | Takes the cosine of an angle in radians; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleCosh` | Takes the hyperbolic cosine; refuses a result that is not finite. | `double` | `double`; may refuse |
 | `.doubleDec` | Subtracts 1.0; refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleDivMod` | Divides once for both answers: `a b .doubleDivMod` gives the whole-number quotient, truncated toward zero, and then the remainder, with the sign of a, on top; refuses when b is 0 or on overflow. | `double`, `double` | `double`, `double`; may refuse |
 | `.doubleDivide` | Divides: `a b .doubleDivide` gives a ÷ b; refuses when b is 0 or the result is not finite. | `double`, `double` | `double`; may refuse |
@@ -49,9 +54,11 @@ The `.double` stack holds 64-bit floating-point numbers. No instruction leaves a
 | `.doubleRound` | Rounds to the nearest whole number, halves away from zero (2.5 gives 3); refuses a non-finite input. | `double` | `double`; may refuse |
 | `.doubleSign` | Gives the sign of a double: −1.0, 0.0 or 1.0; refuses NaN. | `double` | `double`; may refuse |
 | `.doubleSin` | Takes the sine of an angle in radians; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleSinh` | Takes the hyperbolic sine; refuses a result that is not finite. | `double` | `double`; may refuse |
 | `.doubleSqrt` | Takes the square root; refuses a negative or non-finite input. | `double` | `double`; may refuse |
 | `.doubleSubtract` | Subtracts: `a b .doubleSubtract` gives a − b; refuses a result that is not finite. | `double`, `double` | `double`; may refuse |
 | `.doubleTan` | Takes the tangent of an angle in radians; refuses a non-finite input. | `double` | `double`; may refuse |
+| `.doubleTanh` | Takes the hyperbolic tangent, between −1 and 1; refuses a non-finite input. | `double` | `double`; may refuse |
 
 ## Reading the environment
 
