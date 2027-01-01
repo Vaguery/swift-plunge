@@ -21,7 +21,7 @@ let package = Package(
         .library(name: "Plunge", targets: ["Plunge"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/apple/swift-collections.git", from: "1.5.0"),
+        .package(url: "https://github.com/apple/swift-collections.git", from: "1.7.8"),
         // The elementary functions of doubles (sine, arcsine, hyperbolic tangent, …)
         // come from RealModule, by the maintainer's ruling of 2026-12-30.
         .package(url: "https://github.com/apple/swift-numerics.git", from: "1.1.0"),
