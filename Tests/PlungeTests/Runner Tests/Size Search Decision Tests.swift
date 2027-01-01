@@ -83,4 +83,16 @@ struct SizeSearchDecisionTests {
         #expect(Decision.sizeSearches.isDisjoint(with: [.vecIntMap, .functionApply, .vecIntAddInt, .intAdd]))
         #expect(Decision.selections.isSuperset(of: Decision.sizeSearches))
     }
+
+    @Test func `every instruction's watch is the first of the sets that holds it`() {
+        let sets: [(Decision.Watch, Set<PushInstruction>)] = [
+            (.conditional, Decision.conditionals), (.pending, Decision.pendingSelections),
+            (.count, Decision.countedLoops), (.passes, Decision.iteratorPlays), (.searches, Decision.sizeSearches)
+        ]
+        for instruction in PushInstruction.allCases {
+            let first = sets.first { $0.1.contains(instruction) }?.0
+            #expect(Decision.watch(of: instruction) == first, "\(instruction)")
+        }
+        #expect(Decision.watch(of: .input(400)) == nil && Decision.watch(of: .constant(400)) == nil)
+    }
 }

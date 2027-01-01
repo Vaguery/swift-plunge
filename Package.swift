@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 import PackageDescription
 
 // Plunge — an interpreter for Plunge, a dialect of the Push language,
@@ -34,6 +34,7 @@ let package = Package(
             name: "Plunge",
             dependencies: [
                 .product(name: "DequeModule", package: "swift-collections"),
+                .product(name: "OrderedCollections", package: "swift-collections"),
                 .product(name: "RealModule", package: "swift-numerics"),
             ]
         ),

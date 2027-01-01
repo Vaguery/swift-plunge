@@ -46,7 +46,7 @@ somewhat, and to permit some useful new features.
   when run in a new interpreter, given the same inputs and constants.
 - **Concurrent.** A `Runner` evaluates many program and input pairings at once,
   each on its own interpreter.
-- **Light.** Its runtime dependencies are `DequeModule` from
+- **Light.** Its runtime dependencies are `DequeModule` and `OrderedCollections` from
   [swift-collections](https://github.com/apple/swift-collections) and `RealModule`
   from [swift-numerics](https://github.com/apple/swift-numerics), and it builds
   on Linux.
@@ -85,7 +85,7 @@ targets: [
 ]
 ```
 
-It needs Swift 6.2 and, on Apple platforms, macOS or iOS 26.
+It needs Swift 6.4 and, on Apple platforms, macOS or iOS 26.
 
 ## Documentation
 

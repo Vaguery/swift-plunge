@@ -5,6 +5,8 @@
 //  A function on the `.function` stack: a body with typed holes.
 //
 
+import OrderedCollections
+
 /// **A function: a body with typed holes.** Two routes make one:
 /// - **Starvation.** An instruction that comes up short for arguments leaves its
 ///   missing-arguments error and is also pushed onto `.function` as a *bare*
@@ -222,16 +224,16 @@ nonisolated extension FunctionItem {
     /// hole, numbered in order of first appearance, at every place it occurs.
     static func spelled(_ tokens: [Token], output: PushStack?, call: [any Item] = []) -> FunctionItem {
         var body: [any Item] = []
-        var order: [Int] = [], stacks: [Int: PushStack] = [:], positions: [Int: [Int]] = [:]
+        // The holes by identity, in order of first appearance.
+        var found: OrderedDictionary<Int, (stack: PushStack, positions: [Int])> = [:]
         for token in tokens {
             switch token {
             case .item(let item): body.append(item)
             case .hole(let id, let stack):
-                if positions[id] == nil { order.append(id); stacks[id] = stack }
-                positions[id, default: []].append(body.count)
+                found[id, default: (stack, [])].positions.append(body.count)
             }
         }
-        let holes = order.map { Hole(stack: stacks[$0]!, positions: positions[$0]!) }
+        let holes = found.values.map { Hole(stack: $0.stack, positions: $0.positions) }
         return FunctionItem(body: body, holes: holes, output: output, isBare: false, call: call)
     }
 
@@ -320,23 +322,21 @@ nonisolated extension FunctionItem {
     /// takes and reads (or needs, if more), deepest first. A count its arguments
     /// decide (`takesMany`) has no fixed holes.
     static func holes(of behavior: Behavior) -> [Hole] {
-        var order: [PushStack] = []
-        var counted: [PushStack: Int] = [:], needed: [PushStack: Int] = [:]
+        // What each stack gives, in order of first appearance.
+        var wanted: OrderedDictionary<PushStack, (counted: Int, needed: Int)> = [:]
         for requirement in behavior.requirements {
             switch requirement {
             case .takes(let stack), .reads(let stack), .takesFirst(let stack, _), .readsFirst(let stack, _):
-                if counted[stack] == nil && needed[stack] == nil { order.append(stack) }
-                counted[stack, default: 0] += 1
+                wanted[stack, default: (0, 0)].counted += 1
             case .needs(let stack, let count):
-                if counted[stack] == nil && needed[stack] == nil { order.append(stack) }
-                needed[stack] = Swift.max(needed[stack] ?? 0, count)
+                let needed = wanted[stack]?.needed ?? 0
+                wanted[stack, default: (0, 0)].needed = Swift.max(needed, count)
             case .takesMany, .takesFirstChosen:
                 continue
             }
         }
-        return order.flatMap { stack in
-            let count = Swift.max(counted[stack] ?? 0, needed[stack] ?? 0)
-            return Array(repeating: Hole(stack: stack, positions: [0]), count: count)
+        return wanted.flatMap { stack, count in
+            Array(repeating: Hole(stack: stack, positions: [0]), count: Swift.max(count.counted, count.needed))
         }
     }
 

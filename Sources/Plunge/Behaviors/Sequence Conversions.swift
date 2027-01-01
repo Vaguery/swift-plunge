@@ -8,6 +8,8 @@
 //  chunks and windows, and the root-level code operations.
 //
 
+import OrderedCollections
+
 nonisolated extension Behavior {
 
     /// **Two results of different kinds from one argument** (`Frequencies`: the
@@ -50,14 +52,12 @@ nonisolated extension Interpreter {
 
     /// The distinct elements in order, and how many times each occurs.
     static func tally<E, K: Hashable>(_ values: [E], key: (E) -> K, by precedes: (E, E) -> Bool) -> ([E], [Int]) {
-        var counts: [K: Int] = [:], firsts: [E] = []
-        for value in values {
-            let k = key(value)
-            if counts[k] == nil { firsts.append(value) }
-            counts[k, default: 0] += 1
-        }
-        let order = sortedPositions(firsts, by: precedes)
-        return (order.map { firsts[$0] }, order.map { counts[key(firsts[$0])]! })
+        // Each element's first occurrence and its count, in order of first appearance.
+        var tallied: OrderedDictionary<K, (first: E, count: Int)> = [:]
+        for value in values { tallied[key(value), default: (value, 0)].count += 1 }
+        let found = Array(tallied.values)
+        let order = sortedPositions(found.map { $0.first }, by: precedes)
+        return (order.map { found[$0].first }, order.map { found[$0].count })
     }
 
     static func frequenciesBehavior<V: VectorItem>(

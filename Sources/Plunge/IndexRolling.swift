@@ -6,6 +6,8 @@
 //  index (#65's first gap; 2026-11-20, for PlungeGP's reconciled cruxes).
 //
 
+import OrderedCollections
+
 /// **Passes that differ by an index, rolled into a counted loop.** A loop over
 /// a vector's elements, or a conditional inside a counted loop joined across
 /// cases, leaves a crux with one segment for each pass, the segments the same
@@ -159,18 +161,22 @@ private nonisolated enum IndexRoller {
     static func bestRun(_ units: [Unit]) -> Run? {
         let count = units.count
         guard count >= 2 else { return nil }
-        let signatures = units.map(\.signature)
+        // Each distinct signature by its number, so the search below, which compares
+        // every unit with those up to `maximumPeriod` after it, compares ints.
+        var distinct = OrderedSet<String>()
+        let signatures = units.map { distinct.append($0.signature).index }
         let numbers = units.map(\.numbers)
         let tokens = units.map(\.tokens)
         var best: Run?
-        var matchedBy: [Int: [Int]] = [:]
+        // `matched` for each period tried so far; a period is at least 1.
+        var matchedBy: [[Int]] = [[]]
         for period in 1...min(count / 2, maximumPeriod) {
             // matched[i]: how many units from i on equal the ones a period later.
             var matched = Array(repeating: 0, count: count + 1)
             for index in stride(from: count - period - 1, through: 0, by: -1) {
                 matched[index] = signatures[index] == signatures[index + period] ? matched[index + 1] + 1 : 0
             }
-            matchedBy[period] = matched
+            matchedBy.append(matched)
             let divisors = (1..<period).filter { period % $0 == 0 }
             for start in 0...(count - 2 * period) where matched[start] >= period {
                 // Not the middle of a longer run with the same period.
@@ -178,7 +184,7 @@ private nonisolated enum IndexRoller {
                 // Not a pass that repeats a shorter one: rolled by the shorter
                 // period it saves more, and trying every multiple of it made the
                 // search cubic in a repetitive crux.
-                if divisors.contains(where: { (matchedBy[$0]?[start] ?? 0) >= period - $0 }) { continue }
+                if divisors.contains(where: { matchedBy[$0][start] >= period - $0 }) { continue }
                 let passes = matched[start] / period + 1
                 guard let run = progression(start: start, period: period, passes: passes, numbers: numbers)
                 else { continue }

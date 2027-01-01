@@ -26,6 +26,8 @@
 //    limits, whatever the run's, so a function never depends on configuration.
 //
 
+import OrderedCollections
+
 nonisolated extension Interpreter {
 
     // Tunables, kept here rather than in `InterpreterSettings` (as the runaway
@@ -117,14 +119,11 @@ nonisolated struct FunctionDerivation {
     /// is there, numbered in the order made.
     static func supplyHoles(for token: PushInstruction, in sandbox: Interpreter, holes: inout [PushStack]) {
         guard let wanted = FunctionItem.bareShapes[token]?.holes, !wanted.isEmpty else { return }
-        var counts: [PushStack: Int] = [:], order: [PushStack] = []
-        for hole in wanted {
-            if counts[hole.stack] == nil { order.append(hole.stack) }
-            counts[hole.stack, default: 0] += 1
-        }
-        for stack in order where holeStacks.contains(stack) {
+        var counts: OrderedDictionary<PushStack, Int> = [:]
+        for hole in wanted { counts[hole.stack, default: 0] += 1 }
+        for (stack, count) in counts where holeStacks.contains(stack) {
             let present = sandbox.stacks[stack]!.count
-            for _ in present..<max(present, counts[stack]!) {
+            for _ in present..<max(present, count) {
                 let ordinal = holes.count { $0 == stack }
                 var item = placeholder(stack, ordinal)
                 item.call = [StandInItem(standingInFor: IntItem(holes.count), source: nil, reason: .hole)]
@@ -140,19 +139,18 @@ nonisolated struct FunctionDerivation {
     static func function(_ item: any Item, on stack: PushStack, holes: [PushStack]) -> FunctionItem? {
         if item.call.count == 1, holeNumber(item.call[0]) != nil { return nil }
         guard let crux = CruxSharing.crux(of: item, limit: 300) else { return nil }
-        var order: [Int] = []
-        var positions: [Int: [Int]] = [:]
+        // Where each hole goes, by its number, in order of first appearance.
+        var positions: OrderedDictionary<Int, [Int]> = [:]
         var body: [any Item] = []
         for leaf in crux {
             if let number = holeNumber(leaf), number < holes.count {
-                if positions[number] == nil { order.append(number) }
                 positions[number, default: []].append(body.count)
             } else {
                 body.append(leaf)
             }
         }
-        guard !order.isEmpty else { return nil }
-        let made = order.map { FunctionItem.Hole(stack: holes[$0], positions: positions[$0]!) }
+        guard !positions.isEmpty else { return nil }
+        let made = positions.map { FunctionItem.Hole(stack: holes[$0.key], positions: $0.value) }
         return FunctionItem(body: body, holes: made, output: stack)
     }
 
