@@ -146,7 +146,6 @@ nonisolated struct SharingPlan {
     }
 
     init(_ root: any Item) {
-        var visited: Set<CruxSharing.Key> = []
         var finished: [(key: CruxSharing.Key, item: any Item)] = []
         let rootCall = root.call
         var frames = [Frame(call: rootCall, end: CruxSharing.argumentCount(rootCall), key: nil, item: root)]
@@ -156,8 +155,10 @@ nonisolated struct SharingPlan {
                 let child = frames[top].call[frames[top].index]
                 frames[top].index += 1
                 guard let key = CruxSharing.shareableKey(child) else { continue }
-                uses[key, default: 0] += 1
-                if visited.insert(key).inserted {
+                let before = uses[key] ?? 0
+                uses[key] = before + 1
+                // Its arguments are visited at its first use only.
+                if before == 0 {
                     let call = child.call
                     frames.append(Frame(call: call, end: CruxSharing.argumentCount(call), key: key, item: child))
                 }

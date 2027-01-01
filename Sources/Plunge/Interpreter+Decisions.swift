@@ -181,6 +181,17 @@ nonisolated extension Interpreter {
     /// Whether structural steps should go through ``select(_:_:_:_:)``.
     var watchesSelections: Bool { decisionLog != nil || config.forcedChoices != nil }
 
+    /// Runs `behavior`, the one `action` names, and logs what `watch` says to.
+    func actLogging(_ watch: Decision.Watch, _ action: PushInstruction, _ behavior: Behavior) {
+        switch watch {
+        case .conditional: logDecision(action, behavior)
+        case .pending: logSelection(action, behavior)
+        case .count: logCount(action, behavior)
+        case .passes: logPasses(action, behavior)
+        case .searches: logSearches(action, behavior)
+        }
+    }
+
     /// A selection's step: `step` run on `arguments` and `view`, with the choice
     /// logged when the depth (`arguments[0]`) could have done more than one thing,
     /// and forced to another option when `config.forcedChoices` names this place.

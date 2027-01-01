@@ -31,9 +31,11 @@ targets: [
 ]
 ```
 
-The library needs Swift 6.2. On Apple platforms it needs macOS 26 or iOS 26,
-and it also builds on Linux. Its one runtime dependency is `DequeModule` from
-[swift-collections](https://github.com/apple/swift-collections).
+The library needs Swift 6.4. On Apple platforms it needs macOS 26 or iOS 26,
+and it also builds on Linux. Its runtime dependencies are `DequeModule` and
+`OrderedCollections` from
+[swift-collections](https://github.com/apple/swift-collections), and `RealModule` from
+[swift-numerics](https://github.com/apple/swift-numerics).
 
 ## Run a program
 

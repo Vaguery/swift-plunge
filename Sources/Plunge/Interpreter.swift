@@ -771,8 +771,11 @@ nonisolated final class Interpreter {
         decisionsMade = 0
 
         // inputs and constants (both keyed by instruction token)
-        for (key, value) in inputs {
-            self.inputs[key] = value
+        if self.inputs.isEmpty {
+            // Shared whole, as the constants are, rather than rebuilt entry by entry.
+            self.inputs = inputs
+        } else {
+            for (key, value) in inputs { self.inputs[key] = value }
         }
         loadConstants(constants)
 
@@ -852,17 +855,11 @@ nonisolated final class Interpreter {
                 self.push(nextItem!, to: .code)
             } else if let action = nextItem?.exactly(InstructionItem.self)?.value {
                 if let behavior = self.behaviors[action] {
+                    // A conditional is watched for a flipped decision too; the
+                    // selections only for the log and a forced choice.
                     if decisionLog != nil || config.flippedDecisions != nil || config.forcedChoices != nil,
-                       Decision.conditionals.contains(action) {
-                        logDecision(action, behavior)
-                    } else if watchesSelections, Decision.pendingSelections.contains(action) {
-                        logSelection(action, behavior)
-                    } else if watchesSelections, Decision.countedLoops.contains(action) {
-                        logCount(action, behavior)
-                    } else if watchesSelections, Decision.iteratorPlays.contains(action) {
-                        logPasses(action, behavior)
-                    } else if watchesSelections, Decision.sizeSearches.contains(action) {
-                        logSearches(action, behavior)
+                       let watch = Decision.watch(of: action), watch == .conditional || watchesSelections {
+                        actLogging(watch, action, behavior)
                     } else {
                         behavior.act(on: self)
                     }

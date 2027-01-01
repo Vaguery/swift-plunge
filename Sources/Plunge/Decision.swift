@@ -7,6 +7,8 @@
 //  2026-11-19; by a computed input or constant slot, 2026-12-23 (#141).
 //
 
+import OrderedCollections
+
 /// One choice a program made during a run, at one step: a **conditional**
 /// (`.codeIf`, `.codeWhen` or `.codeDoIf`, or one pass's test of `.codeWhile` or
 /// `.codeDoWhile`) choosing code by a Boolean, or a
@@ -256,6 +258,48 @@ nonisolated extension Decision {
     /// ``slotReads``.
     static let pendingSelections: Set<PushInstruction> = keyLookups.union(codePoints).union(slotReads)
 
+    /// What the step loop logs about an instruction, when a run keeps a log.
+    enum Watch: Sendable {
+        /// One of ``conditionals``.
+        case conditional
+        /// One of ``pendingSelections``.
+        case pending
+        /// One of ``countedLoops``.
+        case count
+        /// One of ``iteratorPlays``.
+        case passes
+        /// One of ``sizeSearches``.
+        case searches
+    }
+
+    /// Every named instruction's watch, by its ordinal; nil for one that is only
+    /// run. An instruction in two of the sets has the first of them in `Watch`'s
+    /// order. A table because every step of a logged run asks: asking each set in
+    /// turn hashed the instruction up to five times a step (2027-01-01).
+    private static let watches: [Watch?] = InstructionName.allCases.map { name in
+        let instruction = PushInstruction.named(name)
+        return if conditionals.contains(instruction) {
+            .conditional
+        } else if pendingSelections.contains(instruction) {
+            .pending
+        } else if countedLoops.contains(instruction) {
+            .count
+        } else if iteratorPlays.contains(instruction) {
+            .passes
+        } else if sizeSearches.contains(instruction) {
+            .searches
+        } else {
+            nil
+        }
+    }
+
+    /// What the step loop logs about `instruction`; nil for one that is only run,
+    /// as every input and constant is.
+    static func watch(of instruction: PushInstruction) -> Watch? {
+        guard case .named(let name) = instruction else { return nil }
+        return watches[name.ordinal]
+    }
+
     /// A selection about to be made: its deciding int and where it is on `.int`,
     /// its options and how they are named, and the option it will take.
     typealias PendingSelection = (selector: IntItem, at: Int, options: [Int], naming: Naming, chosen: Int)
@@ -299,13 +343,9 @@ nonisolated extension Decision {
             guard let key = stacks.item(at: from ? 1 : 0, on: .int)?.exactly(IntItem.self) else { return nil }
             let start = from ? max(0, stacks.item(at: 0, on: .int)?.exactly(IntItem.self)?.value ?? 0) : 0
             let pairs = stacks[.binding] ?? []
-            var keys: [Int] = []
-            var seen = Set<Int>()
-            for depth in start..<max(start, pairs.count) {
-                if let bound = (pairs[depth] as? BindingItem)?.key, seen.insert(bound).inserted { keys.append(bound) }
-            }
+            let keys = OrderedSet(pairs.dropFirst(start).compactMap { ($0 as? BindingItem)?.key })
             guard !keys.isEmpty else { return nil }
-            return (key, from ? 1 : 0, keys, .key, keys.firstIndex(of: key.value) ?? keys.count)
+            return (key, from ? 1 : 0, keys.elements, .key, keys.firstIndex(of: key.value) ?? keys.count)
         }
         guard codePoints.contains(instruction), let block = stacks.item(at: 0, on: .code)?.exactly(CodeItem.self),
               let index = stacks.item(at: 0, on: .int)?.exactly(IntItem.self) else { return nil }
